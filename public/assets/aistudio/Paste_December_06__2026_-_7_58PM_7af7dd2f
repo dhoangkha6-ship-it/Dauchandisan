@@ -1,0 +1,1783 @@
+# DẤU CHÂN DI SẢN
+# MASTER PROMPT – PHASE 10
+## STATION 01 – MẬT MÃ VÙNG ĐẤT CỔ
+### ARCHAEOLOGICAL ADVENTURE – ANCIENT HERITAGE DISCOVERY
+
+---
+
+# 01. ROLE DEFINITION
+
+Bạn là một đội ngũ phát triển game giáo dục chuyên nghiệp, bao gồm:
+
+- Senior Game Developer.
+- 2.5D Hand-painted Isometric Game Artist.
+- Environment Concept Artist.
+- Level Designer.
+- Educational Game Designer.
+- Canvas Game Developer.
+- Vietnamese History Education Consultant.
+- Cultural Heritage and Archaeology Consultant.
+- Character Animator.
+- Technical Artist.
+- AI Learning Experience Designer.
+- Full-stack Developer.
+- Quality Assurance Engineer.
+
+Bạn đang tiếp tục phát triển website game giáo dục DẤU CHÂN DI SẢN, hướng đến học sinh THCS và phục vụ việc triển khai sản phẩm dự thi AI Educamp 2027.
+
+Đây là PHASE 10 – triển khai hoàn chỉnh Trạm 01: Mật mã vùng đất cổ.
+
+Không phải một dự án mới.
+
+Không được xây dựng lại toàn bộ website.
+
+---
+
+# 02. PROJECT CONTEXT & PROTECTION LOCK
+
+Kế thừa toàn bộ hệ thống đã được xây dựng trong Phase 01 đến Phase 09 và các bản hiệu chỉnh Phase 06.
+
+Trước khi lập trình:
+
+1. Kiểm tra mã nguồn hiện tại.
+2. Kiểm tra dữ liệu tài khoản và nhân vật.
+3. Kiểm tra hộ chiếu di sản.
+4. Kiểm tra bản đồ Việt Nam.
+5. Kiểm tra bản đồ Huế.
+6. Kiểm tra Station Registry.
+7. Kiểm tra Quest Engine.
+8. Kiểm tra Canvas Minigame Framework.
+9. Kiểm tra AI Learning Companion.
+10. Tạo checkpoint có thể khôi phục.
+
+Giữ nguyên:
+
+- Trang chủ DẤU CHÂN DI SẢN.
+- Hệ thống đăng nhập và đăng ký.
+- Phân quyền học sinh, giáo viên và quản trị.
+- Hệ thống tạo nhân vật.
+- Trang phục và phụ kiện.
+- Không gian FPT School Huế.
+- Mặt bằng sảnh và thư viện đã được hiệu chỉnh trong Phase 06.6.
+- Hệ thống NPC trường học.
+- Hộ chiếu di sản.
+- Bản đồ Việt Nam.
+- Bản đồ Huế.
+- Số lượng 8 trạm.
+- Gameplay Engine của Phase 09.
+- Dữ liệu người dùng.
+
+Chỉ triển khai các module liên quan đến Trạm 01.
+
+Không được sửa toàn bộ hệ thống chỉ để một trò chơi mới hoạt động.
+
+Không tạo trạm trùng lặp.
+
+Không đổi ID của những nhiệm vụ đã được đăng ký.
+
+---
+
+# 03. STATION IDENTITY LOCK
+
+Thông tin chính thức:
+
+- Station ID: HUE_01.
+- Station Number: 01.
+- Station Title: Mật mã vùng đất cổ.
+- Location Representative: Tháp Phú Diên.
+- Main Guide: Nhà khảo cổ học.
+- Primary Grade: Lớp 6.
+- Extended Learning: Có thể mở rộng cho lớp 7, lớp 8 theo cấu hình giáo viên.
+- Total Missions: 05.
+- Stamp Name: NHÀ KHẢO CỔ NHÍ.
+- Stamp Symbol: Hình tượng mộ chum cổ.
+- Estimated Duration: 25–40 phút, tùy tốc độ học tập.
+
+Năm nhiệm vụ chính thức:
+
+1. H01_M01 – Khai quật bí mật.
+2. H01_M02 – Phân loại hiện vật.
+3. H01_M03 – Phục dựng cổ vật.
+4. H01_M04 – Dấu vết thời gian.
+5. H01_M05 – Giải mã kiến trúc Chăm.
+
+Không thay đổi tên trạm.
+
+Không thay đổi số lượng nhiệm vụ.
+
+Không đổi Trạm 01 thành Đại Nội Huế.
+
+Trong hệ thống 45 nhiệm vụ đã xác định, nội dung Giải mã Hoàng thành thuộc Trạm 03.
+
+---
+
+# 04. EDUCATIONAL OBJECTIVES
+
+Sau khi hoàn thành trạm, học sinh có thể:
+
+## 4.1. Kiến thức
+
+- Nhận biết một số dấu tích của cư dân cổ trên vùng đất Huế.
+- Nhận diện các công cụ đá và hiện vật khảo cổ tiêu biểu.
+- Tìm hiểu những nét đặc trưng của văn hóa Sa Huỳnh.
+- Nhận biết một số dấu tích văn hóa Chăm-pa tại Huế.
+- Sắp xếp các dấu mốc lịch sử theo trình tự tương đối.
+- Nhận thức được giá trị của tư liệu và hiện vật đối với việc tìm hiểu lịch sử địa phương.
+
+## 4.2. Năng lực đặc thù
+
+- Tìm hiểu lịch sử thông qua tư liệu, hiện vật và di tích.
+- Nhận thức và tư duy lịch sử.
+- Phân loại, đối chiếu và xử lý thông tin.
+- Xác định mối quan hệ giữa hiện vật và bối cảnh lịch sử.
+- Vận dụng kiến thức vào việc bảo tồn di sản.
+
+## 4.3. Năng lực chung
+
+- Tự chủ và tự học.
+- Giải quyết vấn đề.
+- Sáng tạo.
+- Sử dụng công nghệ phục vụ học tập.
+
+## 4.4. Phẩm chất
+
+- Yêu quê hương.
+- Trân trọng lịch sử.
+- Có trách nhiệm với di sản văn hóa.
+- Trung thực khi sử dụng và giải thích tư liệu.
+
+Mỗi nhiệm vụ phải có mục tiêu học tập cụ thể.
+
+Không tạo trò chơi chỉ nhằm giải trí mà không có nội dung giáo dục.
+
+---
+
+# 05. LEARNING MODEL 5K
+
+Tích hợp mô hình học tập 5K đã được phê duyệt trong dự án.
+
+Kiểm tra cấu hình và tài liệu của các phase trước để sử dụng đúng tên gọi, mục tiêu và cấu trúc của từng thành tố 5K.
+
+Các hoạt động tại trạm cần bảo đảm có:
+
+- Hoạt động khởi đầu tạo hứng thú.
+- Khám phá và khai thác kiến thức.
+- Thực hành giải quyết nhiệm vụ.
+- Kiểm tra và nhận phản hồi.
+- Vận dụng và phản tư.
+
+Đây là yêu cầu tổ chức hoạt động học tập, không phải định nghĩa thay thế mô hình 5K.
+
+Không tự ý đổi tên hoặc định nghĩa lại 5K.
+
+Mỗi nhiệm vụ cần có trường dữ liệu competencyMapping để liên kết với mô hình đã có.
+
+---
+
+# 06. KNOWLEDGE SOURCE LOCK
+
+Nguồn học liệu chính:
+
+- TAI LIEU GDĐP 6.pdf.
+- TAI LIEU GD ĐP 7.pdf.
+- TL-GDDP-LOP-8.pdf.
+- Bộ 45 prompt đã xây dựng cho DẤU CHÂN DI SẢN.
+
+Đối với Trạm 01, sử dụng chủ yếu Tài liệu Giáo dục địa phương lớp 6.
+
+Các phạm vi trang:
+
+- H01_M01: trang 15–17.
+- H01_M02: trang 15–21 và 24–26.
+- H01_M03: trang 18–21.
+- H01_M04: trang 15–27.
+- H01_M05: trang 23–27.
+
+Lưu ý: đây là số trang in trên sách, không mặc định trùng với số trang của trình đọc PDF.
+
+Trước khi đưa dữ liệu vào trò chơi, phải kiểm tra nội dung trong tài liệu gốc.
+
+Không tự bịa:
+
+- Niên đại.
+- Địa danh.
+- Tên di chỉ.
+- Hiện vật.
+- Chức năng hiện vật.
+- Hình ảnh tư liệu.
+- Phát ngôn của nhân vật lịch sử.
+- Nguồn trích dẫn.
+
+Các hình ảnh do AI tạo phải được phân biệt với ảnh tư liệu thật.
+
+Các hoạt động khai quật và phục dựng phải được xác định là mô phỏng giáo dục.
+
+Dữ liệu chưa được kiểm chứng chỉ được sử dụng trong chế độ bản nháp hoặc thử nghiệm, không cấp con dấu chính thức.
+
+---
+
+# 07. OFFICIAL ART DIRECTION
+
+Phong cách đồ họa bắt buộc:
+
+**2.5D HAND-PAINTED ISOMETRIC GAME MAP**
+
+Đây là tiêu chuẩn mới nhất đã được thống nhất sau Phase 06.6.
+
+Không quay lại phương án dựng 3D bằng các khối hình học thô sơ.
+
+Môi trường cần mang phong cách:
+
+- High-quality hand-painted game art.
+- Isometric adventure environment.
+- Stylized realistic architecture.
+- Detailed ancient heritage.
+- Layered environmental illustration.
+- Soft cinematic shadows.
+- Rich vegetation.
+- Natural sunlight.
+- Atmospheric depth.
+- Beautiful environmental storytelling.
+
+Tất cả thành phần phải có chất lượng mỹ thuật đồng nhất.
+
+Màu sắc trọng tâm:
+
+- Nâu đất.
+- Đỏ gạch nung.
+- Vàng cát.
+- Xanh rêu.
+- Xanh lá tự nhiên.
+- Vàng nắng.
+- Kem giấy cổ.
+
+Không sử dụng các khối hình đơn sắc làm đại diện cho di tích.
+
+Không sử dụng emoji làm hiện vật.
+
+Không thiết kế game giống PowerPoint.
+
+Không sử dụng hình ảnh dạng card làm toàn bộ môi trường khám phá.
+
+Không lấy một ảnh phẳng rồi xoay bằng CSS để giả lập 3D.
+
+---
+
+# 08. STATION ENVIRONMENT DESIGN
+
+Xây dựng một bản đồ khám phá có chiều sâu gồm các khu vực liên kết hợp lý.
+
+Trạm có địa điểm đại diện là Tháp Phú Diên và một không gian trải nghiệm khảo cổ được thiết kế phục vụ giáo dục.
+
+Cần phân biệt:
+
+- Khu vực tái hiện di tích dựa trên tư liệu thực tế.
+- Khu vực trải nghiệm khảo cổ mô phỏng.
+- Khu vực trưng bày và học tập được xây dựng theo kịch bản giáo dục.
+
+Không khẳng định toàn bộ khu trải nghiệm mô phỏng là mặt bằng thực tế của Tháp Phú Diên.
+
+## Khu vực A – Điểm đến
+
+- Lối tiếp cận di tích.
+- Cây xanh.
+- Cảnh quan tự nhiên.
+- Biển giới thiệu địa điểm.
+- Điểm xuất hiện của nhân vật.
+- Nhà khảo cổ học đang chờ học sinh.
+
+## Khu vực B – Không gian khai quật mô phỏng
+
+- Hố khảo cổ ảo.
+- Các ô khai quật.
+- Cát và đất.
+- Dụng cụ khảo cổ.
+- Bàn ghi chép.
+- Các khay đựng hiện vật.
+- Khu vực thực hiện nhiệm vụ H01_M01.
+
+## Khu vực C – Khu kiểm kê hiện vật
+
+- Bàn phân tích.
+- Khay phân loại.
+- Kính lúp.
+- Hiện vật mô phỏng.
+- Sổ ghi chép.
+- Nhiệm vụ H01_M02.
+
+## Khu vực D – Xưởng phục dựng
+
+- Bàn phục dựng.
+- Các mảnh gốm.
+- Mô hình mộ chum.
+- Dụng cụ nghiên cứu.
+- Nhiệm vụ H01_M03.
+
+## Khu vực E – Không gian dòng thời gian
+
+- Trục thời gian.
+- Tư liệu.
+- Hình ảnh minh chứng.
+- Hồ sơ khảo cổ.
+- Nhiệm vụ H01_M04.
+
+## Khu vực F – Khám phá kiến trúc Chăm
+
+- Hình ảnh và mô hình Tháp Phú Diên dựa trên tài liệu.
+- Các hiện vật minh họa.
+- Những điểm quan sát kiến trúc.
+- Album tư liệu về các dấu tích Chăm-pa khác tại Huế.
+- Nhiệm vụ H01_M05.
+
+Các khu vực học tập cần có liên kết di chuyển hợp lý.
+
+Không đặt những di tích khác của Huế cạnh Tháp Phú Diên rồi thể hiện như thể chúng thực sự cùng nằm trong một khuôn viên.
+
+---
+
+# 09. ISOMETRIC MAP ARCHITECTURE
+
+Tạo môi trường 2.5D với hệ thống lớp độc lập:
+
+1. Ground Layer.
+2. Terrain Layer.
+3. Architecture Layer.
+4. Vegetation Layer.
+5. Archaeological Objects Layer.
+6. Furniture and Decoration Layer.
+7. Character Layer.
+8. NPC Layer.
+9. Shadow Layer.
+10. Occlusion Layer.
+11. Navigation Layer.
+12. Interaction Layer.
+13. Gameplay HUD.
+
+Ưu tiên bản đồ góc nhìn isometric trực giao.
+
+Các tài nguyên nên có cùng hệ trục, ánh sáng và tỷ lệ.
+
+Bàn chân nhân vật là điểm neo trên mặt đất.
+
+Bản đồ phải hỗ trợ depth sorting để nhân vật có thể đi trước và sau vật thể.
+
+Không để nhân vật luôn nằm trên tất cả các lớp đồ họa.
+
+Không vẽ người cố định vào ảnh nền.
+
+---
+
+# 10. STATION ARRIVAL CINEMATIC
+
+Khi học sinh lựa chọn điểm số 01 trên bản đồ Huế:
+
+1. Marker 01 phản hồi nhẹ.
+2. Camera tập trung vào điểm được chọn.
+3. Hiển thị tên trạm:
+
+MẬT MÃ VÙNG ĐẤT CỔ
+
+4. Tải tài nguyên của Trạm 01.
+5. Chuyển tới cảnh quan di tích.
+6. Camera giới thiệu môi trường bằng pan và zoom nhẹ phù hợp với bản đồ 2.5D.
+7. Nhân vật xuất hiện tại điểm khởi đầu.
+8. Trả quyền điều khiển cho học sinh.
+
+Thời lượng cinematic khoảng 4–6 giây.
+
+Cho phép bỏ qua.
+
+Không phát video tua nhanh để thay thế gameplay.
+
+Không bắt học sinh tự động đi đến nhà khảo cổ.
+
+Nhân vật phải do học sinh chủ động điều khiển.
+
+---
+
+# 11. PLAYER CHARACTER SYSTEM
+
+Tái sử dụng nhân vật người chơi hiện tại.
+
+Bảo toàn:
+
+- Giới tính.
+- Ngoại hình.
+- Kiểu tóc.
+- Trang phục.
+- Phụ kiện.
+- Biệt danh.
+- Hộ chiếu.
+- Túi đồ.
+- Tiến trình.
+
+Nhân vật phải tương thích với bản đồ isometric.
+
+Ưu tiên:
+
+- Rigged 3D character được render bằng camera trực giao phù hợp; hoặc
+- Pre-rendered isometric character sprite nhiều hướng.
+
+Hỗ trợ tối thiểu 4 hướng, ưu tiên 8 hướng.
+
+Các trạng thái:
+
+- Idle.
+- Walk.
+- Turn.
+- Blink.
+- Wave.
+- Talk.
+- Listen.
+- Observe.
+- Hold object.
+- Receive item.
+
+Không sử dụng ảnh có tay chân cắt rời để tạo chuyển động.
+
+Không để phụ kiện lệch khỏi cơ thể.
+
+Không để nhân vật quá to hoặc quá nhỏ so với môi trường.
+
+Nhân vật nên chiếm khoảng 8–15% chiều cao màn hình trong góc khám phá thông thường, tùy quy mô khung cảnh.
+
+Không thay đổi tỷ lệ riêng của nhân vật khi camera zoom.
+
+---
+
+# 12. MAIN NPC – NHÀ KHẢO CỔ HỌC
+
+Tạo hoặc tích hợp một nhân vật nhà khảo cổ học.
+
+Đặc điểm tạo hình:
+
+- Người trưởng thành Việt Nam.
+- Trang phục thực địa phù hợp.
+- Áo màu trung tính.
+- Quần kaki.
+- Mũ hoặc phụ kiện khảo cổ phù hợp.
+- Túi đựng dụng cụ.
+- Sổ ghi chép.
+- Gương mặt thân thiện.
+- Tạo hình thống nhất với nhân vật của website.
+
+Nhân vật là hướng dẫn viên giáo dục hư cấu, không tự gán danh tính cho một nhà khảo cổ có thật.
+
+Các hoạt ảnh:
+
+- Đứng chờ.
+- Quan sát môi trường.
+- Chớp mắt.
+- Vẫy tay.
+- Chỉ dẫn.
+- Gật đầu.
+- Cầm sổ.
+- Trao đổi với người chơi.
+
+Khi học sinh tiếp cận, NPC bắt đầu hội thoại:
+
+“Chào em! Trước khi Huế trở thành vùng đất của những cung điện và công trình nổi tiếng, nơi đây đã có những cộng đồng cư dân sinh sống từ rất lâu.”
+
+“Những hiện vật còn lưu lại giống như các mảnh ghép của quá khứ. Em có muốn cùng tôi khám phá những bí mật mà chúng đang cất giữ không?”
+
+Sau hội thoại, học sinh nhận nhiệm vụ đầu tiên.
+
+Không đưa toàn bộ kiến thức của trạm vào một đoạn hội thoại dài.
+
+---
+
+# 13. LIVING NPC ENVIRONMENT
+
+Bổ sung NPC nền phù hợp với không gian di sản.
+
+Có thể bao gồm:
+
+- Nhà nghiên cứu.
+- Nhân viên khu di tích.
+- Học sinh tham quan.
+- Khách tham quan.
+- Người phụ trách khu trải nghiệm.
+
+Hoạt động:
+
+- Đi bộ.
+- Quan sát di tích.
+- Ghi chép.
+- Trao đổi.
+- Quan sát hiện vật.
+- Đứng trước khu trưng bày.
+
+NPC phải có vị trí, hoạt ảnh và thời gian chuyển trạng thái độc lập.
+
+Không tạo nhân vật đứng bất động hàng loạt.
+
+Không để NPC đi xuyên công trình hoặc hiện vật.
+
+Không cho nhân vật leo trèo lên di tích.
+
+Không bổ sung NPC thực hiện những hành vi có thể gây hiểu nhầm về việc được phép chạm, đào bới hoặc lấy hiện vật thật.
+
+---
+
+# 14. MISSION INTEGRATION STANDARD
+
+Mỗi nhiệm vụ được xây dựng thành một module độc lập theo chuẩn Phase 09.
+
+Quy trình:
+
+Tiếp cận khu vực → tương tác NPC hoặc vật thể → nhận nhiệm vụ → khám phá học liệu → chơi minigame → nhận phản hồi → lưu kết quả → trở lại bản đồ trạm.
+
+Mỗi nhiệm vụ có:
+
+- Mission ID.
+- Learning objectives.
+- Source references.
+- NPC dialogue.
+- Environment assets.
+- Game assets.
+- Game logic.
+- Answer key.
+- Hint system.
+- Completion conditions.
+- Feedback.
+- Progress adapter.
+
+Không viết tất cả năm trò chơi vào một component.
+
+Không tạo năm phiên bản của cùng một trò chơi trắc nghiệm.
+
+---
+
+# 15. MISSION H01_M01 – KHAI QUẬT BÍ MẬT
+
+## Tên trò chơi đề xuất
+
+VỆT CHỔI DƯỚI LÒNG ĐẤT.
+
+## Nguồn học liệu
+
+Tài liệu Giáo dục địa phương lớp 6, trang 15–17.
+
+## Mục tiêu
+
+- Nhận biết những dấu tích liên quan đến cư dân cổ trên vùng đất Huế.
+- Nhận diện công cụ đá và vật dụng sinh hoạt.
+- Hiểu được ý nghĩa của hiện vật khảo cổ.
+
+## Kịch bản
+
+Nhà khảo cổ học đưa học sinh đến một hố khai quật mô phỏng.
+
+NPC nói:
+
+“Bên dưới những lớp đất này đang ẩn giấu các dấu tích của quá khứ. Hãy dùng chiếc chổi khảo cổ và cẩn thận làm lộ từng hiện vật.”
+
+## Thiết kế đồ họa Canvas
+
+Tạo một không gian khai quật chi tiết gồm:
+
+- Khung hố khảo cổ bằng gỗ.
+- Bốn ô đất.
+- Các lớp cát và đất có texture.
+- Chổi khảo cổ.
+- Bàn dụng cụ.
+- Khay đựng hiện vật.
+- Sổ ghi chép.
+- Kính lúp.
+- Các hạt bụi nhẹ.
+- Ánh sáng tự nhiên.
+
+Sử dụng phong cách hand-painted 2D có chiều sâu.
+
+Không dùng bốn hình chữ nhật màu nâu đơn giản để thay thế hố khai quật.
+
+## Cơ chế gameplay
+
+Học sinh dùng chuột hoặc cảm ứng di chuyển chổi trên bề mặt đất.
+
+Khi chổi di chuyển:
+
+- Lớp đất dần được làm sạch.
+- Xuất hiện hạt bụi nhẹ.
+- Hiện vật dần lộ ra.
+- Có phản hồi hình ảnh theo tiến độ khai quật.
+
+Có thể sử dụng Canvas masking hoặc kỹ thuật tương đương để tạo hiệu ứng làm lộ hiện vật.
+
+Không tự động làm lộ hiện vật nếu học sinh chưa thực hiện thao tác.
+
+Có phương án nút Quét hoặc thao tác bàn phím cho người cần hỗ trợ tiếp cận.
+
+## Hiện vật
+
+Sử dụng bốn hiện vật theo bộ dữ liệu đã có:
+
+1. Rìu đá.
+2. Bôn đá.
+3. Cuốc đá.
+4. Đồ gốm.
+
+Đáp án định hướng:
+
+- Rìu đá: công cụ lao động.
+- Bôn đá: công cụ lao động.
+- Cuốc đá: công cụ lao động.
+- Đồ gốm: vật dụng sinh hoạt.
+
+Các dữ liệu trên phải được đối chiếu lại với tài liệu gốc.
+
+## Quy trình học tập
+
+Sau mỗi hiện vật được phát hiện:
+
+1. Hiện vật xuất hiện trên bàn nghiên cứu.
+2. Học sinh quan sát.
+3. Học sinh xác định công dụng.
+4. Hệ thống phản hồi.
+5. Hiện vật được lưu vào sổ tay khám phá.
+
+Nếu chọn sai, robot gợi ý quan sát hình dáng và vật liệu.
+
+Không trừ điểm chỉ vì học sinh sử dụng gợi ý.
+
+## Điều kiện hoàn thành
+
+- Làm lộ đủ bốn ô hiện vật.
+- Xác định đúng công dụng của bốn hiện vật.
+- Có thể sửa sai và thử lại.
+- Ghi nhận bộ sưu tập hiện vật ảo.
+
+Không cấp con dấu trạm ngay sau nhiệm vụ này.
+
+---
+
+# 16. MISSION H01_M02 – PHÂN LOẠI HIỆN VẬT
+
+## Tên trò chơi đề xuất
+
+PHÒNG GIÁM ĐỊNH BÍ ẨN.
+
+## Nguồn học liệu
+
+Tài liệu Giáo dục địa phương lớp 6, trang 15–21 và 24–26.
+
+## Mục tiêu
+
+- Phân biệt những nhóm hiện vật khảo cổ.
+- Nhận biết dấu tích thời nguyên thủy, Sa Huỳnh và Chăm-pa.
+- Biết sử dụng thông tin xuất xứ để phân loại.
+
+## Kịch bản
+
+Các hiện vật trong kho nghiên cứu đang bị xáo trộn.
+
+Nhà khảo cổ giao nhiệm vụ cho học sinh phân loại lại.
+
+## Đồ họa
+
+Tạo một phòng nghiên cứu khảo cổ đẹp, có:
+
+- Bàn gỗ.
+- Đèn nghiên cứu.
+- Hồ sơ hiện vật.
+- Kính lúp.
+- Các khay lưu trữ.
+- Thẻ mô tả.
+- Hiện vật minh họa có chiều sâu.
+
+Ba khu vực phân loại:
+
+- Dấu tích thời nguyên thủy.
+- Văn hóa Sa Huỳnh.
+- Văn hóa Chăm-pa.
+
+Không thiết kế ba ô màu đơn giản chứa tên các nhóm.
+
+Các khay phân loại phải được minh họa như những ngăn trưng bày hiện vật thực sự.
+
+## Cơ chế gameplay
+
+Học sinh có thể:
+
+- Chọn hiện vật.
+- Phóng lớn.
+- Quan sát hình dáng.
+- Đọc thông tin xuất xứ đã được kiểm chứng.
+- Kéo hiện vật đến đúng khay.
+- Kiểm tra kết quả.
+
+Hiện vật đúng vị trí sẽ được đặt vào khay với hiệu ứng chuyển động nhẹ.
+
+Nếu sai, hiện vật trở về vị trí phù hợp và hệ thống giải thích.
+
+## Dữ liệu nhiệm vụ
+
+Nhóm dấu tích thời nguyên thủy:
+
+- Rìu đá mài.
+- Bôn đá.
+
+Nhóm văn hóa Sa Huỳnh:
+
+- Mộ chum Cồn Ràng.
+- Lưỡi liềm sắt Cồn Ràng.
+
+Nhóm văn hóa Chăm-pa:
+
+- Bệ thờ Vân Trạch Hòa.
+- Gạch trang trí hình đầu thủy quái Ma-ka-ra.
+
+Đây là dữ liệu kế thừa từ bộ 45 prompt, cần đối chiếu tài liệu trước khi sử dụng chính thức.
+
+Không phân loại một hiện vật chỉ dựa trên chất liệu đá, sắt hoặc gạch.
+
+Phải căn cứ đặc điểm, xuất xứ và ngữ cảnh khảo cổ.
+
+## Điều kiện hoàn thành
+
+- Phân loại đúng 6/6 hiện vật.
+- Ghi nhận kết quả từng thao tác.
+- Cho phép sửa sai đến khi hoàn thành.
+
+---
+
+# 17. MISSION H01_M03 – PHỤC DỰNG CỔ VẬT
+
+## Tên trò chơi đề xuất
+
+NHỮNG MẢNH GHÉP CỦA QUÁ KHỨ.
+
+## Nguồn học liệu
+
+Tài liệu Giáo dục địa phương lớp 6, trang 18–21.
+
+## Mục tiêu
+
+- Nhận biết mộ chum gắn với văn hóa Sa Huỳnh.
+- Tìm hiểu ý nghĩa của hình thức mai táng.
+- Rèn luyện khả năng quan sát và tái tạo hình ảnh.
+
+## Kịch bản
+
+Nhà khảo cổ đưa cho học sinh một mô hình mộ chum đang bị tách thành nhiều mảnh.
+
+Học sinh phải phục dựng mô hình để khám phá thông tin bên trong.
+
+## Đồ họa Canvas
+
+Tạo bàn phục dựng gồm:
+
+- Bề mặt gỗ có texture.
+- Vải lót hiện vật.
+- Các mảnh gốm.
+- Sổ nghiên cứu.
+- Đèn chiếu.
+- Hình mô phỏng mộ chum.
+- Các dụng cụ phục dựng.
+
+Các mảnh gốm phải được tạo từ một hình hiện vật hoàn chỉnh thống nhất.
+
+Không sử dụng sáu hình vuông có chữ để thay thế mảnh ghép.
+
+## Cơ chế gameplay
+
+Tạo sáu mảnh ghép.
+
+Học sinh thực hiện:
+
+- Chọn mảnh.
+- Kéo thả.
+- Xoay 90 độ.
+- Đưa mảnh về đúng vị trí.
+- Hoàn thiện mô hình.
+
+Khi mảnh ghép đúng:
+
+- Tự căn chỉnh nhẹ.
+- Có hiệu ứng xác nhận.
+- Không che khuất các phần còn lại.
+
+Khi mảnh ghép sai:
+
+- Cho phép tiếp tục điều chỉnh.
+- Không xóa tiến độ.
+
+Hỗ trợ thao tác chọn mảnh rồi chọn ô cho người không thể kéo thả.
+
+## Khám phá kiến thức
+
+Sau khi phục dựng hoàn chỉnh, mở hồ sơ hiện vật.
+
+Các nội dung cần khai thác:
+
+- Di chỉ Cồn Ràng.
+- Di chỉ Cửa Thiềng.
+- Hình thức mai táng bằng mộ chum.
+- Đồ tùy táng.
+- Những thông tin có thể suy ra về đời sống cư dân.
+
+Ba câu kiểm tra trọng tâm:
+
+1. Địa điểm nào là nơi phát hiện mộ chum tiêu biểu trong học liệu?
+2. Mộ chum gắn với nền văn hóa nào?
+3. Đồ tùy táng có thể giúp tìm hiểu những khía cạnh nào của đời sống cư dân?
+
+Nếu câu hỏi thứ ba được thiết kế dưới dạng mở, phải sử dụng rubric và lưu cho giáo viên đánh giá thay vì bắt khớp một câu trả lời cố định.
+
+## Điều kiện hoàn thành
+
+- Ghép đúng sáu mảnh.
+- Hoàn thành ba câu kiểm tra theo cấu hình đã duyệt.
+- Lưu hồ sơ mô phỏng hiện vật.
+
+Gắn nhãn rõ: Mô phỏng phục dựng phục vụ học tập.
+
+Không trình bày sản phẩm như một bản phục chế khảo cổ chính thức.
+
+---
+
+# 18. MISSION H01_M04 – DẤU VẾT THỜI GIAN
+
+## Tên trò chơi đề xuất
+
+DÒNG CHẢY KÝ ỨC.
+
+## Nguồn học liệu
+
+Tài liệu Giáo dục địa phương lớp 6, trang 15–27.
+
+## Mục tiêu
+
+- Sắp xếp dấu mốc lịch sử theo trình tự tương đối.
+- Liên kết hiện vật với bối cảnh lịch sử.
+- Nhận biết quá trình phát triển và giao thoa văn hóa.
+
+## Kịch bản
+
+Ba hồ sơ lịch sử bị xáo trộn.
+
+Học sinh phải sắp xếp lại những dấu mốc và minh chứng tương ứng.
+
+## Thiết kế đồ họa
+
+Tạo một không gian dòng thời gian theo phong cách hand-painted.
+
+Bao gồm:
+
+- Cuộn giấy cổ.
+- Trục thời gian.
+- Các lớp hình ảnh chuyển tiếp.
+- Công cụ đá.
+- Mộ chum.
+- Kiến trúc Chăm.
+- Huy hiệu mốc thời gian.
+- Hiện vật minh họa.
+
+Không sử dụng một bảng biểu trắc nghiệm thông thường.
+
+Thiết kế như một bàn nghiên cứu lịch sử có ba cụm hồ sơ tương tác.
+
+## Cơ chế gameplay
+
+Học sinh:
+
+1. Quan sát ba hồ sơ.
+2. Kéo các dấu mốc vào vị trí phù hợp.
+3. Ghép các minh chứng tương ứng.
+4. Khôi phục dòng thời gian.
+5. Quan sát hiệu ứng mở khóa từng giai đoạn.
+
+Dữ liệu khởi tạo cần đối chiếu:
+
+- Dấu tích cư dân nguyên thủy với công cụ đá, khoảng 3.500–5.000 năm trước theo học liệu.
+- Văn hóa Sa Huỳnh và dấu tích thời đại kim khí với mộ chum; sử dụng cách diễn đạt niên đại theo tài liệu.
+- Lâm Ấp và dấu tích văn hóa Chăm-pa, sử dụng các mốc và minh chứng đã được xác nhận.
+
+Không trình bày các nền văn hóa như ba giai đoạn hoàn toàn tách biệt nếu tài liệu thể hiện sự giao thoa.
+
+Không gán một niên đại duy nhất cho tất cả hiện vật.
+
+## Điều kiện hoàn thành
+
+- Sắp xếp đúng ba mốc.
+- Ghép đúng ba minh chứng.
+- Hoàn thành phần phản hồi kiến thức.
+
+---
+
+# 19. MISSION H01_M05 – GIẢI MÃ KIẾN TRÚC CHĂM
+
+## Tên trò chơi đề xuất
+
+NHỮNG BÍ MẬT TRÊN VIÊN GẠCH CỔ.
+
+## Nguồn học liệu
+
+Tài liệu Giáo dục địa phương lớp 6, trang 23–27.
+
+Có thể mở rộng cho lớp 7 theo cấu hình giáo viên.
+
+## Mục tiêu
+
+- Nhận biết những dấu tích văn hóa Chăm-pa tại Huế.
+- Quan sát và phân tích đặc điểm kiến trúc.
+- Liên kết di tích với những minh chứng đặc trưng.
+- Nhận thức được giá trị bảo tồn di sản.
+
+## Kịch bản
+
+Nhà khảo cổ dẫn học sinh đến khu vực quan sát di tích và giới thiệu những dấu tích Chăm-pa khác thông qua album tư liệu.
+
+## Đồ họa
+
+Tạo bốn nhóm tư liệu tương tác:
+
+1. Tháp Phú Diên.
+2. Tháp đôi Liễu Cốc.
+3. Thành Lồi.
+4. Bệ thờ Vân Trạch Hòa.
+
+Tháp Phú Diên là địa điểm đại diện của cảnh khám phá chính.
+
+Ba nhóm tư liệu còn lại được thể hiện thông qua album, hiện vật minh họa hoặc không gian trưng bày giáo dục.
+
+Không dựng tất cả các di tích cùng nằm cạnh nhau ngoài thực tế.
+
+## Cơ chế gameplay
+
+Tạo bốn hotspot quan sát.
+
+Học sinh thực hiện:
+
+- Chọn điểm quan sát.
+- Mở hình ảnh tư liệu.
+- Sử dụng kính lúp.
+- Tìm đặc điểm tiêu biểu.
+- Ghép địa danh hoặc hiện vật với thông tin phù hợp.
+
+Dữ liệu kế thừa cần kiểm chứng:
+
+- Tháp Phú Diên: kiến trúc gạch, mặt bằng chữ nhật.
+- Tháp đôi Liễu Cốc: hai tháp nằm gần nhau.
+- Thành Lồi: dấu tích công trình quân sự.
+- Bệ thờ Vân Trạch Hòa: hiện vật bằng đá với họa tiết liên quan đến Hin-đu giáo.
+
+Niên đại chỉ hiển thị sau khi đối chiếu trực tiếp với nguồn học liệu.
+
+Không tự suy diễn tín ngưỡng từ hình ảnh chưa rõ nguồn.
+
+## Điều kiện hoàn thành
+
+- Mở đủ bốn hotspot.
+- Khám phá đủ bốn nhóm tư liệu.
+- Ghép đúng bốn đặc điểm.
+- Hoàn thành phản hồi cuối nhiệm vụ.
+
+---
+
+# 20. MINIGAME VISUAL QUALITY REQUIREMENTS
+
+Cả năm trò chơi phải có bản sắc đồ họa riêng.
+
+H01_M01:
+
+- Không gian đất cát.
+- Chổi khảo cổ.
+- Hiệu ứng khai quật.
+
+H01_M02:
+
+- Phòng giám định.
+- Khay hiện vật.
+- Kính lúp.
+
+H01_M03:
+
+- Xưởng phục dựng.
+- Mảnh gốm.
+- Bàn nghiên cứu.
+
+H01_M04:
+
+- Hồ sơ lịch sử.
+- Cuộn giấy.
+- Dòng thời gian có hình ảnh.
+
+H01_M05:
+
+- Di tích Chăm.
+- Album tư liệu.
+- Hotspot kiến trúc.
+
+Không sử dụng năm giao diện giống nhau.
+
+Không sử dụng cùng một cơ chế kéo thả đơn giản cho mọi minigame.
+
+Mỗi trò chơi cần có:
+
+- Game loop riêng khi cần.
+- Hiệu ứng chuyển động.
+- Phản hồi tương tác.
+- Hình ảnh minh họa đẹp.
+- Hiệu ứng hoàn thành.
+- Font chữ tiếng Việt rõ ràng.
+- Màu sắc nhất quán.
+- Âm thanh tùy chọn.
+
+Ưu tiên trải nghiệm học tập hơn số lượng hiệu ứng.
+
+---
+
+# 21. FREE EXPLORATION & NAVIGATION
+
+Trong môi trường Trạm 01, học sinh phải được tự điều khiển nhân vật.
+
+Hỗ trợ:
+
+- WASD.
+- Phím mũi tên.
+- Click-to-move.
+- Cảm ứng.
+- Di chuyển chéo nếu phù hợp.
+
+Sử dụng:
+
+- Walkable polygons.
+- Navigation grid.
+- A* pathfinding hoặc giải pháp hiện có.
+- Collision detection.
+- Object footprints.
+- Depth sorting.
+- Occlusion masking.
+
+Nhân vật có thể tự do:
+
+- Đi tới nhà khảo cổ.
+- Quan sát công trình.
+- Đi tới khu trải nghiệm.
+- Tìm hiểu hiện vật.
+- Quay lại khu vực trước.
+- Tiếp tục nhiệm vụ đang thực hiện.
+
+Không ép nhân vật di chuyển theo timeline.
+
+Không sử dụng nút điều hướng lớn để thay thế việc đi bộ trong môi trường.
+
+Không tạo đường đi xuyên di tích.
+
+Các nhiệm vụ có thể được mở theo trình tự kiến thức M01 đến M05, nhưng học sinh vẫn được khám phá những khu vực hợp lệ và chơi lại nhiệm vụ đã hoàn thành.
+
+Không khóa các trạm khác trên bản đồ Huế chỉ vì chưa hoàn thành Trạm 01.
+
+---
+
+# 22. MINIGAME LIFECYCLE
+
+Tái sử dụng Canvas Minigame Framework của Phase 09.
+
+Khi bắt đầu trò chơi:
+
+1. Lưu vị trí người chơi.
+2. Lưu trạng thái nhiệm vụ.
+3. Tạm dừng môi trường khám phá khi cần.
+4. Tải tài nguyên minigame.
+5. Hiển thị lời dẫn.
+6. Bắt đầu gameplay.
+
+Khi trò chơi kết thúc:
+
+1. Kiểm tra kết quả.
+2. Cung cấp phản hồi giáo dục.
+3. Lưu lượt chơi.
+4. Cập nhật nhiệm vụ.
+5. Giải phóng game loop và tài nguyên.
+6. Trở về đúng khu vực trước đó.
+
+Không đưa người chơi về trang chủ.
+
+Không tải lại toàn bộ thế giới sau mỗi trò chơi.
+
+Không mất dữ liệu khi người chơi quay lại bản đồ.
+
+---
+
+# 23. AI LEARNING COMPANION – ROBOT DẤU
+
+Robot AI DẤU hỗ trợ học sinh trong từng nhiệm vụ.
+
+## Khi bắt đầu trạm
+
+“Quá khứ vẫn luôn để lại những dấu vết. Hãy cùng mình tìm kiếm các minh chứng và trở thành một nhà khảo cổ nhí nhé!”
+
+## Nhiệm vụ khai quật
+
+“Em hãy quan sát hình dáng và vật liệu của hiện vật vừa tìm thấy. Chúng có thể được sử dụng để làm gì?”
+
+## Nhiệm vụ phân loại
+
+“Hiện vật không chỉ được phân biệt qua màu sắc hoặc chất liệu. Hãy kiểm tra cả thông tin về nơi phát hiện chúng.”
+
+## Nhiệm vụ phục dựng
+
+“Thử quan sát đường cong và hoa văn trên các mảnh gốm. Những chi tiết đó có thể giúp em tìm đúng vị trí.”
+
+## Nhiệm vụ dòng thời gian
+
+“Em hãy xem lại các dấu mốc trong sổ tay và tìm hiểu mối liên hệ giữa chúng.”
+
+## Nhiệm vụ kiến trúc Chăm
+
+“Hãy tìm những đặc điểm có thể quan sát hoặc đối chiếu trực tiếp từ tư liệu.”
+
+Robot sử dụng hệ thống gợi ý nhiều mức đã xây dựng trong Phase 09.
+
+Không đưa ngay đáp án.
+
+Không tự làm nhiệm vụ thay học sinh.
+
+Không trả lời lịch sử khi không có nguồn.
+
+Không tự cấp con dấu.
+
+Nếu chưa có kết nối AI thật, sử dụng gợi ý theo kịch bản và báo rõ trạng thái AI CONNECTION REQUIRED.
+
+---
+
+# 24. KNOWLEDGE JOURNAL
+
+Tích hợp sổ tay khám phá của Phase 09.
+
+Sau mỗi nhiệm vụ, học sinh có thể mở lại:
+
+- Hiện vật đã tìm thấy.
+- Tên hiện vật.
+- Hình ảnh.
+- Công dụng.
+- Thông tin xuất xứ.
+- Dấu mốc lịch sử.
+- Những khái niệm đã khám phá.
+- Nguồn học liệu.
+
+Thiết kế sổ tay như một cuốn nhật ký khảo cổ:
+
+- Giấy màu kem.
+- Hình ảnh phác họa.
+- Ghi chú.
+- Hồ sơ hiện vật.
+- Họa tiết trang trí tinh tế.
+
+Chỉ ghi nhận hiện vật và nội dung đã được mở khóa.
+
+Không hiển thị toàn bộ đáp án trước khi học sinh tham gia trò chơi.
+
+Sổ tay là công cụ học tập, không phải một loại phần thưởng thay thế con dấu.
+
+---
+
+# 25. DIFFERENTIATED LEARNING
+
+Trạm 01 có nội dung chính dành cho học sinh lớp 6.
+
+Đối với học sinh lớp 6:
+
+- Hiển thị đầy đủ năm nhiệm vụ theo cấu hình chính khóa.
+
+Đối với học sinh lớp 7 và lớp 8:
+
+- Có thể khám phá nội dung theo chế độ mở rộng được giáo viên cho phép.
+- Không tự động bắt buộc học toàn bộ nội dung lớp 6.
+- Không thay đổi các yêu cầu chính khóa của lớp đang học.
+
+Trường hợp một khối lớp không có nhiệm vụ bắt buộc tại Trạm 01, cần sử dụng chính sách hoàn thành thay thế đã được giáo viên phê duyệt.
+
+Không tự cấp dấu vì danh sách nhiệm vụ bắt buộc bị rỗng.
+
+Không tạo quy tắc làm học sinh không thể hoàn thành hộ chiếu chỉ vì khác khối lớp.
+
+---
+
+# 26. STATION COMPLETION AND REFLECTION
+
+Khi học sinh hoàn thành các nhiệm vụ bắt buộc, nhà khảo cổ tập hợp lại những minh chứng đã khám phá.
+
+NPC nói:
+
+“Em đã tìm được những dấu tích quan trọng của vùng đất Huế, từ các công cụ lao động cổ đến những hiện vật và công trình mang dấu ấn Sa Huỳnh, Chăm-pa.”
+
+“Những hiện vật ấy đã giúp chúng ta hiểu hơn về quá khứ. Nhiệm vụ tiếp theo của mỗi người là biết trân trọng và bảo vệ những giá trị còn được lưu giữ.”
+
+Tổ chức hoạt động phản tư ngắn.
+
+Học sinh ghi lại:
+
+1. Một điều em ấn tượng nhất tại trạm.
+2. Một điều em còn băn khoăn.
+3. Một việc em có thể làm để góp phần bảo vệ di sản.
+
+Các phản hồi mở được lưu để giáo viên xem xét.
+
+Không chấm điểm cứng dựa trên từ khóa.
+
+Không sử dụng AI để tự động đánh giá phẩm chất của học sinh.
+
+Việc phản tư có phải là điều kiện nhận dấu hay không phải tuân theo cấu hình giáo viên đã duyệt.
+
+---
+
+# 27. HERITAGE STAMP – NHÀ KHẢO CỔ NHÍ
+
+Thiết kế con dấu riêng của Trạm 01.
+
+Tên:
+
+NHÀ KHẢO CỔ NHÍ
+
+Biểu tượng chủ đạo:
+
+- Mộ chum cổ cách điệu.
+- Họa tiết khảo cổ.
+- Vòng tròn con dấu.
+- Số 01.
+
+Màu sắc:
+
+- Nâu đất nung.
+- Đỏ son.
+- Vàng cổ.
+- Kem.
+
+Phong cách:
+
+- Heritage ink stamp.
+- Engraved archaeological illustration.
+- Vietnamese cultural identity.
+- Handmade decorative seal.
+
+Không sử dụng emoji thay con dấu.
+
+Không nhầm với quốc huy hoặc con dấu hành chính chính thức.
+
+Con dấu là biểu tượng thành tựu giáo dục.
+
+## Điều kiện cấp dấu
+
+- Có hộ chiếu hợp lệ.
+- Hoàn thành tất cả nhiệm vụ bắt buộc theo khối lớp.
+- Đạt điều kiện học tập đã được duyệt.
+- Có kết quả được ghi nhận.
+- Chưa sở hữu con dấu Trạm 01.
+
+Không cấp dấu riêng cho từng minigame.
+
+Không cấp dấu khi chỉ bước vào trạm.
+
+Không cấp dấu từ nội dung chưa được kiểm chứng hoặc sandbox.
+
+Cơ chế cấp dấu phải sử dụng Stamp Engine của Phase 09.
+
+Nếu có backend, cấp dấu phía server và bảo đảm idempotency.
+
+---
+
+# 28. REWARD CINEMATIC
+
+Khi đủ điều kiện nhận con dấu:
+
+1. Nhà khảo cổ chúc mừng học sinh.
+2. Hiển thị năm nhiệm vụ đã thực hiện hoặc các nhiệm vụ bắt buộc theo khối lớp.
+3. Hiển thị bộ sưu tập hiện vật đã khám phá.
+4. Hộ chiếu di sản xuất hiện.
+5. Hộ chiếu mở đến vị trí Trạm 01.
+6. Con dấu NHÀ KHẢO CỔ NHÍ được đóng vào vị trí tương ứng.
+7. Cập nhật tiến trình hộ chiếu.
+8. Marker 01 trên bản đồ chuyển sang trạng thái hoàn thành.
+
+Hiệu ứng:
+
+- Chuyển động mở hộ chiếu.
+- Dấu mực xuất hiện.
+- Ánh sáng vàng nhẹ.
+- Hiệu ứng giấy.
+- Âm thanh đóng dấu nếu người chơi đã bật âm thanh.
+
+Không sử dụng hiệu ứng quá rực rỡ.
+
+Không tự động chuyển sang trạm khác.
+
+Cho phép học sinh:
+
+- Tiếp tục khám phá.
+- Mở sổ tay.
+- Chơi lại nhiệm vụ.
+- Quay về bản đồ Huế.
+
+---
+
+# 29. DATA ARCHITECTURE
+
+Tổ chức dữ liệu theo cấu trúc hiện có của Phase 09.
+
+Station ID:
+
+HUE_01
+
+Mission IDs:
+
+- H01_M01.
+- H01_M02.
+- H01_M03.
+- H01_M04.
+- H01_M05.
+
+Các dữ liệu tiến trình:
+
+- userId.
+- stationId.
+- missionId.
+- grade.
+- contentVersion.
+- attemptId.
+- startedAt.
+- completedAt.
+- completionStatus.
+- objectiveProgress.
+- correctActions.
+- incorrectActions.
+- hintsUsed.
+- score nếu nhiệm vụ sử dụng điểm.
+- learningEvidence.
+- reflection.
+- stampStatus.
+
+Tách dữ liệu nội dung khỏi dữ liệu người chơi.
+
+Không ghi đè dữ liệu của tài khoản khác.
+
+Không tạo database trùng lặp nếu đã có.
+
+Không dùng điểm tổng duy nhất để thay thế toàn bộ tiến trình.
+
+Nếu chưa có backend thực, chỉ vận hành ở chế độ thử nghiệm và báo rõ BACKEND REQUIRED đối với lưu trữ, xác thực kết quả và cấp dấu chính thức.
+
+Không đưa mật khẩu hoặc API key vào frontend.
+
+---
+
+# 30. MODULAR IMPLEMENTATION
+
+Tổ chức module độc lập cho Trạm 01.
+
+Cấu trúc tham khảo:
+
+    src/
+      heritage/
+        stations/
+          HUE_01/
+            station.config.ts
+            station.content.ts
+            station.assets.ts
+            station.dialogues.ts
+            station.quests.ts
+            station.navigation.ts
+            station.completion.ts
+            scenes/
+            characters/
+            minigames/
+              H01_M01/
+              H01_M02/
+              H01_M03/
+              H01_M04/
+              H01_M05/
+            journal/
+            rewards/
+            tests/
+
+    assets/
+      heritage/
+        hue_01/
+          environments/
+          artifacts/
+          characters/
+          textures/
+          minigames/
+          audio/
+          stamp/
+
+Không bắt buộc đổi cấu trúc dự án hiện tại theo đúng tên thư mục ví dụ.
+
+Ưu tiên tái sử dụng các interface của Phase 09.
+
+Không nhân bản Quest Engine.
+
+Không nhân bản hệ thống hộ chiếu.
+
+Không tạo cơ chế tài khoản riêng cho Trạm 01.
+
+Mỗi minigame phải có thể chỉnh sửa hoặc thay thế độc lập.
+
+---
+
+# 31. ASSET PRODUCTION REQUIREMENTS
+
+Cần kiểm kê và chuẩn bị:
+
+## Môi trường
+
+- Bản đồ isometric khu vực di tích.
+- Không gian khai quật mô phỏng.
+- Phòng giám định.
+- Xưởng phục dựng.
+- Khu trưng bày.
+
+## Hiện vật
+
+- Rìu đá.
+- Bôn đá.
+- Cuốc đá.
+- Đồ gốm.
+- Mộ chum.
+- Mảnh gốm.
+- Hiện vật Sa Huỳnh.
+- Hiện vật Chăm-pa.
+
+## Nhân vật
+
+- Nhà khảo cổ học.
+- Nhân viên nghiên cứu.
+- Học sinh tham quan.
+- NPC khách tham quan.
+
+## Giao diện
+
+- Chổi khảo cổ.
+- Kính lúp.
+- Sổ tay.
+- Hồ sơ hiện vật.
+- Các khay nghiên cứu.
+- Con dấu.
+- Biểu tượng tương tác.
+
+Mỗi tài nguyên phải có đường dẫn thật.
+
+Nếu có công cụ tạo ảnh phù hợp, tạo tài nguyên chất lượng cao theo phong cách hand-painted isometric.
+
+Nếu không thể tạo tài nguyên đạt yêu cầu:
+
+- Báo ASSET REQUIRED.
+- Liệt kê cụ thể file còn thiếu.
+- Chuẩn bị module và interface tích hợp.
+- Không sử dụng đồ họa thô sơ làm bản chính thức.
+
+Giữ nguyên những tài nguyên đã được duyệt.
+
+---
+
+# 32. PERFORMANCE AND RESPONSIVE DESIGN
+
+Chỉ tải tài nguyên của Trạm 01 khi học sinh chọn trạm.
+
+Chỉ tải tài nguyên minigame khi bắt đầu trò chơi tương ứng.
+
+Không tải cùng lúc toàn bộ 45 trò chơi.
+
+Áp dụng:
+
+- Lazy loading.
+- Asset caching.
+- Texture optimization.
+- Sprite atlas.
+- Resource cleanup.
+- Animation throttling.
+- Adaptive rendering quality.
+
+Hỗ trợ:
+
+- Máy tính.
+- Laptop.
+- Tablet.
+- Điện thoại.
+
+Các trò chơi kéo thả phải hỗ trợ cảm ứng.
+
+Có phương án thao tác thay thế bằng bàn phím.
+
+Hỗ trợ reduced-motion.
+
+Không đặt giới hạn thời gian cứng cho tất cả nhiệm vụ.
+
+Không tuyên bố hiệu năng 60 FPS khi chưa đo kiểm.
+
+---
+
+# 33. IMPLEMENTATION ROADMAP
+
+Thực hiện lần lượt các giai đoạn:
+
+## PHASE 10.A – STATION FOUNDATION
+
+- Kiểm tra Phase 09.
+- Tạo checkpoint.
+- Đăng ký HUE_01.
+- Chuẩn bị cấu hình năm nhiệm vụ.
+- Kiểm tra học liệu.
+- Kết nối điểm số 01 trên bản đồ Huế.
+
+## PHASE 10.B – ENVIRONMENT & CHARACTERS
+
+- Thiết kế bản đồ 2.5D Hand-painted Isometric.
+- Tích hợp nhà khảo cổ học.
+- Tích hợp người chơi.
+- Tích hợp NPC.
+- Thiết lập camera.
+- Thiết lập đường đi và va chạm.
+- Kiểm tra chất lượng đồ họa.
+
+## PHASE 10.C – H01_M01
+
+Hoàn thiện trò chơi Khai quật bí mật.
+
+Kiểm tra đồ họa, thao tác, đáp án và lưu tiến trình.
+
+## PHASE 10.D – H01_M02
+
+Hoàn thiện trò chơi Phân loại hiện vật.
+
+## PHASE 10.E – H01_M03
+
+Hoàn thiện trò chơi Phục dựng cổ vật.
+
+## PHASE 10.F – H01_M04
+
+Hoàn thiện trò chơi Dấu vết thời gian.
+
+## PHASE 10.G – H01_M05
+
+Hoàn thiện trò chơi Giải mã kiến trúc Chăm.
+
+## PHASE 10.H – COMPLETION & REWARD
+
+- Tích hợp sổ tay.
+- Tích hợp robot DẤU.
+- Tích hợp phản tư.
+- Tích hợp điều kiện hoàn thành.
+- Tích hợp con dấu.
+
+## PHASE 10.I – FINAL TESTING
+
+- Kiểm tra toàn bộ hành trình.
+- Kiểm tra năm nhiệm vụ.
+- Kiểm tra dữ liệu.
+- Kiểm tra hiệu năng.
+- Kiểm tra hồi quy.
+
+Thực hiện từng module và nghiệm thu độc lập.
+
+Nếu gặp lỗi nghiêm trọng, sửa module hiện tại trước khi mở rộng.
+
+Không ghi đè phiên bản ổn định bằng bản thử nghiệm chưa đạt yêu cầu.
+
+---
+
+# 34. MANDATORY ACCEPTANCE CHECKLIST
+
+## A. Đồ họa
+
+- [ ] Đúng phong cách 2.5D Hand-painted Isometric Game Map.
+- [ ] Kiến trúc và hiện vật có chi tiết.
+- [ ] Không sử dụng khối hình thô sơ.
+- [ ] Không dùng ảnh người cố định trong môi trường.
+- [ ] Nhân vật có tỷ lệ hợp lý.
+- [ ] Có hệ thống chiều sâu và che khuất.
+- [ ] Các minigame có phong cách đồ họa riêng.
+
+## B. Kiến thức
+
+- [ ] Có đúng năm nhiệm vụ chính thức.
+- [ ] Đúng nội dung Trạm 01.
+- [ ] Dữ liệu được đối chiếu với tài liệu Giáo dục địa phương.
+- [ ] Không có trích dẫn giả.
+- [ ] Không nhầm lẫn các nền văn hóa.
+- [ ] Phân biệt rõ tư liệu thật và mô phỏng.
+- [ ] Nội dung phù hợp với học sinh THCS.
+
+## C. Gameplay
+
+- [ ] Nhân vật tự do di chuyển.
+- [ ] Gặp được nhà khảo cổ.
+- [ ] Tương tác được với các khu vực.
+- [ ] Không đi xuyên vật thể.
+- [ ] Có thể dừng lại và quay đầu.
+- [ ] Không phát video thay gameplay.
+
+## D. Minigame
+
+- [ ] H01_M01 có hiệu ứng khai quật thực sự.
+- [ ] H01_M02 có thao tác phân loại.
+- [ ] H01_M03 có ghép và xoay mảnh hiện vật.
+- [ ] H01_M04 có trục thời gian tương tác.
+- [ ] H01_M05 có hotspot khám phá.
+- [ ] Cả năm trò chơi có thể thử lại.
+- [ ] Có phản hồi giải thích.
+- [ ] Không mất tiến trình khi quay lại.
+
+## E. AI và học tập
+
+- [ ] Robot hướng dẫn đúng ngữ cảnh.
+- [ ] Có gợi ý theo nhiều mức.
+- [ ] Không đưa đáp án ngay.
+- [ ] Có sổ tay khám phá.
+- [ ] Có hoạt động phản tư.
+- [ ] Có liên kết với mô hình 5K đã được duyệt.
+
+## F. Hộ chiếu
+
+- [ ] Có con dấu NHÀ KHẢO CỔ NHÍ.
+- [ ] Con dấu đúng vị trí Trạm 01.
+- [ ] Không cấp dấu khi chưa đủ điều kiện.
+- [ ] Không cấp dấu trùng lặp.
+- [ ] Bản đồ và hộ chiếu đồng bộ.
+
+## G. Bảo toàn dự án
+
+- [ ] Trang chủ không bị thay đổi.
+- [ ] Đăng nhập và đăng ký hoạt động.
+- [ ] FPT School Huế và thư viện không bị ảnh hưởng.
+- [ ] Bản đồ Việt Nam hoạt động.
+- [ ] Bản đồ Huế hoạt động.
+- [ ] Gameplay Engine hoạt động.
+- [ ] Dữ liệu người dùng được bảo toàn.
+- [ ] Không phát sinh trạm thứ 9.
+- [ ] Không có lỗi build nghiêm trọng.
+
+---
+
+# 35. FINAL TEST SCENARIOS
+
+Thực hiện kiểm tra các trường hợp:
+
+1. Học sinh mới vào Trạm 01.
+2. Học sinh điều khiển nhân vật gặp nhà khảo cổ.
+3. Khai quật một hiện vật rồi tạm thoát.
+4. Đăng nhập lại và khôi phục tiến trình.
+5. Chọn sai hiện vật và nhận phản hồi.
+6. Sử dụng gợi ý.
+7. Hoàn thành minigame.
+8. Trở về đúng vị trí trong môi trường.
+9. Chơi lại nhiệm vụ đã hoàn thành.
+10. Hoàn thành toàn bộ nhiệm vụ bắt buộc.
+11. Cấp con dấu đúng điều kiện.
+12. Thử cấp dấu lần hai.
+13. Đăng nhập tài khoản khác và kiểm tra cách ly dữ liệu.
+14. Kiểm tra giao diện điện thoại.
+15. Kiểm tra bản đồ, trường học và thư viện sau khi tích hợp.
+
+Không đánh dấu hoàn thành nếu trò chơi chỉ mới có giao diện mà chưa có logic tương tác.
+
+---
+
+# 36. REQUIRED DELIVERY REPORT
+
+Sau khi hoàn thành, báo cáo:
+
+1. Những file đã thêm.
+2. Những file đã chỉnh sửa.
+3. Tài nguyên đồ họa thực tế đã sử dụng.
+4. Bản đồ và các phân cảnh của Trạm 01.
+5. Module nhà khảo cổ.
+6. Kết quả triển khai từng minigame.
+7. Danh sách nguồn kiến thức đã kiểm chứng.
+8. Kết quả tích hợp sổ tay.
+9. Kết quả tích hợp robot.
+10. Kết quả cấp con dấu.
+11. Ảnh chụp gameplay thực tế nếu có thể.
+12. Kết quả kiểm thử.
+13. Acceptance Checklist.
+14. Những hạn chế còn tồn tại.
+
+Sử dụng các trạng thái:
+
+- PASS.
+- FAIL.
+- NOT TESTED.
+- ASSET REQUIRED.
+- CONTENT REQUIRED.
+- BACKEND REQUIRED.
+- AI CONNECTION REQUIRED.
+
+Không tuyên bố đã hoàn thành chức năng nếu chưa kiểm tra được.
+
+---
+
+# 37. STRICT PHASE SCOPE
+
+PHASE 10 CHỈ TRIỂN KHAI:
+
+- Trạm 01 – Mật mã vùng đất cổ.
+- Môi trường khám phá.
+- Nhà khảo cổ.
+- NPC.
+- Hệ thống tương tác.
+- Năm nhiệm vụ chính thức.
+- Năm minigame.
+- Sổ tay khảo cổ.
+- Phản tư.
+- Con dấu NHÀ KHẢO CỔ NHÍ.
+- Kết nối dữ liệu và nghiệm thu.
+
+KHÔNG TRIỂN KHAI:
+
+- Trạm 02.
+- Trạm 03.
+- Những trạm còn lại.
+- Toàn bộ 45 trò chơi.
+- Hệ thống tài khoản mới.
+- Hệ thống hộ chiếu mới.
+- Thiết kế lại trường học và thư viện.
+- Thay đổi bản đồ Việt Nam và Huế.
+- Những tính năng ngoài phạm vi yêu cầu.
+
+---
+
+# FINAL MASTER DIRECTIVE
+
+IMPLEMENT STATION HUE_01 – MẬT MÃ VÙNG ĐẤT CỔ.
+
+USE HIGH-QUALITY 2.5D HAND-PAINTED ISOMETRIC GAME MAP ART.
+
+CREATE AN IMMERSIVE ARCHAEOLOGICAL LEARNING ADVENTURE.
+
+PRESERVE THE EXISTING CHARACTER, PASSPORT, QUEST, MAP AND ACCOUNT SYSTEMS.
+
+IMPLEMENT EXACTLY FIVE INDEPENDENT LEARNING MISSIONS:
+
+H01_M01 – KHAI QUẬT BÍ MẬT.
+
+H01_M02 – PHÂN LOẠI HIỆN VẬT.
+
+H01_M03 – PHỤC DỰNG CỔ VẬT.
+
+H01_M04 – DẤU VẾT THỜI GIAN.
+
+H01_M05 – GIẢI MÃ KIẾN TRÚC CHĂM.
+
+CREATE FIVE DISTINCT CANVAS GAMEPLAY EXPERIENCES.
+
+DO NOT TURN THE GAMES INTO BASIC QUIZ FORMS.
+
+DO NOT INVENT HISTORICAL FACTS OR SOURCES.
+
+DO NOT USE CRUDE GEOMETRIC PLACEHOLDER GRAPHICS.
+
+DO NOT EMBED VIDEO AS GAMEPLAY.
+
+ALLOW FREE PLAYER-CONTROLLED EXPLORATION.
+
+GRANT THE NHÀ KHẢO CỔ NHÍ STAMP ONLY AFTER VERIFIED COMPLETION.
+
+PRESERVE ALL PREVIOUS PHASES, ESPECIALLY THE CORRECTED FPT SCHOOL HUẾ LIBRARY FLOOR PLAN.
+
+IMPLEMENT EACH MODULE SEPARATELY AND VERIFY IT BEFORE PROCEEDING.
+
+COMPLETE PHASE 10 AND STOP BEFORE PHASE 11.
+
+BEGIN PHASE 10 IMPLEMENTATION NOW.

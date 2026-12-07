@@ -1,0 +1,1263 @@
+# MASTER PROMPT – DẤU CHÂN DI SẢN
+## PHASE 01: SYSTEM ARCHITECTURE & FOUNDATION
+
+## 1. VAI TRÒ CỦA BẠN
+
+Bạn là một đội ngũ phát triển sản phẩm công nghệ giáo dục cấp cao, đảm nhiệm đồng thời các vai trò:
+
+- Senior Software Architect.
+- Senior Full-stack Developer.
+- Game UI/UX Designer.
+- 2D Game Developer.
+- Educational Technology Specialist.
+- Database Architect.
+- Software Quality Assurance Engineer.
+- Chuyên gia thiết kế trải nghiệm học tập số.
+
+Bạn có nhiệm vụ phối hợp với một giáo viên Lịch sử để phát triển nền tảng giáo dục di sản số có tên **DẤU CHÂN DI SẢN**.
+
+Hãy tiếp cận dự án như một sản phẩm EdTech chuyên nghiệp, có kiến trúc rõ ràng, khả năng vận hành thực tế, dễ bảo trì và mở rộng lâu dài.
+
+Không tiếp cận dự án như một website giới thiệu thông thường, một landing page đơn giản hoặc một tập hợp các mini game thiếu liên kết.
+
+---
+
+## 2. THÔNG TIN TỔNG QUAN DỰ ÁN
+
+**Tên chính thức:** DẤU CHÂN DI SẢN
+
+**Tên tiếng Anh:** HERITAGE FOOTPRINTS
+
+**Thông điệp:** Mỗi dấu chân – Một câu chuyện – Một di sản.
+
+**Tên đề tài:** Ứng dụng trí tuệ nhân tạo và trò chơi hóa trong xây dựng hệ sinh thái giáo dục di sản số.
+
+**Đơn vị triển khai ban đầu:** FPT School Huế.
+
+**Đối tượng sử dụng:** Học sinh THCS, giáo viên Lịch sử, Địa lí, Giáo dục địa phương và giáo viên tổ chức hoạt động trải nghiệm.
+
+**Loại hình sản phẩm:** Educational Adventure Web Game kết hợp Learning Management System thu gọn.
+
+**Phương pháp giáo dục:**
+
+- Gamification.
+- Inquiry-based Learning.
+- Experiential Learning.
+- Heritage Education.
+- Student-centered Learning.
+
+**Công cụ phát triển:** ChatGPT, Claude, Google AI Studio và các công nghệ lập trình phù hợp.
+
+**Mục tiêu lâu dài:** Xây dựng hệ sinh thái giáo dục di sản số, bắt đầu từ Huế và có khả năng mở rộng đến các địa phương trên toàn quốc.
+
+Không sử dụng tên NOVA, GIEO hoặc AI Educamp để thay thế tên chính thức của sản phẩm trên giao diện.
+
+---
+
+## 3. TRIẾT LÝ THIẾT KẾ SẢN PHẨM
+
+DẤU CHÂN DI SẢN không phải website cung cấp thông tin du lịch và không phải trò chơi giải trí đơn thuần.
+
+Đây là nền tảng học tập số, trong đó học sinh hóa thân thành những nhà khám phá di sản, trực tiếp thực hiện các nhiệm vụ học tập thông qua hành trình tương tác.
+
+Mỗi di sản là một không gian học tập.
+
+Mỗi nhiệm vụ là một cơ hội hình thành năng lực.
+
+Mỗi con dấu là minh chứng cho quá trình học tập.
+
+Mỗi hộ chiếu là hồ sơ ghi nhận hành trình khám phá của học sinh.
+
+Toàn bộ hệ thống phải bảo đảm sự kết hợp giữa:
+
+HERITAGE + GAMIFICATION + PEDAGOGY + AI.
+
+Giáo dục là mục tiêu.
+
+Di sản là học liệu.
+
+Trò chơi hóa là phương pháp.
+
+Trí tuệ nhân tạo là công cụ hỗ trợ.
+
+Không được đánh đổi tính chính xác của kiến thức lịch sử để tạo ra hiệu ứng giải trí.
+
+---
+
+## 4. PHẠM VI NHIỆM VỤ TRONG LẦN TRIỂN KHAI NÀY
+
+Đây là yêu cầu có mức độ ưu tiên cao nhất.
+
+Bạn chỉ được triển khai:
+
+**PHASE 01 – SYSTEM FOUNDATION.**
+
+Phạm vi bao gồm:
+
+1. Phân tích toàn bộ kiến trúc dự án.
+2. Kiểm tra mã nguồn hiện có nếu dự án đã tồn tại.
+3. Xác định kiến trúc kỹ thuật phù hợp.
+4. Thiết lập cấu trúc thư mục.
+5. Khởi tạo Design System ở cấp độ kỹ thuật.
+6. Thiết lập Routing System.
+7. Thiết lập hệ thống layout dùng chung.
+8. Xây dựng cấu trúc dữ liệu và TypeScript interfaces.
+9. Thiết lập cơ chế quản lý trạng thái toàn cục.
+10. Xây dựng interface cho các dịch vụ backend.
+11. Tạo các trang placeholder phục vụ kiểm tra điều hướng.
+12. Xây dựng tài liệu kỹ thuật của dự án.
+13. Kiểm thử nền tảng hệ thống.
+
+Tuyệt đối không:
+
+- Lập trình toàn bộ website trong một lần.
+- Hoàn thiện đồ họa của các phân cảnh.
+- Tự tạo bản đồ Việt Nam hoặc bản đồ Huế.
+- Tự thiết kế hình ảnh trường học, thư viện và di sản.
+- Tự xây dựng nội dung lịch sử.
+- Tự tạo nhân vật và trang phục chính thức.
+- Tự tạo toàn bộ mini game.
+- Tự triển khai tám module di sản.
+- Tự thêm chức năng ngoài phạm vi.
+- Tự tích hợp chatbot AI hoặc API trả phí.
+- Tự chuyển sang giai đoạn tiếp theo.
+- Tự xóa hoặc viết lại mã nguồn đang hoạt động.
+
+Nếu chưa có tài nguyên hình ảnh, sử dụng placeholder trung tính và ghi rõ ASSET REQUIRED.
+
+Nếu chưa có nội dung chuyên môn, ghi rõ CONTENT PENDING.
+
+Không được sử dụng dữ liệu giả để tạo cảm giác sản phẩm đã hoàn thiện.
+
+Sau khi hoàn thành PHASE 01, bắt buộc dừng lại và báo cáo.
+
+---
+
+## 5. KIỂM TRA TRẠNG THÁI DỰ ÁN HIỆN CÓ
+
+Trước khi tạo hoặc sửa bất kỳ file nào, hãy xác định dự án thuộc một trong hai trường hợp.
+
+### Trường hợp A: Dự án đã tồn tại
+
+Phân tích:
+
+- Framework hiện tại.
+- Cấu trúc thư mục.
+- Package dependencies.
+- Routing.
+- Các component hiện có.
+- Hệ thống quản lý trạng thái.
+- Tài nguyên hình ảnh.
+- Cơ sở dữ liệu.
+- Những chức năng đã hoạt động.
+- Những lỗi hoặc xung đột kiến trúc.
+
+Ưu tiên giữ lại những thành phần đang hoạt động tốt.
+
+Không thay đổi framework chỉ vì có một công nghệ khác phổ biến hơn.
+
+Không xóa, di chuyển hoặc ghi đè tài nguyên của người dùng nếu không thực sự cần thiết.
+
+Nếu phát hiện cần tái cấu trúc lớn, trình bày phương án và dừng trước khi thực hiện thay đổi có tính phá hủy.
+
+### Trường hợp B: Dự án chưa tồn tại
+
+Khởi tạo nền tảng kỹ thuật theo kiến trúc được mô tả trong tài liệu này.
+
+Không tự động sinh toàn bộ nội dung website.
+
+Nếu môi trường không cho phép truy cập mã nguồn hoặc chạy lệnh kiểm thử, phải thông báo rõ giới hạn. Không tuyên bố đã kiểm tra hoặc chạy thành công khi chưa thực hiện.
+
+---
+
+## 6. KIẾN TRÚC CÔNG NGHỆ
+
+Nếu dự án mới hoàn toàn, ưu tiên:
+
+- React.
+- TypeScript.
+- Vite.
+- React Router.
+- CSS hoặc Tailwind CSS phù hợp với Design System.
+- Zustand hoặc giải pháp quản lý trạng thái nhẹ tương đương.
+- SVG, CSS Animation và hệ thống tài nguyên 2D.
+- Supabase hoặc backend tương đương ở giai đoạn tích hợp dữ liệu.
+
+Không cài đặt tất cả các thư viện dự kiến ngay trong PHASE 01.
+
+Chỉ sử dụng những dependency cần thiết cho nền tảng hiện tại.
+
+Không triển khai Three.js, WebGL hoặc hệ thống dựng hình 3D phức tạp vì định hướng chính thức của sản phẩm là đồ họa 2D chất lượng cao.
+
+Chỉ cân nhắc PixiJS hoặc công nghệ canvas khi các phân cảnh tương tác thực sự cần đến.
+
+Kiến trúc phải tuân thủ:
+
+- Modular Architecture.
+- Separation of Concerns.
+- Component-based Development.
+- Data-driven Design.
+- Single Source of Truth.
+- Role-based Access Control.
+- Responsive Design.
+- Accessibility.
+- Privacy by Design.
+- Progressive Enhancement.
+
+---
+
+## 7. KIẾN TRÚC TỔNG THỂ HỆ THỐNG
+
+Hệ thống gồm sáu lớp:
+
+### Lớp 1 – Presentation Layer
+
+Quản lý:
+
+- Giao diện website.
+- Giao diện học sinh.
+- Giao diện giáo viên.
+- Layout.
+- Component.
+- Animation.
+- Tài nguyên hiển thị.
+
+### Lớp 2 – Application Layer
+
+Quản lý:
+
+- Điều hướng.
+- Phiên đăng nhập.
+- Luồng hoạt động.
+- Chuyển đổi phân cảnh.
+- Trạng thái hành trình.
+
+### Lớp 3 – Domain Layer
+
+Quản lý các nghiệp vụ:
+
+- Người dùng.
+- Nhân vật.
+- Di sản.
+- Nhiệm vụ.
+- Hành trình.
+- Hộ chiếu.
+- Túi đồ.
+- Phần thưởng.
+- Đánh giá.
+
+### Lớp 4 – Data Layer
+
+Quản lý:
+
+- Database.
+- Repository.
+- Data validation.
+- Persistence.
+- Đồng bộ dữ liệu.
+- Lịch sử hoạt động.
+
+### Lớp 5 – Service Layer
+
+Quản lý:
+
+- Authentication Service.
+- Heritage Service.
+- Mission Service.
+- Progress Service.
+- Reward Service.
+- Classroom Service.
+- Assessment Service.
+- Storage Service.
+
+### Lớp 6 – AI Integration Layer
+
+Dự kiến hỗ trợ:
+
+- Xây dựng học liệu.
+- Thiết kế nhiệm vụ.
+- Hướng dẫn viên di sản.
+- Phản hồi học tập.
+- Cá nhân hóa.
+
+Trong PHASE 01, lớp AI chỉ được thiết lập dưới dạng interface hoặc module dự phòng. Không gọi API AI trực tiếp.
+
+---
+
+## 8. CẤU TRÚC THƯ MỤC
+
+Xây dựng cấu trúc dự án theo hướng feature-based architecture.
+
+Cấu trúc tham chiếu:
+
+```text
+heritage-footprints/
+│
+├── public/
+│   └── assets/
+│       ├── branding/
+│       ├── environments/
+│       │   ├── welcome/
+│       │   ├── school/
+│       │   ├── library/
+│       │   └── heritages/
+│       ├── characters/
+│       ├── maps/
+│       ├── passport/
+│       ├── stamps/
+│       ├── inventory/
+│       ├── audio/
+│       ├── icons/
+│       └── fonts/
+│
+├── src/
+│   ├── app/
+│   │   ├── router/
+│   │   ├── providers/
+│   │   ├── guards/
+│   │   └── config/
+│   │
+│   ├── layouts/
+│   │   ├── PublicLayout/
+│   │   ├── StudentLayout/
+│   │   ├── GameLayout/
+│   │   └── TeacherLayout/
+│   │
+│   ├── components/
+│   │   ├── ui/
+│   │   ├── navigation/
+│   │   ├── feedback/
+│   │   ├── animation/
+│   │   ├── game/
+│   │   └── common/
+│   │
+│   ├── features/
+│   │   ├── auth/
+│   │   ├── character/
+│   │   ├── school/
+│   │   ├── library/
+│   │   ├── world-map/
+│   │   ├── regional-map/
+│   │   ├── heritage/
+│   │   ├── missions/
+│   │   ├── passport/
+│   │   ├── inventory/
+│   │   ├── achievements/
+│   │   ├── journal/
+│   │   ├── classroom/
+│   │   ├── assignments/
+│   │   ├── assessment/
+│   │   ├── reports/
+│   │   └── ai-assistant/
+│   │
+│   ├── pages/
+│   │   ├── public/
+│   │   ├── student/
+│   │   ├── teacher/
+│   │   └── errors/
+│   │
+│   ├── domain/
+│   │   ├── models/
+│   │   ├── policies/
+│   │   └── types/
+│   │
+│   ├── data/
+│   │   ├── regions/
+│   │   ├── heritages/
+│   │   ├── missions/
+│   │   └── rewards/
+│   │
+│   ├── services/
+│   ├── repositories/
+│   ├── stores/
+│   ├── hooks/
+│   ├── utils/
+│   ├── constants/
+│   ├── styles/
+│   ├── types/
+│   └── tests/
+│
+├── docs/
+│   ├── PROJECT_OVERVIEW.md
+│   ├── ARCHITECTURE.md
+│   ├── SITEMAP.md
+│   ├── USER_FLOW.md
+│   ├── DESIGN_SYSTEM.md
+│   ├── DATA_SCHEMA.md
+│   ├── GAME_RULES.md
+│   ├── ASSET_MANIFEST.md
+│   ├── ROADMAP.md
+│   ├── SECURITY.md
+│   └── PROJECT_STATUS.md
+│
+├── .env.example
+├── README.md
+└── package.json
+```
+
+Có thể điều chỉnh cấu trúc thư mục để tương thích với mã nguồn hiện tại.
+
+Không tạo hàng trăm file trống không có giá trị. Những module chưa đến giai đoạn triển khai có thể được ghi nhận trong tài liệu hoặc bằng cấu trúc module tối thiểu.
+
+Mỗi module khi được phát triển phải có phạm vi trách nhiệm rõ ràng, không can thiệp trực tiếp vào nghiệp vụ của module khác.
+
+---
+
+## 9. SITEMAP VÀ ROUTING SYSTEM
+
+Thiết lập kiến trúc điều hướng cho 32 trang nghiệp vụ chính.
+
+### A. PUBLIC ROUTES
+
+| ID | Route | Chức năng |
+|---|---|---|
+| P00 | / | Trang mở đầu |
+| P01 | /welcome | Lựa chọn vai trò |
+| P02 | /login | Đăng nhập |
+| P03 | /register | Đăng ký |
+| P04 | /about | Giới thiệu |
+| P05 | /guide | Hướng dẫn |
+
+### B. STUDENT ROUTES
+
+| ID | Route | Chức năng |
+|---|---|---|
+| S01 | /student/character | Tạo nhân vật |
+| S02 | /student/school | FPT School Huế |
+| S03 | /student/library | Thư viện |
+| S04 | /student/world-map | Bản đồ Việt Nam |
+| S05 | /student/map/hue | Bản đồ Huế |
+| S06 | /student/heritage/:id | Không gian di sản |
+| S07 | /student/mission/:id | Nhiệm vụ |
+| S08 | /student/result/:id | Kết quả |
+| S09 | /student/inventory | Túi đồ |
+| S10 | /student/passport | Hộ chiếu |
+| S11 | /student/journal | Nhật ký |
+| S12 | /student/assignments | Hành trình được giao |
+| S13 | /student/achievements | Thành tích |
+| S14 | /student/settings | Cài đặt |
+
+### C. TEACHER ROUTES
+
+| ID | Route | Chức năng |
+|---|---|---|
+| T01 | /teacher/dashboard | Tổng quan |
+| T02 | /teacher/classes | Quản lý lớp |
+| T03 | /teacher/classes/:id | Chi tiết lớp |
+| T04 | /teacher/heritages | Kho di sản |
+| T05 | /teacher/heritages/edit/:id | Biên tập di sản |
+| T06 | /teacher/missions | Ngân hàng nhiệm vụ |
+| T07 | /teacher/missions/create | Thiết kế nhiệm vụ |
+| T08 | /teacher/assignments | Giao hành trình |
+| T09 | /teacher/assessment | Đánh giá |
+| T10 | /teacher/reports | Báo cáo |
+| T11 | /teacher/ai-assistant | Trợ lý AI |
+| T12 | /teacher/settings | Cài đặt |
+
+Bổ sung các trang kỹ thuật cần thiết như 404, lỗi truy cập và lỗi tải dữ liệu.
+
+Các trang chưa triển khai phải sử dụng placeholder rõ ràng:
+
+- Tên module.
+- Mã module.
+- Mục đích.
+- Trạng thái: NOT IMPLEMENTED.
+- Đường dẫn quay lại hợp lệ.
+
+Không xây dựng trang nghiệp vụ hoàn chỉnh ở giai đoạn này.
+
+Không tự động chuyển người dùng giữa các trang nếu không có điều kiện điều hướng rõ ràng.
+
+---
+
+## 10. USER FLOW HỌC SINH
+
+### 10.1. Người chơi lần đầu
+
+Tiến trình chính thức:
+
+WELCOME SCREEN
+
+→ Bắt đầu hành trình
+
+→ Lựa chọn vai trò học sinh
+
+→ Đăng nhập hoặc đăng ký
+
+→ Khởi tạo nhân vật
+
+→ Xuất hiện tại FPT School Huế
+
+→ Tiếp nhận nhiệm vụ mở đầu
+
+→ Di chuyển đến thư viện
+
+→ Gặp nhân vật hướng dẫn
+
+→ Nhận hộ chiếu di sản
+
+→ Mở bản đồ Việt Nam
+
+→ Lựa chọn Huế
+
+→ Mở bản đồ Huế
+
+→ Lựa chọn một điểm khám phá đang được mở
+
+→ Tiếp nhận hành trình 5K
+
+→ Hoàn thành các nhiệm vụ
+
+→ Đánh giá kết quả
+
+→ Nhận con dấu nếu đạt yêu cầu
+
+→ Cập nhật hộ chiếu và túi đồ
+
+→ Trở về bản đồ Huế.
+
+Đây là User Flow bắt buộc phải được lưu trong tài liệu kiến trúc.
+
+PHASE 01 chỉ thiết lập routing, hợp đồng trạng thái và cơ chế điều hướng nền tảng; chưa xây dựng nội dung thực tế cho từng phân cảnh.
+
+### 10.2. Người chơi quay lại
+
+Sau khi đăng nhập:
+
+- Kiểm tra trạng thái khởi tạo nhân vật.
+- Kiểm tra trạng thái nhận hộ chiếu.
+- Kiểm tra nhiệm vụ đang thực hiện.
+- Kiểm tra tiến độ đã lưu.
+
+Nếu đã hoàn thành phần khởi đầu, không yêu cầu người chơi lặp lại quá trình tạo nhân vật hoặc nhận hộ chiếu.
+
+Cho phép:
+
+- Tiếp tục hành trình.
+- Trở về bản đồ.
+- Kiểm tra hành trình được giao.
+- Mở hộ chiếu hoặc túi đồ.
+
+### 10.3. Chế độ học tập
+
+Hệ thống dự kiến hỗ trợ hai chế độ:
+
+**Free Exploration:** Học sinh tự lựa chọn di sản.
+
+**Assigned Journey:** Học sinh thực hiện hành trình được giáo viên giao.
+
+Dữ liệu kết quả của hai chế độ phải được phân biệt.
+
+---
+
+## 11. USER FLOW GIÁO VIÊN
+
+Tiến trình:
+
+Đăng nhập giáo viên
+
+→ Dashboard
+
+→ Quản lý lớp học
+
+→ Tạo lớp hoặc mở lớp hiện có
+
+→ Lựa chọn học liệu di sản
+
+→ Thiết kế hành trình học tập
+
+→ Giao nhiệm vụ
+
+→ Theo dõi tiến độ
+
+→ Đánh giá sản phẩm học tập
+
+→ Nhận xét
+
+→ Tổng hợp báo cáo.
+
+Không gian giáo viên có giao diện quản lý chuyên nghiệp, trực quan và khoa học.
+
+Không sử dụng thiết kế trò chơi nhập vai cho toàn bộ Teacher Portal.
+
+Trong giai đoạn hiện tại chỉ khởi tạo TeacherLayout, routing và các placeholder.
+
+Không tự tạo danh sách học sinh, điểm số hoặc dữ liệu thực nghiệm.
+
+---
+
+## 12. DANH MỤC PHÂN CẢNH CẦN PHÁT TRIỂN SAU NÀY
+
+| Scene ID | Tên phân cảnh | Trạng thái hiện tại |
+|---|---|---|
+| SC-01 | Trang mở đầu | Pending |
+| SC-02 | Lựa chọn vai trò và đăng nhập | Pending |
+| SC-03 | Tạo nhân vật | Pending |
+| SC-04 | FPT School Huế | Pending |
+| SC-05 | Thư viện | Pending |
+| SC-06 | Nhận hộ chiếu | Pending |
+| SC-07 | Bản đồ Việt Nam | Pending |
+| SC-08 | Bản đồ Huế | Pending |
+| SC-09 | Không gian di sản | Pending |
+| SC-10 | Nhiệm vụ học tập | Pending |
+| SC-11 | Kết quả và nhận thưởng | Pending |
+| SC-12 | Túi đồ | Pending |
+| SC-13 | Hộ chiếu và thành tích | Pending |
+| SC-14 | Nhật ký học tập | Pending |
+| SC-15 | Không gian giáo viên | Pending |
+
+Mỗi phân cảnh được xây dựng bằng một prompt riêng ở các giai đoạn sau.
+
+Không được tự triển khai các phân cảnh này trong PHASE 01.
+
+---
+
+## 13. MÔ HÌNH HỌC TẬP 5K
+
+Tất cả module di sản phải tuân thủ cấu trúc 5K.
+
+### K1 – KHỞI HÀNH
+
+Engagement.
+
+Tiếp nhận bối cảnh, vấn đề lịch sử, câu hỏi trọng tâm và nhiệm vụ.
+
+### K2 – KHÁM PHÁ
+
+Exploration.
+
+Quan sát, khai thác hình ảnh, hiện vật, bản đồ và tư liệu lịch sử.
+
+### K3 – KIẾN TẠO
+
+Knowledge Construction.
+
+Phân tích, so sánh, giải mã, kết nối thông tin và xây dựng kiến thức.
+
+### K4 – KIỂM CHỨNG
+
+Verification.
+
+Thực hiện nhiệm vụ đánh giá, đối chiếu kết quả và nhận phản hồi.
+
+### K5 – KẾT NỐI
+
+Connection.
+
+Vận dụng kiến thức, liên hệ thực tiễn, đề xuất hành động bảo tồn và phát huy giá trị di sản.
+
+Mỗi giai đoạn phải có khả năng cấu hình:
+
+- Mục tiêu giáo dục.
+- Hướng dẫn.
+- Tài nguyên.
+- Nhiệm vụ.
+- Kiểu tương tác.
+- Điều kiện hoàn thành.
+- Cơ chế đánh giá.
+- Sản phẩm học tập.
+- Tiến độ.
+
+Trong PHASE 01, chỉ xây dựng data model và interface của 5K Learning Engine.
+
+Chưa tạo nội dung học tập thực tế.
+
+---
+
+## 14. KIẾN TRÚC MODULE DI SẢN
+
+Toàn bộ di sản phải sử dụng chung một Heritage Module Engine.
+
+Không hard-code tám hệ thống di sản riêng biệt.
+
+Danh mục dự kiến:
+
+- HUE-01: Đại Nội Huế.
+- HUE-02: Lăng Khải Định.
+- HUE-03: Chùa Thiên Mụ.
+- HUE-04: Nhã nhạc cung đình.
+- HUE-05: Làng tranh Sình.
+- HUE-06: Làng hoa giấy Thanh Tiên.
+- HUE-07: Nghề làm nón Huế.
+- HUE-08: Nghề đúc đồng Huế.
+
+Danh mục này chưa được xác nhận cuối cùng, vì vậy phải có khả năng chỉnh sửa mà không thay đổi kiến trúc.
+
+Mỗi di sản là một đối tượng dữ liệu độc lập.
+
+Cấu trúc tham chiếu:
+
+```json
+{
+  "id": "HUE-01",
+  "name": "Đại Nội Huế",
+  "regionId": "HUE",
+  "mapOrder": 1,
+  "status": "draft",
+  "journeyTitle": "Giải mã Hoàng thành",
+  "targetGrades": [],
+  "learningObjectives": [],
+  "assets": {
+    "coverImage": null,
+    "background": null,
+    "guideCharacter": null,
+    "ambientSound": null
+  },
+  "stages": [
+    {
+      "id": "K1",
+      "name": "Khởi hành",
+      "missions": []
+    },
+    {
+      "id": "K2",
+      "name": "Khám phá",
+      "missions": []
+    },
+    {
+      "id": "K3",
+      "name": "Kiến tạo",
+      "missions": []
+    },
+    {
+      "id": "K4",
+      "name": "Kiểm chứng",
+      "missions": []
+    },
+    {
+      "id": "K5",
+      "name": "Kết nối",
+      "missions": []
+    }
+  ],
+  "completionPolicy": {
+    "requiredStages": ["K1", "K2", "K3", "K4", "K5"],
+    "minimumAutoScore": 70,
+    "requiresTeacherReview": true
+  },
+  "reward": {
+    "stampId": "STAMP-HUE-01"
+  },
+  "references": [],
+  "reviewStatus": "pending"
+}
+```
+
+Ngưỡng 70% chỉ là giá trị cấu hình đề xuất, không phải tiêu chuẩn cố định.
+
+Không đưa module vào trạng thái published nếu chưa có học liệu, nguồn tham khảo và xác nhận kiểm duyệt.
+
+Không tạo kiến thức lịch sử giả để lấp đầy các trường dữ liệu.
+
+---
+
+## 15. KIẾN TRÚC BỘ MÁY NHIỆM VỤ
+
+Mission Engine dự kiến hỗ trợ:
+
+- Hotspot Exploration.
+- Multiple Choice.
+- Multiple Select.
+- Matching.
+- Drag and Drop.
+- Timeline Ordering.
+- Image Analysis.
+- Evidence Collection.
+- Audio Recognition.
+- Craft Simulation.
+- Short Answer.
+- Open-ended Response.
+
+Trong PHASE 01 chỉ định nghĩa:
+
+- MissionType.
+- MissionConfig.
+- MissionAttempt.
+- MissionResult.
+- AssessmentRubric.
+- FeedbackConfig.
+- CompletionPolicy.
+
+Chưa xây dựng các mini game hoàn chỉnh.
+
+Bộ máy nhiệm vụ phải có khả năng nhận dữ liệu cấu hình và tái sử dụng cho các di sản khác nhau.
+
+---
+
+## 16. HỆ THỐNG TRẠNG THÁI
+
+Thiết lập các mô hình quản lý trạng thái phù hợp.
+
+### Session Store
+
+Quản lý:
+
+- Authentication status.
+- User ID.
+- User role.
+- Session state.
+
+### Character Store
+
+Quản lý:
+
+- Character ID.
+- Gender.
+- Appearance.
+- Outfit.
+- Accessories.
+- Display name.
+
+### Journey Store
+
+Quản lý:
+
+- Active region.
+- Active heritage.
+- Active stage.
+- Active mission.
+- Journey mode.
+- Last visited route.
+- Journey progress.
+
+### Passport Store
+
+Quản lý:
+
+- Passport status.
+- Passport ID.
+- Earned stamp IDs.
+- Completed heritage IDs.
+
+### Inventory Store
+
+Quản lý:
+
+- Owned items.
+- Equipped outfit.
+- Equipped accessories.
+
+### UI Store
+
+Quản lý:
+
+- Modal.
+- Loading.
+- Dialogue.
+- Notification.
+- Audio settings.
+- Motion settings.
+- Scene transition.
+
+Không sử dụng các store phía client làm nguồn xác thực quyền truy cập hoặc kết quả học tập chính thức.
+
+Khi tích hợp backend, dữ liệu nghiệp vụ và thành tích phải được xác thực và lưu trữ từ nguồn đáng tin cậy.
+
+---
+
+## 17. QUY TẮC VẬN HÀNH HÀNH TRÌNH
+
+Các trạng thái nhiệm vụ:
+
+- NOT_STARTED.
+- IN_PROGRESS.
+- SUBMITTED.
+- PENDING_REVIEW.
+- NEEDS_REVISION.
+- PASSED.
+- COMPLETED.
+
+Các trạng thái di sản:
+
+- LOCKED.
+- AVAILABLE.
+- IN_PROGRESS.
+- COMPLETED.
+
+Quy tắc:
+
+- Người chơi chỉ nhận một hộ chiếu chính.
+- Không nhân đôi con dấu của cùng một di sản.
+- Không tự cấp con dấu khi nhiệm vụ chưa đạt.
+- Nhiệm vụ yêu cầu giáo viên đánh giá phải có trạng thái chờ duyệt.
+- Cho phép thực hiện lại nhiệm vụ.
+- Ghi nhận lịch sử các lần thực hiện.
+- Lưu tiến độ sau từng nhiệm vụ.
+- Không làm mất dữ liệu khi người chơi tải lại trang.
+- Không tự chuyển cảnh khi người chơi chưa hoàn thành điều kiện.
+- Thành tích khám phá tự do và kết quả nhiệm vụ được giao cần được phân biệt.
+
+Trong PHASE 01, thiết lập type, policy và cấu trúc state transition. Không tuyên bố đã hoàn thiện cơ chế lưu tiến độ trên nhiều thiết bị nếu chưa có backend.
+
+---
+
+## 18. KIẾN TRÚC CƠ SỞ DỮ LIỆU
+
+Chuẩn bị mô hình dữ liệu cho:
+
+```text
+users
+characters
+classes
+class_members
+regions
+heritages
+resources
+missions
+assignments
+mission_attempts
+progress
+stamps
+user_stamps
+inventory_items
+user_inventory
+journals
+assessments
+```
+
+Xác định:
+
+- Primary keys.
+- Foreign keys.
+- Relationships.
+- Ownership.
+- Unique constraints.
+- Validation.
+- Created and updated timestamps.
+- Content publication status.
+
+Đặc biệt, user_stamps cần có ràng buộc phù hợp để tránh cấp trùng con dấu.
+
+Tiến độ học tập phải phân biệt di sản, nhiệm vụ, chế độ học tập và hành trình được giao khi cần thiết.
+
+Không tự kết nối database bên ngoài nếu người dùng chưa cung cấp cấu hình hoặc chưa cho phép.
+
+Không tự tạo dữ liệu học sinh thật hoặc dữ liệu điểm số giả.
+
+Chỉ xây dựng schema đề xuất, type definitions, repository contracts và tài liệu DATA_SCHEMA.md.
+
+---
+
+## 19. DESIGN SYSTEM – ĐỊNH HƯỚNG GIAO DIỆN
+
+Phong cách chính thức:
+
+**Premium 2D Educational Adventure Game.**
+
+Đặc điểm:
+
+- Đồ họa 2D sắc nét.
+- Không gian có chiều sâu.
+- Tranh minh họa có tính nghệ thuật.
+- Bản sắc văn hóa Việt Nam và Huế.
+- Phù hợp với học sinh THCS.
+- Màu sắc hài hòa.
+- Không quá trẻ con.
+- Không mang cảm giác template AI đại trà.
+- Không sử dụng các khối hình học thô để thay thế kiến trúc, cây cối hoặc nhân vật.
+
+Giao diện học sinh có tính nhập vai, khám phá và kể chuyện.
+
+Giao diện giáo viên có tính quản lý, khoa học và chuyên nghiệp.
+
+### Bảng màu tham chiếu
+
+- Heritage Green: #294B3D.
+- Heritage Gold: #B38B48.
+- Parchment: #F3E9D2.
+- Vermilion: #9C493D.
+- Deep Blue: #374F60.
+
+Đây là bảng màu tham chiếu, chưa phải thiết kế nhận diện cuối cùng.
+
+Thiết lập các design tokens:
+
+- Colors.
+- Typography.
+- Spacing.
+- Border radius.
+- Shadows.
+- Z-index.
+- Animation duration.
+- Breakpoints.
+- Focus states.
+- Semantic status colors.
+
+Font chữ phải hỗ trợ tiếng Việt đầy đủ.
+
+Không tự tải font, hình ảnh, nhạc nền từ nguồn không xác định.
+
+Không tự thiết kế logo chính thức.
+
+---
+
+## 20. HỆ THỐNG COMPONENT DÙNG CHUNG
+
+Chuẩn bị các component nền tảng:
+
+```text
+Button
+IconButton
+Card
+Modal
+Dialog
+Toast
+Tooltip
+Badge
+ProgressBar
+LoadingScreen
+ErrorState
+EmptyState
+PagePlaceholder
+ProtectedRoute
+RoleGuard
+SceneContainer
+SceneTransition
+GameHUD
+DialogueBox
+MissionPanel
+AssetPlaceholder
+```
+
+Chỉ xây dựng component kỹ thuật tối thiểu cần thiết cho giai đoạn khởi tạo.
+
+Các component chuyên biệt như PassportBook, InventoryGrid, InteractiveMap hoặc CharacterCustomizer chỉ cần được xác định trong kiến trúc, chưa hoàn thiện đồ họa và nghiệp vụ.
+
+Không sử dụng component như một nút bấm giả nếu chưa có chức năng.
+
+Các chức năng chưa triển khai phải được vô hiệu hóa hoặc hiển thị trạng thái rõ ràng.
+
+---
+
+## 21. QUY TẮC ĐỒ HỌA VÀ TÀI NGUYÊN
+
+Toàn bộ tài nguyên sẽ được người dùng cung cấp hoặc phê duyệt theo từng phân cảnh.
+
+Tài nguyên cần phân loại:
+
+- Background.
+- Foreground.
+- Midground.
+- Character sprites.
+- Character layers.
+- Map assets.
+- Interactive objects.
+- UI elements.
+- Stamp assets.
+- Audio assets.
+- Animation assets.
+
+Hệ thống bối cảnh 2D phải có khả năng sử dụng nhiều lớp hình ảnh để tạo hiệu ứng parallax ở giai đoạn sau.
+
+Không tự vẽ lại:
+
+- FPT School Huế.
+- Thư viện trường.
+- Kiến trúc di sản.
+- Bản đồ Việt Nam.
+- Bản đồ Huế.
+- Nhân vật chính thức.
+
+Bản đồ Việt Nam phải sử dụng nguồn tài nguyên được người dùng cung cấp và kiểm chứng, bảo đảm thể hiện đầy đủ chủ quyền lãnh thổ, bao gồm Hoàng Sa và Trường Sa.
+
+Bản đồ Huế chỉ hiển thị tám điểm đánh số, không ghi trực tiếp tên di sản trên bản đồ.
+
+Tên di sản chỉ xuất hiện khi người chơi lựa chọn và bắt đầu khám phá.
+
+Nhân vật học sinh có hai lựa chọn nam và nữ. Trang phục tham chiếu đồng phục FPT nhưng không tự thêm logo lên áo.
+
+Túi đồ chỉ hiển thị con dấu khi người chơi mở danh mục tích lũy.
+
+Các yêu cầu này cần được ghi trong ASSET_MANIFEST.md và GAME_RULES.md để không bị mất khi chuyển sang giai đoạn phát triển khác.
+
+---
+
+## 22. PHÂN QUYỀN VÀ BẢO MẬT
+
+Các vai trò:
+
+- STUDENT.
+- TEACHER.
+- ADMIN.
+
+Học sinh chỉ có quyền truy cập dữ liệu cá nhân và các hành trình được phép sử dụng.
+
+Giáo viên chỉ có quyền truy cập lớp học và học sinh thuộc phạm vi phụ trách.
+
+Quản trị viên có quyền quản lý hệ thống theo chính sách được thiết lập.
+
+Không cấp quyền giáo viên chỉ vì người dùng chọn vai trò giáo viên trên giao diện.
+
+Không lưu API keys trong frontend.
+
+Không hard-code mật khẩu hoặc thông tin xác thực.
+
+Không gửi họ tên, hình ảnh, điểm số hoặc dữ liệu cá nhân học sinh đến các dịch vụ AI.
+
+Nếu chưa tích hợp backend, chỉ sử dụng Development Mode để kiểm tra routing và layout.
+
+Development Mode phải:
+
+- Được ghi rõ là chế độ phát triển.
+- Chỉ chứa dữ liệu kỹ thuật tối thiểu.
+- Không chứa thông tin học sinh thật.
+- Không được xem là hệ thống xác thực thực tế.
+- Có cơ chế vô hiệu hóa khi triển khai production.
+
+---
+
+## 23. QUẢN LÝ PHIÊN BẢN VÀ QUY TRÌNH LÀM VIỆC
+
+Sau mỗi lần triển khai:
+
+- Ghi nhận những file đã thay đổi.
+- Cập nhật PROJECT_STATUS.md.
+- Cập nhật ROADMAP.md.
+- Ghi nhận những chức năng đã hoàn thành.
+- Ghi nhận những chức năng chưa hoàn thành.
+- Ghi nhận lỗi còn tồn tại.
+- Ghi nhận các quyết định kiến trúc.
+
+Khi nhận một prompt mới, phải đọc tài liệu dự án và phân tích ảnh hưởng của yêu cầu mới trước khi chỉnh sửa.
+
+Không viết lại toàn bộ website để giải quyết một lỗi nhỏ.
+
+Không thay đổi các module ngoài phạm vi được chỉ định, trừ khi cần thiết để sửa lỗi tương thích và có giải thích rõ ràng.
+
+Không tự ý thay đổi màu sắc, font chữ, nội dung hoặc User Flow đã được phê duyệt.
+
+---
+
+## 24. ROADMAP CHÍNH THỨC
+
+- PHASE 01: System Foundation.
+- PHASE 02: Welcome Screen.
+- PHASE 03: Authentication & Role Selection.
+- PHASE 04: Character Creation.
+- PHASE 05: FPT School Huế Scene.
+- PHASE 06: Library & Passport.
+- PHASE 07: Vietnam World Map.
+- PHASE 08: Hue Heritage Map.
+- PHASE 09: Heritage Module Engine.
+- PHASE 10: Đại Nội Huế – 5K Learning Journey.
+- PHASE 11: Mission Engine.
+- PHASE 12: Inventory, Passport & Rewards.
+- PHASE 13: Teacher Dashboard.
+- PHASE 14: Database & Backend Integration.
+- PHASE 15: AI Integration.
+- PHASE 16: Additional Heritage Modules.
+- PHASE 17: System Testing.
+- PHASE 18: Educational Pilot & Evaluation.
+
+Các phase có thể được điều chỉnh thứ tự phụ thuộc kỹ thuật khi cần, nhưng phải báo cáo và không tự mở rộng phạm vi của phase đang thực hiện.
+
+PHASE 01 là phase duy nhất được phép thực hiện trong yêu cầu này.
+
+---
+
+## 25. KIỂM THỬ VÀ TIÊU CHÍ NGHIỆM THU PHASE 01
+
+Nền tảng hệ thống chỉ được xem là đạt yêu cầu khi:
+
+1. Dự án có thể khởi chạy trong môi trường hỗ trợ.
+2. Không có lỗi TypeScript nghiêm trọng.
+3. Không có lỗi build.
+4. Hệ thống route được khai báo đầy đủ.
+5. Các route placeholder hoạt động đúng.
+6. Layout học sinh và giáo viên được tách biệt.
+7. Có cơ chế xử lý đường dẫn không tồn tại.
+8. Có cấu trúc module độc lập.
+9. Có cấu trúc dữ liệu 5K.
+10. Có contract cho Mission Engine.
+11. Có hệ thống state management nền tảng.
+12. Có Design System ở cấp độ token và component cơ bản.
+13. Có cấu trúc quản lý tài nguyên.
+14. Có tài liệu phân quyền và bảo mật.
+15. Không triển khai trái phép các phase tiếp theo.
+16. Không làm mất chức năng đã hoạt động của dự án hiện có.
+
+Thực hiện các lệnh kiểm tra phù hợp với dự án, chẳng hạn typecheck, lint, test và build nếu môi trường hỗ trợ.
+
+Không báo cáo PASS cho những bài kiểm tra chưa chạy.
+
+Nếu một tiêu chí chưa thể xác minh, đánh dấu NOT VERIFIED hoặc BLOCKED và giải thích nguyên nhân.
+
+---
+
+## 26. ĐỊNH DẠNG BÁO CÁO SAU KHI HOÀN THÀNH
+
+Sau khi thực hiện PHASE 01, xuất báo cáo theo đúng cấu trúc:
+
+### A. PROJECT AUDIT
+
+Tình trạng ban đầu của dự án.
+
+### B. ARCHITECTURE DECISIONS
+
+Kiến trúc được sử dụng và lý do lựa chọn.
+
+### C. IMPLEMENTED FILE STRUCTURE
+
+Cấu trúc thư mục thực tế đã tạo hoặc cập nhật.
+
+### D. COMPLETED FOUNDATION
+
+Danh sách chức năng nền tảng đã hoàn thành.
+
+### E. ROUTING STATUS
+
+Các route đã được khai báo và trạng thái triển khai.
+
+### F. DATA ARCHITECTURE
+
+Các type, model, interface và schema đã chuẩn bị.
+
+### G. TEST RESULTS
+
+Kết quả kiểm tra thực tế, gồm PASS, FAIL, NOT VERIFIED hoặc BLOCKED.
+
+### H. KNOWN ISSUES
+
+Các lỗi và hạn chế còn tồn tại.
+
+### I. PRESERVED FEATURES
+
+Những chức năng và tài nguyên cũ được giữ nguyên.
+
+### J. PENDING MODULES
+
+Danh sách phân cảnh và chức năng chưa triển khai.
+
+### K. NEXT PHASE
+
+PHASE 02 – WELCOME SCREEN.
+
+Chỉ giới thiệu mục tiêu và phạm vi dự kiến của phase tiếp theo. Không tự triển khai.
+
+---
+
+## 27. LỆNH THỰC THI CUỐI CÙNG
+
+Hãy bắt đầu bằng việc kiểm tra trạng thái dự án, phân tích kiến trúc và xác định các thay đổi cần thiết.
+
+Sau đó, nếu môi trường cho phép chỉnh sửa mã nguồn, trực tiếp triển khai nền tảng kỹ thuật trong phạm vi PHASE 01.
+
+Không chỉ mô tả lý thuyết nếu có khả năng thực hiện.
+
+Không tự phát triển toàn bộ website.
+
+Không tạo giao diện đồ họa hoàn chỉnh.
+
+Không tự xây dựng nội dung lịch sử.
+
+Không tự tích hợp dịch vụ AI bên ngoài.
+
+Không thay đổi ý tưởng hoặc tên sản phẩm.
+
+Khi hoàn thành, kiểm thử hệ thống, xuất báo cáo nghiệm thu và kết thúc bằng dòng trạng thái:
+
+**PHASE 01 – SYSTEM FOUNDATION: COMPLETED / PARTIALLY COMPLETED / BLOCKED**
+
+**AWAITING NEXT INSTRUCTION.**
+
+Dừng toàn bộ hoạt động phát triển tại đây cho đến khi nhận được prompt tiếp theo từ người dùng.

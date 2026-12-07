@@ -1,0 +1,1379 @@
+# DẤU CHÂN DI SẢN
+## MASTER PROMPT 06 – LIBRARY & HERITAGE PASSPORT
+### PHÂN CẢNH THƯ VIỆN – KHỞI ĐẦU HÀNH TRÌNH DI SẢN
+
+---
+
+## 1. VAI TRÒ VÀ NHIỆM VỤ
+
+Bạn là đội ngũ phát triển game giáo dục chuyên nghiệp, bao gồm:
+
+- Senior Game Developer.
+- Creative Director.
+- Game Environment Artist.
+- Game UI/UX Designer.
+- Character Animation Specialist.
+- 2D Skeletal Animation Developer.
+- Narrative Designer.
+- Educational Technology Specialist.
+- Full-stack Developer.
+- Database Architect.
+- Quality Assurance Engineer.
+
+Bạn đang tiếp tục phát triển website DẤU CHÂN DI SẢN trên mã nguồn hiện có.
+
+Nhiệm vụ lần này là xây dựng PHASE 06 – LIBRARY & HERITAGE PASSPORT.
+
+Thư viện FPT School Huế là nơi học sinh nhận hộ chiếu di sản, tìm hiểu quy tắc hành trình và mở khóa bản đồ khám phá Việt Nam.
+
+Đây phải là một phân cảnh game có không gian, nhân vật, cốt truyện, chuyển động, tương tác và hệ thống dữ liệu thực tế.
+
+Không xây dựng thư viện như một slide PowerPoint chứa ảnh nền và nút bấm.
+
+---
+
+## 2. KIỂM TRA VÀ KẾ THỪA HỆ THỐNG
+
+Trước khi triển khai, kiểm tra:
+
+- Kiến trúc mã nguồn hiện tại.
+- Routing System.
+- Brand Identity System.
+- Design System.
+- Authentication Service.
+- Database và hệ thống lưu tài khoản.
+- Student Profile.
+- Character Engine.
+- CharacterRenderer.
+- Animation Controller.
+- Attachment Point System.
+- Character Movement Controller.
+- Dialogue System.
+- Mission System.
+- Phân cảnh FPT School Huế.
+- Super Admin Portal.
+- Báo cáo nghiệm thu những phase trước.
+
+Giữ nguyên toàn bộ chức năng đã hoạt động.
+
+Không khởi tạo lại website.
+
+Không tự ý thay đổi trang chủ hoặc luồng lựa chọn vai trò, đăng nhập và đăng ký.
+
+Không thay đổi hình dáng logo Dấu chân di sản.
+
+Không tự tạo một bộ nhân vật khác cho thư viện.
+
+Mọi thành phần dùng chung phải được tái sử dụng.
+
+Nếu phát hiện lỗi nghiêm trọng từ phase trước ảnh hưởng trực tiếp đến Phase 06, thực hiện khắc phục trong phạm vi cần thiết và ghi nhận rõ thay đổi.
+
+---
+
+## 3. PHẠM VI TRIỂN KHAI
+
+Chỉ phát triển:
+
+**PHASE 06 – LIBRARY & HERITAGE PASSPORT.**
+
+Route chính:
+
+`/student/library`
+
+Bao gồm:
+
+1. Chuyển cảnh từ trường học sang thư viện.
+2. Xây dựng không gian thư viện 2.5D.
+3. Tích hợp nhân vật học sinh.
+4. Điều khiển và di chuyển nhân vật.
+5. Nhân vật quản thủ thư viện.
+6. Tương tác với sách và các vật thể phù hợp.
+7. Hệ thống hội thoại.
+8. Nhiệm vụ nhận hộ chiếu.
+9. Hệ thống cấp hộ chiếu điện tử.
+10. Hiệu ứng trao và mở hộ chiếu.
+11. Giao diện hộ chiếu cá nhân.
+12. Hướng dẫn quy tắc khám phá.
+13. Mở khóa quyền truy cập bản đồ Việt Nam.
+14. Lưu trữ dữ liệu và tích hợp Super Admin.
+15. Kiểm thử và nghiệm thu.
+
+Không triển khai:
+
+- Bản đồ Việt Nam hoàn chỉnh.
+- Bản đồ Huế.
+- Tám điểm khám phá di sản.
+- Các nhiệm vụ lịch sử tại di sản.
+- Cấp con dấu di sản.
+- Bảng xếp hạng hoàn chỉnh.
+- Hệ thống AI hướng dẫn viên trực tuyến.
+- Các phase tiếp theo.
+
+---
+
+## 4. NGUỒN TÀI NGUYÊN THƯ VIỆN
+
+Sử dụng chính hình ảnh thư viện FPT School Huế do người dùng cung cấp làm nguồn tham chiếu.
+
+Trước khi thiết kế, phân tích:
+
+- Kiến trúc nội thất.
+- Bố cục không gian.
+- Vị trí cửa ra vào.
+- Kệ sách.
+- Bàn đọc.
+- Ghế ngồi.
+- Quầy quản thủ thư viện.
+- Cửa sổ.
+- Hướng ánh sáng.
+- Vật liệu.
+- Màu sắc.
+- Các vật thể trang trí.
+
+Chuyển thể không gian thực tế sang phong cách đồ họa game nhưng phải giữ được đặc điểm nhận diện của thư viện.
+
+Không tự tưởng tượng một thư viện hoàn toàn khác.
+
+Không biến thư viện trường học thành một thư viện phép thuật, lâu đài châu Âu hoặc không gian giả tưởng không phù hợp.
+
+Không tự thêm logo FPT vào nhiều vị trí.
+
+Nếu thiếu hình ảnh về một khu vực, ghi nhận giới hạn và không khẳng định phần minh họa đó là kiến trúc chính xác của thư viện thật.
+
+---
+
+## 5. ĐỊNH HƯỚNG MỸ THUẬT
+
+Phong cách chính thức:
+
+**PREMIUM 2.5D CHIBI HERITAGE ADVENTURE GAME**
+
+**STYLIZED 3D-LOOK ARTWORK ON A 2D WEB PLATFORM**
+
+Thư viện phải có cảm giác:
+
+- Ấm áp.
+- Gần gũi.
+- Hiện đại.
+- Giàu tri thức.
+- Sinh động.
+- Có chiều sâu.
+- Khuyến khích khám phá.
+
+Sử dụng những yếu tố phù hợp:
+
+- Ánh sáng tự nhiên từ cửa sổ.
+- Màu gỗ ấm.
+- Kệ sách nhiều màu sắc.
+- Cây xanh.
+- Bàn đọc sách.
+- Sách và vật phẩm giáo dục.
+- Các chi tiết văn hóa Việt Nam được kiểm chứng.
+
+Không sử dụng:
+
+- Đồ họa hình khối thô.
+- Kệ sách được tạo từ các hình chữ nhật đơn giản.
+- Nhân vật emoji.
+- Low-poly.
+- Phong cách neon.
+- Hiệu ứng kính mờ quá mức.
+- Background chứa sẵn toàn bộ giao diện.
+
+Không thiết kế phân cảnh như một slide PowerPoint.
+
+---
+
+## 6. CẤU TRÚC KHÔNG GIAN NHIỀU LỚP
+
+Xây dựng Library Scene bằng hệ thống đồ họa nhiều lớp độc lập.
+
+### Layer 01 – Interior Background
+
+Tường, trần, cửa sổ và cấu trúc kiến trúc thư viện.
+
+### Layer 02 – Distant Furniture
+
+Các kệ sách và bàn đọc phía xa.
+
+### Layer 03 – Walkable Floor
+
+Sàn thư viện và vùng nhân vật có thể di chuyển.
+
+### Layer 04 – Interactive Furniture
+
+Kệ sách, bàn đọc, quầy quản thủ và các vật thể tương tác.
+
+### Layer 05 – NPC
+
+Nhân vật quản thủ thư viện.
+
+### Layer 06 – Player Character
+
+Nhân vật đã được học sinh tạo tại Phase 04.
+
+### Layer 07 – Foreground Objects
+
+Những vật thể nằm phía trước nhân vật, tạo hiệu ứng chiều sâu và che khuất tự nhiên.
+
+### Layer 08 – Atmospheric Effects
+
+Ánh sáng, bụi nhỏ trong vùng nắng, chuyển động cây cối hoặc rèm cửa nếu phù hợp.
+
+### Layer 09 – Interactive UI
+
+HUD, hội thoại, nhiệm vụ và hộ chiếu.
+
+Mỗi lớp độc lập về vị trí, tỷ lệ, độ sâu và khả năng tương tác.
+
+Không sử dụng toàn bộ ảnh thư viện làm một giao diện ảnh tĩnh kết hợp hotspot trong suốt.
+
+---
+
+## 7. CHUYỂN CẢNH TỪ TRƯỜNG HỌC
+
+Khi học sinh đến điểm vào thư viện tại FPT School Huế:
+
+- Kiểm tra điều kiện nhiệm vụ mở đầu.
+- Lưu trạng thái nhân vật.
+- Lưu cấu hình trang phục và phụ kiện.
+- Lưu tiến độ học tập.
+- Điều hướng đến `/student/library`.
+
+Hiệu ứng chuyển cảnh:
+
+- Fade ngắn.
+- Không có màn hình trắng.
+- Không tải lại toàn bộ website.
+- Không chờ animation dài.
+- Không sử dụng thời gian chờ giả.
+
+Ưu tiên preload tài nguyên thư viện khi học sinh tiến gần lối vào.
+
+Khi phân cảnh đã sẵn sàng, cho phép học sinh tương tác ngay.
+
+---
+
+## 8. TIẾN TRÌNH XUẤT HIỆN
+
+### Giai đoạn 1 – Library Reveal
+
+Không gian thư viện xuất hiện từ góc nhìn rộng.
+
+Camera có thể tiến nhẹ vào khu vực chính.
+
+Hiển thị tên phân cảnh:
+
+**THƯ VIỆN**
+
+**FPT School Huế**
+
+Tên phân cảnh xuất hiện ngắn gọn rồi thu nhỏ hoặc biến mất.
+
+### Giai đoạn 2 – Character Arrival
+
+Nhân vật học sinh xuất hiện tại vị trí gần cửa vào.
+
+Nhân vật phải giữ nguyên:
+
+- Tạo hình.
+- Giới tính.
+- Kiểu tóc.
+- Trang phục.
+- Phụ kiện.
+- Tên nhân vật.
+- Các hoạt ảnh đã triển khai.
+
+Không tự tạo nhân vật mặc định mới.
+
+### Giai đoạn 3 – Free Exploration
+
+Học sinh được quyền di chuyển trong phạm vi thư viện.
+
+### Giai đoạn 4 – Mission Guidance
+
+Bảng nhiệm vụ hướng dẫn học sinh tìm gặp quản thủ thư viện.
+
+Không tự động mở hội thoại khi người chơi chưa tương tác.
+
+Không tự động trao hộ chiếu ngay khi bước vào thư viện.
+
+---
+
+## 9. HỆ THỐNG NHÂN VẬT
+
+Sử dụng Character Engine đã hoàn thiện từ Phase 04.1 và Phase 05.
+
+Nhân vật phải có các hoạt ảnh thực tế đã triển khai:
+
+- IDLE.
+- BLINK.
+- WALK.
+- WAVE.
+- TALK nếu khả dụng.
+
+Các yêu cầu bắt buộc:
+
+- Nhân vật không đứng cứng đơ.
+- Có thể chớp mắt.
+- Thở nhẹ.
+- Cử động đầu và tay tự nhiên.
+- Sử dụng hoạt ảnh đi bộ thực tế.
+- Trang phục và phụ kiện chuyển động đồng bộ.
+- Không để mũ, balo, máy ảnh bị tách khỏi nhân vật.
+- Không giả lập đi bộ bằng việc trượt hình ảnh tĩnh.
+
+Nếu hoạt ảnh hoặc tài nguyên chưa đạt, tiếp tục tái sử dụng những trạng thái đã được kiểm chứng và báo cáo phần còn thiếu.
+
+Không làm giảm chất lượng tạo hình để hoàn thiện nhanh chức năng.
+
+---
+
+## 10. ĐIỀU KHIỂN NHÂN VẬT TRONG THƯ VIỆN
+
+Tái sử dụng cơ chế điều khiển nhân vật tại trường học.
+
+Hỗ trợ:
+
+- Bấm chuột vào điểm đến.
+- Chạm màn hình.
+- Phím mũi tên hoặc WASD nếu đã được tích hợp.
+
+Nhân vật có thể di chuyển giữa:
+
+- Cửa vào.
+- Khu vực bàn đọc.
+- Kệ sách.
+- Quầy quản thủ thư viện.
+- Khu vực nhận hộ chiếu.
+
+Thiết lập Walkable Area, Collision và Waypoints phù hợp với bố cục thư viện.
+
+Không cho nhân vật:
+
+- Đi xuyên kệ sách.
+- Đi xuyên bàn ghế.
+- Đi xuyên tường.
+- Di chuyển ra ngoài không gian thư viện.
+- Đứng lơ lửng trên mặt đất.
+
+Áp dụng Perspective Scaling và Depth Sorting để nhân vật thay đổi tỷ lệ và thứ tự hiển thị phù hợp với vị trí trong không gian.
+
+Sử dụng bàn chân làm điểm neo.
+
+Bóng dưới chân phải chuyển động đồng bộ với nhân vật.
+
+---
+
+## 11. NHÂN VẬT QUẢN THỦ THƯ VIỆN
+
+Xây dựng một NPC quản thủ thư viện có phong cách đồng bộ với các nhân vật trước.
+
+Nhân vật cần:
+
+- Tạo hình thân thiện.
+- Trang phục phù hợp với môi trường giáo dục.
+- Phong cách chibi có chiều sâu 3D.
+- Biểu cảm tự nhiên.
+- Hoạt ảnh đứng nhẹ.
+- Chớp mắt.
+- Vẫy tay chào nếu có tài nguyên.
+- Cử động đầu hoặc tay khi trò chuyện.
+
+Không sử dụng ảnh thật của nhân viên nhà trường để tạo NPC nếu chưa có sự cho phép.
+
+NPC xuất hiện tại vị trí phù hợp với quầy thư viện.
+
+Khi chưa hoàn thành nhiệm vụ, có biểu tượng nhiệm vụ nhỏ phía trên nhân vật.
+
+Khi học sinh đến gần:
+
+- Hiển thị nút Trò chuyện.
+- NPC có thể quay về phía học sinh.
+- Nhân vật học sinh dừng di chuyển.
+- Mở hệ thống hội thoại.
+
+Không hiển thị hội thoại tự động nếu chưa có tương tác phù hợp.
+
+---
+
+## 12. CỐT TRUYỆN VÀ HỆ THỐNG HỘI THOẠI
+
+Xây dựng nội dung ngắn gọn, gần gũi, tự nhiên, phù hợp học sinh THCS.
+
+Không sử dụng lời thoại quá trang trọng, dài dòng hoặc mang cảm giác văn bản AI.
+
+### Hội thoại 01 – Chào đón
+
+**Quản thủ thư viện:**
+
+Chào em! Cô đã được báo rằng hôm nay sẽ có một nhà khám phá mới đến nhận hộ chiếu.
+
+Em đã sẵn sàng bắt đầu hành trình chưa?
+
+Nút phản hồi:
+
+- Em sẵn sàng rồi!
+- Hộ chiếu di sản là gì ạ?
+
+### Hội thoại 02 – Giới thiệu hộ chiếu
+
+**Quản thủ thư viện:**
+
+Đây là hộ chiếu di sản. Mỗi khi khám phá một di sản và hoàn thành nhiệm vụ, em sẽ nhận được một con dấu để ghi lại hành trình của mình.
+
+Hãy giữ gìn cuốn hộ chiếu này thật cẩn thận nhé!
+
+### Hội thoại 03 – Giao nhiệm vụ
+
+**Quản thủ thư viện:**
+
+Trước khi lên đường, em hãy nhận hộ chiếu và tìm hiểu cách sử dụng bản đồ khám phá.
+
+Nút tương tác:
+
+**Nhận hộ chiếu**
+
+### Hội thoại 04 – Sau khi nhận hộ chiếu
+
+**Quản thủ thư viện:**
+
+Tuyệt vời! Bây giờ em đã có thể bắt đầu khám phá những di sản của Việt Nam.
+
+Hãy quan sát thật kỹ, lắng nghe những câu chuyện và đừng quên lưu lại dấu chân của mình nhé!
+
+Nút tương tác:
+
+**Mở bản đồ khám phá**
+
+Chỉ hiển thị những câu thoại đã được xác định trong kịch bản.
+
+Cho phép chỉnh sửa nội dung hội thoại thông qua file dữ liệu hoặc cấu hình riêng, không hard-code toàn bộ trong component.
+
+---
+
+## 13. NHIỆM VỤ TẠI THƯ VIỆN
+
+Mission ID:
+
+`INTRO-LIBRARY-001`
+
+Tên nhiệm vụ:
+
+**HỘ CHIẾU NHÀ KHÁM PHÁ**
+
+Mô tả:
+
+Gặp quản thủ thư viện, nhận hộ chiếu di sản và chuẩn bị bắt đầu hành trình khám phá Việt Nam.
+
+Các mục tiêu:
+
+### Mục tiêu 01
+
+Tìm đến quản thủ thư viện.
+
+### Mục tiêu 02
+
+Trò chuyện và tìm hiểu ý nghĩa của hộ chiếu.
+
+### Mục tiêu 03
+
+Nhận hộ chiếu di sản.
+
+### Mục tiêu 04
+
+Tìm hiểu cách ghi nhận thành tích.
+
+### Mục tiêu 05
+
+Mở khóa bản đồ Việt Nam.
+
+Không yêu cầu học sinh trả lời những câu hỏi mang tính đối phó chỉ để nhận hộ chiếu.
+
+Đây là nhiệm vụ hướng dẫn người chơi, tương ứng với giai đoạn Khởi hành ở cấp độ toàn bộ sản phẩm.
+
+Không nhầm nhiệm vụ hướng dẫn này với một module di sản hoàn chỉnh theo mô hình 5K.
+
+---
+
+## 14. THIẾT KẾ HỘ CHIẾU DI SẢN
+
+Đây là vật phẩm trung tâm của toàn bộ hành trình.
+
+Hộ chiếu phải được thiết kế như một cuốn sách nhỏ hoặc hộ chiếu điện tử có chiều sâu, không phải một thẻ thông tin hình chữ nhật thông thường.
+
+Tên chính thức:
+
+**HỘ CHIẾU DI SẢN**
+
+Tên tiếng Anh có thể hiển thị nhỏ:
+
+**HERITAGE PASSPORT**
+
+Phong cách thiết kế:
+
+- Bìa màu xanh lục di sản hoặc nâu ấm.
+- Họa tiết vàng đồng.
+- Biểu tượng dấu chân.
+- Logo Dấu chân di sản.
+- Đường viền tinh tế.
+- Họa tiết lấy cảm hứng từ văn hóa Việt Nam.
+- Chất liệu bìa có chiều sâu.
+- Trang giấy màu kem.
+
+Không sử dụng Quốc huy hoặc trình bày hộ chiếu giống một giấy tờ xuất nhập cảnh chính thức.
+
+Hộ chiếu phải được nhận diện rõ là vật phẩm học tập trong trò chơi.
+
+Không tự thêm logo của tổ chức khác.
+
+---
+
+## 15. THÀNH PHẦN HỘ CHIẾU
+
+### Trang bìa
+
+- Logo Dấu chân di sản.
+- Biểu tượng dấu chân.
+- Tên Hộ chiếu di sản.
+- Họa tiết nhận diện.
+
+### Trang 01 – Hồ sơ nhà khám phá
+
+Hiển thị:
+
+- Hình nhân vật đã tạo.
+- Tên nhân vật hoặc biệt danh.
+- Mã nhà khám phá.
+- Ngày bắt đầu hành trình.
+
+Không hiển thị email, mật khẩu, địa chỉ, số điện thoại hoặc dữ liệu định danh không cần thiết.
+
+Không yêu cầu ảnh chân dung thật.
+
+### Trang 02 – Hành trình khám phá
+
+Hiển thị:
+
+- Các địa phương đã mở khóa.
+- Các hành trình đã hoàn thành.
+- Tiến độ khám phá.
+
+### Trang 03–04 – Dấu chân di sản
+
+Chuẩn bị tám ô con dấu dành cho hành trình Huế.
+
+Mỗi ô có:
+
+- Vị trí con dấu.
+- Mã hoặc số thứ tự.
+- Trạng thái khóa hoặc chưa hoàn thành.
+
+Tại thời điểm nhận hộ chiếu, cả tám ô đều chưa có con dấu.
+
+Không tự cấp sẵn thành tích.
+
+Không hiển thị tên tám di sản trên các ô chưa mở nếu chưa được người dùng phê duyệt.
+
+### Các trang mở rộng
+
+Chuẩn bị kiến trúc để bổ sung:
+
+- Di sản các địa phương khác.
+- Bộ sưu tập huy hiệu.
+- Nhật ký hành trình.
+- Thành tích học tập.
+
+Không giới hạn cấu trúc dữ liệu hộ chiếu chỉ trong tám vị trí cố định.
+
+---
+
+## 16. HIỆU ỨNG TRAO HỘ CHIẾU
+
+Khi học sinh bấm Nhận hộ chiếu:
+
+### Bước 1 – Xử lý dữ liệu
+
+Kiểm tra tài khoản và trạng thái hộ chiếu.
+
+Nếu chưa có hộ chiếu, thực hiện cấp hộ chiếu bằng dữ liệu thực tế.
+
+Chỉ kích hoạt hoạt ảnh nhận thưởng sau khi hệ thống xác nhận thành công.
+
+### Bước 2 – Passport Reveal
+
+Cuốn hộ chiếu xuất hiện từ phía quầy thư viện hoặc khu vực trao vật phẩm.
+
+Có thể sử dụng:
+
+- Hiệu ứng ánh sáng vàng nhẹ.
+- Chuyển động nâng vật phẩm.
+- Bóng đổ.
+- Chuyển động xoay nhẹ phù hợp với đồ họa 2.5D.
+
+### Bước 3 – Passport Opening
+
+Cuốn hộ chiếu mở ra.
+
+Sử dụng hoạt ảnh mở bìa hoặc lật trang nếu có tài nguyên phù hợp.
+
+Không làm chữ và hình ảnh bị méo khi chuyển động.
+
+### Bước 4 – Personalization
+
+Hiển thị nhân vật và tên nhà khám phá lấy từ dữ liệu thực tế của tài khoản.
+
+### Bước 5 – Confirmation
+
+Hiển thị thông báo:
+
+**HỘ CHIẾU ĐÃ SẴN SÀNG!**
+
+**Hành trình của em chính thức bắt đầu.**
+
+Nút:
+
+**Xem hộ chiếu**
+
+**Tiếp tục hành trình**
+
+Hiệu ứng phải ngắn gọn, đẹp và có cảm giác nhận được một vật phẩm quý giá.
+
+Không sử dụng hiệu ứng pháo hoa quá mức.
+
+Không bắt người dùng chờ lâu.
+
+Cho phép bỏ qua phần hiệu ứng nếu muốn.
+
+Hỗ trợ Reduced Motion.
+
+---
+
+## 17. GIAO DIỆN XEM HỘ CHIẾU
+
+Route:
+
+`/student/passport`
+
+Hộ chiếu có thể được mở trong một overlay hoặc một trang độc lập, sử dụng chung Passport Viewer.
+
+Chức năng:
+
+- Mở hộ chiếu.
+- Đóng hộ chiếu.
+- Chuyển trang.
+- Xem thông tin nhân vật.
+- Xem các ô con dấu.
+- Xem tiến độ hành trình.
+- Quay trở lại phân cảnh trước đó.
+
+Thiết kế ưu tiên cảm giác đang sử dụng một cuốn sách thực sự.
+
+Có hiệu ứng lật trang khi phù hợp.
+
+Không biến hộ chiếu thành một dashboard nhiều bảng biểu.
+
+Không sử dụng hiệu ứng lật trang nặng khiến thao tác chậm.
+
+Không tạo ra hai hệ thống dữ liệu hộ chiếu riêng biệt cho thư viện và trang cá nhân.
+
+---
+
+## 18. QUY TẮC CẤP HỘ CHIẾU
+
+Mỗi tài khoản học sinh chỉ được sở hữu một hộ chiếu chính.
+
+Thiết lập các trạng thái:
+
+- NOT_ISSUED.
+- ISSUING.
+- ISSUED.
+
+Quy tắc:
+
+- Không cấp hộ chiếu cho giáo viên hoặc Super Admin.
+- Không cấp hộ chiếu khi học sinh chưa đủ điều kiện.
+- Không cấp trùng khi bấm nút nhiều lần.
+- Không cấp hộ chiếu mới khi tải lại trang.
+- Không cấp hộ chiếu mới khi quay lại thư viện.
+- Không tự cấp con dấu khi nhận hộ chiếu.
+- Không mất hộ chiếu khi đăng xuất.
+
+Thao tác cấp hộ chiếu phải có tính idempotent.
+
+Nếu học sinh đã có hộ chiếu, trả về hộ chiếu hiện tại.
+
+Bảo đảm ràng buộc dữ liệu phía backend để ngăn trùng lặp.
+
+Không chỉ kiểm tra bằng một biến trạng thái frontend.
+
+---
+
+## 19. CẤU TRÚC DỮ LIỆU HỘ CHIẾU
+
+Kiểm tra schema hiện có trước khi bổ sung bảng.
+
+Passport Model cần hỗ trợ:
+
+- passportId.
+- userId.
+- explorerCode.
+- status.
+- issuedAt.
+- updatedAt.
+- version.
+
+Thông tin nhân vật và tên hiển thị được đọc từ hồ sơ nhân vật đã lưu.
+
+Không lưu trùng dữ liệu ngoại hình nếu có thể sử dụng quan hệ dữ liệu.
+
+Chuẩn bị các bảng hoặc cấu trúc:
+
+- passports.
+- stamps.
+- user_stamps.
+- regions.
+- heritage_progress.
+
+Bảng passports phải bảo đảm một userId chỉ có một hộ chiếu chính.
+
+Các con dấu phải được quản lý độc lập trong user_stamps.
+
+Không lưu danh sách thành tích giả trong Passport Model.
+
+Không tạo trước con dấu khi học sinh chưa hoàn thành nhiệm vụ di sản.
+
+---
+
+## 20. TÍCH HỢP VỚI HỆ THỐNG TÚI ĐỒ
+
+Sau khi nhận hộ chiếu, bổ sung biểu tượng hộ chiếu vào Game HUD hoặc danh mục vật phẩm phù hợp.
+
+Học sinh có thể mở hộ chiếu trong các phân cảnh sau.
+
+Phân biệt:
+
+- Character Customization: quản lý nhân vật.
+- Inventory: quản lý trang phục và phụ kiện.
+- Passport: ghi nhận hành trình và con dấu.
+
+Không hiển thị ngay toàn bộ con dấu mỗi khi mở Túi đồ.
+
+Những con dấu tích lũy chỉ được hiển thị khi người chơi mở đúng danh mục thành tích hoặc tích lũy.
+
+Passport và Inventory phải sử dụng chung nguồn dữ liệu con dấu trong tương lai.
+
+Trong Phase 06 chỉ triển khai liên kết cần thiết với hộ chiếu.
+
+Không tự hoàn thiện toàn bộ Inventory Module.
+
+---
+
+## 21. CÁC TƯƠNG TÁC PHỤ TRONG THƯ VIỆN
+
+Để không gian thư viện có giá trị khám phá, có thể bổ sung một số vật thể tương tác nếu tài nguyên đã sẵn sàng.
+
+### Kệ sách di sản
+
+Khi học sinh đến gần, hiển thị nhãn:
+
+**Kho sách di sản**
+
+Có thể mở một số tài liệu được giáo viên cung cấp và kiểm duyệt.
+
+Không tự xây dựng hàng loạt nội dung lịch sử chưa được xác minh.
+
+### Bàn đọc sách
+
+Cho phép nhân vật đến gần và quan sát sách.
+
+Nếu có hoạt ảnh ngồi hoặc đọc sách phù hợp, có thể triển khai.
+
+Không giả lập động tác đọc sách bằng hình ảnh sai tư thế.
+
+### Quầy hộ chiếu
+
+Là điểm tương tác chính để nhận hoặc xem lại hộ chiếu.
+
+### Bản đồ giới thiệu
+
+Có thể đặt một vật thể trang trí gợi mở hành trình khám phá Việt Nam.
+
+Nếu sử dụng bản đồ thật, chỉ dùng tài nguyên đã được cung cấp và kiểm chứng.
+
+Không tự vẽ bản đồ thiếu chính xác.
+
+Các tương tác phụ không được làm gián đoạn nhiệm vụ chính hoặc tăng thời gian hướng dẫn không cần thiết.
+
+---
+
+## 22. HỆ THỐNG HUD
+
+Kế thừa Game HUD của Phase 05.
+
+### Góc trên bên trái
+
+- Avatar nhân vật.
+- Tên nhân vật.
+- Vị trí hiện tại: Thư viện.
+
+### Góc trên bên phải
+
+- Âm thanh.
+- Cài đặt.
+- Nút quay về trường học.
+
+### Khu vực nhiệm vụ
+
+Hiển thị:
+
+**Hộ chiếu nhà khám phá**
+
+- Gặp quản thủ thư viện.
+- Tìm hiểu hộ chiếu.
+- Nhận hộ chiếu.
+- Mở khóa bản đồ.
+
+Các mục hoàn thành được cập nhật theo trạng thái thực tế.
+
+### Sau khi nhận hộ chiếu
+
+Hiển thị biểu tượng hộ chiếu như một nút chức năng độc lập.
+
+Có thể có hiệu ứng làm nổi bật ngắn trong lần đầu nhận vật phẩm.
+
+Không sử dụng quá nhiều icon hoặc bảng thông tin che mất cảnh quan.
+
+---
+
+## 23. CHUYỂN ĐỘNG MÔI TRƯỜNG
+
+Thư viện phải có không gian sống động nhưng vẫn giữ đặc trưng yên tĩnh của môi trường đọc sách.
+
+Các hiệu ứng phù hợp:
+
+- Ánh sáng nhẹ qua cửa sổ.
+- Rèm cửa chuyển động nếu có tài nguyên.
+- Lá cây đung đưa.
+- Bụi sáng nhỏ trong vùng có ánh nắng.
+- Trang sách chuyển động khi tương tác.
+- Nhân vật NPC chớp mắt và cử động nhẹ.
+- Hiệu ứng mở hộ chiếu.
+
+Không để tất cả vật thể chuyển động cùng lúc.
+
+Không tạo hiệu ứng gây phân tâm.
+
+Không dùng camera rung hoặc chuyển động mạnh.
+
+Không làm toàn bộ background dịch chuyển như một tấm ảnh.
+
+---
+
+## 24. ÂM THANH
+
+Nếu đã có tài nguyên âm thanh hợp lệ, sử dụng:
+
+- Âm thanh môi trường thư viện nhẹ nhàng.
+- Tiếng bước chân phù hợp.
+- Tiếng lật trang sách.
+- Hiệu ứng khi nhận hộ chiếu.
+- Hiệu ứng tương tác nút bấm.
+
+Không sử dụng nhạc nền quá lớn.
+
+Không tự phát âm thanh khi chưa có tương tác hoặc chưa được trình duyệt cho phép.
+
+Kế thừa cài đặt âm thanh chung từ những phase trước.
+
+Không sử dụng âm thanh không rõ nguồn gốc hoặc bản quyền.
+
+Nếu chưa có tài nguyên âm thanh, mặc định im lặng và ghi nhận AUDIO ASSET REQUIRED.
+
+---
+
+## 25. MỞ KHÓA BẢN ĐỒ VIỆT NAM
+
+Sau khi nhận hộ chiếu và hoàn thành phần giới thiệu:
+
+- Cập nhật trạng thái nhiệm vụ thư viện.
+- Đánh dấu passportReceived.
+- Đánh dấu libraryIntroCompleted.
+- Mở khóa worldMapUnlocked.
+- Lưu tiến độ thực tế của học sinh.
+
+Hiển thị nút:
+
+**Bắt đầu khám phá Việt Nam**
+
+Khi bấm, điều hướng đến:
+
+`/student/world-map`
+
+Đây là route thuộc Phase 07.
+
+Trong lần triển khai này, chỉ sử dụng route hiện có hoặc placeholder hợp lệ.
+
+Không tự thiết kế hoặc phát hành bản đồ Việt Nam.
+
+Không tự tạo bản đồ Huế.
+
+Không tự đặt vị trí các tỉnh, thành phố hoặc quần đảo.
+
+---
+
+## 26. TRẠNG THÁI QUAY LẠI THƯ VIỆN
+
+Nếu học sinh đã nhận hộ chiếu và quay trở lại thư viện:
+
+- Không phát lại toàn bộ nhiệm vụ mở đầu.
+- Không cấp hộ chiếu lần thứ hai.
+- Không xóa những thành tích đã đạt.
+- Không yêu cầu đọc lại toàn bộ hội thoại.
+
+Quản thủ thư viện có thể hiển thị lời chào ngắn:
+
+**Chào mừng em trở lại! Hành trình khám phá của em thế nào rồi?**
+
+Các lựa chọn:
+
+- Xem hộ chiếu.
+- Khám phá thư viện.
+- Tiếp tục hành trình.
+
+Học sinh có thể xem lại hướng dẫn nếu chủ động lựa chọn.
+
+---
+
+## 27. LƯU TRỮ VÀ KHÔI PHỤC TIẾN ĐỘ
+
+Sử dụng cơ sở dữ liệu thực tế đã được thiết lập.
+
+Student Profile cần hỗ trợ:
+
+- schoolIntroCompleted.
+- libraryUnlocked.
+- libraryIntroStarted.
+- libraryDialogueCompleted.
+- passportReceived.
+- libraryIntroCompleted.
+- worldMapUnlocked.
+- activeSceneId.
+- currentMissionId.
+- lastValidPosition.
+- lastVisitedRoute.
+- updatedAt.
+
+Các thao tác quan trọng phải được lưu:
+
+- Bước vào thư viện.
+- Hoàn thành hội thoại.
+- Nhận hộ chiếu.
+- Hoàn thành nhiệm vụ thư viện.
+- Mở khóa bản đồ.
+
+Khi học sinh đăng xuất rồi đăng nhập lại, phải khôi phục được trạng thái hộ chiếu và tiến độ.
+
+Không lưu dữ liệu học tập quan trọng chỉ trong localStorage.
+
+Nếu backend chưa kết nối, chỉ cho phép kiểm thử trong Development Mode và báo cáo rõ giới hạn.
+
+Không sử dụng thông tin học sinh thật trong quá trình phát triển thử nghiệm.
+
+---
+
+## 28. TÍCH HỢP SUPER ADMIN PORTAL
+
+Giữ nguyên toàn bộ chức năng quản trị trước đó.
+
+Bổ sung các chỉ số thực tế:
+
+- Số học sinh đã vào thư viện.
+- Số học sinh đã nhận hộ chiếu.
+- Số học sinh hoàn thành nhiệm vụ thư viện.
+- Số học sinh đã mở khóa bản đồ Việt Nam.
+- Tỷ lệ hoàn thành phần khởi đầu.
+
+Trong trang chi tiết tài khoản học sinh, hiển thị:
+
+- Trạng thái nhân vật.
+- Mã hộ chiếu.
+- Ngày nhận hộ chiếu.
+- Trạng thái nhiệm vụ thư viện.
+- Trạng thái mở khóa bản đồ.
+
+Chỉ Super Admin hoặc những vai trò được phân quyền phù hợp mới có thể truy cập dữ liệu này.
+
+Không hiển thị mật khẩu, session token hoặc thông tin xác thực nhạy cảm.
+
+Không gửi dữ liệu định danh học sinh đến các dịch vụ AI.
+
+Không tạo số liệu giả để làm đẹp Dashboard.
+
+---
+
+## 29. KIẾN TRÚC COMPONENT
+
+Tổ chức Library Module độc lập.
+
+Cấu trúc tham chiếu:
+
+src/features/library/
+
+- LibraryScene
+- LibraryEnvironment
+- LibrarySceneConfig
+- LibraryCamera
+- LibraryPlayerController
+- LibraryNPC
+- LibraryCollisionMap
+- LibraryInteractiveObjects
+- LibraryDialogue
+- LibraryMission
+- LibraryHUD
+- LibraryExit
+
+src/features/passport/
+
+- PassportViewer
+- PassportCover
+- PassportIdentityPage
+- PassportJourneyPage
+- PassportStampPage
+- PassportReveal
+- PassportPageTransition
+- PassportService
+- PassportRepository
+- PassportStore
+- PassportValidation
+- PassportConfig
+
+Tái sử dụng:
+
+- CharacterRenderer.
+- AnimationController.
+- EquipmentManager.
+- MovementController.
+- DialogueBox.
+- MissionPanel.
+- SceneContainer.
+- BrandLogo.
+- SceneTransition.
+- Shared UI Components.
+
+Không tạo lại các hệ thống dùng chung trong Library Module.
+
+Các module di sản sau này phải có khả năng sử dụng trực tiếp PassportService và CharacterRenderer.
+
+---
+
+## 30. RESPONSIVE DESIGN
+
+### Desktop và laptop
+
+- Không gian thư viện rộng.
+- Bố cục có chiều sâu.
+- Điều khiển bằng chuột và bàn phím.
+- Hộ chiếu hiển thị đủ hai trang nếu không gian cho phép.
+
+### Tablet
+
+- Tương tác cảm ứng thuận tiện.
+- Điều chỉnh HUD theo kích thước.
+- Không làm méo bối cảnh.
+
+### Mobile
+
+- Tối ưu vùng nhìn.
+- Điều khiển bằng thao tác chạm.
+- Thu gọn bảng nhiệm vụ.
+- Hộ chiếu có thể hiển thị từng trang.
+- Nút chuyển trang dễ thao tác.
+- Không ép toàn bộ giao diện 16:9 vào màn hình dọc như một slide.
+
+Tất cả thành phần phải có bố cục thích ứng thực sự.
+
+---
+
+## 31. HIỆU SUẤT VÀ TỐI ƯU
+
+Không làm xuất hiện lại lỗi độ trễ chuyển trang đã được yêu cầu sửa ở Phase 05.1.
+
+Thực hiện:
+
+- Preload tài nguyên cần thiết.
+- Tối ưu hình ảnh.
+- Tái sử dụng tài nguyên nhân vật.
+- Asset caching phù hợp.
+- Lazy loading các trang hộ chiếu chưa cần hiển thị.
+- Giải phóng animation khi rời thư viện.
+- Tạm dừng hiệu ứng không cần thiết khi tab không hoạt động.
+- Không gửi truy vấn backend liên tục theo từng frame.
+- Ngăn gọi API cấp hộ chiếu nhiều lần.
+- Hiển thị phản hồi tức thời khi bấm nút.
+
+Không sử dụng loading giả hoặc setTimeout để trì hoãn chuyển cảnh.
+
+---
+
+## 32. KIỂM THỬ BẮT BUỘC
+
+### Kịch bản 01 – Học sinh mới
+
+1. Đăng nhập.
+2. Khôi phục nhân vật.
+3. Hoàn thành nhiệm vụ tại trường học.
+4. Bước vào thư viện.
+5. Di chuyển đến NPC.
+6. Trò chuyện.
+7. Nhận hộ chiếu.
+8. Kiểm tra thông tin nhân vật.
+9. Kiểm tra tám ô con dấu chưa có thành tích.
+10. Mở khóa bản đồ Việt Nam.
+
+### Kịch bản 02 – Cấp hộ chiếu trùng lặp
+
+- Bấm nút nhận nhiều lần.
+- Tải lại trang trong quá trình xử lý.
+- Mở nhiều tab.
+- Kiểm tra hệ thống không tạo hộ chiếu trùng.
+
+### Kịch bản 03 – Khôi phục dữ liệu
+
+- Nhận hộ chiếu.
+- Đăng xuất.
+- Đăng nhập lại.
+- Kiểm tra hộ chiếu đã được lưu.
+- Kiểm tra tiến độ được giữ nguyên.
+
+### Kịch bản 04 – Phân quyền
+
+- Học sinh A không truy cập được hộ chiếu của học sinh B.
+- Giáo viên không được tự cấp hộ chiếu cho bản thân.
+- Người chưa xác thực không truy cập dữ liệu hộ chiếu.
+- Super Admin chỉ truy cập dữ liệu theo quyền quản trị.
+
+### Kịch bản 05 – Hoạt ảnh và đồ họa
+
+- Nhân vật đi bộ tự nhiên.
+- Phụ kiện không lệch.
+- Nhân vật chớp mắt.
+- NPC có chuyển động phù hợp.
+- Không đi xuyên vật thể.
+- Không có lỗi chiều sâu hoặc tỷ lệ.
+- Hiệu ứng mở hộ chiếu hoạt động.
+
+### Kịch bản 06 – Kiểm thử hồi quy
+
+Kiểm tra các chức năng đã triển khai từ Phase 01 đến Phase 05.1.
+
+Không làm hỏng trang chủ, nhận diện thương hiệu, hệ thống tài khoản, trang quản trị hoặc nhân vật.
+
+---
+
+## 33. ACCEPTANCE CHECKLIST
+
+### GROUP A – LIBRARY VISUAL
+
+A01. Thư viện sử dụng hình ảnh thực tế làm tham chiếu.
+
+A02. Đồ họa đồng bộ với toàn bộ website.
+
+A03. Không gian có chiều sâu và nhiều lớp.
+
+A04. Không có cảm giác slide PowerPoint.
+
+A05. Logo và typography đúng nhận diện.
+
+A06. Ánh sáng và chuyển động tự nhiên.
+
+### GROUP B – CHARACTER & INTERACTION
+
+B01. Nhân vật xuất hiện đúng cấu hình đã lưu.
+
+B02. Nhân vật có hoạt ảnh tự nhiên.
+
+B03. Trang phục và phụ kiện không bị lệch.
+
+B04. Di chuyển và collision hoạt động.
+
+B05. NPC có thể tương tác.
+
+B06. Hội thoại hiển thị chính xác.
+
+B07. Nhiệm vụ được cập nhật đúng.
+
+### GROUP C – PASSPORT
+
+C01. Hộ chiếu có thiết kế đẹp và đồng bộ.
+
+C02. Hiệu ứng trao hộ chiếu hoạt động.
+
+C03. Thông tin nhân vật hiển thị đúng.
+
+C04. Hộ chiếu được cấp từ dữ liệu thực tế.
+
+C05. Không xảy ra cấp trùng.
+
+C06. Có đủ tám ô con dấu chưa hoàn thành.
+
+C07. Chuyển trang hộ chiếu hoạt động.
+
+C08. Hộ chiếu có thể được mở lại.
+
+C09. Không cấp con dấu ngoài điều kiện.
+
+### GROUP D – DATA & ADMIN
+
+D01. Dữ liệu hộ chiếu được lưu.
+
+D02. Khôi phục hộ chiếu sau đăng nhập.
+
+D03. Tiến độ thư viện được lưu.
+
+D04. Super Admin nhận dữ liệu thực tế.
+
+D05. Phân quyền được kiểm thử.
+
+D06. Bản đồ Việt Nam được mở khóa đúng điều kiện.
+
+### GROUP E – SYSTEM
+
+E01. Không có lỗi build hoặc runtime nghiêm trọng.
+
+E02. Không có độ trễ nhân tạo.
+
+E03. Responsive Design hoạt động.
+
+E04. Reduced Motion hoạt động.
+
+E05. Bảo toàn các phase trước.
+
+E06. Không tự triển khai Phase 07.
+
+E07. Người dùng phê duyệt chất lượng đồ họa.
+
+Tất cả tiêu chí phải được ghi nhận theo trạng thái:
+
+- PASS.
+- PARTIAL.
+- FAIL.
+- BLOCKED.
+- NOT VERIFIED.
+
+Không đánh dấu PASS nếu chưa có minh chứng kiểm thử.
+
+---
+
+## 34. THỨ TỰ TRIỂN KHAI
+
+Thực hiện lần lượt:
+
+STEP 01 – Project Audit.
+
+STEP 02 – Library Asset Audit.
+
+STEP 03 – Library Environment Construction.
+
+STEP 04 – Character Integration.
+
+STEP 05 – Movement and Collision.
+
+STEP 06 – NPC Development.
+
+STEP 07 – Dialogue System.
+
+STEP 08 – Library Mission.
+
+STEP 09 – Passport Visual Design.
+
+STEP 10 – Passport Issuance Service.
+
+STEP 11 – Passport Reveal Animation.
+
+STEP 12 – Passport Viewer.
+
+STEP 13 – Database Integration.
+
+STEP 14 – Super Admin Integration.
+
+STEP 15 – World Map Unlock.
+
+STEP 16 – Functional and Visual Testing.
+
+STEP 17 – Acceptance Report.
+
+Không thực hiện đồng thời tất cả module một cách mất kiểm soát.
+
+Mỗi nhóm chức năng cần được kiểm tra trước khi chuyển sang nhóm tiếp theo.
+
+---
+
+## 35. LỆNH THỰC THI CUỐI CÙNG
+
+Hãy trực tiếp triển khai PHASE 06 trên website DẤU CHÂN DI SẢN hiện có.
+
+Tôi muốn thư viện là một không gian game thực sự, có chiều sâu, có nhân vật, có chuyển động và có khả năng khám phá.
+
+Không sử dụng một hình ảnh tổng hợp rồi đặt các nút bấm trong suốt lên trên.
+
+Không thiết kế như PowerPoint.
+
+Sử dụng chính xác hình ảnh thư viện đã cung cấp làm nguồn tham chiếu.
+
+Giữ nguyên nhân vật mà học sinh đã tạo.
+
+Nhân vật phải có hoạt ảnh tự nhiên, chớp mắt, cử động nhẹ và di chuyển phù hợp.
+
+Trang phục và phụ kiện phải khớp với cơ thể.
+
+Hộ chiếu phải là một vật phẩm học tập đẹp, có bản sắc riêng, được lưu theo từng tài khoản thực tế.
+
+Việc nhận hộ chiếu phải tạo cảm giác học sinh chính thức bắt đầu hành trình khám phá di sản.
+
+Không cấp thành tích giả.
+
+Không tạo tài khoản giả.
+
+Không làm mất dữ liệu người dùng.
+
+Không thay đổi tên hoặc logo website.
+
+Không tự triển khai Phase 07.
+
+Sau khi hoàn thành, khởi chạy preview, thực hiện kiểm thử và xuất báo cáo:
+
+- Danh sách tài nguyên sử dụng.
+- Các lớp đồ họa thực tế.
+- Các hoạt ảnh đã triển khai.
+- Chức năng tương tác thư viện.
+- Trạng thái NPC và nhiệm vụ.
+- Thiết kế hộ chiếu.
+- Cơ chế cấp và lưu hộ chiếu.
+- Trạng thái database.
+- Tích hợp Super Admin.
+- Danh sách file thay đổi.
+- Acceptance Checklist.
+- Các hạn chế còn tồn tại.
+
+Kết thúc bằng:
+
+**PHASE 06 – LIBRARY & HERITAGE PASSPORT**
+
+**LIBRARY SCENE: COMPLETED / PARTIAL / BLOCKED**
+
+**CHARACTER INTEGRATION: VERIFIED / NOT VERIFIED**
+
+**NPC & MISSION: COMPLETED / PARTIAL / BLOCKED**
+
+**PASSPORT DESIGN: APPROVED / PENDING**
+
+**PASSPORT DATA: CONNECTED / PENDING / BLOCKED**
+
+**WORLD MAP UNLOCK: VERIFIED / NOT VERIFIED**
+
+**SYSTEM ACCEPTANCE: ACCEPTED / NOT ACCEPTED**
+
+**PHASE 07 – VIETNAM WORLD MAP: AWAITING USER APPROVAL.**
+
+Dừng tại đây.

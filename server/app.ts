@@ -1,0 +1,111 @@
+import express, { type Express, type NextFunction, type Request, type Response } from 'express';
+import type { DatabaseSync } from 'node:sqlite';
+import { createAdminRouter } from './adminRoutes.ts';
+import { createAuthRouter } from './authRoutes.ts';
+import { createCharacterRouter } from './characterRoutes.ts';
+import { createHeritageGameplayRouter } from './heritageGameplayRoutes.ts';
+import { createHueMapRouter } from './hueMapRoutes.ts';
+import { createLibraryRouter } from './libraryRoutes.ts';
+import { createPassportRouter } from './passportRoutes.ts';
+import { createSchoolRouter } from './schoolRoutes.ts';
+import { SlidingWindowRateLimiter } from './security.ts';
+
+export interface CreateApiAppOptions {
+  loginMaxAttempts?: number;
+  loginWindowMs?: number;
+  registerMaxAttempts?: number;
+  registerWindowMs?: number;
+}
+
+const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+function isSameOriginHeader(headerValue: string, expectedHost: string): boolean {
+  try {
+    const parsed = new URL(headerValue);
+    return parsed.host.toLowerCase() === expectedHost.toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+export function createApiApp(db: DatabaseSync, options: CreateApiAppOptions = {}): Express {
+  const app = express();
+
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '64kb' }));
+
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+    // Same-origin CSRF safeguard for cookie-authenticated mutating API calls
+    if (
+      req.path.startsWith('/api/') &&
+      MUTATING_METHODS.has(req.method.toUpperCase()) &&
+      !req.headers.authorization &&
+      typeof req.headers.cookie === 'string' &&
+      req.headers.cookie.includes('dcds_session=')
+    ) {
+      const host = (req.headers['x-forwarded-host'] as string | undefined) || req.headers.host;
+      const origin = req.headers.origin;
+      const referer = req.headers.referer;
+      if (host) {
+        if (origin && !isSameOriginHeader(origin, host)) {
+          res.status(403).json({
+            ok: false,
+            code: 'CSRF_ORIGIN_MISMATCH',
+            message: 'Yêu cầu không hợp lệ do nguồn gốc truy cập không khớp.',
+          });
+          return;
+        }
+        if (!origin && referer && !isSameOriginHeader(referer, host)) {
+          res.status(403).json({
+            ok: false,
+            code: 'CSRF_REFERER_MISMATCH',
+            message: 'Yêu cầu không hợp lệ do nguồn gốc truy cập không khớp.',
+          });
+          return;
+        }
+      }
+    }
+
+    next();
+  });
+
+  const loginLimiter = new SlidingWindowRateLimiter(
+    options.loginMaxAttempts ?? 8,
+    options.loginWindowMs ?? 15 * 60 * 1000,
+  );
+  const registerLimiter = new SlidingWindowRateLimiter(
+    options.registerMaxAttempts ?? 12,
+    options.registerWindowMs ?? 15 * 60 * 1000,
+  );
+
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({ ok: true, service: 'dau-chan-di-san-api' });
+  });
+
+  app.use('/api/auth', createAuthRouter(db, loginLimiter, registerLimiter));
+  app.use('/api/character', createCharacterRouter(db));
+  app.use('/api/school', createSchoolRouter(db));
+  app.use('/api/library', createLibraryRouter(db));
+  app.use('/api/passport', createPassportRouter(db));
+  app.use('/api/maps/hue', createHueMapRouter(db));
+  app.use('/api/heritage', createHeritageGameplayRouter(db));
+  app.use('/api/admin', createAdminRouter(db));
+
+  // API 404 fallback so unknown /api/* paths always return structured JSON
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ ok: false, message: 'Không tìm thấy endpoint API.' });
+  });
+
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    console.error('[API Error]', err instanceof Error ? err.message : 'Unexpected error');
+    res.status(500).json({
+      ok: false,
+      message: 'Hệ thống máy chủ gặp sự cố tạm thời. Vui lòng thử lại sau.',
+    });
+  });
+
+  return app;
+}

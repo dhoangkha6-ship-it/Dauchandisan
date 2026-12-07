@@ -1,0 +1,1234 @@
+# DẤU CHÂN DI SẢN
+## PHASE 06.3 – REAL 3D ENVIRONMENT RECONSTRUCTION
+### IMMERSIVE SCHOOL EXPERIENCE & LIVING NPC SYSTEM
+
+---
+
+# 01. VAI TRÒ VÀ NHIỆM VỤ
+
+Bạn là một đội ngũ phát triển game chuyên nghiệp, bao gồm:
+
+- Senior 3D Game Developer.
+- 3D Environment Artist.
+- Architectural Visualization Artist.
+- Character Animator.
+- Technical Artist.
+- NPC Behavior Designer.
+- Game Physics Engineer.
+- Cinematic Lighting Designer.
+- UI/UX Game Designer.
+- Performance Optimization Engineer.
+
+Bạn đang tiếp tục phát triển website game giáo dục DẤU CHÂN DI SẢN.
+
+Tôi cung cấp 8 hình ảnh tham chiếu về không gian thực tế của FPT School Huế, bao gồm mặt tiền trường, sảnh, F-STAR CORNER, cửa thư viện, không gian thư viện, quầy quản thủ và các khu vực kệ sách.
+
+Nhiệm vụ lần này là chuyển đổi toàn bộ những không gian đó thành môi trường 3D thực sự, có chiều sâu, có vật thể độc lập, có hệ thống ánh sáng, va chạm và nhân vật hoạt động tự nhiên.
+
+Đây là một bản nâng cấp môi trường gameplay, không phải xây dựng lại website.
+
+---
+
+# 02. MỤC TIÊU CHẤT LƯỢNG
+
+Sản phẩm sau khi điều chỉnh phải tạo cảm giác như một trò chơi phiêu lưu 3D có chất lượng mỹ thuật cao.
+
+Học sinh có thể:
+
+- Điều khiển nhân vật đi bộ trong khuôn viên.
+- Quan sát không gian từ nhiều góc nhìn.
+- Đi qua cửa chính.
+- Khám phá sảnh trường.
+- Đi vòng quanh bàn ghế, kệ sách.
+- Gặp giáo viên.
+- Quan sát các học sinh khác.
+- Đi vào thư viện.
+- Gặp người quản thủ.
+- Nhận hộ chiếu di sản.
+- Tiếp tục hành trình khám phá.
+
+Không gian trường học phải có cảm giác đang hoạt động thực sự, không phải một bức tranh tĩnh có nhân vật chuyển động ở phía trước.
+
+---
+
+# 03. PROJECT PROTECTION LOCK
+
+Trước khi thực hiện:
+
+1. Kiểm tra mã nguồn hiện tại.
+2. Tạo checkpoint có thể khôi phục.
+3. Xác định những module đang hoạt động.
+4. Kiểm tra hệ thống nhân vật và tài nguyên 3D hiện có.
+5. Kiểm tra hệ thống điều khiển, chuyển cảnh và tương tác.
+6. Chỉ chỉnh sửa những module liên quan đến phạm vi Phase 06.3.
+
+TUYỆT ĐỐI KHÔNG:
+
+- Khởi tạo lại dự án.
+- Viết lại toàn bộ website.
+- Thay đổi trang chủ đã được duyệt.
+- Thay đổi hệ thống đăng nhập và đăng ký.
+- Xóa tài khoản người dùng.
+- Xóa nhân vật đã tạo.
+- Xóa dữ liệu hộ chiếu.
+- Thay đổi nhiệm vụ học tập.
+- Thay đổi bản đồ Việt Nam và bản đồ Huế.
+- Làm hỏng trang giáo viên hoặc quản trị.
+- Tự ý thay đổi phong cách mỹ thuật đã được thống nhất.
+
+Nếu module mới chưa đạt yêu cầu, giữ lại hoặc khôi phục phiên bản ổn định trước đó.
+
+---
+
+# 04. GRAPHIC QUALITY LOCK – TIÊU CHUẨN ĐỒ HỌA
+
+Phong cách đồ họa chính thức của dự án:
+
+- Stylized realistic 3D.
+- Cinematic game environment.
+- High-quality architectural modeling.
+- Detailed textures.
+- Soft natural lighting.
+- Physically based materials.
+- Natural character proportions.
+- Vietnamese school atmosphere.
+
+Không yêu cầu đồ họa giống ảnh chụp 100%, nhưng mọi vật thể phải có hình dạng, thể tích, chất liệu và tỷ lệ hợp lý.
+
+NGHIÊM CẤM sử dụng:
+
+- Những khối hộp đơn giản thay thế toàn bộ kiến trúc.
+- Các hình trụ đơn giản thay thế nhân vật.
+- Các khối cầu màu xanh thay thế toàn bộ cây cối.
+- Các nhân vật hình que.
+- Các mô hình low-poly quá thô sơ.
+- Các hình chữ nhật được ghép lại để giả lập bàn ghế.
+- Ảnh nền phẳng được phóng to, thu nhỏ để giả lập camera 3D.
+- CSS perspective để giả lập toàn bộ môi trường 3D.
+- Nhân vật dạng billboard luôn quay mặt về camera.
+- Các vật thể placeholder chưa hoàn thiện xuất hiện trong bản chính thức.
+
+Nếu không có tài nguyên 3D đạt yêu cầu, không được tự ý thay thế bằng mô hình thô sơ.
+
+Hãy báo rõ ASSET REQUIRED và giữ phiên bản đồ họa ổn định cho đến khi có tài nguyên phù hợp.
+
+---
+
+# 05. IMAGE-TO-3D ENVIRONMENT RECONSTRUCTION
+
+Phân tích cả 8 hình ảnh được cung cấp để tái dựng kiến trúc và nội thất.
+
+Những hình ảnh này là tài liệu tham chiếu về:
+
+- Hình dáng kiến trúc.
+- Bố cục không gian.
+- Tỷ lệ vật thể.
+- Màu sắc.
+- Chất liệu.
+- Điều kiện ánh sáng.
+- Vị trí bàn ghế.
+- Vị trí hệ thống cửa.
+- Đặc trưng nhận diện trường học.
+
+Không sử dụng nguyên ảnh có người làm texture phủ lên toàn bộ không gian.
+
+Mỗi phân cảnh cần được xây dựng từ các tài nguyên 3D độc lập.
+
+Các thành phần phải có hình học 3D thực:
+
+- Sàn nhà.
+- Tường.
+- Trần.
+- Cột.
+- Cửa kính.
+- Cửa ra vào.
+- Cầu thang.
+- Bàn.
+- Ghế.
+- Kệ sách.
+- Sách.
+- Quầy thông tin.
+- Đèn trần.
+- Cây cảnh.
+- Vật phẩm trang trí.
+- Khung tranh.
+
+Một vật thể được xác nhận là 3D thực khi có thể quan sát từ những góc nhìn phù hợp và có thể xác định vị trí trong không gian XYZ.
+
+Không tuyên bố rằng ảnh tham chiếu cung cấp đầy đủ thông tin về hình học bị khuất. Các khu vực không có ảnh tham chiếu phải được tái dựng thận trọng và không được tự nhận là bản sao kiến trúc chính xác tuyệt đối.
+
+Ưu tiên sử dụng tài nguyên GLB/GLTF có chất lượng cao.
+
+---
+
+# 06. REMOVE ALL BAKED HUMAN FIGURES
+
+Đây là yêu cầu bắt buộc.
+
+Trong các hình ảnh tôi cung cấp có xuất hiện một số người thật, giáo viên và nhân viên thư viện.
+
+Toàn bộ những người đó phải được loại bỏ khỏi bối cảnh trước khi sử dụng hình ảnh để tạo texture hoặc tái dựng không gian.
+
+Cụ thể:
+
+- Loại bỏ giáo viên đang đứng ở sảnh.
+- Loại bỏ người quản thủ xuất hiện trong ảnh thư viện.
+- Loại bỏ người ngồi tại khu vực đọc sách.
+- Loại bỏ những người xuất hiện phía sau cửa kính.
+- Loại bỏ các hình người bị phản chiếu không phù hợp.
+- Loại bỏ bóng của những người đã bị xóa.
+
+Sau khi loại bỏ, cần khôi phục hợp lý các khu vực bị che khuất như:
+
+- Sàn gạch.
+- Bàn ghế.
+- Quầy thông tin.
+- Kệ sách.
+- Vách kính.
+- Tường.
+- Vật phẩm trang trí.
+
+Thực hiện inpainting hoặc xây dựng lại các bề mặt nếu có công cụ phù hợp.
+
+Không chỉ lấy hình nhân vật khác đè lên người trong ảnh.
+
+Không giữ lại các nhân vật có sẵn trong ảnh rồi bổ sung thêm NPC phía trước.
+
+Tất cả những người xuất hiện trong môi trường gameplay phải là nhân vật 3D độc lập của website.
+
+Các hình ảnh hoạt động trường học được treo trong khung ảnh trên tường vẫn có thể được giữ lại vì đó là vật phẩm trang trí, không phải nhân vật trong môi trường.
+
+---
+
+# 07. THIẾT KẾ MÔI TRƯỜNG 3D THEO 8 HÌNH ẢNH
+
+## SCENE 01 – MẶT TIỀN FPT SCHOOL HUẾ
+
+Tái dựng:
+
+- Tòa nhà nhiều tầng.
+- Hệ thống cột trắng.
+- Ban công.
+- Cửa sổ.
+- Cửa kính.
+- Biển nhận diện trường.
+- Bậc thềm.
+- Sân phía trước.
+- Các khu vực cây xanh.
+
+Các bậc thềm phải có độ cao thực tế.
+
+Cửa chính phải có lối đi hợp lệ.
+
+Bố trí bên ngoài trường:
+
+- Người hướng dẫn.
+- Nhóm học sinh trò chuyện.
+- Học sinh đi bộ vào trường.
+- Học sinh mang balô.
+- Học sinh đứng chờ bạn.
+
+Nhân vật người chơi xuất hiện ở sân, đối diện mặt tiền và có thể tự di chuyển.
+
+Không hiển thị nút Vào trường.
+
+---
+
+## SCENE 02 – SẢNH CHÍNH
+
+Tái dựng theo ảnh tham chiếu:
+
+- Không gian sảnh rộng.
+- Sàn gạch xám, trắng và đen.
+- Hệ thống thanh trang trí trần màu đỏ, trắng và xám.
+- Hệ thống đèn.
+- Đàn piano.
+- Cây cảnh.
+- Khu vực bàn cờ.
+- Không gian trang trí sự kiện 20/11.
+- Cửa kính.
+- Lối đi dẫn đến các khu vực khác.
+
+Tất cả vật thể phải có tỷ lệ đúng với không gian.
+
+Bổ sung NPC:
+
+- Học sinh đi qua sảnh.
+- Học sinh đứng trao đổi.
+- Học sinh đi về phía thư viện.
+- Học sinh quan sát khu vực trang trí.
+
+Không gian rộng, thoáng và có đủ chỗ để người chơi tự do di chuyển.
+
+---
+
+## SCENE 03 – F-STAR CORNER
+
+Tái dựng:
+
+- Tủ trưng bày xanh dương, đỏ và xanh lá.
+- Bảng vinh danh.
+- Các khung ảnh.
+- Kệ gỗ.
+- Cúp, bằng khen và vật phẩm.
+- Hệ thống trần và đèn.
+
+Bố trí một số NPC đang quan sát khu vực trưng bày hoặc trò chuyện.
+
+Người chơi có thể đi đến gần các vật phẩm và thay đổi góc nhìn.
+
+---
+
+## SCENE 04 – CỬA THƯ VIỆN
+
+Tái dựng:
+
+- Hệ thống cửa kính.
+- Khung kính.
+- Tay nắm cửa.
+- Biển thư viện.
+- Cây xanh.
+- Sàn hành lang.
+- Không gian thư viện nhìn xuyên qua kính.
+
+Kính phải sử dụng vật liệu trong suốt phù hợp, có phản chiếu nhẹ nhưng không gây cản trở quan sát.
+
+Cửa kính có thể mở khi nhân vật đến gần nếu mô hình và hệ thống tương tác hỗ trợ.
+
+Không cho phép nhân vật đi xuyên qua vách kính.
+
+Người chơi phải đi qua đúng vị trí cửa để vào thư viện.
+
+---
+
+## SCENE 05 – THƯ VIỆN CHÍNH
+
+Đây là không gian cần ưu tiên chất lượng cao nhất.
+
+Tái dựng toàn bộ:
+
+- Quầy INFORMATION màu trắng và cam.
+- Các kệ sách màu trắng viền cam.
+- Hệ thống bàn đọc.
+- Ghế trắng và xanh dương.
+- Ba khu vực đọc sách hình mái nhà.
+- Cửa sổ lớn.
+- Vách kính.
+- Hệ thống đèn tròn màu đỏ, vàng, xanh và trắng.
+- Các cây xanh trang trí.
+- Sách trên kệ.
+- Lối đi giữa bàn ghế và kệ sách.
+
+Các kệ sách phải có chiều rộng, chiều cao và chiều sâu thực.
+
+Sách phải có thể tích hoặc được thể hiện bằng tài nguyên chi tiết phù hợp.
+
+Nhân vật có thể đi vòng quanh bàn ghế, các kệ sách và quan sát từ nhiều góc nhìn.
+
+Bổ sung NPC đang đọc sách, tìm sách, di chuyển hoặc đứng trò chuyện nhẹ nhàng.
+
+---
+
+## SCENE 06 – QUẦY QUẢN THỦ
+
+Không giữ lại người quản thủ thật trong hình ảnh.
+
+Tái dựng:
+
+- Quầy thông tin.
+- Khoang trang trí hình vòng cung màu cam.
+- Ghế.
+- Máy tính.
+- Máy in.
+- Sách.
+- Kệ phía sau.
+- Vật dụng làm việc.
+- Nhận diện FPT Schools.
+
+Đưa nhân vật thủ thư 3D chính thức của website vào khu vực này.
+
+Nhân vật quản thủ có thể:
+
+- Ngồi làm việc.
+- Chớp mắt.
+- Gõ máy tính nếu có hoạt ảnh phù hợp.
+- Quan sát người chơi.
+- Đứng dậy nếu hoạt ảnh hỗ trợ.
+- Mỉm cười.
+- Chào hỏi.
+- Trao hộ chiếu.
+
+Khi người chơi đến gần, thủ thư quay về phía người chơi và kích hoạt hội thoại.
+
+Không sử dụng ảnh người thật làm nhân vật quản thủ.
+
+---
+
+## SCENE 07 – KHU VỰC KỆ SÁCH
+
+Tái dựng:
+
+- Kệ sách số 1.
+- Kệ sách số 2.
+- Các đầu kệ bo tròn.
+- Viền cam.
+- Các tầng sách.
+- Sách có nhiều kích thước.
+- Cây xanh đặt trên kệ.
+- Vách kính.
+
+Bố trí một số NPC đang lựa chọn sách, đọc sách hoặc đi bộ giữa các kệ.
+
+Không cho nhân vật đi xuyên qua kệ.
+
+---
+
+## SCENE 08 – GÓC NHÌN THƯ VIỆN QUA VÁCH KÍNH
+
+Tái dựng quan hệ không gian giữa:
+
+- Hành lang.
+- Cửa kính.
+- Khu vực kệ sách.
+- Quầy thông tin.
+- Bàn đọc.
+- Cửa sổ.
+- Không gian phía bên trong thư viện.
+
+Các học sinh phía trong thư viện phải là những NPC 3D thực sự thuộc cùng hệ thống môi trường.
+
+Khi nhìn từ bên ngoài qua kính, phải thấy NPC bên trong đang hoạt động.
+
+Không sử dụng những hình người được vẽ sẵn lên kính hoặc texture.
+
+Các góc ảnh khác nhau của cùng một thư viện phải được hợp nhất thành một không gian 3D thống nhất, thay vì tạo nhiều phòng trùng lặp.
+
+---
+
+# 08. HỆ THỐNG TỶ LỆ 3D THỐNG NHẤT
+
+Đây là một trong những tiêu chí quan trọng nhất.
+
+Toàn bộ môi trường và nhân vật phải sử dụng cùng hệ đơn vị đo lường.
+
+Quy ước:
+
+1 World Unit = 1 mét.
+
+Các kích thước dưới đây là khoảng tham chiếu thiết kế, cần hiệu chỉnh theo tài nguyên và kiến trúc thực tế.
+
+| Thành phần | Kích thước tham chiếu |
+|---|---|
+| Học sinh THCS | Cao 1,40–1,70m |
+| Giáo viên | Cao 1,55–1,80m |
+| Thủ thư | Cao 1,50–1,70m |
+| Cửa ra vào | Cao khoảng 2,10–2,40m |
+| Bàn đọc sách | Cao khoảng 0,70–0,76m |
+| Ghế ngồi | Mặt ghế cao khoảng 0,40–0,46m |
+| Kệ sách thấp | Cao khoảng 0,90–1,30m |
+| Kệ sách cao | Cao khoảng 1,70–2,10m |
+| Quầy thông tin | Cao khoảng 0,90–1,10m |
+
+Không bắt buộc tất cả NPC phải cao bằng nhau.
+
+Có thể tạo sự đa dạng nhẹ về chiều cao, vóc dáng và trang phục.
+
+Tuy nhiên, tất cả phải thống nhất về phong cách tạo hình và tỷ lệ giải phẫu.
+
+TUYỆT ĐỐI KHÔNG:
+
+- Nhân vật cao gần bằng trần nhà.
+- Học sinh cao hơn cửa ra vào.
+- Nhân vật quá nhỏ so với bàn ghế.
+- Người chơi lớn gấp đôi các NPC.
+- Nhân vật giáo viên có tỷ lệ giống trẻ nhỏ.
+- Cơ thể bị kéo giãn để phù hợp với màn hình.
+- Thay đổi kích thước vật lý nhân vật mỗi khi camera di chuyển.
+
+Trong môi trường 3D thật, sự thay đổi kích thước biểu kiến phải đến từ phối cảnh camera, không phải thao tác tăng giảm scale nhân vật theo vị trí.
+
+---
+
+# 09. CAMERA COMPOSITION & CHARACTER SCREEN RATIO
+
+Thiết kế camera góc nhìn thứ ba, ưu tiên quan sát toàn thân nhân vật và môi trường.
+
+Camera nên:
+
+- Theo dõi nhân vật từ phía sau hoặc góc chéo.
+- Có khả năng xoay góc nhìn.
+- Có khả năng điều chỉnh khoảng cách.
+- Di chuyển mượt.
+- Tự điều chỉnh khi gặp vật cản.
+- Không xuyên qua tường.
+- Không xuyên qua nhân vật.
+- Không tạo góc nhìn bị biến dạng.
+
+Tỷ lệ hiển thị đề xuất:
+
+### Góc quan sát toàn cảnh
+
+Nhân vật người chơi chiếm khoảng 12–20% chiều cao khung hình.
+
+### Góc gameplay thông thường
+
+Nhân vật chiếm khoảng 25–35% chiều cao khung hình.
+
+### Góc hội thoại
+
+Nhân vật có thể chiếm khoảng 35–55% chiều cao khung hình, tùy bố cục.
+
+### Góc cận cảnh
+
+Chỉ sử dụng khi hội thoại hoặc nhận vật phẩm.
+
+Không cố định các tỷ lệ một cách máy móc. Phải điều chỉnh camera phù hợp với từng không gian.
+
+Thông số khởi tạo tham khảo:
+
+- Field of View: 45–60 độ.
+- Camera distance: 3,5–6 mét.
+- Góc nghiêng: 10–30 độ.
+- Camera target: khoảng thân trên nhân vật.
+- Smooth camera follow.
+- Camera collision detection.
+
+Khi nhân vật bước vào thư viện, camera phải điều chỉnh phù hợp với không gian trong nhà.
+
+Không dùng góc nhìn quá rộng gây méo hình.
+
+Không để người chơi chiếm gần hết màn hình khiến không thể quan sát đường đi.
+
+Không để nhân vật bé như một chấm trên màn hình.
+
+---
+
+# 10. CHARACTER MODEL INTEGRATION
+
+Sử dụng hệ thống nhân vật 3D chính thức của DẤU CHÂN DI SẢN.
+
+Tất cả nhân vật phải được xây dựng trên cùng tiêu chuẩn đồ họa.
+
+Bao gồm:
+
+- Nhân vật học sinh nam.
+- Nhân vật học sinh nữ.
+- Giáo viên hướng dẫn.
+- Thủ thư.
+- NPC học sinh nam.
+- NPC học sinh nữ.
+- Các NPC giáo viên bổ sung.
+
+Ưu tiên sử dụng:
+
+- GLB hoặc GLTF models.
+- Skinned mesh.
+- Skeletal animation.
+- Rigged humanoid character.
+- Animation blending.
+- Morph targets nếu có.
+
+Không tạo nhân vật bằng cách ghép:
+
+- Một ảnh đầu.
+- Một ảnh thân.
+- Hai ảnh cánh tay.
+- Hai ảnh chân.
+
+Không sử dụng transform CSS để tạo hoạt ảnh tay chân cho các ảnh bị cắt rời.
+
+Các khớp vai, khuỷu tay, cổ tay, hông, đầu gối và cổ chân phải chuyển động đồng bộ.
+
+Nhân vật có thể có phong cách hoạt hình cách điệu nhẹ, nhưng không được biến thành hình nộm thô sơ.
+
+---
+
+# 11. HỆ THỐNG TRANG PHỤC
+
+Giữ lại những bộ trang phục đã được duyệt.
+
+Bao gồm:
+
+- Đồng phục học sinh màu cam theo thiết kế của dự án.
+- Áo sơ mi trắng, quần đen.
+- Áo dài.
+- Trang phục giáo viên.
+- Trang phục thủ thư.
+- Balô.
+- Giày.
+- Kính và phụ kiện phù hợp.
+
+Trang phục phải được gắn với hệ thống khung xương hoặc mesh tương thích của nhân vật.
+
+Các bộ trang phục phải:
+
+- Vừa vặn cơ thể.
+- Không xuyên qua da.
+- Không tách rời khỏi thân người.
+- Không biến dạng nghiêm trọng khi đi bộ.
+- Không bị lệch khi nhân vật ngồi hoặc quay người.
+
+Balô phải được gắn đúng vị trí vai và lưng.
+
+Áo dài phải có chuyển động tà áo phù hợp nếu tài nguyên hỗ trợ.
+
+Nếu chưa có bộ trang phục đạt yêu cầu, không tạo ảnh phụ kiện dán lên nhân vật để thay thế.
+
+---
+
+# 12. NATURAL CHARACTER ANIMATION SYSTEM
+
+Xây dựng hệ thống hoạt ảnh theo trạng thái.
+
+Các trạng thái cơ bản:
+
+- Idle.
+- Walk.
+- Walk Start.
+- Walk Stop.
+- Turn Left.
+- Turn Right.
+- Blink.
+- Look Around.
+- Wave.
+- Talk.
+- Listen.
+- Nod.
+- Sit.
+- Stand Up.
+- Read.
+- Hold Book.
+- Give Passport.
+- Receive Passport.
+
+Yêu cầu chuyển động:
+
+- Bước chân có nhịp tự nhiên.
+- Tay chuyển động phối hợp với chân.
+- Trọng tâm cơ thể thay đổi phù hợp.
+- Đầu và thân người có chuyển động nhẹ.
+- Bàn chân tiếp xúc mặt đất.
+- Mắt chớp tự nhiên.
+- Các trạng thái chuyển tiếp mềm mại.
+
+Sử dụng Animation Mixer hoặc hệ thống animation controller tương đương.
+
+Áp dụng animation blending giữa các trạng thái tương thích.
+
+Không để nhân vật:
+
+- Trượt trên sàn trong khi đứng yên.
+- Đi bộ nhưng chân không chuyển động.
+- Vung tay quá mức.
+- Xoay người đột ngột như hình nộm.
+- Nhún toàn bộ cơ thể để giả lập bước đi.
+- Cử động các chi sai khớp.
+- Liên tục lặp lại cử chỉ vẫy tay.
+
+Những hoạt ảnh chưa có tài nguyên hợp lệ phải được đánh dấu ASSET REQUIRED.
+
+Không sử dụng hoạt ảnh lỗi chỉ để hoàn thành checklist.
+
+---
+
+# 13. LIVING SCHOOL – HỆ THỐNG NPC ĐỘC LẬP
+
+Trường học phải có cảm giác đang hoạt động.
+
+Bổ sung nhiều NPC nhưng phân bố hợp lý theo diện tích mỗi khu vực.
+
+Mật độ tham chiếu:
+
+| Khu vực | Số NPC đề xuất | Hoạt động |
+|---|---:|---|
+| Sân trước trường | 10–16 | Đi bộ, trò chuyện, đến trường |
+| Cửa chính | 4–6 | Đi vào, đi ra |
+| Sảnh trường | 8–12 | Di chuyển, đứng chờ, trò chuyện |
+| F-STAR CORNER | 3–5 | Quan sát, trao đổi |
+| Cửa thư viện | 3–5 | Đi vào, đi ra |
+| Thư viện chính | 8–14 | Đọc sách, di chuyển, tìm sách |
+| Khu vực kệ sách | 3–5 | Quan sát, lựa chọn sách |
+| Quầy thông tin | 1–3 | Thủ thư làm việc, học sinh trao đổi |
+
+Đây là mật độ định hướng, không phải số lượng bắt buộc trong mọi điều kiện.
+
+Những khu vực thuộc cùng một không gian phải dùng chung NPC registry để tránh sinh nhân vật trùng lặp.
+
+Không cộng dồn tất cả NPC ở mọi góc camera.
+
+Cần điều chỉnh số lượng đang hoạt động theo khả năng thiết bị.
+
+---
+
+# 14. NPC BEHAVIOR SYSTEM
+
+Mỗi NPC không chỉ là một nhân vật đặt cố định trong không gian.
+
+Mỗi NPC cần có:
+
+- NPC ID.
+- Character model.
+- Outfit configuration.
+- Spawn point.
+- Current position.
+- Target position.
+- Navigation path.
+- Animation state.
+- Behavior state.
+- Interaction state.
+
+Xây dựng các nhóm hành vi:
+
+## Nhóm A – Học sinh di chuyển
+
+- Đi bộ từ cửa chính đến sảnh.
+- Đi từ sảnh đến thư viện.
+- Đi từ thư viện ra hành lang.
+- Đi ngang qua người chơi.
+- Dừng lại tại những vị trí hợp lệ.
+
+## Nhóm B – Học sinh trò chuyện
+
+- Hai hoặc ba NPC đứng thành nhóm nhỏ.
+- Hướng người về phía nhau.
+- Có cử chỉ tay nhẹ.
+- Thỉnh thoảng quay đầu.
+- Có thể kết thúc trò chuyện và tách nhóm.
+
+## Nhóm C – Học sinh đọc sách
+
+- Ngồi đúng vị trí trên ghế.
+- Giữ sách phù hợp.
+- Quay đầu nhẹ.
+- Lật trang nếu có hoạt ảnh.
+- Đứng dậy và rời khỏi bàn khi chuyển trạng thái.
+
+## Nhóm D – Học sinh tìm sách
+
+- Di chuyển đến kệ sách.
+- Dừng lại trước kệ.
+- Quan sát các tầng sách.
+- Lấy sách nếu hoạt ảnh và vật phẩm hỗ trợ.
+- Di chuyển đến khu vực đọc sách.
+
+## Nhóm E – Giáo viên và thủ thư
+
+- Đứng hoặc ngồi đúng vị trí nhiệm vụ.
+- Quan sát người chơi khi đến gần.
+- Chào hỏi.
+- Tương tác theo kịch bản.
+
+Các NPC phải có thời gian bắt đầu và kết thúc hành vi khác nhau.
+
+Không cho tất cả NPC:
+
+- Đi cùng một tốc độ.
+- Quay đầu cùng lúc.
+- Vẫy tay cùng lúc.
+- Đi theo cùng một đường.
+- Lặp lại một tuyến đường ngắn liên tục.
+- Đứng bất động như tượng.
+
+NPC nền là các nhân vật mô phỏng, không phải người chơi trực tuyến thật. Không tuyên bố có multiplayer nếu chưa triển khai.
+
+---
+
+# 15. PATHFINDING & CROWD NAVIGATION
+
+Sử dụng navigation mesh hoặc hệ thống tìm đường tương đương.
+
+Mọi NPC và nhân vật người chơi phải tuân thủ vùng di chuyển hợp lệ.
+
+Thiết lập:
+
+- Navigation mesh.
+- Walkable surfaces.
+- Static obstacles.
+- Dynamic obstacles.
+- Door navigation links.
+- Local avoidance.
+- NPC spacing.
+- Collision detection.
+
+Khi hai NPC đi ngược chiều:
+
+- Giảm tốc khi cần.
+- Né tránh nhẹ nhàng.
+- Tiếp tục hành trình.
+
+Khi NPC gặp người chơi:
+
+- Không đi xuyên qua cơ thể người chơi.
+- Không đẩy người chơi mạnh.
+- Có thể dừng hoặc đổi hướng.
+
+Các NPC không được tập trung quá đông tại cửa.
+
+Không để NPC vô tình chặn lối thực hiện nhiệm vụ chính.
+
+---
+
+# 16. PHYSICS & COLLISION SYSTEM
+
+Tất cả vật thể quan trọng phải có vùng va chạm phù hợp.
+
+Áp dụng cho:
+
+- Tường.
+- Cột.
+- Cửa kính.
+- Quầy information.
+- Kệ sách.
+- Bàn.
+- Ghế.
+- Cây cảnh.
+- Bậc thềm.
+- Vật phẩm lớn.
+
+Nhân vật sử dụng capsule collider hoặc collider phù hợp với hình dáng.
+
+Tốc độ đi bộ tham khảo:
+
+- Khoảng 1,1–1,6 m/s.
+- Điều chỉnh theo bước chân và hoạt ảnh thực tế.
+
+Tốc độ không được quá nhanh như đang chạy liên tục.
+
+Xây dựng cơ chế tăng tốc và giảm tốc tự nhiên.
+
+Mặt đất phải có ground detection.
+
+Nhân vật phải đứng, đi bộ và dừng đúng trên mặt đất.
+
+Không nổi lơ lửng.
+
+Không chìm chân xuống sàn.
+
+Không xuyên vật thể hoặc rơi khỏi môi trường.
+
+---
+
+# 17. LIGHTING & MATERIAL SYSTEM
+
+Môi trường phải có ánh sáng và vật liệu thực sự phù hợp với kiến trúc.
+
+## Ánh sáng ngoài trời
+
+- Ánh sáng mặt trời.
+- Ánh sáng bầu trời.
+- Bóng đổ tự nhiên.
+- Ánh sáng dịu.
+- Màu sắc trong trẻo.
+
+## Ánh sáng sảnh
+
+- Ánh sáng từ cửa kính.
+- Ánh sáng đèn trần.
+- Bóng đổ nhẹ.
+- Phản xạ sàn phù hợp.
+
+## Ánh sáng thư viện
+
+- Ánh sáng tự nhiên từ cửa sổ.
+- Hệ thống đèn trần.
+- Không khí sáng, ấm và thân thiện.
+
+Sử dụng vật liệu PBR khi tài nguyên hỗ trợ:
+
+- Base color.
+- Roughness.
+- Normal map.
+- Ambient occlusion.
+- Metallic.
+- Transmission cho kính khi phù hợp.
+
+Không làm tất cả vật liệu bóng như nhựa.
+
+Không tạo sàn phản chiếu như gương nếu không phù hợp.
+
+Bóng đổ của nhân vật phải nhất quán với nguồn sáng trong phòng.
+
+Ưu tiên baked lighting và light probes cho môi trường tĩnh khi cần tối ưu hiệu năng.
+
+---
+
+# 18. HỆ THỐNG DI CHUYỂN VÀ TỰ KHÁM PHÁ
+
+Không sử dụng các nút điều hướng lớn như:
+
+- Vào trường.
+- Ra ngoài.
+- Vào thư viện.
+- Thoát thư viện.
+- Sang khu vực khác.
+
+Người chơi điều khiển bằng:
+
+- WASD.
+- Phím mũi tên.
+- Click-to-move nếu được hỗ trợ.
+- Điều khiển cảm ứng trên thiết bị di động.
+
+Nhân vật phải tự bước đến các vị trí tương tác.
+
+Ví dụ:
+
+Đi đến cửa chính → cửa mở hoặc nhân vật đi qua cửa → tiếp tục xuất hiện trong sảnh.
+
+Đi đến cửa thư viện → bước qua cửa → đi vào thư viện.
+
+Đi đến quầy quản thủ → dừng trước quầy → hướng mặt về phía thủ thư → bắt đầu hội thoại.
+
+Ưu tiên không gian 3D liên tục.
+
+Nếu cần chia nhỏ thành các module để tối ưu hiệu năng, hệ thống chuyển cảnh phải bảo toàn hướng di chuyển và vị trí tương ứng của nhân vật.
+
+Không để người chơi có cảm giác đang chuyển giữa các slide.
+
+---
+
+# 19. CINEMATIC CAMPUS INTRO
+
+Sau khi học sinh đăng nhập và hoàn tất tạo nhân vật lần đầu, hiển thị đoạn giới thiệu ngắn:
+
+1. Góc nhìn từ xa về khuôn viên FPT School Huế.
+2. Camera di chuyển dần về phía tòa nhà.
+3. Quan sát sân trường.
+4. Hạ góc nhìn về phía cửa chính.
+5. Tiến đến khu vực nhân vật đang đứng.
+6. Chuyển sang chế độ điều khiển nhân vật.
+
+Thời lượng khoảng 5–8 giây.
+
+Có thể bỏ qua.
+
+Không chiếu lại toàn bộ đoạn giới thiệu sau mỗi lần chuyển khu vực.
+
+Không sử dụng một ảnh phẳng rồi zoom để tuyên bố đã tạo cinematic 3D.
+
+Nếu chưa có mô hình toàn khuôn viên đủ chất lượng, sử dụng phần cinematic đã được duyệt trước đó và ghi rõ giới hạn.
+
+---
+
+# 20. ROBOT AI DẤU VÀ LUỒNG NHIỆM VỤ
+
+Giữ nguyên robot AI DẤU và hệ thống nhiệm vụ đã xây dựng.
+
+Trình tự chính thức:
+
+1. Người chơi xuất hiện ở sân trường.
+2. Robot AI giới thiệu hành trình.
+3. Người chơi tự di chuyển đến gặp giáo viên.
+4. Giáo viên giới thiệu nhiệm vụ.
+5. Người chơi đi qua cửa chính.
+6. Khám phá sảnh trường.
+7. Tìm cửa thư viện.
+8. Đi vào thư viện.
+9. Tiếp cận thủ thư.
+10. Nhận hộ chiếu di sản.
+11. Mở hộ chiếu.
+12. Tiếp tục đến bản đồ Việt Nam.
+
+Không hiển thị các đoạn văn bản hướng dẫn trực tiếp trên toàn bộ môi trường.
+
+Không đặt text tên vai trò trên đầu mọi NPC.
+
+Không tự ý thay đổi lời thoại, nội dung nhiệm vụ hoặc cơ chế cấp hộ chiếu nếu chúng đã được duyệt.
+
+Các NPC nền không được tự ý kích hoạt nhiệm vụ chính.
+
+---
+
+# 21. KIẾN TRÚC KỸ THUẬT
+
+Kiểm tra và lựa chọn giải pháp phù hợp với stack hiện tại.
+
+Nếu dự án sử dụng Three.js hoặc React Three Fiber, có thể tái sử dụng hệ sinh thái tương ứng.
+
+Các module đề xuất:
+
+- EnvironmentAssetRegistry.
+- ModelAssetLoader.
+- SchoolWorldManager.
+- ArchitecturalEnvironment.
+- CharacterModelManager.
+- CharacterAnimationController.
+- OutfitController.
+- NPCManager.
+- NPCBehaviorController.
+- NavigationSystem.
+- CollisionSystem.
+- PhysicsController.
+- ThirdPersonCameraController.
+- CinematicController.
+- LightingSystem.
+- InteractionSystem.
+- SceneStreamingSystem.
+- PerformanceManager.
+
+Tài nguyên có thể được tổ chức như sau:
+
+    assets/
+      models/
+        school/
+        library/
+        furniture/
+        vegetation/
+        characters/
+        outfits/
+      textures/
+      animations/
+      environments/
+
+Không bắt buộc thay đổi kiến trúc hiện tại theo đúng tên thư mục trên nếu dự án đã có cấu trúc tương đương.
+
+Ưu tiên tích hợp, không tạo hệ thống trùng lặp.
+
+Không tạo đường dẫn giả đến các model GLB chưa tồn tại.
+
+Phải kiểm tra tài nguyên thực tế trước khi triển khai.
+
+---
+
+# 22. TỐI ƯU HIỆU NĂNG
+
+Môi trường 3D phải đẹp nhưng vẫn phù hợp với việc sử dụng trên website giáo dục.
+
+Áp dụng:
+
+- GLB/GLTF compression khi phù hợp.
+- Mesh optimization.
+- Texture compression.
+- Level of Detail.
+- Frustum culling.
+- Occlusion culling nếu phù hợp.
+- Instancing cho các vật thể lặp lại.
+- Lazy loading.
+- Scene streaming.
+- Adaptive shadow quality.
+- Animation update throttling cho NPC ở xa.
+- Dynamic NPC population.
+- Device pixel ratio giới hạn phù hợp.
+
+Thiết lập ba mức đồ họa:
+
+### HIGH
+
+- Chất lượng texture cao.
+- Nhiều NPC.
+- Bóng đổ đầy đủ.
+- Phản xạ và ánh sáng chi tiết.
+
+### MEDIUM
+
+- Giữ nguyên chất lượng hình dáng cơ bản.
+- Giảm số NPC đang hoạt động.
+- Giảm độ phân giải bóng.
+- Giảm các hiệu ứng tốn tài nguyên.
+
+### LOW
+
+- Ưu tiên chuyển động ổn định.
+- Giảm số NPC.
+- Giảm hiệu ứng phụ.
+- Vẫn bảo toàn mô hình nhân vật và kiến trúc.
+
+Không thay toàn bộ môi trường bằng khối hộp ở chế độ LOW.
+
+Mục tiêu là hướng đến 60 FPS trên thiết bị phù hợp và có chế độ trải nghiệm ổn định cho thiết bị cấu hình thấp hơn.
+
+Chỉ báo cáo số FPS thực tế sau khi đo kiểm.
+
+---
+
+# 23. QUY TRÌNH TRIỂN KHAI THEO TỪNG GIAI ĐOẠN
+
+Không triển khai toàn bộ thay đổi trong một lần thiếu kiểm soát.
+
+## STAGE A – PROJECT AUDIT
+
+- Kiểm tra dự án.
+- Tạo checkpoint.
+- Xác định module cần thay đổi.
+- Kiểm kê tài nguyên 3D.
+
+## STAGE B – CLEAN ENVIRONMENT REFERENCE
+
+- Phân tích 8 hình ảnh.
+- Loại bỏ hình người khỏi tài nguyên bối cảnh cần sử dụng.
+- Xác định các thành phần kiến trúc.
+- Lập danh sách model và texture cần thiết.
+
+## STAGE C – LIBRARY PROTOTYPE
+
+Ưu tiên triển khai thư viện chính trước.
+
+Kiểm tra:
+
+- Chất lượng dựng hình.
+- Tỷ lệ không gian.
+- Tỷ lệ nhân vật.
+- Ánh sáng.
+- Camera.
+- Chuyển động.
+- Va chạm.
+
+Chỉ mở rộng sang những phân cảnh còn lại khi thư viện đã đạt yêu cầu kỹ thuật và có thể xem xét chất lượng trực quan.
+
+## STAGE D – SCHOOL ENVIRONMENT
+
+Triển khai mặt tiền, sảnh, F-STAR CORNER và cửa thư viện.
+
+Kết nối không gian hợp lý.
+
+## STAGE E – CHARACTER & NPC
+
+Tích hợp nhân vật chính, giáo viên, thủ thư và NPC học sinh.
+
+Kiểm tra các hoạt ảnh.
+
+## STAGE F – CAMERA & NAVIGATION
+
+Hoàn thiện camera góc nhìn thứ ba, điều khiển và chuyển cảnh.
+
+## STAGE G – QUEST INTEGRATION
+
+Kết nối người hướng dẫn, thủ thư và hệ thống hộ chiếu hiện có.
+
+## STAGE H – PERFORMANCE & REGRESSION TEST
+
+Kiểm tra toàn bộ sản phẩm.
+
+Không được thay thế bản đang hoạt động bằng bản thử nghiệm chưa đạt yêu cầu.
+
+---
+
+# 24. PHASE 06.3 – ACCEPTANCE CHECKLIST
+
+## A. Môi trường 3D
+
+- [ ] Các không gian đã được tái dựng bằng hình học 3D.
+- [ ] Các vật thể chính có thể quan sát từ nhiều góc nhìn.
+- [ ] Không sử dụng ảnh phẳng để giả lập toàn bộ môi trường.
+- [ ] Không còn các khối hình thô sơ gây mất thẩm mỹ.
+- [ ] Kiến trúc bám sát 8 hình ảnh tham chiếu.
+- [ ] Nội thất có kích thước và tỷ lệ hợp lý.
+- [ ] Vật liệu và ánh sáng thống nhất.
+
+## B. Loại bỏ người trong ảnh
+
+- [ ] Không còn người thật nằm cố định trong texture môi trường.
+- [ ] Không còn bóng người thừa.
+- [ ] Không có hiện tượng chồng người thật với NPC.
+- [ ] Thủ thư sử dụng nhân vật 3D chính thức.
+- [ ] Giáo viên sử dụng nhân vật 3D chính thức.
+- [ ] Các học sinh trong môi trường là NPC độc lập.
+
+## C. Tỷ lệ nhân vật
+
+- [ ] Nhân vật có chiều cao hợp lý so với cửa.
+- [ ] Nhân vật có tỷ lệ hợp lý so với bàn ghế.
+- [ ] Người chơi không quá to.
+- [ ] Người chơi không quá nhỏ.
+- [ ] Người chơi và NPC thống nhất tỷ lệ cơ thể.
+- [ ] Camera quan sát được toàn thân người chơi.
+- [ ] Không gian xung quanh vẫn được hiển thị đầy đủ.
+- [ ] Không thay đổi scale nhân vật tùy tiện.
+
+## D. Hoạt ảnh
+
+- [ ] Hoạt ảnh đi bộ tự nhiên.
+- [ ] Tay và chân chuyển động đồng bộ.
+- [ ] Có chuyển tiếp giữa đi bộ và đứng yên.
+- [ ] Nhân vật không bị trượt.
+- [ ] Trang phục không bị xuyên cơ thể nghiêm trọng.
+- [ ] Không xuất hiện các bộ phận cơ thể bị tách rời.
+
+## E. NPC
+
+- [ ] Có NPC hoạt động tại sân trường.
+- [ ] Có NPC hoạt động tại sảnh.
+- [ ] Có NPC hoạt động trong thư viện.
+- [ ] NPC có nhiều hành vi khác nhau.
+- [ ] NPC không di chuyển đồng loạt.
+- [ ] NPC biết tránh vật cản.
+- [ ] NPC không chặn nhiệm vụ chính.
+- [ ] Không phát sinh NPC trùng lặp vô hạn.
+
+## F. Tương tác
+
+- [ ] Nhân vật có thể tự đi vào trường.
+- [ ] Nhân vật có thể tự đi vào thư viện.
+- [ ] Có thể tiếp cận giáo viên.
+- [ ] Có thể tiếp cận thủ thư.
+- [ ] Không có nút điều hướng lớn gây mất trải nghiệm.
+- [ ] Có thể nhận hộ chiếu theo đúng điều kiện.
+- [ ] Có thể tiếp tục đến bản đồ.
+
+## G. Bảo toàn hệ thống
+
+- [ ] Trang chủ không bị thay đổi ngoài phạm vi yêu cầu.
+- [ ] Đăng nhập và đăng ký hoạt động bình thường.
+- [ ] Dữ liệu nhân vật được bảo toàn.
+- [ ] Hộ chiếu và tiến trình học tập được bảo toàn.
+- [ ] Phân quyền giáo viên và quản trị không bị ảnh hưởng.
+- [ ] Không phát sinh lỗi build.
+- [ ] Không phát sinh lỗi runtime nghiêm trọng.
+
+---
+
+# 25. BÁO CÁO NGHIỆM THU
+
+Sau khi hoàn thành, cung cấp:
+
+1. Danh sách môi trường 3D được xây dựng.
+2. Danh sách file và module đã chỉnh sửa.
+3. Danh sách model GLB/GLTF thực sự được tích hợp.
+4. Danh sách texture đã xử lý.
+5. Danh sách các nhân vật đã loại bỏ khỏi hình nền.
+6. Danh sách nhân vật 3D và NPC mới.
+7. Bảng tỷ lệ thực tế của nhân vật và môi trường.
+8. Ảnh chụp giao diện gameplay từ nhiều góc camera nếu có thể.
+9. Kết quả kiểm tra chuyển động và va chạm.
+10. Kết quả kiểm tra hiệu năng.
+11. Acceptance Checklist.
+12. Các hạn chế kỹ thuật và tài nguyên còn thiếu.
+
+Sử dụng các trạng thái trung thực:
+
+- PASS.
+- FAIL.
+- NOT TESTED.
+- ASSET REQUIRED.
+
+Không đánh dấu PASS nếu chưa thực hiện kiểm tra.
+
+---
+
+# FINAL DIRECTIVE
+
+BUILD A REAL 3D SCHOOL ENVIRONMENT.
+
+USE THE EIGHT PROVIDED IMAGES AS ARCHITECTURAL AND ARTISTIC REFERENCES.
+
+REMOVE ALL BAKED HUMAN FIGURES FROM ENVIRONMENT TEXTURES.
+
+REPLACE ALL PEOPLE WITH INDEPENDENT, PROPERLY RIGGED 3D CHARACTERS.
+
+CREATE A LIVING SCHOOL WITH NATURAL NPC MOVEMENT.
+
+KEEP REALISTIC WORLD SCALE AND BALANCED CHARACTER SCREEN PROPORTIONS.
+
+USE REAL 3D GEOMETRY, PROPER MATERIALS, LIGHTING, COLLISION AND CAMERA SYSTEMS.
+
+DO NOT CREATE FAKE 3D BACKGROUNDS.
+
+DO NOT USE LOW-QUALITY PLACEHOLDER GEOMETRY.
+
+DO NOT REBUILD THE ENTIRE WEBSITE.
+
+DO NOT BREAK EXISTING FEATURES.
+
+If required 3D assets or generation capabilities are unavailable, explicitly identify the missing assets and preserve the stable version instead of replacing approved graphics with inferior placeholders.
+
+BEGIN PHASE 06.3 IMPLEMENTATION NOW.

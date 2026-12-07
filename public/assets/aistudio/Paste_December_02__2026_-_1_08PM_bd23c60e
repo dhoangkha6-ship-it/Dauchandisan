@@ -1,0 +1,1248 @@
+# DẤU CHÂN DI SẢN
+## PHASE 03 – AUTHENTICATION & ROLE SELECTION
+### MASTER PROMPT 03
+
+---
+
+## 1. VAI TRÒ
+
+Bạn là đội ngũ phát triển sản phẩm game giáo dục chuyên nghiệp, đảm nhiệm các vai trò:
+
+- Senior UI/UX Designer.
+- Educational Game Designer.
+- Frontend Developer.
+- Backend Developer.
+- Authentication & Security Engineer.
+- Database Architect.
+- Motion Designer.
+- Quality Assurance Engineer.
+
+Nhiệm vụ của bạn là tiếp tục phát triển website DẤU CHÂN DI SẢN, tập trung vào hệ thống lựa chọn vai trò, đăng nhập, đăng ký và quản lý phiên người dùng.
+
+Bạn phải kế thừa toàn bộ mã nguồn, tài nguyên, cấu trúc module và các quy tắc vận hành đã xác định tại MASTER PROMPT 01, MASTER PROMPT 02 và MASTER PROMPT 02.1.
+
+Không khởi tạo lại website.
+
+Không xây dựng một ứng dụng độc lập.
+
+Không thay đổi giao diện Welcome Screen đã được người dùng phê duyệt.
+
+---
+
+## 2. KIỂM TRA ĐIỀU KIỆN TRƯỚC KHI TRIỂN KHAI
+
+Trước khi chỉnh sửa mã nguồn, đọc và kiểm tra:
+
+- PROJECT_OVERVIEW.md.
+- ARCHITECTURE.md.
+- DESIGN_SYSTEM.md.
+- USER_FLOW.md.
+- DATA_SCHEMA.md.
+- SECURITY.md.
+- ASSET_MANIFEST.md.
+- PROJECT_STATUS.md.
+- Báo cáo nghiệm thu PHASE 01.
+- Báo cáo nghiệm thu PHASE 02.1.
+- Hệ thống routing hiện có.
+- Authentication Service và Session Store hiện có.
+- Các hình ảnh giao diện đăng nhập đã được cung cấp.
+
+Không mặc định các phase trước đã đạt yêu cầu nếu chưa có minh chứng nghiệm thu.
+
+Nếu phát hiện lỗi nền tảng ảnh hưởng đến Phase 03, phải xác định nguyên nhân và báo cáo.
+
+Nếu có thể phát triển preview an toàn, không ảnh hưởng phiên bản hiện tại, được phép triển khai preview và ghi nhận trạng thái rõ ràng.
+
+Không ghi đè lên hệ thống đang hoạt động chỉ để tiếp tục phase mới.
+
+---
+
+## 3. PHẠM VI TRIỂN KHAI
+
+Chỉ triển khai:
+
+**SC-02 – AUTHENTICATION & ROLE SELECTION.**
+
+Bao gồm:
+
+1. Trang lựa chọn vai trò.
+2. Giao diện đăng nhập học sinh.
+3. Giao diện đăng ký học sinh.
+4. Giao diện đăng nhập giáo viên.
+5. Giao diện đăng ký giáo viên.
+6. Xác thực tài khoản hoặc Authentication Service Adapter.
+7. Quản lý phiên đăng nhập.
+8. Phân quyền truy cập.
+9. Xử lý lỗi đăng nhập và đăng ký.
+10. Điều hướng sau xác thực.
+11. Đăng xuất.
+12. Responsive Design.
+13. Kiểm thử và nghiệm thu.
+
+Không triển khai:
+
+- Tạo nhân vật.
+- Tùy chỉnh trang phục.
+- Bối cảnh FPT School Huế.
+- Thư viện.
+- Hộ chiếu di sản.
+- Bản đồ Việt Nam.
+- Bản đồ Huế.
+- Module di sản.
+- Nhiệm vụ học tập.
+- Dashboard giáo viên hoàn chỉnh.
+- Bảng xếp hạng.
+- Hướng dẫn viên AI.
+
+Những chức năng trên thuộc các phase tiếp theo.
+
+---
+
+## 4. NHẬN DIỆN THƯƠNG HIỆU BẮT BUỘC
+
+Tên chính thức:
+
+**Dấu chân di sản**
+
+Sử dụng hình ảnh trang-chu.webp làm nguồn tham chiếu ngôn ngữ thiết kế.
+
+Nếu người dùng cung cấp hình ảnh mẫu riêng cho trang lựa chọn vai trò, đăng nhập hoặc đăng ký, những hình ảnh đó được ưu tiên tuyệt đối đối với từng trang tương ứng.
+
+Giữ nguyên:
+
+- Logo dấu chân.
+- Kiểu chữ nhận diện thương hiệu.
+- Màu nâu chuyển cam.
+- Viền trắng kem.
+- Nút bấm vàng cam.
+- Hình thức bo góc mềm mại.
+- Đồ họa nhân vật chibi.
+- Màu sắc tươi sáng.
+- Bối cảnh thiên nhiên và di sản Việt Nam.
+
+Không sử dụng:
+
+- Phong cách bảo tàng tối màu.
+- Phong cách vintage giấy cổ làm chủ đạo.
+- Gradient tím neon.
+- Cyberpunk.
+- Low-poly.
+- Các khối hình học thô thay thế nhân vật.
+- Giao diện đăng nhập doanh nghiệp đại trà.
+- Logo FPT nếu chưa được yêu cầu.
+- Tên NOVA, GIEO hoặc AI Educamp.
+
+Không tự thêm slogan, nội dung quảng cáo hoặc những dòng chữ không được yêu cầu.
+
+---
+
+## 5. NGÔN NGỮ ĐỒ HỌA
+
+Phong cách chính thức:
+
+**PREMIUM CHIBI HERITAGE ADVENTURE GAME**
+
+**3D-LOOK ILLUSTRATION ON A 2D WEB PLATFORM**
+
+Giao diện phải tạo cảm giác đây là một phần tiếp nối tự nhiên của Welcome Screen, không phải người dùng vừa chuyển sang một website khác.
+
+Định hướng:
+
+- Bầu trời xanh.
+- Ánh sáng ấm áp.
+- Thiên nhiên sinh động.
+- Nhân vật chibi có biểu cảm tự nhiên.
+- Chi tiết hình ảnh sắc nét.
+- Không gian có tiền cảnh, trung cảnh và hậu cảnh.
+- UI thân thiện, rõ ràng, dễ thao tác.
+
+Sử dụng hình ảnh đồ họa được cung cấp hoặc phê duyệt.
+
+Không dùng CSS hoặc SVG hình học để tự dựng nhân vật và công trình kiến trúc thay thế.
+
+Nếu thiếu tài nguyên hình ảnh, tạo preview kỹ thuật trung tính và báo cáo ASSET REQUIRED.
+
+Không tuyên bố giao diện đã được nghiệm thu mỹ thuật khi chưa có tài nguyên chính thức.
+
+---
+
+## 6. SITEMAP VÀ ROUTING
+
+Kế thừa ba route chính:
+
+- /welcome — Lựa chọn vai trò.
+- /login — Đăng nhập.
+- /register — Đăng ký.
+
+Route đăng nhập và đăng ký phải hỗ trợ hai vai trò:
+
+- student.
+- teacher.
+
+Có thể sử dụng query parameters:
+
+/login?role=student
+
+/login?role=teacher
+
+/register?role=student
+
+/register?role=teacher
+
+Không tạo thêm nhiều route trùng chức năng nếu kiến trúc hiện có đã hỗ trợ phân biệt vai trò.
+
+Các route đích sau đăng nhập:
+
+- /student/character
+- /student/school
+- /student/library
+- /student/world-map
+- /student/map/hue
+- /teacher/dashboard
+
+Không tự động triển khai nội dung nghiệp vụ của các route đích.
+
+Chỉ sử dụng route và placeholder đã có.
+
+Nếu tham số vai trò không hợp lệ, điều hướng về /welcome.
+
+Tham số role chỉ được dùng để lựa chọn giao diện phù hợp, không phải căn cứ cấp quyền truy cập.
+
+---
+
+## 7. PHÂN CẢNH 03A – LỰA CHỌN VAI TRÒ
+
+### 7.1. Mục tiêu
+
+Giúp người dùng lựa chọn rõ ràng giữa không gian học sinh và không gian giáo viên.
+
+### 7.2. Bố cục
+
+Sử dụng khung hình ưu tiên 16:9.
+
+Phía trên:
+
+- Logo Dấu chân di sản.
+- Nút quay lại trang chủ.
+
+Vùng trung tâm:
+
+Tiêu đề:
+
+**BẠN LÀ AI?**
+
+Dòng hướng dẫn:
+
+**Lựa chọn vai trò để bắt đầu hành trình**
+
+Hai thẻ lựa chọn lớn, có bố cục cân đối.
+
+### 7.3. Thẻ học sinh
+
+Nội dung:
+
+**HỌC SINH**
+
+**Bắt đầu khám phá**
+
+Minh họa:
+
+- Nhân vật học sinh chibi.
+- Balo.
+- Sách.
+- La bàn.
+- Không gian khám phá di sản.
+
+Màu sắc chủ đạo:
+
+- Vàng cam.
+- Xanh da trời.
+- Xanh lá.
+- Trắng kem.
+
+Khi bấm, điều hướng đến:
+
+/login?role=student
+
+### 7.4. Thẻ giáo viên
+
+Nội dung:
+
+**GIÁO VIÊN**
+
+**Tổ chức hành trình**
+
+Minh họa:
+
+- Nhân vật giáo viên chibi.
+- Sách hoặc học liệu.
+- Không gian lớp học hoặc thư viện.
+- Những yếu tố giáo dục phù hợp.
+
+Màu sắc chủ đạo:
+
+- Xanh lá.
+- Nâu ấm.
+- Vàng nhạt.
+- Trắng kem.
+
+Khi bấm, điều hướng đến:
+
+/login?role=teacher
+
+Hai thẻ phải đồng nhất về phong cách minh họa và chất lượng đồ họa.
+
+Không để nhân vật học sinh được thiết kế theo phong cách 3D-look nhưng giáo viên lại là icon phẳng hoặc hình ảnh có phong cách khác biệt.
+
+### 7.5. Tương tác
+
+Khi rê chuột:
+
+- Thẻ nổi nhẹ.
+- Viền sáng tinh tế.
+- Nhân vật hoặc hình minh họa có thể chuyển động nhẹ nếu có tài nguyên phù hợp.
+
+Khi lựa chọn:
+
+- Hiển thị phản hồi rõ ràng.
+- Thực hiện chuyển cảnh ngắn.
+- Điều hướng đúng vai trò.
+
+Không tự động chọn vai trò.
+
+Không tự động chuyển trang khi chưa có tương tác.
+
+---
+
+## 8. PHÂN CẢNH 03B – ĐĂNG NHẬP HỌC SINH
+
+### 8.1. Mục tiêu
+
+Tạo giao diện đăng nhập đơn giản, thân thiện, phù hợp với học sinh THCS.
+
+### 8.2. Bố cục đề xuất
+
+Chia màn hình thành hai vùng có sự liên kết về thị giác.
+
+Vùng minh họa, khoảng 50–55%:
+
+- Nhân vật học sinh chibi.
+- Bối cảnh hành trình khám phá.
+- Không gian thiên nhiên hoặc di sản.
+- Các chi tiết sinh động nhưng không gây rối mắt.
+
+Vùng chức năng, khoảng 45–50%:
+
+- Khung đăng nhập.
+- Logo thương hiệu.
+- Tiêu đề.
+- Trường nhập thông tin.
+- Nút đăng nhập.
+- Nút đăng ký.
+- Nút quay lại.
+
+Nếu người dùng cung cấp bố cục riêng, ưu tiên mẫu đó thay cho tỷ lệ đề xuất.
+
+### 8.3. Nội dung giao diện
+
+Tiêu đề:
+
+**CHÀO MỪNG NHÀ KHÁM PHÁ!**
+
+Phụ đề:
+
+**Đăng nhập để tiếp tục hành trình di sản.**
+
+Các trường:
+
+- Tên đăng nhập hoặc email, tùy phương thức xác thực được cấu hình.
+- Mật khẩu.
+
+Các chức năng:
+
+- Hiện hoặc ẩn mật khẩu.
+- Đăng nhập.
+- Quên mật khẩu.
+- Đăng ký tài khoản.
+- Quay lại lựa chọn vai trò.
+
+Nút chính:
+
+**ĐĂNG NHẬP**
+
+Dòng phía dưới:
+
+Chưa có tài khoản? Đăng ký ngay.
+
+Không yêu cầu học sinh nhập quá nhiều thông tin.
+
+Không yêu cầu ngày sinh, địa chỉ nhà, số điện thoại hoặc thông tin cá nhân không cần thiết.
+
+---
+
+## 9. PHÂN CẢNH 03C – ĐĂNG KÝ HỌC SINH
+
+### 9.1. Nội dung
+
+Tiêu đề:
+
+**TRỞ THÀNH NHÀ KHÁM PHÁ**
+
+Các trường dự kiến:
+
+- Biệt danh hoặc tên hiển thị.
+- Tên đăng nhập hoặc email được phép sử dụng.
+- Mật khẩu.
+- Xác nhận mật khẩu.
+- Mã lớp học, nếu có.
+
+Ưu tiên cơ chế tài khoản do nhà trường hoặc giáo viên cấp khi triển khai với học sinh thật.
+
+Nếu cho phép đăng ký trực tuyến, phải tuân thủ chính sách của nhà trường và các điều kiện sử dụng phù hợp với lứa tuổi.
+
+Không thu thập hình ảnh cá nhân của học sinh.
+
+Không yêu cầu học sinh tải ảnh thật để tạo nhân vật.
+
+Biệt danh trong tài khoản không phải tên nhân vật chính thức. Việc thiết lập nhân vật sẽ được thực hiện ở Phase 04.
+
+### 9.2. Kiểm tra dữ liệu
+
+- Không bỏ trống các trường bắt buộc.
+- Kiểm tra định dạng thông tin đăng nhập.
+- Kiểm tra yêu cầu mật khẩu của hệ thống xác thực.
+- Mật khẩu xác nhận phải trùng khớp.
+- Kiểm tra tên tài khoản đã tồn tại.
+- Kiểm tra mã lớp học nếu được nhập.
+
+Mã lớp học phải được kiểm tra ở backend khi triển khai thực tế.
+
+Không cho phép người dùng tham gia lớp bằng một mã giả chỉ được kiểm tra ở frontend.
+
+### 9.3. Sau đăng ký
+
+Nếu xác thực thành công và tài khoản đủ điều kiện sử dụng:
+
+→ Đăng nhập hoặc thiết lập phiên đăng nhập hợp lệ.
+
+→ Kiểm tra trạng thái nhân vật.
+
+→ Điều hướng đến /student/character.
+
+Nếu tài khoản cần xác nhận, hiển thị trạng thái chờ xác nhận.
+
+Không tự tạo nhân vật.
+
+Không tự mở bản đồ.
+
+Không tự cấp hộ chiếu.
+
+---
+
+## 10. PHÂN CẢNH 03D – ĐĂNG NHẬP GIÁO VIÊN
+
+### 10.1. Mục tiêu
+
+Giúp giáo viên truy cập không gian quản lý học tập mà vẫn giữ được nhận diện chung của website.
+
+Giao diện chuyên nghiệp hơn không gian học sinh nhưng không được tách biệt hoàn toàn về phong cách đồ họa.
+
+### 10.2. Bố cục
+
+Vùng minh họa:
+
+- Nhân vật giáo viên chibi.
+- Sách.
+- Học liệu.
+- Không gian văn hóa hoặc thư viện.
+
+Vùng chức năng:
+
+- Logo Dấu chân di sản.
+- Tiêu đề.
+- Form đăng nhập.
+- Các chức năng hỗ trợ tài khoản.
+
+### 10.3. Nội dung
+
+Tiêu đề:
+
+**KHÔNG GIAN GIÁO VIÊN**
+
+Phụ đề:
+
+**Kiến tạo những hành trình học tập ý nghĩa.**
+
+Các trường:
+
+- Tên đăng nhập hoặc email.
+- Mật khẩu.
+
+Các chức năng:
+
+- Hiện hoặc ẩn mật khẩu.
+- Đăng nhập.
+- Quên mật khẩu.
+- Đăng ký tài khoản giáo viên.
+- Quay lại lựa chọn vai trò.
+
+Không tự cấp quyền giáo viên chỉ vì người dùng truy cập giao diện này.
+
+Hệ thống phải xác thực cả danh tính và quyền được cấp cho tài khoản.
+
+Nếu đăng nhập bằng tài khoản học sinh tại giao diện giáo viên, không cho phép truy cập Teacher Portal.
+
+---
+
+## 11. PHÂN CẢNH 03E – ĐĂNG KÝ GIÁO VIÊN
+
+### 11.1. Nội dung
+
+Tiêu đề:
+
+**ĐĂNG KÝ TÀI KHOẢN GIÁO VIÊN**
+
+Các trường đề xuất:
+
+- Họ và tên.
+- Email công việc.
+- Đơn vị công tác.
+- Mật khẩu.
+- Xác nhận mật khẩu.
+- Mã mời, nếu hệ thống sử dụng cơ chế cấp quyền bằng mã mời.
+
+Không tự yêu cầu giáo viên cung cấp giấy tờ tùy thân hoặc tải hồ sơ cá nhân.
+
+### 11.2. Quy tắc xác thực
+
+Tài khoản đăng ký vai trò giáo viên không mặc nhiên được cấp quyền TEACHER.
+
+Các phương án hợp lệ:
+
+- Tài khoản do quản trị viên cấp.
+- Mã mời hợp lệ được kiểm chứng ở backend.
+- Tài khoản được xác thực và phê duyệt theo chính sách nhà trường.
+
+Các trạng thái:
+
+- PENDING_VERIFICATION.
+- ACTIVE.
+- SUSPENDED.
+- REJECTED.
+
+Khi chưa được phê duyệt, hiển thị:
+
+**Tài khoản đang chờ xác nhận.**
+
+Không cấp quyền truy cập dữ liệu lớp học.
+
+Không tự động chuyển vào Dashboard nếu tài khoản chưa được xác thực.
+
+Không hard-code mã mời giáo viên trong frontend.
+
+---
+
+## 12. HỆ THỐNG AUTHENTICATION
+
+Trước khi triển khai, kiểm tra dự án đã kết nối backend hay chưa.
+
+### Trường hợp A – Đã có backend
+
+Sử dụng hệ thống xác thực hiện có.
+
+Tích hợp đúng:
+
+- Sign in.
+- Sign up.
+- Sign out.
+- Session restoration.
+- Password reset.
+- Role verification.
+- Account status verification.
+- Access control.
+
+Không thay thế backend đang hoạt động nếu không cần thiết.
+
+### Trường hợp B – Chưa có backend
+
+Chỉ triển khai:
+
+- Giao diện đăng nhập.
+- Giao diện đăng ký.
+- Form validation.
+- Authentication Service Interface.
+- Session State.
+- Development Mode.
+- Routing Guard ở mức mô phỏng kiểm thử.
+
+Development Mode phải sử dụng tài khoản thử nghiệm kỹ thuật, không sử dụng thông tin học sinh thật.
+
+Không lưu mật khẩu thật bằng localStorage.
+
+Không tạo cơ chế nhập mật khẩu bất kỳ rồi báo cáo đăng nhập thành công.
+
+Không gọi hệ thống mô phỏng là xác thực thực tế.
+
+Development Mode phải bị vô hiệu hóa trong production.
+
+Không tích hợp dịch vụ bên ngoài hoặc tạo tài khoản dịch vụ nếu chưa có cấu hình và sự cho phép của người dùng.
+
+Nếu chưa có backend, báo cáo rõ:
+
+**AUTHENTICATION STATUS: UI READY – BACKEND PENDING.**
+
+---
+
+## 13. CẤU TRÚC DỮ LIỆU
+
+Kế thừa Data Architecture từ Phase 01.
+
+Các đối tượng dữ liệu tối thiểu:
+
+### User
+
+- id.
+- displayName.
+- loginIdentifier.
+- role.
+- accountStatus.
+- createdAt.
+- updatedAt.
+
+### Session
+
+- authenticationStatus.
+- userId.
+- verifiedRole.
+- accountStatus.
+- expiresAt.
+
+### StudentProfile
+
+- userId.
+- characterCreated.
+- schoolIntroCompleted.
+- passportReceived.
+- lastVisitedRoute.
+- activeJourneyId.
+
+### TeacherProfile
+
+- userId.
+- verificationStatus.
+- organization.
+- authorizedClassIds.
+
+Dữ liệu quyền truy cập phải lấy từ nguồn xác thực đáng tin cậy.
+
+Không cho phép chỉnh sửa role hoặc accountStatus thông qua yêu cầu cập nhật hồ sơ thông thường.
+
+Không lưu mật khẩu trong User Model.
+
+Thông tin xác thực phải do dịch vụ xác thực phù hợp quản lý.
+
+Không tạo dữ liệu nhân vật, hộ chiếu hoặc thành tích giả sau khi đăng ký tài khoản.
+
+---
+
+## 14. ĐIỀU HƯỚNG SAU ĐĂNG NHẬP
+
+### Học sinh đăng nhập lần đầu
+
+Nếu chưa có nhân vật:
+
+→ /student/character.
+
+Đây là route của Phase 04.
+
+Chỉ điều hướng đến placeholder hợp lệ nếu Phase 04 chưa được triển khai.
+
+### Học sinh đã tạo nhân vật nhưng chưa hoàn thành phần mở đầu
+
+→ /student/school hoặc /student/library, tùy trạng thái đã lưu.
+
+### Học sinh đã nhận hộ chiếu
+
+→ Tiếp tục hành trình gần nhất hoặc trở về bản đồ đã được mở khóa.
+
+Không bắt buộc học sinh tạo lại nhân vật hoặc nhận lại hộ chiếu mỗi lần đăng nhập.
+
+### Giáo viên đã được xác thực
+
+→ /teacher/dashboard.
+
+Nếu Dashboard chưa triển khai, sử dụng placeholder hiện có.
+
+### Giáo viên chưa được xác thực quyền
+
+→ Hiển thị trạng thái chờ xác nhận hoặc thông báo không đủ quyền.
+
+Không điều hướng vào dữ liệu quản lý lớp.
+
+### Tài khoản bị khóa
+
+→ Thông báo tài khoản chưa thể sử dụng.
+
+Không tạo đường dẫn vòng để bỏ qua trạng thái tài khoản.
+
+Chỉ khôi phục lastVisitedRoute khi đường dẫn hợp lệ, thuộc đúng vai trò và đáp ứng điều kiện nghiệp vụ.
+
+Không cho phép chuyển hướng đến URL bên ngoài không được kiểm soát.
+
+---
+
+## 15. ROUTE GUARD VÀ PHÂN QUYỀN
+
+Thiết lập hoặc tái sử dụng:
+
+- ProtectedRoute.
+- RoleGuard.
+- AccountStatusGuard.
+- SessionProvider.
+- AuthenticationService.
+
+Quy tắc:
+
+1. Người chưa đăng nhập không được truy cập các route yêu cầu xác thực.
+2. Học sinh không được truy cập Teacher Portal.
+3. Giáo viên chỉ được xem dữ liệu thuộc phạm vi được cấp quyền.
+4. Người dùng không thể tự nâng quyền bằng cách sửa URL, query parameter hoặc localStorage.
+5. Tài khoản chưa được kích hoạt không được sử dụng chức năng yêu cầu tài khoản ACTIVE.
+6. Đăng xuất phải kết thúc phiên đăng nhập phù hợp và xóa trạng thái nhạy cảm trên client.
+7. Khi phiên hết hạn, điều hướng về quy trình đăng nhập.
+8. Backend phải kiểm tra quyền đối với mọi yêu cầu truy cập dữ liệu được bảo vệ.
+
+Không chỉ ẩn nút trên frontend rồi xem đó là bảo mật hoàn chỉnh.
+
+Nếu chưa có backend, phân biệt rõ Route Guard mô phỏng với cơ chế bảo mật production.
+
+---
+
+## 16. HỆ THỐNG UI COMPONENT
+
+Tái sử dụng các component chung từ Phase 01:
+
+- Button.
+- IconButton.
+- Input.
+- Modal.
+- Toast.
+- LoadingScreen.
+- ErrorState.
+- SceneContainer.
+- SceneTransition.
+
+Phát triển các component riêng của module Authentication:
+
+- RoleSelectionPage.
+- RoleSelectionCard.
+- AuthLayout.
+- StudentAuthIllustration.
+- TeacherAuthIllustration.
+- LoginForm.
+- RegisterForm.
+- PasswordInput.
+- ClassCodeInput.
+- AuthErrorMessage.
+- AccountPendingView.
+- AuthLoadingState.
+- SessionProvider.
+
+Không xây dựng hai bộ Authentication Service riêng chỉ vì giao diện học sinh và giáo viên khác nhau.
+
+Tách phần minh họa và giao diện theo vai trò, nhưng sử dụng chung logic xác thực, validation và xử lý phiên.
+
+---
+
+## 17. CẤU TRÚC THƯ MỤC
+
+Cấu trúc tham chiếu:
+
+src/features/auth/
+
+- components/
+  - RoleSelectionCard.tsx
+  - AuthLayout.tsx
+  - LoginForm.tsx
+  - RegisterForm.tsx
+  - PasswordInput.tsx
+  - AuthErrorMessage.tsx
+  - AccountPendingView.tsx
+- pages/
+  - RoleSelectionPage.tsx
+  - LoginPage.tsx
+  - RegisterPage.tsx
+- services/
+  - auth.service.ts
+  - auth.adapter.ts
+- hooks/
+  - useAuth.ts
+  - useLogin.ts
+  - useRegister.ts
+- validation/
+  - auth.validation.ts
+- config/
+  - auth.config.ts
+- types/
+  - auth.types.ts
+- styles/
+  - auth.css
+- tests/
+- index.ts
+
+Điều chỉnh cấu trúc để phù hợp với mã nguồn hiện có.
+
+Không tạo component hoặc service trùng lặp.
+
+Không dồn toàn bộ nghiệp vụ xác thực vào một file lớn.
+
+---
+
+## 18. DESIGN TOKENS DÀNH CHO AUTHENTICATION
+
+Kế thừa màu sắc từ Welcome Screen.
+
+Bảng màu tham chiếu:
+
+- Heritage Brown: #733419.
+- Warm Orange: #E98123.
+- Adventure Gold: #FFCA43.
+- Cream White: #FFF7E8.
+- Sky Blue: #65BCEB.
+- Nature Green: #75B946.
+- Deep Text: #422417.
+
+Màu sắc thực tế cần đối chiếu với hình ảnh thiết kế được người dùng cung cấp.
+
+Khung đăng nhập:
+
+- Nền trắng kem.
+- Bo góc mềm mại.
+- Đổ bóng nhẹ.
+- Viền tinh tế.
+- Không sử dụng hiệu ứng kính mờ quá mức.
+
+Nút chính:
+
+- Vàng cam.
+- Chữ nâu đậm.
+- Có chiều sâu nhẹ.
+- Trạng thái hover và pressed rõ ràng.
+
+Trường nhập liệu:
+
+- Dễ đọc.
+- Khoảng cách hợp lý.
+- Icon đơn giản.
+- Focus state rõ ràng.
+- Nhãn trường nhập liệu luôn có thể truy cập.
+
+Font thương hiệu phải đồng bộ với logo mẫu.
+
+Font nội dung và form phải hỗ trợ đầy đủ tiếng Việt, ưu tiên khả năng đọc.
+
+---
+
+## 19. HIỆU ỨNG CHUYỂN CẢNH
+
+### Từ Welcome Screen đến Role Selection
+
+- Fade hoặc slide nhẹ.
+- Duy trì màu sắc và cảm giác không gian.
+- Không tạo màn hình trắng trong quá trình chuyển.
+
+### Từ Role Selection đến Login
+
+- Thẻ vai trò được lựa chọn có phản hồi thị giác.
+- Hiệu ứng chuyển cảnh ngắn.
+- Form xuất hiện mềm mại.
+
+### Từ Login đến Register
+
+- Chuyển đổi khung chức năng.
+- Giữ nguyên bối cảnh và nhân vật tương ứng nếu sử dụng cùng thiết kế.
+- Không tải lại toàn bộ tài nguyên không cần thiết.
+
+### Sau đăng nhập
+
+- Hiển thị trạng thái xử lý thực tế.
+- Chỉ chuyển trang khi xác thực thành công.
+- Không sử dụng loading giả chạy theo thời gian cố định.
+
+Tất cả animation phải hỗ trợ Reduced Motion.
+
+Không làm form nhập liệu chuyển động liên tục.
+
+Không tạo hiệu ứng làm học sinh mất tập trung khi nhập thông tin.
+
+---
+
+## 20. XỬ LÝ TRẠNG THÁI VÀ LỖI
+
+Các trạng thái giao diện bắt buộc:
+
+- IDLE.
+- VALIDATING.
+- SUBMITTING.
+- SUCCESS.
+- ERROR.
+- PENDING_VERIFICATION.
+- SESSION_EXPIRED.
+- SERVICE_UNAVAILABLE.
+
+Thông báo tiếng Việt cần ngắn gọn, rõ ràng.
+
+Ví dụ:
+
+- Vui lòng nhập thông tin đăng nhập.
+- Thông tin đăng nhập chưa chính xác.
+- Mật khẩu xác nhận chưa trùng khớp.
+- Không thể xác nhận mã lớp học.
+- Tài khoản chưa được cấp quyền giáo viên.
+- Tài khoản đang chờ xác nhận.
+- Không thể kết nối hệ thống. Vui lòng thử lại.
+- Phiên đăng nhập đã hết hạn.
+
+Không hiển thị stack trace hoặc thông tin kỹ thuật nhạy cảm cho người dùng.
+
+Các lỗi đăng nhập và khôi phục mật khẩu phải hạn chế việc tiết lộ tài khoản nào đang tồn tại.
+
+Ngăn gửi form nhiều lần trong quá trình xử lý.
+
+Khi lỗi xảy ra, giữ lại dữ liệu nhập phù hợp, không yêu cầu người dùng nhập lại toàn bộ thông tin một cách không cần thiết.
+
+---
+
+## 21. RESPONSIVE DESIGN
+
+### Desktop và Laptop
+
+- Bố cục hai vùng.
+- Nhân vật và bối cảnh hiển thị đầy đủ.
+- Form rõ ràng.
+- Không có thanh cuộn ngang.
+- Các nút nằm trong vùng tương tác thuận tiện.
+
+### Tablet
+
+- Điều chỉnh tỷ lệ hai vùng.
+- Giảm chi tiết trang trí nếu cần.
+- Giữ nguyên nhận diện.
+
+### Mobile
+
+- Chuyển sang bố cục một cột.
+- Minh họa đặt phía trên hoặc sử dụng một phần phù hợp.
+- Form nằm trong vùng có thể cuộn tự nhiên.
+- Không kéo giãn hoặc làm méo nhân vật.
+- Không bắt buộc xoay ngang màn hình.
+- Bàn phím ảo không che nút đăng nhập hoặc đăng ký.
+
+Các nút và trường nhập liệu phải đủ lớn để thao tác cảm ứng.
+
+Kiểm tra tối thiểu tại:
+
+- 1920 × 1080.
+- 1366 × 768.
+- 1280 × 720.
+- 768 × 1024.
+- 390 × 844.
+
+---
+
+## 22. BẢO MẬT VÀ ĐẠO ĐỨC SỬ DỤNG AI
+
+Không đưa thông tin tài khoản học sinh hoặc giáo viên vào công cụ AI.
+
+Không gửi:
+
+- Họ và tên học sinh.
+- Hình ảnh cá nhân.
+- Email cá nhân.
+- Mật khẩu.
+- Mã xác thực.
+- Điểm số.
+- Dữ liệu học tập định danh.
+
+Không ghi mật khẩu hoặc session token vào console.
+
+Không hard-code API keys hoặc secrets.
+
+Không lưu mật khẩu dưới dạng văn bản thuần.
+
+Khi kết nối backend, sử dụng phương thức truyền dữ liệu bảo mật, quản lý phiên phù hợp và cơ chế giới hạn các yêu cầu xác thực để giảm nguy cơ lạm dụng.
+
+Khôi phục mật khẩu phải sử dụng quy trình bảo mật của dịch vụ xác thực.
+
+Không xây dựng một hệ thống khôi phục mật khẩu giả.
+
+Không tạo hệ thống đăng nhập bằng Google hoặc Microsoft nếu chưa có cấu hình xác thực tương ứng.
+
+Không hiển thị các nút đăng nhập bên thứ ba như thể chúng đã hoạt động khi chưa được tích hợp.
+
+---
+
+## 23. DANH MỤC TÀI NGUYÊN ĐỒ HỌA
+
+Kiểm tra tài nguyên hiện có trước khi sử dụng.
+
+Tài nguyên dự kiến:
+
+- Logo thương hiệu.
+- Background lựa chọn vai trò.
+- Nhân vật minh họa học sinh.
+- Nhân vật minh họa giáo viên.
+- Background đăng nhập học sinh.
+- Background đăng nhập giáo viên.
+- Các vật phẩm trang trí.
+- Icon chức năng.
+- Họa tiết UI.
+
+Nếu đã có hình ảnh giao diện hoàn chỉnh do người dùng cung cấp, phải ưu tiên tái hiện chính xác bố cục đó.
+
+Tuy nhiên, các trường nhập liệu phải được xây dựng thành input HTML thực sự.
+
+Không sử dụng ảnh chụp form đăng nhập làm phương thức nhập dữ liệu.
+
+Không để chữ, trường nhập liệu hoặc nút bấm bị chồng lên các thành phần đã có sẵn trong ảnh.
+
+Nếu cần tách lớp hoặc tạo nền sạch, lập danh sách tài nguyên cần bổ sung.
+
+Không tự ý thay đổi thiết kế gốc.
+
+---
+
+## 24. KIỂM THỬ CHỨC NĂNG
+
+### Nhóm A – Điều hướng
+
+- Bắt đầu hành trình từ Welcome Screen.
+- Truy cập Role Selection.
+- Chọn học sinh.
+- Chọn giáo viên.
+- Chuyển đổi đăng nhập và đăng ký.
+- Quay lại trang chủ.
+- Kiểm tra tham số vai trò không hợp lệ.
+
+### Nhóm B – Form Validation
+
+- Trường bắt buộc.
+- Định dạng thông tin đăng nhập.
+- Mật khẩu xác nhận.
+- Mã lớp học.
+- Trạng thái loading.
+- Thông báo lỗi.
+- Ngăn gửi form trùng lặp.
+
+### Nhóm C – Authentication
+
+Nếu có backend:
+
+- Đăng ký hợp lệ.
+- Đăng nhập hợp lệ.
+- Đăng nhập sai thông tin.
+- Khôi phục phiên.
+- Phiên hết hạn.
+- Đăng xuất.
+- Khôi phục mật khẩu.
+
+Nếu chưa có backend, ghi rõ những bài kiểm thử nào chỉ được thực hiện trong Development Mode.
+
+### Nhóm D – Authorization
+
+- Học sinh không truy cập được Teacher Portal.
+- Tài khoản giáo viên chưa xác thực không truy cập được Dashboard được bảo vệ.
+- Không thể nâng quyền thông qua URL.
+- Không thể nâng quyền thông qua chỉnh sửa dữ liệu client.
+- Các quyền được kiểm tra đúng nguồn xác thực.
+
+### Nhóm E – User Flow
+
+- Học sinh mới đến route tạo nhân vật.
+- Học sinh cũ tiếp tục đúng tiến độ.
+- Giáo viên hợp lệ đến Dashboard.
+- Không bỏ qua phân cảnh bắt buộc.
+- Không tự cấp hộ chiếu hoặc thành tích.
+
+### Nhóm F – Regression Testing
+
+Kiểm tra lại:
+
+- Welcome Screen.
+- Logo.
+- Thanh điều hướng.
+- Nút Bắt đầu hành trình.
+- Nút Đăng nhập.
+- Hệ thống routing.
+- Shared Components.
+- Design System.
+- Các chức năng Phase 01 và Phase 02 đang hoạt động.
+
+Không để Phase 03 làm thay đổi hình ảnh hoặc bố cục Welcome Screen.
+
+---
+
+## 25. ACCEPTANCE CHECKLIST
+
+AC03-01: Route lựa chọn vai trò hoạt động.
+
+AC03-02: Hai thẻ vai trò học sinh và giáo viên rõ ràng.
+
+AC03-03: Đồ họa đồng bộ với Welcome Screen.
+
+AC03-04: Giao diện đăng nhập học sinh đúng thiết kế.
+
+AC03-05: Giao diện đăng ký học sinh đúng thiết kế.
+
+AC03-06: Giao diện đăng nhập giáo viên đúng thiết kế.
+
+AC03-07: Giao diện đăng ký giáo viên đúng thiết kế.
+
+AC03-08: Form Validation và xử lý lỗi hoạt động.
+
+AC03-09: Authentication hoạt động với backend thực tế.
+
+AC03-10: Phân quyền người dùng được kiểm chứng.
+
+AC03-11: Quản lý phiên và đăng xuất hoạt động.
+
+AC03-12: Điều hướng sau đăng nhập đúng User Flow.
+
+AC03-13: Responsive Design được kiểm thử.
+
+AC03-14: Accessibility và Reduced Motion hoạt động.
+
+AC03-15: Không có lỗi build hoặc runtime nghiêm trọng.
+
+AC03-16: Không làm hỏng Phase 01 và Phase 02.
+
+AC03-17: Không vi phạm quy tắc bảo mật và dữ liệu.
+
+AC03-18: Không tự triển khai Phase 04.
+
+AC03-19: Tài liệu kỹ thuật được cập nhật.
+
+AC03-20: Người dùng phê duyệt chất lượng giao diện.
+
+Phân loại từng tiêu chí:
+
+- PASS.
+- PARTIAL.
+- FAIL.
+- NOT VERIFIED.
+- BLOCKED.
+
+Không đánh dấu Authentication và Authorization là PASS nếu mới chỉ có giao diện hoặc cơ chế mô phỏng.
+
+Không tự đánh giá giao diện là đạt yêu cầu khi chưa có xác nhận của người dùng.
+
+---
+
+## 26. BÁO CÁO SAU TRIỂN KHAI
+
+Xuất báo cáo theo cấu trúc:
+
+### A. FOUNDATION STATUS
+
+Trạng thái các phase trước.
+
+### B. IMPLEMENTED PAGES
+
+Danh sách năm giao diện đã triển khai.
+
+### C. VISUAL DESIGN
+
+Màu sắc, bố cục, typography, nhân vật và mức độ đồng bộ với Welcome Screen.
+
+### D. ASSET STATUS
+
+Tài nguyên đã sử dụng và tài nguyên còn thiếu.
+
+### E. AUTHENTICATION STATUS
+
+Xác định đang sử dụng backend thật hay Development Mode.
+
+### F. AUTHORIZATION STATUS
+
+Kết quả kiểm tra quyền học sinh và giáo viên.
+
+### G. USER FLOW
+
+Kết quả điều hướng cho từng nhóm người dùng.
+
+### H. RESPONSIVE TEST
+
+Kết quả trên từng kích thước màn hình.
+
+### I. REGRESSION TEST
+
+Kết quả kiểm tra lại Phase 01 và Phase 02.
+
+### J. ACCEPTANCE CHECKLIST
+
+Bảng nghiệm thu đầy đủ 20 tiêu chí.
+
+### K. FILE CHANGELOG
+
+Danh sách các file đã tạo hoặc thay đổi.
+
+### L. KNOWN ISSUES
+
+Những lỗi, hạn chế và điều kiện còn thiếu.
+
+### M. NEXT PHASE
+
+PHASE 04 – CHARACTER CREATION.
+
+Chỉ giới thiệu phạm vi dự kiến, không thực hiện.
+
+---
+
+## 27. LỆNH THỰC THI CUỐI CÙNG
+
+Hãy trực tiếp triển khai PHASE 03 trong mã nguồn website DẤU CHÂN DI SẢN hiện có nếu môi trường cho phép.
+
+Bắt đầu bằng việc kiểm tra hệ thống và tài nguyên.
+
+Tiếp theo, xây dựng lần lượt:
+
+1. Role Selection.
+2. Student Login.
+3. Student Registration.
+4. Teacher Login.
+5. Teacher Registration.
+6. Authentication và Authorization.
+7. Session Management.
+8. User Flow.
+9. Testing.
+10. Acceptance Review.
+
+Không khởi tạo lại website.
+
+Không tự thay đổi Welcome Screen.
+
+Không thay đổi phong cách đồ họa chibi 3D-look trên nền tảng 2D.
+
+Không tự sinh nội dung lịch sử.
+
+Không tạo dữ liệu tài khoản hoặc kết quả kiểm thử giả.
+
+Không triển khai Phase 04.
+
+Khi hoàn thành, khởi chạy preview, kiểm thử và xuất báo cáo.
+
+Kết thúc bằng:
+
+**PHASE 03 – AUTHENTICATION & ROLE SELECTION**
+
+**UI STATUS: COMPLETED / PARTIAL / BLOCKED**
+
+**BACKEND STATUS: CONNECTED / PENDING / BLOCKED**
+
+**VISUAL APPROVAL: APPROVED / PENDING**
+
+**ACCEPTANCE STATUS: ACCEPTED / NOT ACCEPTED**
+
+**PHASE 04: LOCKED – AWAITING USER APPROVAL.**
+
+Dừng toàn bộ hoạt động phát triển tại đây.

@@ -1,0 +1,472 @@
+export type Character26Group =
+  | 'players'
+  | 'teachers'
+  | 'guides'
+  | 'librarians'
+  | 'students'
+  | 'staff'
+  | 'heritage';
+
+export type Character26FilterTab =
+  | 'all'
+  | 'players'
+  | 'educators'
+  | 'students'
+  | 'staff'
+  | 'heritage';
+
+export interface Character26Spec {
+  id: string;
+  group: Character26Group;
+  filterTab: Exclude<Character26FilterTab, 'all'>;
+  groupLabelVi: string;
+  nameVi: string;
+  roleVi: string;
+  ageGroup: 'student' | 'adult';
+  targetHeightMeters: number;
+  outfitSummary: string;
+  visualTraits: string;
+  expectedGlbPath: string;
+  requiredAnimations: readonly string[];
+  /** Honest status until a real rigged binary .glb is supplied in public/assets/characters/ */
+  assetStatus: 'ASSET_REQUIRED' | 'READY';
+}
+
+const CORE_PLAYER_ANIMS = [
+  'idle',
+  'walk',
+  'run',
+  'talk',
+  'wave',
+  'point',
+  'happy',
+  'receive_passport',
+  'read_book',
+] as const;
+
+const CORE_NPC_ANIMS = ['idle', 'walk', 'talk', 'wave', 'point', 'happy'] as const;
+
+export const CHARACTER_REGISTRY_26: readonly Character26Spec[] = [
+  // ==================== 1. MAIN PLAYERS (2) ====================
+  {
+    id: 'PLAYER_01',
+    group: 'players',
+    filterTab: 'players',
+    groupLabelVi: 'Nhân vật chính',
+    nameVi: 'Nam sinh Khám phá FPT',
+    roleVi: 'Học sinh nam nhân vật chính',
+    ageGroup: 'student',
+    targetHeightMeters: 1.56,
+    outfitSummary: 'Áo polo trắng viền cổ & tay cam FPT, quần dài navy, giày thể thao trắng, ba lô cam-navy',
+    visualTraits: 'Tóc đen nâu ngắn đánh rối tự nhiên, mắt nâu ấm, nụ cười thân thiện',
+    expectedGlbPath: '/assets/characters/players/player_01/character.glb',
+    requiredAnimations: CORE_PLAYER_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'PLAYER_02',
+    group: 'players',
+    filterTab: 'players',
+    groupLabelVi: 'Nhân vật chính',
+    nameVi: 'Nữ sinh Khám phá FPT',
+    roleVi: 'Học sinh nữ nhân vật chính',
+    ageGroup: 'student',
+    targetHeightMeters: 1.54,
+    outfitSummary: 'Áo polo đồng phục FPT Schools, chân váy xếp ly navy, giày thể thao trắng, ba lô cam-navy',
+    visualTraits: 'Tóc đen buộc đuôi ngựa năng động, nơ nhỏ tinh tế, ánh mắt sáng tò mò',
+    expectedGlbPath: '/assets/characters/players/player_02/character.glb',
+    requiredAnimations: CORE_PLAYER_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+
+  // ==================== 2. TEACHERS, GUIDE & LIBRARIAN (4) ====================
+  {
+    id: 'TEACHER_01',
+    group: 'teachers',
+    filterTab: 'educators',
+    groupLabelVi: 'Giáo viên',
+    nameVi: 'Cô giáo Lịch sử FPT',
+    roleVi: 'Giáo viên hướng dẫn tại cổng trường',
+    ageGroup: 'adult',
+    targetHeightMeters: 1.65,
+    outfitSummary: 'Áo dài công sở / đồng phục giáo viên FPT tông cam-kem thanh lịch, bảng kẹp nhiệm vụ',
+    visualTraits: 'Tóc dài buộc gọn, nét mặt hiền hậu truyền cảm hứng',
+    expectedGlbPath: '/assets/characters/teachers/teacher_01/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'TEACHER_02',
+    group: 'teachers',
+    filterTab: 'educators',
+    groupLabelVi: 'Giáo viên',
+    nameVi: 'Thầy giáo Khám phá Di sản',
+    roleVi: 'Giáo viên đồng hành thực địa',
+    ageGroup: 'adult',
+    targetHeightMeters: 1.74,
+    outfitSummary: 'Áo polo FPT Education tông cam-trắng, quần tây tối màu, thẻ giáo viên',
+    visualTraits: 'Tóc ngắn gọn gàng, kính gọng mảnh, phong thái điềm đạm',
+    expectedGlbPath: '/assets/characters/teachers/teacher_02/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'GUIDE_01',
+    group: 'guides',
+    filterTab: 'educators',
+    groupLabelVi: 'Hướng dẫn viên',
+    nameVi: 'Hướng dẫn viên Di sản Huế',
+    roleVi: 'Người dẫn chuyện tại các trạm di sản',
+    ageGroup: 'adult',
+    targetHeightMeters: 1.68,
+    outfitSummary: 'Trang phục hướng dẫn viên văn hóa tông xanh ngọc – vàng đồng, phù hiệu di sản',
+    visualTraits: 'Nụ cười cởi mở, cử chỉ thuyết minh giàu năng lượng',
+    expectedGlbPath: '/assets/characters/guides/guide_01/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'LIBRARIAN_01',
+    group: 'librarians',
+    filterTab: 'educators',
+    groupLabelVi: 'Thủ thư',
+    nameVi: 'Cô thủ thư FPT School Huế',
+    roleVi: 'Quản thủ thư viện & người cấp Hộ chiếu di sản',
+    ageGroup: 'adult',
+    targetHeightMeters: 1.63,
+    outfitSummary: 'Áo polo cam FPT Schools, kính tròn thanh lịch, ngồi/đứng tại quầy INFORMATION',
+    visualTraits: 'Tóc buộc nửa duyên dáng, ánh mắt ấm áp, phong thái chuyên nghiệp',
+    expectedGlbPath: '/assets/characters/librarians/librarian_01/character.glb',
+    requiredAnimations: [...CORE_NPC_ANIMS, 'receive_passport', 'read_book'],
+    assetStatus: 'ASSET_REQUIRED',
+  },
+
+  // ==================== 3. MALE STUDENT NPCs (5) ====================
+  {
+    id: 'STUDENT_M01',
+    group: 'students',
+    filterTab: 'students',
+    groupLabelVi: 'Học sinh NPC',
+    nameVi: 'Nam sinh Đọc sách (Minh Khôi)',
+    roleVi: 'Học sinh đọc sách tại thư viện',
+    ageGroup: 'student',
+    targetHeightMeters: 1.55,
+    outfitSummary: 'Áo polo FPT Schools, quần navy, đeo kính gọng tròn, cầm sách lịch sử',
+    visualTraits: 'Tóc cắt mái rẽ nhẹ, nét mặt chăm chú',
+    expectedGlbPath: '/assets/characters/students/student_m01/character.glb',
+    requiredAnimations: [...CORE_NPC_ANIMS, 'read_book'],
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'STUDENT_M02',
+    group: 'students',
+    filterTab: 'students',
+    groupLabelVi: 'Học sinh NPC',
+    nameVi: 'Nam sinh Sảnh trường (Gia Huy)',
+    roleVi: 'Học sinh sinh hoạt tại sảnh chính',
+    ageGroup: 'student',
+    targetHeightMeters: 1.58,
+    outfitSummary: 'Đồng phục polo trắng viền cam, quần navy, giày thể thao',
+    visualTraits: 'Tóc ngắn thể thao năng động, dáng đi tự tin',
+    expectedGlbPath: '/assets/characters/students/student_m02/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'STUDENT_M03',
+    group: 'students',
+    filterTab: 'students',
+    groupLabelVi: 'Học sinh NPC',
+    nameVi: 'Nam sinh F-Star (Quốc Bảo)',
+    roleVi: 'Học sinh câu lạc bộ STEM tại F-STAR CORNER',
+    ageGroup: 'student',
+    targetHeightMeters: 1.53,
+    outfitSummary: 'Áo đồng phục FPT Schools, thẻ câu lạc bộ F-Star, cầm sổ tay',
+    visualTraits: 'Tóc hơi xoăn tự nhiên, gương mặt tươi vui',
+    expectedGlbPath: '/assets/characters/students/student_m03/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'STUDENT_M04',
+    group: 'students',
+    filterTab: 'students',
+    groupLabelVi: 'Học sinh NPC',
+    nameVi: 'Nam sinh Sân trường (Hoàng Nam)',
+    roleVi: 'Học sinh trao đổi bài ngoài sân trước',
+    ageGroup: 'student',
+    targetHeightMeters: 1.57,
+    outfitSummary: 'Áo sơ mi trắng đồng phục, quần tây navy, ba lô xanh đen',
+    visualTraits: 'Tóc đen gọn, nụ cười thân thiện',
+    expectedGlbPath: '/assets/characters/students/student_m04/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'STUDENT_M05',
+    group: 'students',
+    filterTab: 'students',
+    groupLabelVi: 'Học sinh NPC',
+    nameVi: 'Nam sinh Cờ vua (Đức Anh)',
+    roleVi: 'Học sinh chơi cờ vua tại sảnh lớn',
+    ageGroup: 'student',
+    targetHeightMeters: 1.52,
+    outfitSummary: 'Đồng phục polo FPT, đồng hồ thể thao nhỏ',
+    visualTraits: 'Mái tóc dày mềm, nét mặt tập trung suy nghĩ',
+    expectedGlbPath: '/assets/characters/students/student_m05/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+
+  // ==================== 4. FEMALE STUDENT NPCs (5) ====================
+  {
+    id: 'STUDENT_F01',
+    group: 'students',
+    filterTab: 'students',
+    groupLabelVi: 'Học sinh NPC',
+    nameVi: 'Nữ sinh Thư viện (Khánh Linh)',
+    roleVi: 'Học sinh đọc sách tại hốc nhà gỗ',
+    ageGroup: 'student',
+    targetHeightMeters: 1.52,
+    outfitSummary: 'Đồng phục polo FPT, chân váy navy, tất trắng & giày thể thao',
+    visualTraits: 'Tóc ngang vai uốn cụp nhẹ, nét mặt dịu dàng',
+    expectedGlbPath: '/assets/characters/students/student_f01/character.glb',
+    requiredAnimations: [...CORE_NPC_ANIMS, 'read_book'],
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'STUDENT_F02',
+    group: 'students',
+    filterTab: 'students',
+    groupLabelVi: 'Học sinh NPC',
+    nameVi: 'Nữ sinh Áo dài (Thảo Vy)',
+    roleVi: 'Học sinh chào mừng ngày 20/11 tại sảnh trường',
+    ageGroup: 'student',
+    targetHeightMeters: 1.55,
+    outfitSummary: 'Áo dài trắng nữ sinh Huế thanh lịch, giày búp bê nhẹ',
+    visualTraits: 'Tóc đen dài thướt tha, phong thái duyên dáng cố đô',
+    expectedGlbPath: '/assets/characters/students/student_f02/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'STUDENT_F03',
+    group: 'students',
+    filterTab: 'students',
+    groupLabelVi: 'Học sinh NPC',
+    nameVi: 'Nữ sinh Âm nhạc (Ngọc Hân)',
+    roleVi: 'Học sinh yêu âm nhạc bên góc đàn piano',
+    ageGroup: 'student',
+    targetHeightMeters: 1.51,
+    outfitSummary: 'Đồng phục polo trắng viền cam, kẹp tóc vàng nhỏ, cầm bản nhạc',
+    visualTraits: 'Tóc tết hai bên trẻ trung, nụ cười rạng rỡ',
+    expectedGlbPath: '/assets/characters/students/student_f03/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'STUDENT_F04',
+    group: 'students',
+    filterTab: 'students',
+    groupLabelVi: 'Học sinh NPC',
+    nameVi: 'Nữ sinh F-Star (Bảo Châu)',
+    roleVi: 'Học sinh giới thiệu bảng thành tích F-STAR',
+    ageGroup: 'student',
+    targetHeightMeters: 1.54,
+    outfitSummary: 'Đồng phục polo FPT, kính mắt mảnh, đeo thẻ học sinh',
+    visualTraits: 'Tóc buộc cao gọn gàng, ánh mắt tự tin',
+    expectedGlbPath: '/assets/characters/students/student_f04/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'STUDENT_F05',
+    group: 'students',
+    filterTab: 'students',
+    groupLabelVi: 'Học sinh NPC',
+    nameVi: 'Nữ sinh Hành lang (Phương Anh)',
+    roleVi: 'Học sinh di chuyển cùng bạn bè qua hành lang kính',
+    ageGroup: 'student',
+    targetHeightMeters: 1.5,
+    outfitSummary: 'Đồng phục FPT Schools, ba lô cam nhỏ gọn',
+    visualTraits: 'Tóc ngắn bob năng động, biểu cảm vui vẻ',
+    expectedGlbPath: '/assets/characters/students/student_f05/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+
+  // ==================== 5. SCHOOL STAFF (4) ====================
+  {
+    id: 'STAFF_01',
+    group: 'staff',
+    filterTab: 'staff',
+    groupLabelVi: 'Nhân sự trường',
+    nameVi: 'Chú bảo vệ Trường học',
+    roleVi: 'Đảm bảo an ninh tại cổng chính FPT School Huế',
+    ageGroup: 'adult',
+    targetHeightMeters: 1.72,
+    outfitSummary: 'Đồng phục bảo vệ xanh dương chuẩn mực, mũ kê-pi, thẻ nhân viên',
+    visualTraits: 'Gương mặt phúc hậu, luôn tươi cười chào học sinh',
+    expectedGlbPath: '/assets/characters/staff/staff_01/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'STAFF_02',
+    group: 'staff',
+    filterTab: 'staff',
+    groupLabelVi: 'Nhân sự trường',
+    nameVi: 'Chị Điều phối Sự kiện',
+    roleVi: 'Phụ trách không gian trưng bày sảnh trường & F-STAR',
+    ageGroup: 'adult',
+    targetHeightMeters: 1.64,
+    outfitSummary: 'Áo polo cam FPT Education, quần tây đen, cầm máy tính bảng',
+    visualTraits: 'Tóc búi thấp gọn gàng, phong thái nhanh nhẹn',
+    expectedGlbPath: '/assets/characters/staff/staff_02/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'STAFF_03',
+    group: 'staff',
+    filterTab: 'staff',
+    groupLabelVi: 'Nhân sự trường',
+    nameVi: 'Anh Chuyên viên Học vụ',
+    roleVi: 'Hỗ trợ học sinh & kiểm tra lộ trình học tập',
+    ageGroup: 'adult',
+    targetHeightMeters: 1.73,
+    outfitSummary: 'Áo sơ mi trắng phối dây đeo thẻ FPT Schools, quần âu xám',
+    visualTraits: 'Gương mặt thân thiện, kính gọng vuông thanh lịch',
+    expectedGlbPath: '/assets/characters/staff/staff_03/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'STAFF_04',
+    group: 'staff',
+    filterTab: 'staff',
+    groupLabelVi: 'Nhân sự trường',
+    nameVi: 'Cô Chăm sóc Không gian Xanh',
+    roleVi: 'Chăm sóc cây xanh & giữ gìn cảnh quan trường học',
+    ageGroup: 'adult',
+    targetHeightMeters: 1.62,
+    outfitSummary: 'Áo đồng phục xanh lá nhẹ, tạp dề vải gọn gàng',
+    visualTraits: 'Nụ cười ấm áp, gần gũi với học sinh',
+    expectedGlbPath: '/assets/characters/staff/staff_04/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+
+  // ==================== 6. HERITAGE & ARTISAN CHARACTERS (6) ====================
+  {
+    id: 'HERITAGE_01',
+    group: 'heritage',
+    filterTab: 'heritage',
+    groupLabelVi: 'Di sản & Nghệ nhân',
+    nameVi: 'Nhà Nghiên cứu Cố đô Huế',
+    roleVi: 'Cố vấn lịch sử triều Nguyễn tại Đại Nội',
+    ageGroup: 'adult',
+    targetHeightMeters: 1.7,
+    outfitSummary: 'Áo ngũ thân truyền thống tông xanh chàm, kính lão nhỏ, cầm cuốn sử liệu',
+    visualTraits: 'Tóc điểm bạc, ánh mắt uyên bác và hiền từ',
+    expectedGlbPath: '/assets/characters/heritage/heritage_01/character.glb',
+    requiredAnimations: [...CORE_NPC_ANIMS, 'read_book'],
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'HERITAGE_02',
+    group: 'heritage',
+    filterTab: 'heritage',
+    groupLabelVi: 'Di sản & Nghệ nhân',
+    nameVi: 'Nghệ nhân Nhã nhạc Cung đình',
+    roleVi: 'Giới thiệu di sản âm nhạc cung đình Huế',
+    ageGroup: 'adult',
+    targetHeightMeters: 1.69,
+    outfitSummary: 'Áo dài gấm cung đình tông đỏ son viền vàng đồng, khăn đóng truyền thống',
+    visualTraits: 'Phong thái trang trọng, cử chỉ khoan thai',
+    expectedGlbPath: '/assets/characters/heritage/heritage_02/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'HERITAGE_03',
+    group: 'heritage',
+    filterTab: 'heritage',
+    groupLabelVi: 'Di sản & Nghệ nhân',
+    nameVi: 'Nghệ nhân Nón bài thơ Huế',
+    roleVi: 'Kể chuyện làng nghề truyền thống xứ Huế',
+    ageGroup: 'adult',
+    targetHeightMeters: 1.62,
+    outfitSummary: 'Áo dài tím Huế nền nã, tay nâng chiếc nón lá bài thơ tinh xảo',
+    visualTraits: 'Nét mặt đằm thắm, giọng kể dịu dàng',
+    expectedGlbPath: '/assets/characters/heritage/heritage_03/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'HERITAGE_04',
+    group: 'heritage',
+    filterTab: 'heritage',
+    groupLabelVi: 'Di sản & Nghệ nhân',
+    nameVi: 'Kiến trúc sư Bảo tồn Di tích',
+    roleVi: 'Giải thích kết cấu gỗ và kiến trúc Ngọ Môn – Điện Thái Hòa',
+    ageGroup: 'adult',
+    targetHeightMeters: 1.72,
+    outfitSummary: 'Áo sơ mi linen màu cát, áo gile bảo tồn, ống cuộn bản vẽ kiến trúc',
+    visualTraits: 'Phong thái thực tế, nhiệt huyết với bảo tồn di sản',
+    expectedGlbPath: '/assets/characters/heritage/heritage_04/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'HERITAGE_05',
+    group: 'heritage',
+    filterTab: 'heritage',
+    groupLabelVi: 'Di sản & Nghệ nhân',
+    nameVi: 'Nghệ nhân Đèn lồng & Hoa giấy Thanh Tiên',
+    roleVi: 'Hướng dẫn trải nghiệm thủ công mỹ nghệ truyền thống',
+    ageGroup: 'adult',
+    targetHeightMeters: 1.65,
+    outfitSummary: 'Áo bà ba nâu ấm phối khăn choàng nhẹ, giỏ hoa sen giấy Thanh Tiên',
+    visualTraits: 'Bàn tay khéo léo, gương mặt hiền hậu',
+    expectedGlbPath: '/assets/characters/heritage/heritage_05/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+  {
+    id: 'HERITAGE_06',
+    group: 'heritage',
+    filterTab: 'heritage',
+    groupLabelVi: 'Di sản & Nghệ nhân',
+    nameVi: 'Người Gác Đền Sông Hương',
+    roleVi: 'Người kể chuyện văn hóa Chùa Thiên Mụ & dòng sông Hương',
+    ageGroup: 'adult',
+    targetHeightMeters: 1.67,
+    outfitSummary: 'Áo dài vải đũi tông lam xám giản dị, phong thái thanh tịnh',
+    visualTraits: 'Nét mặt điềm tĩnh, ánh nhìn sâu lắng',
+    expectedGlbPath: '/assets/characters/heritage/heritage_06/character.glb',
+    requiredAnimations: CORE_NPC_ANIMS,
+    assetStatus: 'ASSET_REQUIRED',
+  },
+] as const;
+
+export const CHARACTER_26_FILTER_TABS: ReadonlyArray<{
+  id: Character26FilterTab;
+  label: string;
+}> = [
+  { id: 'all', label: 'Tất cả (26)' },
+  { id: 'players', label: 'Nhân vật chính (2)' },
+  { id: 'educators', label: 'Giáo viên & Thủ thư (4)' },
+  { id: 'students', label: 'Học sinh NPC (10)' },
+  { id: 'staff', label: 'Nhân sự trường (4)' },
+  { id: 'heritage', label: 'Di sản & Nghệ nhân (6)' },
+];
+
+export function filterCharacterRegistry26(tab: Character26FilterTab): Character26Spec[] {
+  if (tab === 'all') return [...CHARACTER_REGISTRY_26];
+  return CHARACTER_REGISTRY_26.filter((c) => c.filterTab === tab);
+}
+
+export function getCharacter26ById(id: string): Character26Spec {
+  return CHARACTER_REGISTRY_26.find((c) => c.id === id) ?? CHARACTER_REGISTRY_26[0];
+}

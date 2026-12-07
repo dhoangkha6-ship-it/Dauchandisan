@@ -1,0 +1,1637 @@
+# DẤU CHÂN DI SẢN
+## MASTER PROMPT 03–04
+### VISUAL REFACTORING – UNIFIED AUTHENTICATION – SUPER ADMIN – CHARACTER CREATION
+
+---
+
+## 1. VAI TRÒ VÀ NHIỆM VỤ
+
+Bạn là đội ngũ phát triển sản phẩm game giáo dục chuyên nghiệp, bao gồm:
+
+- Senior Software Architect.
+- Creative Director.
+- Game UI/UX Designer.
+- 2D Environment Artist.
+- Character Designer.
+- 2D Animation Developer.
+- Senior Frontend Developer.
+- Backend Developer.
+- Database Architect.
+- Authentication & Security Engineer.
+- Quality Assurance Engineer.
+
+Bạn đang tiếp tục phát triển website **DẤU CHÂN DI SẢN**, một nền tảng giáo dục lịch sử, văn hóa và di sản Việt Nam dành cho học sinh THCS.
+
+Dự án đã trải qua PHASE 01, PHASE 02 và PHASE 03.
+
+Trong lần triển khai này, thực hiện đồng thời bốn nhóm công việc:
+
+**MODULE A – WELCOME SCREEN REFACTORING:** Tái cấu trúc trang chủ thành không gian đồ họa nhiều lớp có chuyển động độc lập.
+
+**MODULE B – UNIFIED AUTHENTICATION:** Tinh giản lựa chọn vai trò, đăng nhập và đăng ký thành một trang duy nhất.
+
+**MODULE C – SUPER ADMIN PORTAL:** Xây dựng trung tâm quản trị toàn bộ website và tài khoản chủ sở hữu.
+
+**MODULE D – CHARACTER CREATION:** Xây dựng phân cảnh lựa chọn và tùy chỉnh nhân vật học sinh.
+
+Đây là yêu cầu tổng hợp trên cùng một dự án. Không tạo bốn ứng dụng độc lập.
+
+---
+
+## 2. NGUYÊN TẮC BẮT BUỘC
+
+- Kiểm tra mã nguồn trước khi chỉnh sửa.
+- Kế thừa toàn bộ kiến trúc và chức năng đang hoạt động.
+- Không khởi tạo lại website.
+- Không thay đổi framework nếu không thực sự cần thiết.
+- Không xóa tài nguyên người dùng đã cung cấp.
+- Không thay đổi tên sản phẩm.
+- Không tự ý thay đổi nội dung giáo dục.
+- Không thay đổi mô hình học tập 5K.
+- Không tạo dữ liệu người dùng hoặc thống kê giả.
+- Không tự triển khai PHASE 05.
+- Không báo cáo hoàn thành những chức năng chưa được kiểm thử.
+
+Nếu yêu cầu trong prompt này mâu thuẫn với phương pháp triển khai đồ họa trong các prompt trước, ưu tiên prompt hiện tại.
+
+Đặc biệt, phương pháp sử dụng nguyên ảnh tổng hợp làm giao diện trang chủ và đặt hotspot trong suốt lên trên không còn được xem là phương án triển khai chính thức.
+
+---
+
+# MODULE A – TÁI CẤU TRÚC TRANG CHỦ
+
+## 3. XÁC ĐỊNH VẤN ĐỀ HIỆN TẠI
+
+Trang chủ hiện tại có thể đang được xây dựng bằng cách sử dụng một hình ảnh tổng hợp làm nền, trong đó logo, tiêu đề, menu, nhân vật và nút bấm đều nằm chung trong một hình ảnh.
+
+Cách triển khai này tạo cảm giác:
+
+- Website giống một slide PowerPoint.
+- Các thành phần thiếu tính độc lập.
+- Không gian không thực sự sống động.
+- Nút bấm thiếu phản hồi tự nhiên.
+- Khó tạo hoạt ảnh cho từng đối tượng.
+- Khó điều chỉnh giao diện trên nhiều kích thước màn hình.
+- Khó mở rộng hoặc tái sử dụng tài nguyên.
+
+Nhiệm vụ của bạn là khắc phục triệt để phương pháp triển khai này.
+
+---
+
+## 4. NGUỒN THAM CHIẾU THIẾT KẾ
+
+Sử dụng hình ảnh:
+
+**trang-chu.webp**
+
+làm bản thiết kế thị giác chính thức.
+
+Giữ nguyên tinh thần của thiết kế gốc:
+
+- Hai nhân vật học sinh chibi.
+- Kiến trúc cung đình Huế.
+- Bầu trời xanh và mây trắng.
+- Núi đá và vịnh biển.
+- Thuyền buồm.
+- Không gian phố cổ.
+- Sông nước.
+- Hoa sen và cây cối.
+- Logo dấu chân.
+- Tiêu đề chữ viết tay cách điệu.
+- Thanh menu trắng kem.
+- Nút bấm vàng cam.
+- Màu sắc tươi sáng.
+
+Không biến trang chủ thành một concept mới.
+
+Không chuyển sang phong cách bảo tàng cổ kính, màu trầm, low-poly hoặc các hình khối đơn giản.
+
+Phong cách chính thức:
+
+**PREMIUM CHIBI HERITAGE ADVENTURE GAME**
+
+**2.5D LAYERED ENVIRONMENT WITH 3D-LOOK ARTWORK**
+
+Website sử dụng công nghệ 2D nhưng hình ảnh có ánh sáng, hình khối, chiều sâu và cảm giác không gian tương tự game 3D.
+
+---
+
+## 5. CẤM TRIỂN KHAI TRANG CHỦ DƯỚI DẠNG SLIDE ẢNH
+
+Không sử dụng trang-chu.webp làm một hình nền duy nhất chứa toàn bộ giao diện chính thức.
+
+Không sử dụng một thẻ img toàn màn hình kết hợp với các vùng bấm trong suốt để giả lập website hoàn chỉnh.
+
+Không sử dụng ảnh chụp màn hình làm component tương tác.
+
+Không để logo, thanh điều hướng, tiêu đề, nút bấm và nhân vật bị gắn cố định vào cùng một background.
+
+Không tạo các khối CSS đơn giản thay thế kiến trúc hoặc nhân vật.
+
+Ảnh gốc chỉ được dùng cho:
+
+- Tham chiếu thiết kế.
+- Đối chiếu bố cục.
+- So sánh chất lượng đồ họa.
+- Trích xuất tài nguyên nếu có thể thực hiện với chất lượng phù hợp.
+- Preview tạm thời có ghi rõ trạng thái.
+
+Không được báo cáo phương án preview ảnh tổng hợp là sản phẩm cuối cùng.
+
+---
+
+## 6. TÁCH VÀ XÂY DỰNG HỆ THỐNG TÀI NGUYÊN
+
+Thực hiện Asset Decomposition cho trang-chu.webp.
+
+Kiểm tra toàn bộ tài nguyên đang có trước khi yêu cầu tạo mới.
+
+Phân chia thành các nhóm:
+
+### GROUP 01 – SKY
+
+- sky.webp
+- clouds-01.png
+- clouds-02.png
+- sunlight-overlay.png
+
+### GROUP 02 – DISTANT ENVIRONMENT
+
+- distant-mountains.png
+- limestone-mountains.png
+- distant-vegetation.png
+
+### GROUP 03 – HERITAGE ARCHITECTURE
+
+- imperial-architecture.png
+- ancient-town.png
+- riverside-buildings.png
+
+### GROUP 04 – WATER ENVIRONMENT
+
+- river-surface.webp
+- water-reflection.png
+- sailing-boat.png
+- small-boat.png
+
+### GROUP 05 – CHARACTERS
+
+- explorer-boy.png
+- explorer-girl.png
+- character-shadow.png
+
+Nếu có tài nguyên hoạt ảnh:
+
+- boy-idle
+- girl-idle
+- boy-blink
+- girl-blink
+- character-hair-motion
+
+### GROUP 06 – FOREGROUND
+
+- tree-left.png
+- leaves-top-left.png
+- lotus-left.png
+- lotus-right.png
+- lotus-leaves.png
+- foreground-plants.png
+
+### GROUP 07 – BRANDING
+
+- brand-logo.png
+- main-title.png
+- footprint-symbol.png
+- title-decoration.png
+- ribbon-banner.png
+
+### GROUP 08 – UI
+
+- Navigation icons.
+- Primary button.
+- Secondary button.
+- Login button.
+- Audio controls.
+- Transition elements.
+
+Các tên file trên là danh mục yêu cầu, không mặc định những file này đã tồn tại.
+
+Nếu môi trường có khả năng xử lý hoặc tạo tài nguyên hình ảnh, thực hiện tách lớp, loại bỏ nền và phục hồi vùng bị che khuất bằng công cụ phù hợp.
+
+Phải kiểm tra chất lượng từng tài nguyên sau xử lý.
+
+Không cắt các vùng ảnh chữ nhật rồi để lại phần nền thừa gây lộ đường ghép.
+
+Không tạo hình ảnh nhân vật có viền răng cưa hoặc lỗi trong suốt.
+
+Không làm thay đổi ngoại hình nhân vật gốc.
+
+Nếu môi trường không thể tách ảnh hoặc tạo tài nguyên chất lượng cao, phải lập danh sách tài nguyên còn thiếu, chuẩn bị cấu trúc hiển thị tương ứng và báo cáo ASSET REQUIRED.
+
+Không tự tuyên bố đã tách lớp khi chưa có file tài nguyên thực tế.
+
+---
+
+## 7. XÂY DỰNG NỀN CẢNH SẠCH – CLEAN BACKGROUND
+
+Đây là yêu cầu quan trọng.
+
+Background chính phải là một không gian cảnh quan không chứa:
+
+- Logo.
+- Tiêu đề.
+- Thanh menu.
+- Nút đăng nhập.
+- Nút bắt đầu hành trình.
+- Nút xem giới thiệu.
+- Banner chữ.
+- Các nhân vật cần chuyển động độc lập.
+
+Các khu vực bị che khuất trong ảnh gốc cần được phục hồi tự nhiên khi tách nhân vật hoặc giao diện.
+
+Nếu muốn thuyền chuyển động, cần có mặt nước hoàn chỉnh phía sau thuyền.
+
+Nếu muốn mây trôi, cần có lớp bầu trời sạch.
+
+Nếu muốn nhân vật chuyển động, cần có cảnh quan hoàn chỉnh phía sau nhân vật.
+
+Nếu muốn hoa sen đung đưa, phải có lớp tiền cảnh riêng và phần nền tương ứng.
+
+Không tạo chuyển động khi vật thể gốc vẫn còn xuất hiện trên background, gây hiện tượng hai nhân vật, hai chiếc thuyền hoặc bóng hình trùng lặp.
+
+Nếu chưa có tài nguyên nền sạch, chỉ triển khai các lớp đã đủ điều kiện và ghi nhận phần còn thiếu.
+
+---
+
+## 8. KIẾN TRÚC SCENE LAYER SYSTEM
+
+Xây dựng một hệ thống quản lý nhiều lớp đồ họa độc lập.
+
+Thứ tự hiển thị:
+
+- Layer 00: Sky background.
+- Layer 01: Clouds and sunlight.
+- Layer 02: Distant mountains.
+- Layer 03: Heritage architecture.
+- Layer 04: Ancient town and vegetation.
+- Layer 05: Water surface.
+- Layer 06: Boats.
+- Layer 07: Character shadows.
+- Layer 08: Explorer characters.
+- Layer 09: Lotus and foreground plants.
+- Layer 10: Atmospheric effects.
+- Layer 11: Brand title and logo.
+- Layer 12: Interactive UI.
+
+Mỗi layer có cấu hình riêng:
+
+- Asset ID.
+- File path.
+- Position.
+- Width.
+- Height.
+- Anchor point.
+- Z-index.
+- Parallax factor.
+- Animation profile.
+- Responsive behavior.
+- Visibility.
+- Loading priority.
+
+Không hard-code toàn bộ vị trí trong một file CSS lớn.
+
+Sử dụng Scene Config hoặc cấu trúc dữ liệu tương đương để dễ điều chỉnh từng thành phần.
+
+Các lớp trang trí phải có pointer-events phù hợp để không cản trở nút bấm.
+
+---
+
+## 9. THIẾT KẾ LẠI LOGO VÀ TIÊU ĐỀ
+
+Logo góc trên bên trái phải là một component độc lập.
+
+Giữ nguyên biểu tượng dấu chân, kiểu chữ, màu sắc và ngôn ngữ thiết kế gốc.
+
+Tiêu đề trung tâm:
+
+**Dấu chân di sản**
+
+Sử dụng tài nguyên chữ cách điệu riêng biệt có nền trong suốt nếu cần giữ chính xác kiểu chữ trong ảnh mẫu.
+
+Không thay bằng font chữ thông thường thiếu tương đồng.
+
+Không nhúng tiêu đề vào background chính.
+
+Tiêu đề phải có khả năng:
+
+- Thay đổi kích thước theo màn hình.
+- Xuất hiện bằng hiệu ứng riêng.
+- Giữ đúng tỷ lệ.
+- Điều chỉnh vị trí.
+- Hỗ trợ nội dung văn bản dành cho trình đọc màn hình.
+
+Dải ruy băng màu vàng là một thành phần độc lập.
+
+Giữ nguyên nội dung:
+
+**Trò chơi khám phá di sản Việt Nam dành cho học sinh THCS.**
+
+Không tự bổ sung slogan hoặc dòng chữ khác.
+
+---
+
+## 10. XÂY DỰNG THANH ĐIỀU HƯỚNG THỰC SỰ
+
+Tái tạo thanh điều hướng bằng HTML/CSS và các component dùng chung.
+
+Không sử dụng ảnh thanh điều hướng rồi đặt hotspot lên trên.
+
+Các mục:
+
+- Trang chủ.
+- Khám phá.
+- Học liệu.
+- Bảng xếp hạng.
+
+Nút riêng:
+
+- Đăng nhập.
+
+Giữ đúng phong cách mẫu:
+
+- Nền trắng kem.
+- Bo tròn dạng viên thuốc.
+- Màu chữ nâu đậm.
+- Mục đang chọn có nền vàng cam.
+- Icon đồng nhất.
+- Đổ bóng mềm mại.
+
+Mỗi mục có trạng thái:
+
+- Default.
+- Hover.
+- Active.
+- Focus.
+- Pressed.
+- Disabled nếu chức năng chưa khả dụng.
+
+Không tự tạo bảng xếp hạng giả.
+
+Những module chưa triển khai cần được thông báo rõ là đang phát triển.
+
+Sau khi người dùng đăng nhập, thay nút Đăng nhập bằng thông tin tài khoản phù hợp và menu cá nhân.
+
+Không thay đổi bố cục chính của trang chủ.
+
+---
+
+## 11. NÚT TƯƠNG TÁC CHÍNH
+
+Xây dựng hai button thực sự bằng HTML/CSS.
+
+**Primary CTA: Bắt đầu hành trình**
+
+- Màu vàng cam.
+- Chữ nâu đậm.
+- Icon Play.
+- Bo góc mềm mại.
+- Hiệu ứng chiều sâu.
+- Phản hồi hover và pressed.
+
+**Secondary CTA: Xem giới thiệu**
+
+- Nền trắng kem.
+- Icon sách mở.
+- Đổ bóng nhẹ.
+- Kích thước nhỏ hơn nút chính.
+
+Nút Bắt đầu hành trình điều hướng đến trang xác thực tích hợp nếu người dùng chưa đăng nhập.
+
+Nếu học sinh đã đăng nhập, điều hướng dựa trên tiến độ thực tế.
+
+Không bắt người dùng đăng nhập lại khi phiên còn hợp lệ.
+
+Không có hiệu ứng nhấn nút giả.
+
+---
+
+## 12. HỆ THỐNG CHUYỂN ĐỘNG MÔI TRƯỜNG
+
+Trang chủ phải có cảm giác là một thế giới đang sống.
+
+Các chuyển động cần độc lập và có nhịp điệu tự nhiên.
+
+### Bầu trời
+
+- Mây trôi chậm theo chiều ngang.
+- Các lớp mây chuyển động với tốc độ khác nhau.
+- Không làm chuyển động toàn bộ background.
+
+### Núi non
+
+- Parallax biên độ nhỏ.
+- Giữ ổn định hình thể.
+
+### Mặt nước
+
+- Gợn sóng nhẹ.
+- Ánh sáng phản chiếu.
+- Có chiều sâu.
+- Không sử dụng hiệu ứng sóng toàn màn hình.
+
+### Thuyền
+
+- Di chuyển chậm trên vùng nước được xác định.
+- Có hiệu ứng nhấp nhô nhẹ.
+- Không đi xuyên vào núi, kiến trúc hoặc bờ sông.
+
+### Nhân vật
+
+Nếu có tài nguyên tương thích:
+
+- Chớp mắt.
+- Thở nhẹ.
+- Chuyển động tóc.
+- Chuyển động phụ kiện.
+- Biểu cảm nhẹ.
+
+Không làm méo khuôn mặt hoặc cơ thể.
+
+Không xoay cả nhân vật như một tấm ảnh.
+
+Không giả lập hoạt ảnh khớp xương bằng chuyển động cứng của toàn bộ sprite.
+
+### Cây cối và hoa sen
+
+- Đung đưa nhẹ.
+- Chuyển động từ điểm neo tự nhiên.
+- Không làm toàn bộ cây trượt trên mặt đất.
+
+### Tiêu đề
+
+- Fade-in.
+- Reveal nhẹ.
+- Giữ ổn định sau khi xuất hiện.
+
+### Nút bấm
+
+- Hover sáng nhẹ.
+- Pressed tạo phản hồi nhấn.
+- Transition ngắn.
+- Không nảy hoặc rung liên tục.
+
+Chỉ kích hoạt hoạt ảnh cho những thành phần có tài nguyên phù hợp.
+
+Không hy sinh chất lượng đồ họa để tạo ra nhiều chuyển động.
+
+---
+
+## 13. CAMERA VÀ PARALLAX
+
+Xây dựng hiệu ứng chiều sâu 2.5D.
+
+Các lớp xa chuyển động ít.
+
+Các lớp trung cảnh chuyển động vừa phải.
+
+Các lớp tiền cảnh chuyển động rõ hơn.
+
+Khi người dùng di chuyển chuột, cảnh quan phản hồi nhẹ.
+
+Logo, tiêu đề, thanh điều hướng và các nút bấm phải giữ vị trí ổn định.
+
+Có thể sử dụng một hiệu ứng camera tiến nhẹ vào không gian khi mở website.
+
+Không zoom liên tục.
+
+Không xoay camera 3D.
+
+Không tự động chuyển sang phân cảnh khác.
+
+Không để chuyển động khiến người dùng khó đọc nội dung hoặc khó tương tác.
+
+Hỗ trợ Reduced Motion và prefers-reduced-motion.
+
+---
+
+## 14. TIẾN TRÌNH MỞ ĐẦU
+
+Khi truy cập website:
+
+1. Tải tài nguyên cần thiết.
+2. Bầu trời và cảnh quan xuất hiện.
+3. Kiến trúc và các lớp môi trường được hé mở.
+4. Nhân vật xuất hiện.
+5. Tiêu đề Dấu chân di sản được hiển thị.
+6. Banner giới thiệu xuất hiện.
+7. Các nút tương tác sẵn sàng.
+8. Môi trường chuyển sang trạng thái idle animation.
+
+Hiệu ứng mở đầu sau khi tải tài nguyên nên kéo dài khoảng 1,5–2,5 giây.
+
+Không tạo màn hình loading giả.
+
+Không bắt người dùng đợi toàn bộ animation mới được thao tác.
+
+Khi quay lại trang chủ, ưu tiên chuyển cảnh nhanh.
+
+---
+
+## 15. RESPONSIVE VÀ HIỆU SUẤT
+
+Không thu nhỏ toàn bộ website như thu nhỏ một slide PowerPoint.
+
+Các thành phần giao diện phải có khả năng tái bố trí độc lập.
+
+Desktop:
+
+- Giữ bố cục gần mẫu 16:9.
+
+Laptop:
+
+- Giảm kích thước phù hợp.
+- Không làm mất nút chính.
+
+Tablet:
+
+- Điều chỉnh khoảng cách, kích thước nhân vật và tiêu đề.
+
+Mobile:
+
+- Có bố cục riêng.
+- Menu có thể thu gọn.
+- Tiêu đề và CTA giữ độ nổi bật.
+- Nhân vật được bố trí phù hợp.
+- Không kéo giãn ảnh.
+- Không sử dụng các hotspot quá nhỏ.
+
+Tối ưu:
+
+- WebP hoặc AVIF cho ảnh phù hợp.
+- PNG hoặc WebP có alpha cho tài nguyên trong suốt.
+- Responsive image sources.
+- Lazy loading cho tài nguyên không thiết yếu.
+- Preload cho tài nguyên quan trọng.
+- Transform và opacity cho animation.
+- Giảm animation khi tab không hoạt động.
+- Giải phóng animation và event listeners khi rời trang.
+
+Ưu tiên trải nghiệm mượt trên laptop học sinh phổ thông.
+
+---
+
+# MODULE B – TINH GIẢN PHASE 03
+
+## 16. TRANG XÁC THỰC TÍCH HỢP
+
+Thay thế các trang lựa chọn vai trò, đăng nhập và đăng ký riêng biệt bằng một giao diện duy nhất.
+
+Route chính đề xuất:
+
+`/auth`
+
+Duy trì khả năng tương thích với:
+
+- /welcome
+- /login
+- /register
+
+Các route cũ sử dụng cùng Authentication Module hoặc chuyển hướng phù hợp.
+
+Không tạo vòng lặp điều hướng.
+
+Trang xác thực có:
+
+- Hai tab Đăng nhập và Đăng ký.
+- Hai lựa chọn vai trò Học sinh và Giáo viên.
+- Form thay đổi tương ứng.
+- Minh họa nhân vật đồng bộ với vai trò.
+- Nút xác nhận.
+- Nút quay lại trang chủ.
+- Quên mật khẩu nếu đã tích hợp.
+
+Người dùng không cần chuyển nhiều trang chỉ để lựa chọn vai trò và đăng nhập.
+
+---
+
+## 17. THIẾT KẾ GIAO DIỆN XÁC THỰC
+
+Phong cách:
+
+**Premium Chibi Heritage Adventure Game.**
+
+Bố cục đề xuất:
+
+- Bên trái: 55% dành cho nhân vật và không gian di sản.
+- Bên phải: 45% dành cho Authentication Panel.
+
+Khung xác thực:
+
+- Nền trắng kem.
+- Bo góc mềm mại.
+- Chữ nâu.
+- Nút vàng cam.
+- Khoảng cách hợp lý.
+- Chuyển động nhẹ.
+
+Toàn bộ form phải được tạo bằng HTML component thực sự.
+
+Không sử dụng một ảnh thiết kế chứa sẵn trường nhập liệu.
+
+Không dùng hotspot để giả lập input.
+
+Khi đổi vai trò, form và nhân vật minh họa cập nhật ngay.
+
+Không tải lại toàn bộ trang.
+
+---
+
+## 18. ĐĂNG NHẬP VÀ ĐĂNG KÝ
+
+Đăng nhập sử dụng:
+
+- Tên đăng nhập hoặc email theo backend hiện có.
+- Mật khẩu.
+
+Đăng ký học sinh:
+
+- Tên hiển thị.
+- Tên đăng nhập hoặc email được phép sử dụng.
+- Mật khẩu.
+- Xác nhận mật khẩu.
+- Mã lớp nếu có.
+
+Đăng ký giáo viên:
+
+- Họ và tên.
+- Email công việc.
+- Đơn vị công tác.
+- Mật khẩu.
+- Xác nhận mật khẩu.
+
+Không yêu cầu dữ liệu cá nhân không cần thiết.
+
+Giáo viên mới đăng ký phải được xác thực hoặc phê duyệt quyền trước khi truy cập chức năng quản lý lớp học.
+
+Vai trò được chọn trên giao diện không phải căn cứ cấp quyền thực tế.
+
+---
+
+## 19. XÁC THỰC VÀ PHÂN QUYỀN
+
+Hệ thống có ba vai trò:
+
+- STUDENT.
+- TEACHER.
+- SUPER_ADMIN.
+
+Tái sử dụng backend và Authentication Service đang hoạt động.
+
+Kiểm tra:
+
+- Đăng nhập.
+- Đăng ký.
+- Quản lý phiên.
+- Khôi phục phiên.
+- Đăng xuất.
+- Kiểm tra vai trò.
+- Kiểm tra trạng thái tài khoản.
+- Khôi phục mật khẩu.
+
+Không lưu mật khẩu trong localStorage.
+
+Không tạo cơ chế đăng nhập bằng mật khẩu bất kỳ.
+
+Không cấp quyền dựa trên query parameter hoặc dữ liệu client.
+
+Nếu chưa có backend, chuẩn bị Authentication Adapter và Development Mode tách biệt.
+
+Không cho phép sử dụng cơ chế mô phỏng trong production.
+
+---
+
+## 20. ĐIỀU HƯỚNG SAU XÁC THỰC
+
+Học sinh chưa tạo nhân vật:
+
+→ `/student/character`
+
+Học sinh đã tạo nhân vật nhưng chưa hoàn thành phần mở đầu:
+
+→ `/student/school` hoặc vị trí phù hợp với tiến độ.
+
+Học sinh đã hoàn thành phần mở đầu:
+
+→ Tiếp tục hành trình gần nhất.
+
+Giáo viên đã được xác thực:
+
+→ `/teacher/dashboard`
+
+Giáo viên chưa được xác thực:
+
+→ Trạng thái chờ phê duyệt.
+
+Super Admin:
+
+→ `/admin/dashboard`
+
+Không bắt học sinh tạo lại nhân vật mỗi lần đăng nhập.
+
+Không bắt người dùng đăng nhập nhiều lần trong cùng một phiên hợp lệ.
+
+---
+
+# MODULE C – SUPER ADMIN PORTAL
+
+## 21. TRUNG TÂM QUẢN TRỊ WEBSITE
+
+Xây dựng một hệ thống quản trị độc lập dành cho chủ sở hữu DẤU CHÂN DI SẢN.
+
+Đường dẫn chính:
+
+`/admin/dashboard`
+
+Đường dẫn đăng nhập quản trị có thể sử dụng:
+
+`/admin/login`
+
+Tái sử dụng Authentication Service chung.
+
+Không hiển thị vai trò Super Admin trên giao diện đăng ký công khai.
+
+Không cho người dùng tự đăng ký quyền quản trị.
+
+---
+
+## 22. TÀI KHOẢN QUẢN TRỊ CHỦ SỞ HỮU
+
+Thiết lập cơ chế khởi tạo tài khoản:
+
+Tên hiển thị: Quản trị viên Dấu chân di sản.
+
+Vai trò: SUPER_ADMIN.
+
+Email: Do chủ sở hữu cung cấp.
+
+Mật khẩu: Do chủ sở hữu thiết lập qua quy trình bảo mật.
+
+Tài khoản phải được cấp quyền trực tiếp thông qua backend đáng tin cậy.
+
+Không hard-code tài khoản và mật khẩu trong frontend.
+
+Không tạo tài khoản admin/admin.
+
+Không công khai thông tin xác thực.
+
+Ưu tiên hỗ trợ MFA nếu backend cho phép.
+
+Không cho phép khóa, xóa hoặc hạ quyền Super Admin cuối cùng.
+
+Nếu chưa có thông tin hoặc backend cần thiết, xây dựng cơ chế cấp quyền và báo cáo ADMIN ACCOUNT PENDING.
+
+Không tuyên bố tài khoản đã được tạo thành công khi chưa thể xác minh.
+
+---
+
+## 23. THIẾT KẾ GIAO DIỆN QUẢN TRỊ
+
+Admin Portal cần chuyên nghiệp, khoa học, trực quan.
+
+Không sử dụng toàn bộ đồ họa chibi của không gian học sinh.
+
+Bố cục:
+
+- Sidebar quản lý.
+- Header.
+- Khu vực thống kê.
+- Biểu đồ.
+- Bảng người dùng.
+- Nhật ký hoạt động.
+- Menu tài khoản.
+
+Danh mục:
+
+1. Tổng quan.
+2. Quản lý người dùng.
+3. Phê duyệt giáo viên.
+4. Quản lý lớp học.
+5. Nhật ký đăng nhập.
+6. Quản lý nhân vật.
+7. Quản lý di sản.
+8. Quản lý nhiệm vụ.
+9. Quản lý tài nguyên.
+10. Báo cáo.
+11. Bảo mật.
+12. Cài đặt hệ thống.
+
+Ưu tiên hoàn thiện thực tế các mục:
+
+- Tổng quan.
+- Người dùng.
+- Phê duyệt giáo viên.
+- Nhật ký đăng nhập.
+- Quản lý nhân vật.
+- Bảo mật.
+
+Các chức năng phụ thuộc phase sau chỉ được chuẩn bị kiến trúc hoặc placeholder rõ ràng.
+
+---
+
+## 24. ADMIN DASHBOARD
+
+Hiển thị số liệu thực tế:
+
+- Tổng tài khoản.
+- Tổng học sinh.
+- Tổng giáo viên.
+- Giáo viên chờ phê duyệt.
+- Tài khoản mới đăng ký.
+- Người dùng đăng nhập hôm nay.
+- Lượt đăng nhập thành công.
+- Người dùng hoạt động gần đây.
+- Số học sinh đã tạo nhân vật.
+- Số học sinh chưa tạo nhân vật.
+- Tỷ lệ hoàn thành bước khởi tạo nhân vật.
+
+Biểu đồ:
+
+- Lượt đăng nhập theo ngày.
+- Tăng trưởng tài khoản.
+- Phân bố vai trò.
+- Tiến độ khởi tạo người dùng.
+
+Bộ lọc:
+
+- Hôm nay.
+- 7 ngày.
+- 30 ngày.
+- Khoảng thời gian tùy chỉnh.
+
+Không tạo số liệu minh họa trong production.
+
+Nếu chưa có dữ liệu, hiển thị trạng thái chưa có dữ liệu.
+
+Nếu mất kết nối backend, hiển thị trạng thái chưa khả dụng, không hiển thị số liệu giả hoặc mặc định tất cả bằng 0.
+
+---
+
+## 25. QUẢN LÝ NGƯỜI DÙNG
+
+Bảng quản lý cần hiển thị:
+
+- Mã tài khoản.
+- Tên hiển thị.
+- Vai trò.
+- Lớp học hoặc đơn vị công tác.
+- Ngày đăng ký.
+- Lần đăng nhập gần nhất.
+- Lần hoạt động gần nhất.
+- Trạng thái tài khoản.
+- Trạng thái tạo nhân vật.
+
+Cho phép:
+
+- Tìm kiếm.
+- Lọc.
+- Phân trang.
+- Xem chi tiết tài khoản.
+- Phê duyệt giáo viên.
+- Khóa hoặc mở khóa tài khoản.
+- Gửi yêu cầu đặt lại mật khẩu.
+- Thu hồi phiên nếu backend hỗ trợ.
+
+Không cho phép xem mật khẩu người dùng.
+
+Mọi hành động quản trị quan trọng phải được kiểm tra quyền phía server và ghi nhật ký.
+
+---
+
+## 26. THEO DÕI ĐĂNG NHẬP VÀ HOẠT ĐỘNG
+
+Xây dựng Login Activity Log từ dữ liệu xác thực thực tế.
+
+Ghi nhận:
+
+- User ID nếu xác định được.
+- Vai trò.
+- Thời gian.
+- Sự kiện.
+- Kết quả.
+- Mã lỗi an toàn nếu cần.
+
+Các sự kiện:
+
+- LOGIN_SUCCESS.
+- LOGIN_FAILED.
+- LOGOUT.
+- ACCOUNT_CREATED.
+- ACCOUNT_APPROVED.
+- ACCOUNT_SUSPENDED.
+- SESSION_EXPIRED nếu hệ thống có thể ghi nhận.
+
+Bổ sung lastSeenAt để theo dõi hoạt động gần đây.
+
+Không gọi người dùng là đang online nếu chỉ có thông tin thời điểm hoạt động cuối cùng.
+
+Không theo dõi vị trí chính xác, thao tác bàn phím, màn hình hoặc dữ liệu riêng tư.
+
+Không ghi mật khẩu, token hoặc mã xác thực vào nhật ký.
+
+Chỉ thu thập dữ liệu tối thiểu phục vụ quản lý nhà trường và hệ thống.
+
+---
+
+## 27. CƠ SỞ DỮ LIỆU QUẢN TRỊ
+
+Kiểm tra và tái sử dụng schema hiện có.
+
+Chuẩn bị hoặc bổ sung:
+
+- users/profiles.
+- user_roles.
+- teacher_verifications.
+- login_events.
+- user_activity.
+- admin_audit_logs.
+- system_settings.
+- characters.
+
+Không tạo dữ liệu trùng lặp.
+
+Mọi thay đổi schema phải có migration an toàn.
+
+Kiểm tra ownership, foreign keys, unique constraints và access policies.
+
+Nếu sử dụng Supabase, triển khai Row Level Security phù hợp và không để service-role key xuất hiện trong frontend.
+
+Không cho phép học sinh và giáo viên truy cập API quản trị.
+
+---
+
+# MODULE D – PHASE 04: CHARACTER CREATION
+
+## 28. MỤC TIÊU
+
+Xây dựng phân cảnh khởi tạo nhân vật dành cho học sinh sau khi đăng nhập.
+
+Route:
+
+`/student/character`
+
+Phân cảnh này phải có cảm giác như màn hình tùy chỉnh nhân vật của một game phiêu lưu chuyên nghiệp.
+
+Không xây dựng dưới dạng form thông tin cá nhân thông thường.
+
+Tất cả thao tác thực hiện trên một giao diện duy nhất.
+
+---
+
+## 29. THIẾT KẾ NHÂN VẬT
+
+Sử dụng đúng bộ nhân vật nam và nữ đã được người dùng cung cấp.
+
+Yêu cầu:
+
+- Phong cách chibi có chiều sâu 3D.
+- Hiển thị toàn thân.
+- Tỷ lệ cơ thể đồng nhất.
+- Khuôn mặt thân thiện.
+- Ánh sáng tự nhiên.
+- Chất lượng hình ảnh sắc nét.
+- Đồng phục tham chiếu FPT.
+- Không có logo FPT trên áo.
+
+Không tự thay đổi ngoại hình nhân vật đã được phê duyệt.
+
+Không tạo nhân vật bằng hình khối CSS.
+
+Không sử dụng emoji thay thế.
+
+Hai nhân vật trên trang chủ là nhân vật minh họa thương hiệu. Nhân vật học sinh trong Phase 04 là nhân vật đại diện cá nhân được lưu theo tài khoản.
+
+Phân biệt rõ hai hệ thống này.
+
+---
+
+## 30. BỐ CỤC TRANG TẠO NHÂN VẬT
+
+Khung hình ưu tiên 16:9.
+
+**Bên trái – Character Preview:**
+
+- Nhân vật toàn thân.
+- Bệ đứng hoặc không gian nền.
+- Ánh sáng và bóng đổ tự nhiên.
+- Tên nhân vật.
+- Nút xem hoạt ảnh khả dụng.
+
+**Bên phải – Customization Panel:**
+
+Các tab:
+
+- Nhân vật.
+- Ngoại hình.
+- Trang phục.
+- Phụ kiện.
+
+Phía dưới:
+
+- Tên nhân vật.
+- Nút đặt lại lựa chọn.
+- Nút xác nhận.
+
+Nút chính:
+
+**Bắt đầu khám phá**
+
+Không tạo nhiều trang khác nhau cho từng thao tác tùy chỉnh.
+
+---
+
+## 31. CÁC CHỨC NĂNG TÙY CHỈNH
+
+### Nhân vật
+
+Hai lựa chọn:
+
+- Nam.
+- Nữ.
+
+Khi lựa chọn, nhân vật trong vùng preview phải cập nhật ngay.
+
+### Ngoại hình
+
+Hỗ trợ:
+
+- Kiểu tóc.
+- Màu tóc.
+- Tông da.
+- Khuôn mặt.
+
+Chỉ hiển thị những tùy chọn có tài nguyên phù hợp.
+
+### Trang phục
+
+Trang phục mặc định là đồng phục học sinh.
+
+Chuẩn bị khả năng mở rộng:
+
+- Áo dài.
+- Trang phục thám hiểm.
+- Trang phục truyền thống.
+
+Không tự cấp trang phục phần thưởng.
+
+### Phụ kiện
+
+- Balo.
+- Mũ.
+- Máy ảnh.
+- La bàn.
+- Kính nếu có tài nguyên.
+
+Khi chọn hoặc bỏ chọn phụ kiện, nhân vật preview phải cập nhật thực tế.
+
+Không tạo nút lựa chọn chỉ thay đổi text mà hình ảnh nhân vật vẫn giữ nguyên.
+
+Nếu chưa có tài nguyên tương thích, ẩn hoặc vô hiệu hóa tùy chọn đó.
+
+### Tên nhân vật
+
+Cho phép học sinh đặt biệt danh.
+
+Không bắt buộc dùng họ và tên thật.
+
+Kiểm tra độ dài và nội dung phù hợp.
+
+---
+
+## 32. LAYERED CHARACTER SYSTEM
+
+Xây dựng CharacterRenderer dùng chung cho toàn bộ website.
+
+Cấu trúc lớp dự kiến:
+
+- Rear Hair.
+- Rear Accessories.
+- Base Body.
+- Skin.
+- Outfit.
+- Face.
+- Front Hair.
+- Front Accessories.
+
+Tất cả tài nguyên phải thống nhất:
+
+- Kích thước canvas.
+- Góc nhìn.
+- Tỷ lệ cơ thể.
+- Điểm neo.
+- Hướng ánh sáng.
+- Vị trí các bộ phận.
+- Vị trí phụ kiện.
+- Vị trí bàn chân.
+
+Không tự cắt ghép các trang phục có góc nhìn không tương thích.
+
+Nếu chỉ có ảnh nhân vật hoàn chỉnh, hỗ trợ chuyển đổi giữa các biến thể sprite có sẵn.
+
+Chưa được tuyên bố đã xây dựng hệ thống tùy chỉnh nhiều lớp nếu thực tế chỉ có hai ảnh nam và nữ.
+
+---
+
+## 33. CHUẨN BỊ HỆ THỐNG CHUYỂN ĐỘNG NHÂN VẬT
+
+Nhân vật được thiết kế để tái sử dụng trong trường học, thư viện và các không gian di sản sau này.
+
+Các trạng thái:
+
+- IDLE.
+- WALK.
+- RUN.
+- WAVE.
+- TALK.
+- JUMP.
+- THINK.
+- CELEBRATE.
+
+Ưu tiên triển khai IDLE trong Phase 04.
+
+Nếu có sprite sheet hoặc rig 2D phù hợp, triển khai thêm WALK và WAVE.
+
+Nếu chưa có tài nguyên chuyển động chân tay:
+
+- Chỉ sử dụng hiệu ứng idle nhẹ phù hợp.
+- Không giả lập đi bộ bằng cách kéo một ảnh đứng yên.
+- Không tuyên bố đã có khung xương nếu chưa triển khai rig thực tế.
+
+Chuẩn bị Animation Controller và cấu hình trạng thái để sử dụng lại trong Phase 05.
+
+---
+
+## 34. DỮ LIỆU VÀ LƯU NHÂN VẬT
+
+Character Model cần hỗ trợ:
+
+- id.
+- userId.
+- displayName.
+- baseCharacterId.
+- gender.
+- skinToneId.
+- hairStyleId.
+- hairColorId.
+- faceId.
+- outfitId.
+- accessoryIds.
+- animationProfileId.
+- createdAt.
+- updatedAt.
+- version.
+
+Chỉ sử dụng ID tài nguyên thực sự tồn tại.
+
+Một học sinh có một nhân vật chính.
+
+Khi học sinh xác nhận:
+
+1. Kiểm tra phiên đăng nhập.
+2. Kiểm tra quyền học sinh.
+3. Kiểm tra cấu hình nhân vật.
+4. Lưu thông tin vào backend.
+5. Cập nhật trạng thái characterCreated.
+6. Cập nhật hồ sơ học sinh.
+7. Điều hướng đến `/student/school`.
+
+Chỉ chuyển trang khi việc lưu dữ liệu thành công.
+
+Nếu xảy ra lỗi, giữ nguyên các lựa chọn và cho phép thử lại.
+
+Khi đăng nhập trở lại, khôi phục nhân vật đã lưu.
+
+Nếu chưa có backend, chỉ triển khai lưu trữ thử nghiệm trong Development Mode và báo cáo rõ giới hạn.
+
+---
+
+## 35. TÍCH HỢP CHARACTER CREATION VỚI ADMIN
+
+Trang chi tiết người dùng trong Super Admin Portal cần hiển thị:
+
+- Tên nhân vật.
+- Hình đại diện nhân vật nếu có.
+- Trạng thái đã tạo hoặc chưa tạo.
+- Ngày tạo.
+- Ngày cập nhật gần nhất.
+- Trạng thái hoàn thành phần khởi đầu.
+
+Dashboard tổng hợp tỷ lệ học sinh đã tạo nhân vật từ dữ liệu thực tế.
+
+Không thu thập ảnh chân dung thật.
+
+Không sử dụng dữ liệu ngoại hình nhân vật để suy luận thông tin cá nhân của học sinh.
+
+---
+
+## 36. LIÊN KẾT VỚI TÚI ĐỒ
+
+Character Creation và hệ thống Túi đồ sau này phải sử dụng chung:
+
+- CharacterRenderer.
+- CharacterStore.
+- CharacterService.
+- CharacterAssetRegistry.
+- OutfitCatalog.
+- AccessoryCatalog.
+- OwnershipPolicy.
+
+Không xây dựng hai bộ dữ liệu nhân vật riêng biệt.
+
+Trong Phase 04 chưa cấp:
+
+- Hộ chiếu.
+- Con dấu.
+- Huy hiệu.
+- Thành tích di sản.
+
+Túi đồ tích lũy chỉ được phát triển tại phase tương ứng.
+
+---
+
+# PHẦN E – TÍCH HỢP TOÀN BỘ HỆ THỐNG
+
+## 37. USER FLOW CHÍNH THỨC SAU ĐIỀU CHỈNH
+
+WELCOME SCREEN có đồ họa nhiều lớp
+
+→ Bắt đầu hành trình
+
+→ Trang xác thực tích hợp
+
+→ Lựa chọn vai trò và đăng nhập/đăng ký
+
+→ Xác thực từ backend
+
+Phân nhánh:
+
+**STUDENT**
+
+→ Kiểm tra nhân vật
+
+→ Tạo nhân vật nếu chưa có
+
+→ Lưu cấu hình
+
+→ FPT School Huế.
+
+**TEACHER**
+
+→ Kiểm tra quyền và trạng thái tài khoản
+
+→ Dashboard giáo viên hoặc chờ phê duyệt.
+
+**SUPER_ADMIN**
+
+→ Admin Dashboard
+
+→ Quản lý toàn bộ hệ thống.
+
+PHASE 05 chưa được triển khai.
+
+Route FPT School Huế sử dụng phân cảnh hiện có hoặc placeholder hợp lệ.
+
+---
+
+## 38. CẤU TRÚC MODULE
+
+Tổ chức các module độc lập:
+
+src/features/
+
+- welcome/
+- auth/
+- admin/
+- character/
+
+Các hệ thống dùng chung:
+
+- app/router/
+- app/guards/
+- components/ui/
+- components/animation/
+- services/
+- repositories/
+- stores/
+- domain/
+- styles/
+
+Welcome Module cần có:
+
+- WelcomeScene.
+- SceneLayer.
+- EnvironmentRenderer.
+- ParallaxController.
+- CharacterIllustration.
+- AtmosphericEffects.
+- BrandTitle.
+- NavigationBar.
+- WelcomeCTA.
+
+Auth Module cần có:
+
+- UnifiedAuthPage.
+- AuthModeTabs.
+- RoleSelector.
+- LoginForm.
+- RegisterForm.
+- AuthenticationService.
+
+Admin Module cần có:
+
+- AdminLayout.
+- AdminDashboard.
+- UserManagement.
+- TeacherApproval.
+- LoginActivityLog.
+- AdminAuditLog.
+- CharacterOverview.
+
+Character Module cần có:
+
+- CharacterCreationPage.
+- CharacterRenderer.
+- CharacterPreview.
+- CustomizationPanel.
+- AnimationController.
+- CharacterService.
+
+Điều chỉnh cấu trúc để phù hợp mã nguồn hiện tại.
+
+Không tạo component trùng lặp.
+
+---
+
+## 39. THỨ TỰ TRIỂN KHAI BẮT BUỘC
+
+Không chỉnh sửa đồng thời bốn module một cách mất kiểm soát.
+
+Thực hiện tuần tự:
+
+**STEP 01 – PROJECT AUDIT**
+
+Kiểm tra mã nguồn, tài nguyên, backend, routing và chức năng đang hoạt động.
+
+**STEP 02 – ASSET AUDIT**
+
+Kiểm tra ảnh trang chủ và các tài nguyên có thể tách lớp hoặc tái sử dụng.
+
+**STEP 03 – WELCOME REFACTORING**
+
+Tái cấu trúc trang chủ thành các component và lớp độc lập.
+
+**STEP 04 – WELCOME TESTING**
+
+Kiểm tra đồ họa, chuyển động, responsive và điều hướng.
+
+**STEP 05 – UNIFIED AUTHENTICATION**
+
+Tinh giản toàn bộ xác thực thành một trang.
+
+**STEP 06 – AUTHENTICATION TESTING**
+
+Kiểm tra form, phiên và quyền truy cập.
+
+**STEP 07 – SUPER ADMIN**
+
+Xây dựng hệ thống quản trị và kết nối dữ liệu thực tế.
+
+**STEP 08 – ADMIN SECURITY TESTING**
+
+Kiểm tra phân quyền và khả năng truy cập trái vai trò.
+
+**STEP 09 – CHARACTER CREATION**
+
+Xây dựng nhân vật, tùy chỉnh và hoạt ảnh khả dụng.
+
+**STEP 10 – DATA INTEGRATION**
+
+Kết nối Character Module với tài khoản và Admin Portal.
+
+**STEP 11 – SYSTEM REGRESSION TEST**
+
+Kiểm tra lại toàn bộ tiến trình.
+
+**STEP 12 – ACCEPTANCE REPORT**
+
+Xuất báo cáo nghiệm thu.
+
+Nếu thiếu tài nguyên đồ họa, ghi nhận blocker của phần đồ họa và tiếp tục những công việc kỹ thuật độc lập có thể thực hiện an toàn.
+
+Không vì thiếu một tài nguyên mà tự tạo hình ảnh kém chất lượng hoặc làm sai thiết kế gốc.
+
+---
+
+## 40. ACCEPTANCE CHECKLIST
+
+### GROUP A – WELCOME SCREEN
+
+A01. Trang chủ không còn sử dụng ảnh tổng hợp làm giao diện chính thức.
+
+A02. Có background sạch.
+
+A03. Logo và tiêu đề là thành phần độc lập.
+
+A04. Thanh điều hướng là component thực sự.
+
+A05. Các nút bấm có chức năng thực sự.
+
+A06. Nhân vật và môi trường sử dụng tài nguyên riêng.
+
+A07. Chuyển động môi trường tự nhiên.
+
+A08. Parallax hoạt động.
+
+A09. Không xảy ra lỗi ghép ảnh hoặc trùng đối tượng.
+
+A10. Giao diện giữ đúng ngôn ngữ thiết kế mẫu.
+
+A11. Responsive hoạt động trên nhiều thiết bị.
+
+A12. Reduced Motion hoạt động.
+
+### GROUP B – AUTHENTICATION
+
+B01. Đăng nhập, đăng ký và lựa chọn vai trò trên một trang.
+
+B02. Form hoạt động đúng.
+
+B03. Xử lý lỗi phù hợp.
+
+B04. Xác thực thực tế hoặc ghi rõ trạng thái backend.
+
+B05. Quản lý phiên hoạt động.
+
+B06. Điều hướng theo quyền được xác thực.
+
+### GROUP C – SUPER ADMIN
+
+C01. Có cơ chế cấp tài khoản Super Admin an toàn.
+
+C02. Admin Dashboard hoạt động.
+
+C03. Quản lý tài khoản hoạt động.
+
+C04. Phê duyệt giáo viên hoạt động.
+
+C05. Nhật ký đăng nhập sử dụng dữ liệu thực tế.
+
+C06. Thống kê sử dụng dữ liệu thực tế.
+
+C07. Admin Audit Log hoạt động.
+
+C08. Không thể truy cập quyền quản trị trái phép.
+
+### GROUP D – CHARACTER CREATION
+
+D01. Giao diện đồng bộ thương hiệu.
+
+D02. Hai nhân vật nam và nữ đúng mẫu.
+
+D03. Đồng phục không có logo.
+
+D04. Lựa chọn nhân vật hoạt động.
+
+D05. Tùy chỉnh thực sự cập nhật preview.
+
+D06. Hoạt ảnh sử dụng tài nguyên phù hợp.
+
+D07. Đặt tên nhân vật hoạt động.
+
+D08. Lưu dữ liệu nhân vật.
+
+D09. Khôi phục dữ liệu khi đăng nhập lại.
+
+D10. Admin nhận được dữ liệu khởi tạo nhân vật.
+
+D11. Điều hướng đến trường học đúng tiến trình.
+
+### GROUP E – SYSTEM
+
+E01. Không có lỗi build hoặc runtime nghiêm trọng.
+
+E02. Không làm mất chức năng cũ.
+
+E03. Không có dữ liệu giả trong production.
+
+E04. Không vi phạm quy tắc bảo mật.
+
+E05. Không tự triển khai PHASE 05.
+
+E06. Tài liệu và cấu hình dự án được cập nhật.
+
+Mỗi tiêu chí phải được phân loại:
+
+- PASS.
+- PARTIAL.
+- FAIL.
+- BLOCKED.
+- NOT VERIFIED.
+
+Không đánh dấu PASS nếu chưa có minh chứng kiểm thử.
+
+---
+
+## 41. BÁO CÁO SAU TRIỂN KHAI
+
+Xuất báo cáo gồm:
+
+### A. PROJECT AUDIT
+
+Tình trạng mã nguồn ban đầu.
+
+### B. WELCOME SCREEN REFACTORING
+
+- Số lượng tài nguyên thực sự được tách.
+- Các lớp đã hoàn thành.
+- Các lớp còn thiếu.
+- Các component đã xây dựng.
+- Chuyển động đã triển khai.
+- Screenshot so sánh với thiết kế gốc nếu môi trường hỗ trợ.
+
+### C. AUTHENTICATION
+
+- Routing mới.
+- Giao diện tích hợp.
+- Trạng thái backend.
+- Kiểm thử xác thực.
+
+### D. SUPER ADMIN
+
+- Trạng thái tài khoản quản trị.
+- Chức năng đã hoàn thành.
+- Nguồn dữ liệu.
+- Kết quả kiểm thử phân quyền.
+
+### E. CHARACTER CREATION
+
+- Tài nguyên nhân vật.
+- Tùy chỉnh khả dụng.
+- Hoạt ảnh.
+- Lưu trữ.
+- Tích hợp Admin.
+
+### F. ACCEPTANCE CHECKLIST
+
+Toàn bộ 43 tiêu chí theo năm nhóm.
+
+### G. FILE CHANGELOG
+
+Danh sách file đã tạo, cập nhật hoặc thay đổi.
+
+### H. KNOWN ISSUES
+
+Lỗi, hạn chế, tài nguyên và cấu hình còn thiếu.
+
+---
+
+## 42. LỆNH THỰC THI CUỐI CÙNG
+
+Hãy trực tiếp triển khai các yêu cầu trên trong dự án DẤU CHÂN DI SẢN hiện có.
+
+Ưu tiên thay đổi phương pháp xây dựng trang chủ trước.
+
+Tôi không muốn website giống một trang PowerPoint được gắn các vùng bấm.
+
+Tôi muốn một không gian game thực sự, có các thành phần độc lập, có chiều sâu, có chuyển động, có phản hồi khi tương tác, có khả năng mở rộng và hoạt động ổn định.
+
+Giữ đúng chất lượng đồ họa và ngôn ngữ thiết kế của trang-chu.webp.
+
+Không tự tạo concept mới.
+
+Không đánh đổi chất lượng hình ảnh để tạo chuyển động.
+
+Sau khi trang chủ được tái cấu trúc, tiếp tục tinh giản Authentication, hoàn thiện Super Admin Portal và phát triển Character Creation theo thứ tự đã quy định.
+
+Không dừng lại ở việc mô tả ý tưởng nếu môi trường có khả năng thực hiện.
+
+Không báo cáo các chức năng chưa được kiểm chứng là đã hoàn thành.
+
+Kết thúc bằng:
+
+**WELCOME REFACTORING: COMPLETED / PARTIAL / BLOCKED**
+
+**AUTHENTICATION: COMPLETED / PARTIAL / BLOCKED**
+
+**SUPER ADMIN ACCOUNT: ACTIVE / PENDING**
+
+**ADMIN PORTAL: COMPLETED / PARTIAL / BLOCKED**
+
+**CHARACTER CREATION: COMPLETED / PARTIAL / BLOCKED**
+
+**VISUAL APPROVAL: APPROVED / PENDING**
+
+**SYSTEM ACCEPTANCE: ACCEPTED / NOT ACCEPTED**
+
+**PHASE 05 – FPT SCHOOL HUẾ: AWAITING USER APPROVAL.**
+
+Dừng tại đây. Không tự triển khai PHASE 05.

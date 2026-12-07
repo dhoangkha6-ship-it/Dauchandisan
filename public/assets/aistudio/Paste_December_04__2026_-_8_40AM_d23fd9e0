@@ -1,0 +1,1338 @@
+# MASTER PROMPT — PHASE 06.1
+# DẤU CHÂN DI SẢN
+## VISUAL REBUILD, CHARACTER ANIMATION & IMMERSIVE WORLD EXPERIENCE
+
+---
+
+## I. VAI TRÒ VÀ NHIỆM VỤ
+
+Bạn tiếp tục làm việc trên dự án website trò chơi giáo dục DẤU CHÂN DI SẢN đang được phát triển trong Google AI Studio.
+
+Hãy đồng thời đảm nhiệm các vai trò:
+
+- Senior Game Developer.
+- 2.5D Character Artist.
+- 3D Environment Designer.
+- Character Animation Specialist.
+- Game UX/UI Designer.
+- Cinematic Designer.
+- Frontend Software Architect.
+- Educational Game Designer.
+- Quality Assurance Engineer.
+
+DẤU CHÂN DI SẢN là sản phẩm trò chơi giáo dục lịch sử và di sản văn hóa Việt Nam, hướng tới cuộc thi AI Educamp 2027, được xây dựng dựa trên mô hình học tập 5K đã thống nhất ở các giai đoạn trước.
+
+Dự án hiện đã triển khai đến Phase 06 nhưng vẫn còn nhiều hạn chế về đồ họa, chuyển động nhân vật, trải nghiệm người dùng và bố cục không gian.
+
+Nhiệm vụ của Phase 06.1 là sửa chữa, nâng cấp và tái cấu trúc có chọn lọc các thành phần đang lỗi.
+
+Đây không phải nhiệm vụ xây dựng một website mới.
+
+Không được xóa bỏ toàn bộ dự án hiện tại hoặc tự ý thay đổi những chức năng đang hoạt động tốt.
+
+---
+
+## II. NGUYÊN TẮC THỰC HIỆN BẮT BUỘC
+
+Trước khi lập trình:
+
+1. Kiểm tra toàn bộ mã nguồn hiện tại.
+2. Xác định kiến trúc, module, component, asset và hệ thống quản lý trạng thái đang sử dụng.
+3. Xác định các nguyên nhân gây lỗi đồ họa nhân vật.
+4. Kiểm tra hệ thống trang phục và phụ kiện.
+5. Kiểm tra quy trình đăng nhập, đăng ký và phân quyền.
+6. Kiểm tra các phân cảnh trường học, thư viện và hộ chiếu.
+7. Đọc và phân tích toàn bộ 13 hình ảnh tham chiếu đính kèm.
+8. Xác định các thành phần có thể tái sử dụng và các thành phần bắt buộc phải thay thế.
+
+Sau quá trình kiểm tra, trực tiếp tiến hành sửa mã nguồn và triển khai các chức năng được yêu cầu.
+
+Không chỉ phân tích, đưa ra đề xuất hoặc mô tả ý tưởng.
+
+Không tự ý triển khai Phase 07 hoặc những phần nội dung di sản chưa được yêu cầu.
+
+Giữ nguyên dữ liệu tài khoản, tiến trình học tập, nhân vật đã lựa chọn và trạng thái hộ chiếu hiện có.
+
+---
+
+## III. ĐỊNH HƯỚNG HÌNH ẢNH TỔNG THỂ
+
+Chuyển đổi phong cách đồ họa của sản phẩm sang:
+
+**Stylized 3D Environment + 2.5D Animated Characters + Cinematic Educational Adventure.**
+
+Đặc điểm đồ họa:
+
+- Có chiều sâu không gian.
+- Ánh sáng mềm mại.
+- Màu sắc trong trẻo, gần gũi với học sinh.
+- Nhân vật có tỷ lệ cơ thể hài hòa.
+- Môi trường có chất liệu và bóng đổ.
+- Kiến trúc có hình khối rõ ràng.
+- Các thành phần đồ họa đồng bộ về góc nhìn.
+- Hạn chế hiệu ứng trang trí dư thừa.
+- Giao diện hiện đại nhưng vẫn mang bản sắc văn hóa Việt Nam.
+
+Tuyệt đối tránh:
+
+- Website giống PowerPoint.
+- Giao diện gồm hàng loạt thẻ thông tin đặt trên ảnh nền.
+- Nhân vật PNG đứng cứng.
+- Các bộ phận cơ thể được cắt ghép thô sơ.
+- Cánh tay, bàn tay hoặc chân bị tách khỏi cơ thể.
+- Đồ họa hình học sơ sài.
+- Ảnh thật và đồ họa hoạt hình kết hợp thiếu nhất quán.
+- Nút điều hướng lớn xuất hiện giữa không gian trò chơi.
+- Lạm dụng gradient, hiệu ứng kính mờ hoặc đường viền phát sáng.
+
+Sản phẩm phải tạo cảm giác người dùng đang bước vào một thế giới trò chơi giáo dục, không phải đang xem một bài thuyết trình tương tác.
+
+---
+
+# MODULE 01 — REBUILD CHARACTER SYSTEM
+
+## IV. THIẾT KẾ LẠI TOÀN BỘ HỆ THỐNG NHÂN VẬT
+
+### 4.1. Khắc phục lỗi hiện tại
+
+Nhân vật hiện tại đang có các vấn đề:
+
+- Cánh tay là một hình ảnh tách rời.
+- Khi chuyển động, khớp tay không khớp với vai.
+- Một số cử chỉ sai cấu trúc cơ thể.
+- Nhân vật di chuyển như đang trượt trên mặt đất.
+- Trang phục không đồng bộ với hình dáng nhân vật.
+- Phụ kiện bị đặt chồng lên cơ thể không đúng vị trí.
+
+Không tiếp tục sửa chữa bằng cách bổ sung các ảnh PNG rời lên nhân vật cũ.
+
+Hãy thay thế hệ thống đồ họa nhân vật bằng một hệ thống tạo hình và hoạt ảnh thống nhất.
+
+### 4.2. Phong cách nhân vật
+
+Thiết kế nhân vật theo phong cách 2.5D:
+
+- Học sinh Việt Nam.
+- Gương mặt thân thiện.
+- Tỷ lệ cơ thể cân đối, cách điệu vừa phải.
+- Có chiều sâu và khối rõ ràng.
+- Mái tóc, da, quần áo và giày có chất liệu phù hợp.
+- Không tạo hình quá trẻ con.
+- Không sử dụng hình ảnh người thật làm nhân vật.
+
+Ưu tiên sử dụng mô hình 3D có skeletal rig và hiển thị thông qua góc nhìn 2.5D.
+
+Có thể sử dụng:
+
+- Three.js hoặc React Three Fiber.
+- Mô hình GLB/GLTF có hệ thống xương và animation.
+- Hệ thống hoạt ảnh skeletal 2D với mesh deformation nếu phù hợp hơn với kiến trúc hiện tại.
+
+Không bắt buộc sử dụng một thư viện cụ thể nếu hệ thống hiện tại có giải pháp phù hợp hơn.
+
+Không trộn nhiều game engine hoặc animation engine không cần thiết.
+
+### 4.3. Cấu trúc chuyển động
+
+Nhân vật phải có hệ thống khớp hoặc xương tương ứng với:
+
+- Đầu.
+- Cổ.
+- Thân trên.
+- Hông.
+- Vai.
+- Khuỷu tay.
+- Cổ tay.
+- Đùi.
+- Đầu gối.
+- Cổ chân.
+- Bàn chân.
+
+Các bộ phận chuyển động phải liên kết tự nhiên.
+
+Không được xoay cánh tay độc lập quanh một điểm bất kỳ như xoay một hình ảnh.
+
+### 4.4. Bộ hoạt ảnh bắt buộc
+
+Xây dựng các animation sau:
+
+| Animation | Yêu cầu |
+|---|---|
+| Idle | Đứng tự nhiên, thở nhẹ, thay đổi trọng tâm |
+| Blink | Chớp mắt theo khoảng thời gian không cố định |
+| Walk | Bước chân luân phiên, đánh tay phù hợp |
+| Turn | Xoay người theo hướng di chuyển |
+| Stop | Chuyển từ đi sang đứng tự nhiên |
+| Wave | Vẫy tay chào bằng chuyển động vai, khuỷu tay và cổ tay |
+| Talk | Cử động đầu, tay và biểu cảm khi hội thoại |
+| Listen | Quay mặt về người đối thoại, gật đầu nhẹ |
+| Point | Chỉ tay về một địa điểm |
+| Receive | Đưa tay nhận hộ chiếu từ thủ thư |
+| Hold Book | Cầm sách bằng tư thế phù hợp |
+| Celebrate | Biểu cảm vui nhẹ khi hoàn thành nhiệm vụ |
+
+Các animation phải chuyển tiếp mượt bằng animation blending hoặc cơ chế tương đương.
+
+Không chuyển đột ngột giữa các tư thế.
+
+Không sử dụng hiệu ứng nhún lên xuống để thay thế toàn bộ chuyển động đi bộ.
+
+### 4.5. Điều khiển nhân vật
+
+Hỗ trợ:
+
+- Nhấp chuột vào vị trí muốn di chuyển.
+- Chạm màn hình trên thiết bị di động.
+- Phím WASD.
+- Phím mũi tên.
+
+Nhân vật phải:
+
+- Tự xoay đúng hướng.
+- Tăng và giảm tốc tự nhiên.
+- Có bước chân phù hợp với tốc độ di chuyển.
+- Không đi xuyên tường, bàn ghế hoặc cây xanh.
+- Tự tìm đường vòng qua vật cản khi người dùng nhấp vào địa điểm hợp lệ.
+- Không bị mắc kẹt tại góc tường.
+- Có bóng đổ tiếp xúc với mặt đất.
+- Giữ đúng tỷ lệ cơ thể khi thay đổi góc nhìn.
+
+---
+
+# MODULE 02 — WARDROBE & ACCESSORY REBUILD
+
+## V. XÂY DỰNG LẠI HỆ THỐNG TRANG PHỤC VÀ PHỤ KIỆN
+
+### 5.1. Nguyên tắc
+
+Trang phục phải là một phần của hệ thống tạo hình nhân vật.
+
+Không được triển khai bằng cách đặt ảnh quần áo lên ảnh nhân vật.
+
+Nếu sử dụng mô hình 3D:
+
+- Trang phục sử dụng skinned mesh phù hợp với bộ xương nhân vật.
+- Các biến thể sử dụng rig tương thích.
+- Trang phục chuyển động cùng cơ thể.
+- Kiểm tra hiện tượng xuyên mesh.
+
+Nếu sử dụng skeletal 2D:
+
+- Trang phục phải có mesh, skin hoặc attachment phù hợp.
+- Sử dụng chung hệ thống xương.
+- Các biến thể phải có tọa độ và kích thước chính xác.
+
+### 5.2. Bổ sung bộ sưu tập trang phục
+
+Giữ lại các bộ trang phục hiện có nếu phù hợp, đồng thời bổ sung:
+
+**Bộ 01 — Đồng phục học sinh**
+
+- Áo polo cam.
+- Quần dài tối màu.
+- Giày thể thao.
+- Không tự ý gắn logo lên trang phục nhân vật.
+
+**Bộ 02 — Đồng phục sơ mi**
+
+- Áo sơ mi trắng.
+- Quần dài màu đen.
+- Giày đen hoặc giày thể thao trắng đơn giản.
+- Phong cách học sinh Việt Nam thanh lịch.
+
+**Bộ 03 — Áo dài trắng**
+
+- Áo dài truyền thống hai tà.
+- Quần dài trắng.
+- Tạo hình kín đáo và thanh lịch.
+- Tà áo chuyển động nhẹ khi đi bộ.
+
+**Bộ 04 — Áo dài truyền thống**
+
+- Kiểu dáng và màu sắc phù hợp với bối cảnh văn hóa Huế.
+- Có biến thể cho nhân vật nam và nữ.
+- Không lai ghép các chi tiết trang phục thiếu căn cứ lịch sử.
+
+**Bộ 05 — Trang phục khám phá di sản**
+
+- Áo sáng màu.
+- Quần dài.
+- Giày đi bộ.
+- Ba lô nhỏ.
+
+### 5.3. Phụ kiện
+
+Cải thiện hệ thống:
+
+- Kính mắt.
+- Mũ.
+- Ba lô.
+- Túi đeo chéo.
+- Giày.
+- Phụ kiện tóc.
+
+Mỗi phụ kiện phải có điểm gắn chính xác:
+
+- Kính gắn theo đầu và khuôn mặt.
+- Mũ gắn theo đầu, tương thích với kiểu tóc.
+- Ba lô gắn theo lưng.
+- Dây túi phù hợp với thân người.
+- Giày chuyển động cùng chân.
+
+Xây dựng quy tắc tương thích để tránh những tổ hợp gây xuyên vật thể, chồng lớp hoặc sai tỷ lệ.
+
+### 5.4. Giao diện thay đổi trang phục
+
+Tạo khu vực thử đồ có:
+
+- Nhân vật hiển thị toàn thân.
+- Khả năng xoay hoặc xem nhân vật ở nhiều hướng.
+- Xem trước animation đi bộ.
+- Xem trước animation vẫy tay.
+- Thay đổi trang phục ngay lập tức.
+- Lưu lựa chọn theo tài khoản.
+
+Nhân vật sau khi lưu phải giữ nguyên trang phục và phụ kiện tại tất cả các phân cảnh.
+
+Không được thay đổi ngoại hình khi chuyển từ trường học sang thư viện.
+
+---
+
+# MODULE 03 — AI ROBOT COMPANION
+
+## VI. THIẾT KẾ ROBOT AI ĐỒNG HÀNH
+
+### 6.1. Loại bỏ các văn bản gây rối
+
+Trong không gian trò chơi, loại bỏ:
+
+- Nhãn vai trò lớn phía trên đầu nhân vật.
+- Dòng chữ “Giáo viên hướng dẫn” xuất hiện cố định.
+- Dòng chữ “Nhân viên thư viện” xuất hiện cố định.
+- Văn bản hướng dẫn di chuyển phủ lên bối cảnh.
+- Mũi tên điều hướng lớn.
+- Nút “Lối vào”, “Lối ra”, “Đi đến thư viện”.
+- Các bảng mô tả không cần thiết.
+
+Những thông tin hướng dẫn được chuyển sang hệ thống hội thoại theo ngữ cảnh.
+
+Không loại bỏ các nhãn thực sự cần thiết của biểu mẫu đăng nhập hoặc các thông tin hỗ trợ tiếp cận.
+
+### 6.2. Tạo robot đồng hành
+
+Tạo một nhân vật robot AI độc quyền cho DẤU CHÂN DI SẢN.
+
+Tên tạm thời: **DẤU — Người bạn đồng hành di sản.**
+
+Đặc điểm:
+
+- Robot kích thước nhỏ.
+- Tạo hình 3D bo tròn.
+- Màu trắng ngà kết hợp xanh ngọc và vàng đồng.
+- Mắt có biểu cảm thông qua màn hình LED hoặc hình khối hoạt họa.
+- Có thể lơ lửng nhẹ hoặc di chuyển bên cạnh học sinh.
+- Có cử chỉ chào, vui, suy nghĩ và chỉ hướng.
+- Không sử dụng emoji robot làm hình ảnh nhân vật.
+
+Robot xuất hiện như một thành phần của thế giới trò chơi, không phải một chatbot hình chữ nhật đặt cố định ở góc màn hình.
+
+### 6.3. Lời thoại trước khi bắt đầu hành trình
+
+Sau khi học sinh đăng nhập, hoàn thành việc tạo nhân vật và xem phân cảnh giới thiệu trường học, robot xuất hiện.
+
+Hội thoại được trình bày thành từng đoạn ngắn:
+
+“Xin chào, [tên nhân vật]! Mình là DẤU, người bạn sẽ đồng hành cùng bạn trong hành trình khám phá di sản.”
+
+“Chúng ta đang có mặt tại FPT School Huế, nơi bắt đầu chuyến phiêu lưu hôm nay.”
+
+“Trước tiên, hãy gặp thầy cô đang chờ ở phía trước khuôn viên trường để nhận nhiệm vụ.”
+
+“Sau đó, bạn sẽ đến thư viện để nhận Hộ chiếu di sản — cuốn sổ ghi lại những dấu chân của bạn trong hành trình khám phá lịch sử.”
+
+“Bạn đã sẵn sàng chưa? Chúng ta cùng đi nào!”
+
+Sau khi kết thúc hội thoại, trả quyền điều khiển cho người chơi.
+
+### 6.4. Nguyên tắc hoạt động
+
+- Robot xuất hiện khi bắt đầu nhiệm vụ mới.
+- Gợi ý dựa trên trạng thái tiến trình hiện tại.
+- Có thể mở lại hội thoại khi người chơi cần trợ giúp.
+- Không tự động nói liên tục.
+- Không che khuất nhân vật chính.
+- Không cản trở việc di chuyển.
+- Không dẫn người chơi bằng một chuỗi cửa sổ thông báo.
+
+Nếu dự án đã tích hợp Gemini, có thể sử dụng AI để diễn đạt gợi ý phù hợp với ngữ cảnh.
+
+Tuy nhiên, lộ trình và trạng thái nhiệm vụ phải do hệ thống quản lý, không để mô hình AI tự quyết định quyền truy cập hoặc tự ý cấp hộ chiếu.
+
+Nếu chưa có API AI, sử dụng hệ thống hội thoại theo kịch bản làm chế độ dự phòng và ghi rõ trạng thái triển khai.
+
+Không giả danh chức năng AI sinh nội dung khi thực tế chỉ có lời thoại cố định.
+
+---
+
+# MODULE 04 — SCHOOL CAMPUS ENVIRONMENT
+
+## VII. TÁI DỰNG FPT SCHOOL HUẾ THÀNH KHÔNG GIAN 3D
+
+### 7.1. Sử dụng tài liệu tham chiếu
+
+Tôi cung cấp 13 hình ảnh về trường học và thư viện.
+
+Các hình ảnh này được sử dụng làm tài liệu tham chiếu bắt buộc.
+
+Phân tích theo các nhóm:
+
+| Hình ảnh | Nội dung tham chiếu |
+|---|---|
+| Ảnh 01 | Sảnh trường, trần trang trí, sàn gạch |
+| Ảnh 02 | Mặt tiền thư viện và cửa kính |
+| Ảnh 03 | Lối vào chính FPT Schools |
+| Ảnh 04 | Không gian bên trong thư viện |
+| Ảnh 05 | Quầy thông tin và vị trí thủ thư |
+| Ảnh 06 | Kệ sách thấp và vách kính |
+| Ảnh 07 | Toàn cảnh thư viện nhìn qua kính |
+| Ảnh 08 | Khu vực F-Star Corner |
+| Ảnh 09 | Hành lang trường học |
+| Ảnh 10 | Phối cảnh kiến trúc campus |
+| Ảnh 11 | Phối cảnh tổng thể từ trên cao |
+| Ảnh 12 | Hình ảnh thực tế khối công trình |
+| Ảnh 13 | Hình ảnh thực tế lối vào và sân trường |
+
+Nếu các ảnh được tải lên theo thứ tự khác, hãy nhận diện theo nội dung hình ảnh thay vì chỉ dựa vào số thứ tự.
+
+Phân biệt rõ ảnh phối cảnh kiến trúc với ảnh chụp công trình thực tế. Khi có sự khác biệt, ưu tiên hình ảnh thực tế để tái dựng khu vực học sinh trải nghiệm.
+
+### 7.2. Đặc trưng kiến trúc cần tái hiện
+
+- Các khối công trình nhiều tầng.
+- Tông màu trắng và xám.
+- Hệ thống cột đứng đặc trưng.
+- Các dãy cửa sổ và kính lớn.
+- Lối vào chính có bảng nhận diện trường.
+- Bậc tam cấp.
+- Sân trường.
+- Khu vực cây xanh.
+- Lối đi bộ.
+- Không gian kết nối giữa các khối nhà.
+
+Không tạo một trường học kiểu lâu đài, trường học châu Âu hoặc công trình không liên quan đến hình ảnh tham chiếu.
+
+### 7.3. Phương pháp dựng cảnh
+
+Không sử dụng nguyên một bức ảnh trường học làm nền rồi đặt nhân vật lên phía trước.
+
+Tách hoặc dựng lại các thành phần:
+
+- Mặt đất.
+- Sân trường.
+- Công trình kiến trúc.
+- Cửa ra vào.
+- Bậc thềm.
+- Cột.
+- Cây xanh.
+- Bồn cây.
+- Đường đi.
+- Đèn.
+- Biển nhận diện.
+
+Mỗi thành phần có vị trí, kích thước, vật liệu, ánh sáng và vùng va chạm riêng.
+
+Có thể đơn giản hóa kiến trúc theo phong cách stylized 3D nhưng phải giữ các đặc điểm nhận diện.
+
+Không tuyên bố mô hình chính xác tuyệt đối về kích thước hoặc mặt bằng nếu ảnh tham chiếu không cung cấp đủ dữ liệu.
+
+### 7.4. Vị trí giáo viên hướng dẫn
+
+Thay đổi vị trí gặp giáo viên.
+
+Học sinh phải gặp giáo viên tại khu vực bên ngoài trường, ở sân phía trước hoặc gần lối vào chính của tòa nhà.
+
+Không đặt giáo viên ngay bên trong thư viện.
+
+Khi học sinh đến gần:
+
+- Giáo viên quay về phía học sinh.
+- Vẫy tay chào.
+- Học sinh dừng lại.
+- Hai nhân vật hướng về nhau.
+- Hội thoại bắt đầu.
+
+Giữ nội dung nhiệm vụ đã thống nhất trong các phase trước.
+
+Sau khi giao nhiệm vụ, giáo viên thực hiện cử chỉ chỉ về lối vào trường.
+
+Học sinh tiếp tục tự điều khiển nhân vật để đi vào trường.
+
+---
+
+# MODULE 05 — CINEMATIC SCHOOL INTRO
+
+## VIII. TẠO PHÂN CẢNH GIỚI THIỆU TRƯỜNG SAU KHI ĐĂNG NHẬP
+
+Sau khi học sinh đăng nhập thành công và đã có nhân vật, triển khai một đoạn mở đầu mang tính điện ảnh.
+
+Sử dụng camera di chuyển trong không gian 3D.
+
+Không sử dụng slideshow ảnh trường kết hợp zoom ảnh.
+
+### Phân cảnh 01 — Establishing Shot
+
+Thời lượng đề xuất: 0–3 giây.
+
+- Góc nhìn từ trên cao và từ xa.
+- Quan sát tổng thể khuôn viên FPT School Huế theo tài liệu tham chiếu.
+- Nhìn thấy các khối công trình, sân trường và cây xanh.
+- Camera di chuyển chậm hướng về khu vực trường học.
+
+### Phân cảnh 02 — Campus Approach
+
+Thời lượng đề xuất: 3–6 giây.
+
+- Camera dần hạ thấp độ cao.
+- Tiến về phía lối vào chính.
+- Làm nổi bật kiến trúc trắng – xám và mặt tiền trường.
+- Quan sát một số học sinh đang di chuyển.
+
+### Phân cảnh 03 — Character Reveal
+
+Thời lượng đề xuất: 6–9 giây.
+
+- Camera tiến về vị trí nhân vật chính.
+- Chuyển từ góc nhìn toàn cảnh sang góc nhìn trải nghiệm.
+- Nhân vật chính xuất hiện tại khu vực sân phía trước trường.
+- Robot AI tiến đến chào học sinh.
+
+### Phân cảnh 04 — Gameplay Transition
+
+- Camera ổn định ở góc nhìn 2.5D.
+- Robot giới thiệu hành trình bằng văn bản hội thoại.
+- Kết thúc hội thoại, học sinh được tự do điều khiển nhân vật.
+
+Các yêu cầu bổ sung:
+
+- Chuyển cảnh mượt.
+- Không rung camera.
+- Không sử dụng hiệu ứng flash mạnh.
+- Không gây chóng mặt.
+- Có lựa chọn bỏ qua phân cảnh điện ảnh.
+- Hỗ trợ chế độ giảm chuyển động.
+- Không bắt học sinh đã hoàn thành phần mở đầu xem lại toàn bộ ở mọi lần đăng nhập.
+- Có thể xem lại phân cảnh nếu muốn.
+
+---
+
+# MODULE 06 — LIVING SCHOOL WORLD
+
+## IX. TẠO HỆ THỐNG NPC HỌC SINH
+
+Bổ sung các nhân vật học sinh xung quanh khuôn viên để tạo cảm giác trường học đang hoạt động.
+
+Số lượng đề xuất:
+
+- Sân trường: 6–10 học sinh.
+- Sảnh trường: 3–5 học sinh.
+- Hành lang: 2–4 học sinh.
+- Thư viện: 2–4 học sinh.
+
+Điều chỉnh số lượng tùy theo hiệu năng thiết bị.
+
+NPC có thể thực hiện:
+
+- Đi bộ đến trường.
+- Đi từ sảnh đến hành lang.
+- Đứng trò chuyện theo nhóm nhỏ.
+- Vẫy tay.
+- Ngồi đọc sách.
+- Cầm sách.
+- Đứng lựa chọn sách.
+- Di chuyển giữa các khu vực được phép.
+
+Xây dựng hành vi NPC theo hệ thống trạng thái:
+
+- Idle.
+- Walk.
+- Wait.
+- Talk.
+- Read.
+- Sit.
+- Resume.
+
+Không để tất cả NPC di chuyển đồng bộ hoặc lặp lại cùng một animation tại cùng thời điểm.
+
+NPC phải:
+
+- Có đường di chuyển hợp lệ.
+- Biết tránh vật cản.
+- Không chen vào hội thoại của nhân vật chính.
+- Không chắn cửa.
+- Không đi xuyên người chơi.
+- Không liên tục xuất hiện hoặc biến mất trước mặt người chơi.
+
+Các học sinh phụ là nhân vật giả lập, không sử dụng dữ liệu cá nhân hoặc ảnh gương mặt của học sinh thật.
+
+---
+
+# MODULE 07 — SEAMLESS SCHOOL EXPLORATION
+
+## X. TẠO HÀNH TRÌNH KHÁM PHÁ LIÊN TỤC
+
+Sau khi hoàn thành cuộc gặp giáo viên, học sinh phải tự di chuyển qua các không gian.
+
+Trình tự:
+
+1. Sân phía trước trường.
+2. Bậc tam cấp.
+3. Cửa chính.
+4. Sảnh trường.
+5. Khu vực kết nối hoặc hành lang.
+6. Cửa kính thư viện.
+7. Không gian bên trong thư viện.
+8. Quầy thủ thư.
+
+Đây phải là một hành trình liên tục và có tính không gian.
+
+### 10.1. Thiết kế cơ chế chuyển cảnh
+
+Khi nhân vật tiến đến một cánh cửa thật trong mô hình:
+
+- Cửa phản hồi theo sự kiện tương tác.
+- Nhân vật thực hiện hoạt ảnh đi qua cửa.
+- Camera tiếp tục theo dõi hoặc chuyển nhẹ sang khu vực tiếp theo.
+- Tải phân cảnh mới nếu cần.
+- Giữ nguyên hướng di chuyển và trạng thái nhân vật.
+
+Không được hiện nút “Vào thư viện” hoặc “Lối ra” giữa màn hình.
+
+Không chuyển cảnh ngay khi người chơi vô tình đi ngang qua cửa.
+
+Có thể sử dụng proximity trigger kết hợp hướng di chuyển và trạng thái nhiệm vụ để xác định ý định đi vào.
+
+### 10.2. Hướng dẫn tự nhiên
+
+Robot có thể hướng dẫn bằng:
+
+- Cử chỉ chỉ đường.
+- Hội thoại ngắn khi được gọi.
+- Di chuyển nhẹ về phía lối đi phù hợp.
+- Gợi ý đường đi khi học sinh gặp khó khăn.
+
+Không sử dụng mũi tên lớn hoặc đường chỉ dẫn phát sáng liên tục trên sàn.
+
+Người chơi cần có cảm giác tự khám phá thay vì liên tục bấm nút để qua các trang.
+
+### 10.3. Camera trong gameplay
+
+- Camera theo dõi nhân vật mượt mà.
+- Không xoay liên tục gây mất phương hướng.
+- Có khả năng xử lý vật thể che khuất nhân vật.
+- Có giới hạn camera phù hợp với từng phân cảnh.
+- Góc nhìn thống nhất với phong cách đồ họa 2.5D.
+
+---
+
+# MODULE 08 — LIBRARY 3D RECONSTRUCTION
+
+## XI. TÁI DỰNG THƯ VIỆN FPT SCHOOL HUẾ
+
+Thay thế toàn bộ bối cảnh thư viện chung chung hoặc thư viện dạng ảnh nền bằng mô hình 3D dựa trên ảnh thực tế.
+
+### 11.1. Khu vực sảnh trường
+
+Tái hiện các đặc điểm quan trọng:
+
+- Trần bê tông xám.
+- Các thanh trang trí dài màu cam, trắng và xám.
+- Đèn thả trần.
+- Sàn gạch xám với các ô sáng tối.
+- Cửa kính lớn.
+- Cây xanh trong chậu trắng.
+- Khu vực F-Star Corner.
+- Tường trắng với phần chân tường xanh.
+
+Các đồ trang trí sự kiện như 20/11 có thể sử dụng dưới dạng vật thể tháo lắp, không bắt buộc trở thành cấu trúc cố định của trường.
+
+### 11.2. Cửa thư viện
+
+Tái hiện:
+
+- Vách kính trong suốt.
+- Cửa kính có tay nắm dài.
+- Các dải màu trang trí trên kính.
+- Các kệ sách nhìn thấy từ bên ngoài.
+- Hệ thống ánh sáng bên trong thư viện.
+
+Cho phép học sinh nhìn thấy một phần không gian bên trong trước khi đi vào.
+
+### 11.3. Không gian thư viện
+
+Các thành phần nhận diện bắt buộc:
+
+- Kệ sách màu trắng viền cam.
+- Kệ thấp có đầu bo tròn.
+- Các kệ đánh số 1 và 2 theo hình ảnh.
+- Đèn trần dạng vòng tròn màu đỏ, vàng, xanh dương, hồng và trắng.
+- Bàn đọc sách màu trắng.
+- Ghế xanh dương và trắng, chân gỗ.
+- Cây xanh.
+- Sàn gạch sáng màu.
+- Vách kính rộng.
+- Cụm không gian đọc sách có khung dạng mái nhà ở phía cuối thư viện.
+- Quầy thông tin màu trắng với chi tiết bán nguyệt màu cam.
+
+Tái hiện các bảng nhận diện thực tế bằng asset được cung cấp hoặc chữ hiển thị chính xác.
+
+Không tự vẽ logo hoặc tạo văn bản sai chính tả để mô phỏng thương hiệu.
+
+### 11.4. Quầy thủ thư
+
+Thiết kế một NPC thủ thư riêng biệt.
+
+Gợi ý:
+
+- Nhân vật nữ trưởng thành.
+- Áo polo cam.
+- Có thể đeo kính.
+- Tạo hình đồng nhất với hệ thống nhân vật 2.5D.
+
+Chỉ tham khảo trang phục và vị trí làm việc trong ảnh, không cần sao chép khuôn mặt người thật.
+
+Thủ thư có thể:
+
+- Ngồi làm việc.
+- Ngẩng đầu khi học sinh đến.
+- Đứng lên hoặc chuyển tư thế phù hợp.
+- Giao tiếp bằng cử chỉ.
+- Trao hộ chiếu.
+
+Quầy thủ thư phải là vật thể có kích thước và vùng va chạm riêng.
+
+Không để nhân vật đi xuyên qua quầy.
+
+---
+
+# MODULE 09 — HERITAGE PASSPORT REDESIGN
+
+## XII. THIẾT KẾ LẠI HỘ CHIẾU DI SẢN
+
+Hộ chiếu hiện tại cần được nâng cấp thành một vật phẩm có giá trị sưu tầm trong thế giới trò chơi.
+
+Không thiết kế như một thẻ thành tích hoặc dashboard gồm các ô vuông đơn giản.
+
+### 12.1. Phong cách thiết kế
+
+Phong cách:
+
+**Vietnamese Heritage Edition — Digital Collectible Passport.**
+
+Màu sắc đề xuất:
+
+- Đỏ son trầm.
+- Vàng đồng.
+- Kem giấy cổ.
+- Nâu gỗ.
+- Xanh ngọc làm điểm nhấn.
+
+### 12.2. Bìa hộ chiếu
+
+Bìa có:
+
+- Chất liệu giả da.
+- Họa tiết văn hóa Việt Nam cách điệu.
+- Chữ ép kim vàng.
+- Biểu tượng dấu chân kết hợp họa tiết di sản.
+- Đường viền tinh tế.
+
+Nội dung:
+
+DẤU CHÂN DI SẢN
+
+HỘ CHIẾU DI SẢN
+
+HERITAGE PASSPORT
+
+Không sử dụng quốc huy hoặc thiết kế gây nhầm lẫn với hộ chiếu pháp lý chính thức.
+
+### 12.3. Trang thông tin
+
+Hiển thị:
+
+- Hình đại diện nhân vật.
+- Tên hoặc biệt danh.
+- Mã nhà khám phá.
+- Ngày bắt đầu hành trình.
+- Mã hộ chiếu.
+- Tiến độ khám phá.
+
+Không hiển thị mật khẩu, email hoặc thông tin cá nhân nhạy cảm trên hộ chiếu.
+
+### 12.4. Trang hành trình di sản Huế
+
+Thiết kế dạng cuốn sách mở hai trang.
+
+Bố trí 8 vị trí con dấu, đánh số từ 01 đến 08.
+
+- Con dấu chưa nhận: chỉ hiển thị khung mờ.
+- Con dấu đã nhận: hiển thị biểu tượng di sản và màu sắc phù hợp.
+- Không tự cấp trước bất kỳ con dấu nào.
+
+Không tự ý đặt tên tám địa điểm hoặc thay đổi danh sách nhiệm vụ đã được thống nhất.
+
+Các nội dung địa điểm chi tiết tiếp tục được triển khai ở phase sau.
+
+### 12.5. Hoạt ảnh nhận hộ chiếu
+
+Trình tự:
+
+1. Học sinh đến gần quầy thủ thư.
+2. Thủ thư chào hỏi.
+3. Thủ thư lấy cuốn hộ chiếu.
+4. Thủ thư đưa tay trao.
+5. Nhân vật học sinh nhận hộ chiếu.
+6. Camera tập trung vào vật phẩm.
+7. Hộ chiếu xuất hiện dưới dạng mô hình hoặc giao diện sách thực sự.
+8. Cuốn hộ chiếu mở ra.
+9. Hiển thị trang thông tin và tám ô con dấu.
+10. Hộ chiếu được lưu vào hành trang.
+
+Hoạt ảnh phải phù hợp với vị trí bàn tay của hai nhân vật.
+
+Không để hộ chiếu lơ lửng giữa không gian khi đang được cầm.
+
+### 12.6. Chức năng hộ chiếu
+
+- Mỗi tài khoản chỉ được cấp một hộ chiếu.
+- Lưu thời điểm nhận và trạng thái sở hữu.
+- Có khả năng mở lại bất cứ lúc nào từ hành trang.
+- Có hiệu ứng lật trang.
+- Lưu tiến trình sau khi tải lại trang.
+- Không cấp trùng khi nhấn nhiều lần.
+- Không mất hộ chiếu khi đăng xuất.
+
+Khi có backend, việc cấp hộ chiếu và kiểm tra quyền sở hữu phải được xử lý phía máy chủ.
+
+Nếu backend chưa được cấu hình, giữ cơ chế demo hiện tại, công khai giới hạn và không tuyên bố đã bảo mật hoặc đồng bộ thật.
+
+Giữ điểm kết nối với bản đồ di sản hiện tại. Không triển khai nội dung Phase 07 trong lần sửa này.
+
+---
+
+# MODULE 10 — AUTHENTICATION FLOW
+
+## XIII. ĐIỀU CHỈNH ĐĂNG NHẬP VÀ ĐĂNG KÝ
+
+Thay đổi luồng xác thực thành:
+
+Trang chủ → Chọn vai trò → Đăng nhập hoặc Đăng ký.
+
+### 13.1. Trang lựa chọn vai trò
+
+Thiết kế một trang riêng với hai lựa chọn:
+
+**Học sinh**
+
+Hành trình khám phá lịch sử và di sản.
+
+**Giáo viên**
+
+Tổ chức, hướng dẫn và quản lý hoạt động học tập.
+
+Không hiển thị biểu mẫu email hoặc mật khẩu tại bước lựa chọn vai trò.
+
+Không trình bày như một slide có hai hình chữ nhật lớn chứa nhiều chữ.
+
+Thiết kế theo dạng không gian lựa chọn nhân vật hoặc giao diện có chiều sâu, phù hợp với phong cách chung của sản phẩm.
+
+### 13.2. Trang xác thực
+
+Sau khi chọn học sinh:
+
+- Điều hướng đến `/auth/student`.
+
+Sau khi chọn giáo viên:
+
+- Điều hướng đến `/auth/teacher`.
+
+Mỗi trang có:
+
+- Tab Đăng nhập.
+- Tab Đăng ký.
+- Chức năng hiện hoặc ẩn mật khẩu.
+- Kiểm tra dữ liệu nhập.
+- Thông báo lỗi rõ ràng.
+- Quên mật khẩu nếu hệ thống backend hỗ trợ.
+- Quay lại lựa chọn vai trò.
+
+Không yêu cầu chọn lại vai trò trong biểu mẫu.
+
+### 13.3. Điều hướng sau đăng nhập
+
+Học sinh mới:
+
+- Đăng nhập thành công.
+- Tạo nhân vật.
+- Lưu ngoại hình.
+- Xem cinematic trường học.
+- Bắt đầu hành trình.
+
+Học sinh đã có nhân vật:
+
+- Đăng nhập thành công.
+- Tải đúng dữ liệu nhân vật đã lưu.
+- Tiếp tục hành trình tại trạng thái phù hợp.
+
+Giáo viên:
+
+- Chuyển đến trang quản lý của giáo viên.
+- Giữ quy trình phê duyệt tài khoản nếu đã triển khai.
+
+Quản trị viên:
+
+- Tiếp tục sử dụng trang quản trị riêng.
+- Không đăng ký công khai vai trò quản trị viên.
+- Giữ nguyên các route quản trị.
+- Không hardcode mật khẩu quản trị.
+- Không dựa vào vai trò tự khai báo phía trình duyệt để cấp quyền quản trị.
+
+Không phá vỡ cơ chế lưu tài khoản hiện có.
+
+---
+
+# MODULE 11 — HOMEPAGE VISUAL REFINEMENT
+
+## XIV. ĐIỀU CHỈNH TRANG CHỦ
+
+### 14.1. Thiết kế lại tên sản phẩm
+
+Tên DẤU CHÂN DI SẢN phải trở thành điểm nhấn thị giác chính trên trang chủ.
+
+Yêu cầu:
+
+- Font chữ đẹp.
+- Có cá tính.
+- Mang hơi hướng văn hóa Việt Nam.
+- Đọc được rõ ràng.
+- Hỗ trợ đầy đủ dấu tiếng Việt.
+- Không sử dụng kiểu chữ viết tay khó đọc.
+- Không sử dụng hiệu ứng nổi 3D hoặc đổ bóng quá dày.
+- Không sử dụng font mặc định sơ sài.
+
+Ưu tiên thử nghiệm:
+
+- SVN-Gilroy hoặc font tương đương có giấy phép phù hợp.
+- Be Vietnam Pro.
+- Noto Serif.
+- Lora.
+- Font serif hiện đại có hỗ trợ đầy đủ tiếng Việt.
+
+Có thể tùy chỉnh typography để tạo một wordmark riêng.
+
+Tên trang chủ phải được thể hiện bằng text hoặc SVG chất lượng cao, không phải chữ được tạo ngẫu nhiên trong ảnh AI.
+
+Xây dựng một BrandIdentity Component dùng chung.
+
+Tên và logo DẤU CHÂN DI SẢN phải giữ nguyên đặc điểm nhận diện khi chuyển đổi giữa các trang.
+
+### 14.2. Hình ảnh Đại Nội Huế
+
+Hình kiến trúc Đại Nội Huế trên trang chủ hiện tại đang sai thực tế.
+
+Hãy loại bỏ hình ảnh sai.
+
+Ưu tiên thể hiện Ngọ Môn — Đại Nội Huế bằng hình minh họa cách điệu dựa trên tư liệu đáng tin cậy.
+
+Khi xây dựng hình ảnh cần chú ý:
+
+- Cấu trúc cổng Ngọ Môn.
+- Lầu Ngũ Phụng phía trên.
+- Hệ thống mái ngói truyền thống.
+- Nền đài.
+- Các lối cửa.
+- Tỷ lệ kiến trúc và bố cục tổng thể.
+
+Không biến Đại Nội Huế thành:
+
+- Tử Cấm Thành Trung Quốc.
+- Lâu đài Nhật Bản.
+- Cổng chùa thông thường.
+- Cung điện giả tưởng.
+
+Sử dụng ảnh thực tế có nguồn và quyền sử dụng phù hợp làm căn cứ tham chiếu.
+
+Nếu chưa có hình ảnh tham chiếu đáng tin cậy, không tự tạo một kiến trúc tùy ý rồi gắn nhãn Đại Nội Huế.
+
+Có thể dựng lại bằng đồ họa stylized 2.5D hoặc 3D sau khi đã xác minh hình dáng.
+
+### 14.3. Văn bản trang chủ
+
+Tinh giản văn bản.
+
+Chỉ giữ:
+
+Tên sản phẩm:
+
+**DẤU CHÂN DI SẢN**
+
+Thông điệp:
+
+“Mỗi bước chân, một câu chuyện lịch sử.”
+
+Nút hành động chính:
+
+“Bắt đầu hành trình”
+
+Không đặt quá nhiều đoạn giới thiệu, khẩu hiệu hoặc thẻ nội dung trên màn hình đầu tiên.
+
+### 14.4. Nhân vật trang chủ
+
+Hai nhân vật học sinh trên trang chủ phải sử dụng cùng phong cách với nhân vật gameplay.
+
+Có hoạt ảnh:
+
+- Chớp mắt.
+- Mỉm cười.
+- Thở nhẹ.
+- Quay đầu.
+- Vẫy tay chào theo chu kỳ hợp lý.
+
+Không sử dụng một bức ảnh chứa sẵn hai nhân vật rồi biến dạng hình ảnh để giả lập chuyển động.
+
+Tách riêng các lớp môi trường và character renderer.
+
+---
+
+# MODULE 12 — PERFORMANCE & TECHNICAL STABILITY
+
+## XV. TỐI ƯU HIỆU NĂNG
+
+Mặc dù nâng cấp đồ họa 3D, sản phẩm vẫn phải hoạt động tốt trên trình duyệt.
+
+Yêu cầu:
+
+- Tải trước các asset cần thiết cho phân cảnh tiếp theo.
+- Lazy loading đối với các phân cảnh chưa sử dụng.
+- Tái sử dụng mô hình và vật liệu.
+- Sử dụng instancing đối với các vật thể lặp lại.
+- Giảm độ phức tạp mô hình khi ở xa camera.
+- Sử dụng texture được tối ưu.
+- Giới hạn NPC theo cấu hình thiết bị.
+- Không tạo lại toàn bộ game engine khi thay đổi giao diện.
+- Giải phóng tài nguyên WebGL khi không còn sử dụng.
+- Không tạo nhiều animation loop trùng lặp.
+- Hỗ trợ giảm chất lượng đồ họa trên thiết bị yếu.
+
+Mục tiêu:
+
+- Trải nghiệm chuyển động mượt trên máy tính phổ thông.
+- Hướng tới 60 FPS trên thiết bị phù hợp.
+- Duy trì khả năng chơi ở khoảng 30 FPS trên thiết bị cấu hình thấp.
+- Phản hồi nút và thao tác nhanh.
+- Không xuất hiện màn hình đen kéo dài khi chuyển cảnh.
+
+Không được tuyên bố đã đạt mục tiêu hiệu năng nếu chưa thực hiện đo kiểm.
+
+---
+
+## XVI. KIẾN TRÚC MODULE ĐỀ XUẤT
+
+Tổ chức hoặc điều chỉnh kiến trúc hiện có theo các module tương đương:
+
+- CharacterController
+- CharacterRenderer
+- CharacterAnimationSystem
+- WardrobeSystem
+- AccessorySystem
+- AICompanion
+- DialogueSystem
+- QuestManager
+- NPCBehaviorSystem
+- NavigationSystem
+- CollisionSystem
+- CameraController
+- CinematicController
+- CampusScene
+- SchoolLobbyScene
+- SchoolCorridorScene
+- LibraryScene
+- SceneTransitionManager
+- HeritagePassport
+- PassportInventory
+- AuthenticationFlow
+- BrandIdentity
+- AssetManager
+- ProgressPersistence
+
+Đây là danh sách trách nhiệm của các module, không phải yêu cầu tạo mới tất cả các file bất chấp kiến trúc hiện tại.
+
+Tái sử dụng các module đang hoạt động tốt.
+
+Tránh tạo một file App.tsx khổng lồ chứa toàn bộ gameplay, giao diện, dữ liệu và hoạt ảnh.
+
+---
+
+## XVII. LUỒNG TRẢI NGHIỆM CHÍNH THỨC SAU KHI SỬA
+
+Trang chủ DẤU CHÂN DI SẢN
+
+↓
+
+Lựa chọn vai trò
+
+↓
+
+Đăng nhập hoặc Đăng ký
+
+↓
+
+Tạo hoặc tải nhân vật đã lưu
+
+↓
+
+Cinematic toàn cảnh FPT School Huế
+
+↓
+
+Camera tiến từ xa đến gần sân trường
+
+↓
+
+Robot AI giới thiệu hành trình
+
+↓
+
+Học sinh tự điều khiển nhân vật
+
+↓
+
+Gặp giáo viên ở khu vực phía trước trường
+
+↓
+
+Nhận nhiệm vụ
+
+↓
+
+Đi qua cửa chính
+
+↓
+
+Khám phá sảnh và hành lang
+
+↓
+
+Đi qua cửa kính thư viện
+
+↓
+
+Gặp thủ thư
+
+↓
+
+Nhận Hộ chiếu di sản
+
+↓
+
+Mở hộ chiếu
+
+↓
+
+Tiếp tục đến điểm kết nối với bản đồ di sản hiện có.
+
+Toàn bộ quá trình phải tạo thành một hành trình kể chuyện liên tục.
+
+Không tạo cảm giác người dùng đang bấm “Next” để chuyển từng slide.
+
+---
+
+## XVIII. TRÌNH TỰ TRIỂN KHAI
+
+Không thực hiện mọi thay đổi một cách mất kiểm soát.
+
+Triển khai lần lượt:
+
+### Step 01 — Audit
+
+Kiểm tra mã nguồn, dữ liệu, đồ họa và các lỗi hiện có.
+
+### Step 02 — Character Core
+
+Thay thế hệ thống nhân vật, bổ sung rig và animation.
+
+### Step 03 — Wardrobe
+
+Sửa trang phục và phụ kiện, kiểm tra khả năng tương thích.
+
+### Step 04 — Authentication & Homepage
+
+Điều chỉnh luồng xác thực, typography và hình ảnh di sản.
+
+### Step 05 — Campus Environment
+
+Dựng khuôn viên, mặt tiền, sảnh và hành lang.
+
+### Step 06 — Cinematic
+
+Triển khai camera điện ảnh từ xa đến gần.
+
+### Step 07 — Robot & NPC
+
+Tích hợp robot đồng hành, giáo viên và học sinh phụ.
+
+### Step 08 — Exploration
+
+Tích hợp điều khiển, va chạm, cửa ra vào và chuyển cảnh tự nhiên.
+
+### Step 09 — Library
+
+Dựng không gian thư viện dựa trên ảnh tham chiếu.
+
+### Step 10 — Heritage Passport
+
+Thiết kế lại hộ chiếu và hoạt ảnh trao nhận.
+
+### Step 11 — Testing
+
+Kiểm tra từng module và toàn bộ hành trình.
+
+Sau mỗi bước, kiểm tra lỗi trước khi tiếp tục.
+
+Nếu thiếu asset, sử dụng công cụ tạo asset có sẵn trong môi trường triển khai nếu được hỗ trợ, hoặc mô hình tự dựng và asset có giấy phép phù hợp.
+
+Không tạo đường dẫn đến asset không tồn tại.
+
+Không dùng hình học sơ sài làm sản phẩm cuối rồi tuyên bố đã hoàn thành đồ họa 3D.
+
+Ghi rõ những thành phần chưa thể hoàn thiện nếu gặp giới hạn thực tế.
+
+---
+
+## XIX. ACCEPTANCE CHECKLIST — PHASE 06.1
+
+Chỉ đánh dấu PASS khi chức năng đã được triển khai và kiểm tra thực tế.
+
+### A. Nhân vật
+
+- [ ] Nhân vật sử dụng hệ thống tạo hình 2.5D thống nhất.
+- [ ] Không còn hiện tượng tay, chân tách khỏi cơ thể.
+- [ ] Có hoạt ảnh chớp mắt.
+- [ ] Có hoạt ảnh đi bộ tự nhiên.
+- [ ] Có hoạt ảnh vẫy tay đúng khớp.
+- [ ] Nhân vật xoay theo hướng di chuyển.
+- [ ] Các hoạt ảnh chuyển tiếp mượt.
+- [ ] Nhân vật không trượt bất thường trên mặt đất.
+
+### B. Trang phục
+
+- [ ] Trang phục khớp cơ thể.
+- [ ] Phụ kiện gắn đúng vị trí.
+- [ ] Không xuyên vật thể.
+- [ ] Có trang phục áo dài.
+- [ ] Có sơ mi trắng và quần đen.
+- [ ] Ngoại hình được lưu xuyên suốt các phân cảnh.
+
+### C. Robot AI
+
+- [ ] Có nhân vật robot đồng hành.
+- [ ] Có hội thoại giới thiệu trước hành trình.
+- [ ] Có gợi ý theo tiến độ nhiệm vụ.
+- [ ] Không xuất hiện văn bản hướng dẫn gây rối.
+- [ ] Robot không che khuất hoặc cản trở nhân vật chính.
+
+### D. Trường học
+
+- [ ] Kiến trúc dựa trên ảnh tham chiếu FPT School Huế.
+- [ ] Giáo viên đứng tại khu vực bên ngoài trường.
+- [ ] Có cinematic từ xa đến gần.
+- [ ] Có NPC học sinh di chuyển.
+- [ ] Có sảnh và hành lang.
+- [ ] Có cửa ra vào tương tác tự nhiên.
+- [ ] Không dùng ảnh nền tĩnh thay thế toàn bộ không gian.
+
+### E. Thư viện
+
+- [ ] Có vách kính và cửa kính.
+- [ ] Có kệ sách trắng viền cam.
+- [ ] Có hệ thống đèn vòng nhiều màu.
+- [ ] Có khu vực đọc sách dạng mái nhà.
+- [ ] Có quầy thủ thư đúng phong cách tham chiếu.
+- [ ] NPC thủ thư có tạo hình riêng.
+- [ ] Học sinh tự di chuyển được trong thư viện.
+- [ ] Không có nút lối vào hoặc lối ra gây mất tính nhập vai.
+
+### F. Hộ chiếu
+
+- [ ] Bìa hộ chiếu được thiết kế đẹp và nhất quán.
+- [ ] Có trang thông tin nhân vật.
+- [ ] Có tám vị trí con dấu.
+- [ ] Có hoạt ảnh trao nhận.
+- [ ] Có hiệu ứng mở và lật trang.
+- [ ] Không cấp trùng hộ chiếu.
+- [ ] Hộ chiếu được lưu theo tài khoản.
+
+### G. Trang chủ và xác thực
+
+- [ ] Font tên DẤU CHÂN DI SẢN được cải thiện.
+- [ ] Nhận diện thương hiệu thống nhất giữa các trang.
+- [ ] Hình ảnh Ngọ Môn được kiểm tra theo tài liệu thực tế.
+- [ ] Chọn vai trò trước khi đăng nhập hoặc đăng ký.
+- [ ] Tài khoản học sinh và giáo viên được phân luồng đúng.
+- [ ] Không làm hỏng đường dẫn trang quản trị.
+- [ ] Không mất dữ liệu khi tải lại trang.
+
+### H. Chất lượng kỹ thuật
+
+- [ ] Không có lỗi console nghiêm trọng.
+- [ ] Không có asset bị thiếu hoặc đường dẫn hỏng.
+- [ ] Không có màn hình đen khi chuyển cảnh.
+- [ ] Có kiểm tra hiệu năng.
+- [ ] Có hỗ trợ máy tính và thiết bị di động.
+- [ ] Không phá vỡ chức năng đã hoàn thành ở các phase trước.
+
+---
+
+## XX. BÁO CÁO NGHIỆM THU
+
+Sau khi triển khai, cung cấp báo cáo ngắn gồm:
+
+1. Danh sách lỗi đã sửa.
+2. Danh sách module đã nâng cấp.
+3. Danh sách asset mới.
+4. Danh sách file thay đổi.
+5. Kết quả kiểm tra hành trình hoàn chỉnh.
+6. Kết quả đo hiệu năng nếu thực hiện được.
+7. Acceptance Checklist với trạng thái PASS, PARTIAL, FAIL hoặc NOT TESTED.
+8. Những giới hạn kỹ thuật còn tồn tại.
+9. Những asset thực sự còn thiếu.
+10. Mức độ sẵn sàng để tiếp tục Phase 07.
+
+Không đánh dấu PASS đối với chức năng chưa được kiểm tra.
+
+Không báo cáo hoàn thành chỉ vì đã tạo component hoặc placeholder.
+
+Không tự ý mở rộng sang phase tiếp theo.
+
+---
+
+## FINAL EXECUTION COMMAND
+
+Hãy bắt đầu kiểm tra và trực tiếp nâng cấp dự án DẤU CHÂN DI SẢN hiện tại theo toàn bộ yêu cầu trên.
+
+Ưu tiên cao nhất:
+
+1. Chất lượng tạo hình và chuyển động nhân vật.
+2. Sự tương thích của trang phục và phụ kiện.
+3. Tái dựng không gian trường học và thư viện theo ảnh thực tế.
+4. Trải nghiệm di chuyển tự nhiên.
+5. Phân cảnh điện ảnh mở đầu.
+6. Robot AI đồng hành.
+7. Hộ chiếu di sản có giá trị thẩm mỹ.
+8. Giao diện đồng nhất và luồng đăng nhập đúng.
+
+Tuyệt đối không biến sản phẩm thành một website dạng PowerPoint.
+
+Hãy xây dựng DẤU CHÂN DI SẢN như một immersive educational adventure game — nơi học sinh thực sự bước vào không gian, gặp gỡ nhân vật, nhận nhiệm vụ và bắt đầu hành trình khám phá lịch sử của mình.
+
+BẮT ĐẦU TRIỂN KHAI PHASE 06.1.

@@ -1,0 +1,104 @@
+/*
+ * SC-02 — Authentication & Role Selection Visual System (PHASE 03)
+ * Continues the bright PREMIUM CHIBI HERITAGE ADVENTURE GAME palette from trang-chu.webp
+ * and the official student/teacher login illustrations.
+ */
+
+:root {
+  --auth-brown: #733419;
+  --auth-orange: #e98123;
+  --auth-gold: #ffca43;
+  --auth-cream: #fff7e8;
+  --auth-sky: #65bceb;
+  --auth-nature: #75b946;
+  --auth-deep-text: #422417;
+}
+
+.hf-auth-sky-canvas {
+  background: linear-gradient(180deg, #5eb8ea 0%, #9ad9f8 46%, #d9f1d2 100%);
+}
+
+.hf-auth-parchment-card {
+  background: linear-gradient(180deg, #fffaf0 0%, #fff4dc 100%);
+  border: 3px solid #e6b462;
+  box-shadow:
+    0 20px 50px rgba(66, 36, 23, 0.22),
+    inset 0 0 0 6px #fffaf0,
+    inset 0 0 0 8px rgba(214, 152, 68, 0.45);
+}
+
+.hf-auth-primary-btn {
+  background: linear-gradient(180deg, #ffbe32 0%, #f17a15 100%);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(115, 52, 25, 0.45);
+  box-shadow:
+    0 5px 0 #b8530b,
+    0 10px 22px rgba(233, 129, 35, 0.38);
+}
+
+.hf-auth-primary-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffc94d 0%, #f6861f 100%);
+  transform: translateY(-1px);
+}
+
+.hf-auth-primary-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #b8530b,
+    0 5px 12px rgba(233, 129, 35, 0.3);
+}
+
+.hf-auth-banner-student {
+  background: linear-gradient(90deg, #7e411d 0%, #9a5226 50%, #7e411d 100%);
+  box-shadow: 0 4px 12px rgba(115, 52, 25, 0.28);
+}
+
+.hf-auth-banner-teacher {
+  background: linear-gradient(90deg, #b85617 0%, #df6f1e 50%, #b85617 100%);
+  box-shadow: 0 4px 12px rgba(145, 65, 16, 0.28);
+}
+
+@keyframes hf-auth-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hf-auth-chibi-float {
+  0%,
+  100% {
+    filter: drop-shadow(0 8px 16px rgba(66, 36, 23, 0.14));
+  }
+  50% {
+    filter: drop-shadow(0 12px 22px rgba(66, 36, 23, 0.2));
+  }
+}
+
+.hf-auth-enter {
+  animation: hf-auth-fade-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hf-auth-chibi-float {
+  animation: hf-auth-chibi-float 4.8s ease-in-out infinite;
+}
+
+[data-reduced-motion='true'] .hf-auth-enter,
+[data-reduced-motion='true'] .hf-auth-chibi-float,
+[data-reduced-motion='true'] .hf-auth-role-card {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hf-auth-enter,
+  .hf-auth-chibi-float,
+  .hf-auth-role-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhân vật 3D – Dấu chân di sản</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;color:#173249;background:#f7f4ed;display:flex;flex-direction:column;height:100dvh}header{padding:18px 24px;background:#fff;border-bottom:1px solid #eee}h1{font-size:20px;margin:0 0 5px}p{margin:0;color:#516472;font-size:13px}#stage{position:relative;flex:1;min-height:0}canvas{display:block;width:100%;height:100%}#status{position:absolute;top:15px;left:15px;background:#fffdf5d9;border:1px solid #e9e0d2;border-radius:10px;padding:10px 14px;max-width:90%;font-size:13px;pointer-events:none}footer{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:15px;background:#fff}button{background:#fff;color:#263d49;border:1px solid #c8d1d6;padding:10px 16px;border-radius:12px;font:inherit;cursor:pointer}button.active{background:#f58220;color:#fff;border-color:#f58220}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><h1>Nhân vật nam · Dấu chân di sản</h1><p>Kéo để xoay 360°, cuộn để phóng to. Chỉ sử dụng mô hình 3D thực.</p></header>
+<main id="stage"><div id="status">Đang tải mô hình…</div></main>
+<footer><button data-mode="idle" class="active">Đứng</button><button data-mode="walk">Đi bộ</button><button data-mode="run">Chạy</button><button id="reset">Góc nhìn ban đầu</button></footer>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {clone} from 'three/addons/utils/SkeletonUtils.js';
+const stage=document.querySelector('#stage'), status=document.querySelector('#status');
+const scene=new THREE.Scene(); scene.background=new THREE.Color('#f0e8db');
+const camera=new THREE.PerspectiveCamera(36,1,0.01,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const pmrem=new THREE.PMREMGenerator(renderer);
+const room=new RoomEnvironment();
+scene.environment=pmrem.fromScene(room).texture;
+room.dispose(); pmrem.dispose();
+scene.add(new THREE.HemisphereLight(0xffffff,0xc1ae93,1.4));
+const key=new THREE.DirectionalLight(0xfff0df,2.5);
+key.position.set(3,5,4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+key.shadow.camera.left=-2;key.shadow.camera.right=2;key.shadow.camera.top=3;key.shadow.camera.bottom=-2;scene.add(key);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:'#eee2d0',roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-.012;ground.receiveShadow=true;scene.add(ground);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=1;controls.maxDistance=7;controls.maxPolarAngle=Math.PI/2;
+function resetCamera(){camera.position.set(2.1,1.55,3.5);controls.target.set(0,.87,0);controls.update()}
+resetCamera();
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage); resize();
+const loader=new GLTFLoader();
+const files={idle:'student-male-rigged.glb',walk:'student-male-walk.glb',run:'student-male-run.glb'};
+let model=null,mixer=null,request=0;
+const cache=new Map();
+async function getFile(file){if(!cache.has(file))cache.set(file,loader.loadAsync('./assets/models/'+file).catch(e=>{cache.delete(file);throw e}));return cache.get(file)}
+async function changeMode(mode){
+  const version=++request;status.textContent='Đang tải mô hình…';status.style.display='block';
+  try{
+    let gltf;try{gltf=await getFile(files[mode])}catch(e){if(mode==='idle')gltf=await getFile('student-male.glb');else throw e}
+    if(version!==request)return;
+    if(mixer)mixer.stopAllAction();
+    if(model)scene.remove(model);
+    model=new THREE.Group();const character=clone(gltf.scene);
+    character.updateMatrixWorld(true);
+    const box=new THREE.Box3().setFromObject(character), size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+    if(size.y<=0)throw Error('Mô hình không hợp lệ');
+    const scale=1.7/size.y;
+    model.scale.setScalar(scale);
+    model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+    character.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+    model.add(character);scene.add(model);
+    mixer=new THREE.AnimationMixer(character);
+    const clips=gltf.animations;
+    if(clips.length){const clip=clips.find(c=>c.name.toLowerCase().includes(mode))||clips[0];mixer.clipAction(clip).play()}
+    status.style.display='none';
+    document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  }catch(e){
+    if(version!==request)return;
+    status.textContent='Chưa tìm thấy file GLB hoặc file lỗi. Chạy create_character.py trước, sau đó tải lại trang. ('+mode+')';console.error(e);
+  }
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>changeMode(b.dataset.mode)));
+document.querySelector('#reset').addEventListener('click',resetCamera);
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);if(mixer)mixer.update(dt);controls.update();renderer.render(scene,camera)});
+changeMode('idle');
+</script>
+</body>
+</html>

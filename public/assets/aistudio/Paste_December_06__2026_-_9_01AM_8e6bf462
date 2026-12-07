@@ -1,0 +1,1146 @@
+# MASTER PROMPT — PHASE 07
+# DẤU CHÂN DI SẢN
+## VIETNAM HERITAGE WORLD MAP — CINEMATIC 2.5D EDITION
+
+---
+
+# I. VAI TRÒ VÀ NHIỆM VỤ
+
+Bạn đang tiếp tục phát triển website trò chơi giáo dục DẤU CHÂN DI SẢN hiện có trên Google AI Studio.
+
+Hãy đảm nhiệm đồng thời các vai trò:
+
+- Senior Game Developer.
+- Technical Art Director.
+- Interactive World Map Designer.
+- 2.5D Environment Artist.
+- GIS Visualization Designer.
+- Cinematic Designer.
+- Educational Game Designer.
+- UX/UI Designer.
+- Software Architect.
+- Quality Assurance Engineer.
+
+DẤU CHÂN DI SẢN là sản phẩm trò chơi giáo dục lịch sử và di sản văn hóa Việt Nam, hướng tới AI Educamp 2027, được xây dựng theo mô hình học tập 5K đã thống nhất.
+
+Dự án đã trải qua các giai đoạn xây dựng, hiệu chỉnh và khôi phục đồ họa từ Phase 01 đến Phase 06.2.
+
+Nhiệm vụ hiện tại là xây dựng:
+
+**BẢN ĐỒ HÀNH TRÌNH DI SẢN VIỆT NAM.**
+
+Đây là không gian kết nối hành trình khám phá các tỉnh, thành phố trên cả nước.
+
+Trong giai đoạn hiện tại, chỉ mở khóa hành trình tại Huế.
+
+Không triển khai nội dung tám điểm khám phá của Huế trong Phase 07.
+
+Không xây dựng các mini game hoặc nhiệm vụ lịch sử mới.
+
+---
+
+# II. PROTECTION LOCK — BẢO VỆ SẢN PHẨM HIỆN TẠI
+
+Trước khi lập trình, kiểm tra:
+
+1. Cấu trúc mã nguồn hiện tại.
+2. Hệ thống điều hướng.
+3. Hệ thống xác thực.
+4. Hệ thống nhân vật.
+5. Hệ thống trang phục.
+6. Robot AI DẤU.
+7. Không gian FPT School Huế.
+8. Không gian thư viện.
+9. Hộ chiếu di sản.
+10. Hệ thống túi đồ và tiến trình học tập.
+11. Module bản đồ hiện có.
+12. Danh mục tài nguyên đồ họa đã được tích hợp.
+
+Tạo checkpoint trước khi thực hiện thay đổi lớn nếu môi trường hỗ trợ.
+
+## Các thành phần được bảo vệ
+
+Tuyệt đối không tự ý sửa đổi:
+
+- Giao diện trang chủ đã được phê duyệt.
+- Trang lựa chọn vai trò.
+- Trang đăng nhập và đăng ký.
+- Hệ thống quản trị viên.
+- Hệ thống phân quyền.
+- Hệ thống nhân vật đã hoạt động ổn định.
+- Bộ trang phục và phụ kiện.
+- Tám hình ảnh trường học và thư viện đã cung cấp.
+- Hệ thống giao nhiệm vụ.
+- Thiết kế hộ chiếu.
+- Dữ liệu tài khoản.
+- Dữ liệu tiến trình.
+
+Chỉ thay đổi các thành phần nêu trên nếu thật sự cần thiết để kết nối với bản đồ, và giới hạn ở những thay đổi tối thiểu.
+
+Không viết lại toàn bộ App.tsx.
+
+Không thay đổi framework.
+
+Không xóa tài nguyên đã có.
+
+Không reset dữ liệu người dùng.
+
+Không để một lỗi của bản đồ làm sập toàn bộ website.
+
+Nếu phiên bản hiện tại còn lỗi nghiêm trọng, ưu tiên khôi phục khả năng vận hành trước khi phát triển Phase 07.
+
+---
+
+# III. GLOBAL ART DIRECTION — KHÓA PHONG CÁCH ĐỒ HỌA
+
+Tiếp tục sử dụng tiêu chuẩn mỹ thuật đã thống nhất tại Phase 06.2:
+
+**CINEMATIC STYLIZED REALISTIC — PREMIUM INTERACTIVE 2.5D GAME.**
+
+Đặc điểm:
+
+- Đồ họa có cảm giác điện ảnh.
+- Chất liệu rõ ràng.
+- Màu sắc tự nhiên.
+- Ánh sáng mềm mại.
+- Chiều sâu thị giác.
+- Kiến trúc có chi tiết.
+- Môi trường có tính nghệ thuật.
+- Chuyển động tinh tế.
+- Hình ảnh sắc nét.
+- Phù hợp với học sinh THCS.
+
+## 3.1. Bảng màu nhận diện
+
+Sử dụng các màu nhận diện đã thống nhất:
+
+- Heritage Green: #284E40.
+- Imperial Gold: #E5A237.
+- Warm Ivory: #F8F1DD.
+- Natural Wood: #714B32.
+- Soft Sky: #91AEB4.
+- Heritage Stone: #77766B.
+
+Màu sắc địa hình cần tự nhiên, không áp dụng máy móc bảng màu thương hiệu lên toàn bộ bản đồ.
+
+## 3.2. Công nghệ đồ họa
+
+Ưu tiên phương pháp:
+
+**Pre-rendered Environment Assets + Interactive Map Layers.**
+
+Sử dụng:
+
+- Bản đồ địa lý đã xác minh.
+- Ảnh địa hình có chất lượng cao.
+- Texture phù hợp.
+- Biểu tượng di sản được thiết kế riêng.
+- Các lớp môi trường độc lập.
+- Hiệu ứng camera.
+- Hệ thống vùng tương tác.
+
+Nếu sử dụng 3D thật, phải có mô hình, mesh, texture và chất liệu đạt chất lượng.
+
+Nếu chưa có mô hình 3D đạt yêu cầu, sử dụng đồ họa 2.5D hoặc hình minh họa dựng sẵn có chất lượng cao.
+
+Không ép toàn bộ bản đồ phải là 3D.
+
+## 3.3. Những điều bị cấm
+
+- Dựng núi bằng các hình tam giác sơ sài.
+- Dựng cây bằng hình trụ và hình cầu thô sơ.
+- Dựng công trình di sản bằng các khối hộp.
+- Tạo bản đồ bằng các khối màu rời rạc.
+- Sử dụng emoji làm biểu tượng di sản.
+- Tạo giao diện giống PowerPoint.
+- Sử dụng một ảnh chứa sẵn toàn bộ giao diện rồi đặt nút giả lên đó.
+- Tạo bản đồ sai địa lý để tăng tính thẩm mỹ.
+- Tạo asset giả hoặc đường dẫn tài nguyên không tồn tại.
+
+Chất lượng mỹ thuật và độ chính xác địa lý được ưu tiên hơn việc sử dụng danh nghĩa công nghệ 3D.
+
+---
+
+# IV. KHÓA TRÌNH TỰ TRẢI NGHIỆM
+
+Luồng chính thức:
+
+Trang chủ
+
+→ Chọn vai trò
+
+→ Đăng nhập hoặc đăng ký
+
+→ Tạo hoặc tải nhân vật
+
+→ FPT School Huế
+
+→ Gặp giáo viên
+
+→ Nhận nhiệm vụ
+
+→ Đến thư viện
+
+→ Gặp thủ thư
+
+→ Nhận Hộ chiếu di sản
+
+→ Mở hộ chiếu
+
+→ Bắt đầu hành trình
+
+→ Bản đồ Việt Nam
+
+→ Lựa chọn Huế
+
+→ Bản đồ Huế (Phase 08).
+
+Không tự đưa học sinh vào bản đồ khi chưa hoàn thành phần khởi đầu.
+
+Không đưa Đại Nội Huế vào bối cảnh mặc định của trang chủ.
+
+Đại Nội Huế chỉ được xuất hiện như một biểu tượng thu nhỏ trên bản đồ hoặc một phân cảnh khám phá khi học sinh lựa chọn đúng địa điểm tương ứng.
+
+---
+
+# V. SCENE 07.01 — MỞ BẢN ĐỒ TỪ HỘ CHIẾU
+
+## 5.1. Điều kiện truy cập
+
+Kiểm tra:
+
+- Đã đăng nhập.
+- Đã có nhân vật.
+- Đã hoàn thành nhiệm vụ mở đầu.
+- Đã nhận Hộ chiếu di sản.
+
+Tài khoản đã hoàn thành các điều kiện trên không phải thực hiện lại nhiệm vụ.
+
+Không cấp lại hộ chiếu.
+
+Không tự ý thay đổi tiến trình.
+
+## 5.2. Chuyển cảnh điện ảnh
+
+Sau khi học sinh lựa chọn bắt đầu hành trình:
+
+**Shot 01 — Hộ chiếu**
+
+Cuốn hộ chiếu mở ra, hiển thị trang hành trình.
+
+**Shot 02 — Bản đồ xuất hiện**
+
+Camera tiến nhẹ về trang chứa bản đồ Việt Nam.
+
+**Shot 03 — Chuyển đổi không gian**
+
+Chuyển cảnh mềm từ trang hộ chiếu sang bản đồ Việt Nam toàn màn hình.
+
+Các lớp địa hình, biển, mây và biểu tượng di sản xuất hiện tự nhiên.
+
+**Shot 04 — Toàn cảnh**
+
+Camera hiển thị toàn bộ lãnh thổ Việt Nam, bao gồm các khu vực biển, đảo theo bản đồ đã xác minh.
+
+Không thực hiện cinematic bằng cách biến dạng hình ảnh.
+
+Không tạo hiệu ứng chuyển đổi 3D nếu thực tế không có mô hình 3D tương ứng.
+
+Thời lượng đề xuất: 4–7 giây.
+
+Có thể bỏ qua cinematic.
+
+Hỗ trợ reduced motion.
+
+Không bắt học sinh xem lại cinematic ở mọi lần mở bản đồ.
+
+---
+
+# VI. SCENE 07.02 — ROBOT AI DẤU GIỚI THIỆU HÀNH TRÌNH
+
+Sử dụng robot DẤU hiện có.
+
+Không thay đổi tạo hình robot.
+
+Robot xuất hiện ở vị trí không che khuất bản đồ.
+
+Lời thoại:
+
+“Chúc mừng bạn! Chúng ta đã có Hộ chiếu di sản và sẵn sàng bắt đầu chuyến phiêu lưu.”
+
+“Trên khắp Việt Nam có rất nhiều di tích lịch sử, làng nghề, danh lam thắng cảnh và những câu chuyện văn hóa thú vị đang chờ bạn khám phá.”
+
+“Hành trình đầu tiên của chúng ta sẽ bắt đầu tại Huế.”
+
+“Hãy tìm biểu tượng Huế trên bản đồ để bắt đầu nhé!”
+
+Trình bày hội thoại thành từng đoạn ngắn.
+
+Sau khi kết thúc:
+
+- Robot thu nhỏ về vị trí phù hợp.
+- Người chơi được tự do tương tác với bản đồ.
+- Có thể gọi robot khi cần trợ giúp.
+- Không tự động lặp lại lời thoại.
+
+Nếu đã tích hợp Gemini, sử dụng AI để hỗ trợ gợi ý theo tiến trình học tập.
+
+Không để AI tự thay đổi dữ liệu bản đồ, quyền truy cập hoặc trạng thái nhiệm vụ.
+
+Nếu robot chỉ sử dụng lời thoại theo kịch bản, báo cáo đúng tình trạng triển khai.
+
+---
+
+# VII. TÍNH CHÍNH XÁC CỦA BẢN ĐỒ VIỆT NAM
+
+Đây là tiêu chí bắt buộc của một sản phẩm giáo dục Lịch sử và Địa lí.
+
+## 7.1. Sử dụng tài nguyên bản đồ
+
+Tôi sẽ cung cấp hình ảnh bản đồ Việt Nam đã lựa chọn.
+
+Sử dụng hình ảnh này làm tài liệu tham chiếu bắt buộc.
+
+Nếu có dữ liệu SVG, GeoJSON hoặc dữ liệu bản đồ phù hợp, đối chiếu với bản đồ tham chiếu và nguồn địa lý đáng tin cậy.
+
+Không được:
+
+- Tự vẽ hình dạng lãnh thổ dựa trên trí nhớ.
+- Sử dụng hình ảnh bản đồ do AI sinh ngẫu nhiên.
+- Tự ý thay đổi đường bờ biển.
+- Tự ý dịch chuyển địa phương.
+- Tự ý thay đổi ranh giới.
+- Pha trộn đơn vị hành chính của nhiều thời kỳ.
+
+Ghi rõ mốc thời gian và nguồn dữ liệu hành chính được sử dụng trong tài liệu kỹ thuật.
+
+Nếu chưa nhận được ảnh bản đồ cần thiết, báo cáo MAP ASSET REQUIRED thay vì tạo bản đồ sai.
+
+## 7.2. Biển và đảo
+
+Phải thể hiện đầy đủ các đảo và quần đảo theo tài liệu bản đồ đã xác minh.
+
+Đặc biệt:
+
+- Quần đảo Hoàng Sa.
+- Quần đảo Trường Sa.
+- Các đảo ven bờ có trên bản đồ tham chiếu.
+
+Đối chiếu vị trí Hoàng Sa ở phía đông khu vực miền Trung, gần ngang Đà Nẵng theo bản đồ tham chiếu.
+
+Không kéo Hoàng Sa hoặc Trường Sa về vị trí khác chỉ vì muốn cân đối bố cục.
+
+Không bỏ sót các khu vực biển, đảo khi hiển thị trên màn hình nhỏ.
+
+Không sử dụng hiệu ứng trang trí che khuất những thông tin địa lý quan trọng.
+
+## 7.3. Ranh giới hành chính
+
+Các tỉnh, thành phố được thể hiện bằng đường ranh giới nhẹ.
+
+Không tô màu theo nhóm địa phương đã sáp nhập hoặc chưa sáp nhập.
+
+Không hiển thị chú giải phân loại sáp nhập.
+
+Không sử dụng màu hành chính quá rực.
+
+Bản đồ cần mang cảm giác một vùng lãnh thổ thống nhất, với địa hình và các biểu tượng văn hóa được thể hiện tự nhiên.
+
+---
+
+# VIII. XÂY DỰNG HỆ THỐNG ĐỒ HỌA BẢN ĐỒ
+
+Không gộp toàn bộ bản đồ thành một ảnh duy nhất chứa sẵn chữ, nút và giao diện.
+
+Tách các thành phần theo lớp.
+
+## Layer 01 — Ocean
+
+- Mặt biển xanh ngọc và xanh lam.
+- Chuyển động gợn sóng nhẹ.
+- Hiệu ứng phản chiếu ánh sáng tinh tế.
+- Đường ven bờ rõ ràng.
+
+## Layer 02 — Geographic Base
+
+- Hình dạng lãnh thổ đã xác minh.
+- Biên giới đất liền.
+- Đường bờ biển.
+- Các đảo và quần đảo.
+- Ranh giới hành chính.
+
+Lớp này là dữ liệu địa lý gốc.
+
+Không bị thay đổi bởi hiệu ứng mỹ thuật.
+
+## Layer 03 — Terrain Art
+
+- Vùng núi.
+- Đồi.
+- Đồng bằng.
+- Sông.
+- Cây xanh.
+- Cảnh quan ven biển.
+
+Sử dụng hình ảnh và texture có chất lượng cao.
+
+Địa hình có thể cách điệu nhưng phải bám sát vị trí địa lý thực tế.
+
+## Layer 04 — Heritage Landmarks
+
+Các biểu tượng công trình, di tích, làng nghề hoặc danh thắng của từng địa phương.
+
+Sử dụng asset độc lập, ưu tiên PNG hoặc WebP có nền trong suốt nếu là đồ họa 2.5D.
+
+Nếu có model 3D chất lượng cao, có thể tích hợp có chọn lọc.
+
+## Layer 05 — Environmental Animation
+
+- Mây trôi.
+- Một số đàn chim nhỏ.
+- Mặt biển gợn nhẹ.
+- Chuyển động ánh sáng.
+
+Không làm biến dạng hình dạng bản đồ.
+
+## Layer 06 — Interaction
+
+- Vùng nhấp.
+- Vùng hover.
+- Trạng thái địa phương.
+- Điều hướng camera.
+- Hiệu ứng lựa chọn.
+
+## Layer 07 — Game Interface
+
+- Logo.
+- Hộ chiếu.
+- Túi đồ.
+- Robot.
+- Tiến trình.
+- Điều khiển bản đồ.
+
+Tất cả giao diện phải là thành phần hoạt động thực sự.
+
+---
+
+# IX. HERITAGE LANDMARK SYSTEM — BIỂU TƯỢNG DI SẢN
+
+## 9.1. Nguyên tắc
+
+Mỗi địa phương có một biểu tượng đại diện mang tính nhận diện văn hóa hoặc lịch sử.
+
+Biểu tượng phải:
+
+- Có chất lượng đồ họa tương đồng với bộ ảnh trường học và thư viện.
+- Có chiều sâu.
+- Có ánh sáng phù hợp.
+- Có chất liệu.
+- Có tỷ lệ hợp lý.
+- Không bị răng cưa.
+- Có hình dáng dễ nhận biết.
+- Được đặt đúng địa phương.
+
+Không lấy icon ngôi nhà thông thường thay cho tất cả địa phương.
+
+Không đặt biểu tượng sai vị trí.
+
+Không làm cho biểu tượng lớn đến mức che mất hình dạng lãnh thổ.
+
+## 9.2. Danh sách tham khảo
+
+Các biểu tượng sau là gợi ý mỹ thuật, cần kiểm tra nguồn tư liệu và địa giới trước khi sử dụng:
+
+- Hà Nội: Khuê Văn Các hoặc Tháp Rùa.
+- Quảng Ninh: Vịnh Hạ Long.
+- Phú Thọ: Đền Hùng.
+- Ninh Bình: Tràng An.
+- Thanh Hóa: Thành Nhà Hồ.
+- Nghệ An: Làng Sen.
+- Quảng Trị: Thành cổ Quảng Trị.
+- Huế: Ngọ Môn – Đại Nội Huế.
+- Đà Nẵng: Cầu Rồng.
+- Khánh Hòa: Tháp Bà Ponagar.
+- Lâm Đồng: Không gian văn hóa cao nguyên.
+- Thành phố Hồ Chí Minh: Bến Nhà Rồng.
+
+Đây không phải danh sách đầy đủ tất cả các địa phương.
+
+Có thể bổ sung biểu tượng cho các địa phương còn lại khi có tài liệu phù hợp.
+
+Không tự sinh thông tin lịch sử chưa được kiểm duyệt.
+
+## 9.3. Tài nguyên đồ họa
+
+Nếu chưa có asset, chỉ sử dụng công cụ tạo hình ảnh thực sự có sẵn hoặc tài nguyên được cung cấp, có quyền sử dụng phù hợp.
+
+Không dựng công trình thay thế bằng khối hộp.
+
+Không tạo ảnh hoặc mô hình không tồn tại rồi gán đường dẫn giả.
+
+Nếu chưa đủ biểu tượng, hiển thị địa danh đã xác minh hoặc điểm đánh dấu tinh tế, đồng thời báo cáo LANDMARK ASSET REQUIRED.
+
+---
+
+# X. HỆ THỐNG MỞ KHÓA ĐỊA PHƯƠNG
+
+Xây dựng bốn trạng thái.
+
+## LOCKED — Chưa mở khóa
+
+Áp dụng cho các địa phương chưa triển khai.
+
+- Biểu tượng vẫn hiển thị đẹp.
+- Không tô xám toàn bộ lãnh thổ.
+- Không dùng ổ khóa lớn.
+- Khi người dùng lựa chọn, robot giải thích ngắn rằng hành trình chưa mở.
+
+## AVAILABLE — Có thể khám phá
+
+Chỉ Huế ở trạng thái này trong Phase 07, sau khi học sinh đủ điều kiện.
+
+- Biểu tượng có màu sắc đầy đủ.
+- Có vòng sáng vàng tinh tế.
+- Có phản hồi khi tương tác.
+
+## IN PROGRESS — Đang khám phá
+
+Dành cho địa phương đã được học sinh bắt đầu hành trình.
+
+- Có chỉ báo tiến trình nhỏ.
+- Lưu dữ liệu theo tài khoản.
+- Cho phép tiếp tục hành trình.
+
+## COMPLETED — Đã hoàn thành
+
+Chỉ xuất hiện khi hoàn thành đầy đủ những yêu cầu thực tế được quy định ở các phase sau.
+
+Không tự động cấp thành tích.
+
+Không tự động mở khóa tất cả tỉnh, thành phố.
+
+Không sử dụng dữ liệu giả để minh họa tiến trình của tài khoản thật.
+
+---
+
+# XI. THIẾT KẾ RIÊNG ĐIỂM HUẾ
+
+Huế là địa phương đầu tiên được triển khai nội dung học tập.
+
+## 11.1. Biểu tượng nhận diện
+
+Ưu tiên sử dụng hình Ngọ Môn – Đại Nội Huế được tạo theo phong cách:
+
+- Cinematic stylized realistic.
+- Kiến trúc thu nhỏ.
+- Chất liệu gỗ, đá và ngói.
+- Ánh sáng tự nhiên.
+- Đường nét chi tiết.
+- Phù hợp với hình ảnh mẫu do người dùng cung cấp.
+
+Đối chiếu hình dáng công trình với tư liệu thực tế.
+
+Không mặc nhiên coi hình ảnh minh họa do AI tạo là tài liệu kiến trúc chính xác.
+
+Không tạo cung điện giả tưởng rồi gắn tên Đại Nội Huế.
+
+## 11.2. Mức độ nổi bật
+
+Huế có thể được làm nổi bật bằng:
+
+- Vòng sáng vàng nhẹ.
+- Hiệu ứng chuyển động nhỏ.
+- Chỉ báo khám phá.
+- Phản hồi hover.
+
+Không phóng lớn biểu tượng đến mức che khuất địa phương lân cận.
+
+## 11.3. Phân biệt bản đồ và địa điểm
+
+Biểu tượng Ngọ Môn chỉ là đại diện cho địa phương Huế trên bản đồ Việt Nam.
+
+Không tải toàn bộ phân cảnh Đại Nội khi học sinh lựa chọn Huế.
+
+Khi chọn Huế, người chơi phải được chuyển đến bản đồ Huế trước.
+
+Chỉ khi lựa chọn đúng điểm khám phá Đại Nội trên bản đồ Huế mới tải phân cảnh Đại Nội tương ứng.
+
+---
+
+# XII. CAMERA & MAP EXPLORATION
+
+## 12.1. Góc nhìn ban đầu
+
+Hiển thị toàn cảnh Việt Nam.
+
+Bố cục phải giữ:
+
+- Hình dáng lãnh thổ.
+- Phương hướng địa lý.
+- Các khu vực biển, đảo.
+- Vị trí tương đối giữa địa phương.
+
+Không sử dụng góc nhìn nghiêng quá mức gây sai lệch hình dạng.
+
+## 12.2. Tương tác máy tính
+
+Hỗ trợ:
+
+- Kéo chuột để di chuyển bản đồ.
+- Cuộn chuột để phóng to hoặc thu nhỏ.
+- Nhấp vào biểu tượng.
+- Hover để hiện tên địa phương.
+- Trở về góc nhìn tổng thể.
+
+## 12.3. Tương tác cảm ứng
+
+Hỗ trợ:
+
+- Kéo bằng một ngón tay.
+- Pinch-to-zoom.
+- Chạm biểu tượng.
+- Điều chỉnh vùng tương tác phù hợp kích thước màn hình.
+
+## 12.4. Quản lý camera
+
+- Nội suy chuyển động mượt.
+- Có giới hạn zoom.
+- Có giới hạn pan.
+- Không rung lắc.
+- Không xoay bản đồ tùy tiện.
+- Không chạy nhiều camera animation cùng lúc.
+- Không để người chơi kéo bản đồ ra xa đến mức không thể tìm lại.
+
+Nếu bản đồ sử dụng ảnh phối cảnh 2.5D, không cho phép xoay 360 độ.
+
+Tất cả lớp địa lý, địa hình, biểu tượng và vùng tương tác phải sử dụng cùng hệ tọa độ.
+
+Khi camera di chuyển, các biểu tượng phải bám đúng vị trí bản đồ.
+
+Không để hình ảnh di chuyển nhưng vùng nhấp vẫn giữ nguyên.
+
+---
+
+# XIII. LỰA CHỌN HUẾ
+
+Khi học sinh nhấp vào biểu tượng Huế:
+
+1. Camera di chuyển nhẹ đến khu vực Huế.
+2. Phóng to có kiểm soát.
+3. Biểu tượng Ngọ Môn được làm nổi bật.
+4. Robot xuất hiện nếu cần.
+5. Hiển thị giao diện lựa chọn hành trình.
+
+Nội dung tối giản:
+
+**HUẾ**
+
+Hành trình khám phá vùng đất di sản
+
+8 điểm khám phá
+
+Tiến trình: 0/8 con dấu hoặc dữ liệu thực tế của tài khoản.
+
+Nút:
+
+**Bắt đầu hành trình**
+
+Nếu học sinh đã bắt đầu:
+
+**Tiếp tục hành trình**
+
+Không hiển thị đoạn văn lịch sử dài.
+
+Không hiển thị toàn bộ danh sách tám địa điểm.
+
+Không tự mở một mini game.
+
+Không điều hướng thẳng vào Đại Nội.
+
+---
+
+# XIV. CHUYỂN TIẾP SANG BẢN ĐỒ HUẾ
+
+Khi người chơi lựa chọn bắt đầu hành trình:
+
+- Kiểm tra quyền truy cập.
+- Lưu địa phương đang khám phá.
+- Lưu trạng thái hành trình.
+- Camera tiến nhẹ về Huế.
+- Chuyển sang route bản đồ Huế.
+
+Có thể sử dụng:
+
+`/world-map/hue`
+
+Hoặc route tương đương đã có trong dự án.
+
+Nếu Phase 08 chưa được triển khai, giữ điểm kết nối tối thiểu có khả năng quay lại bản đồ Việt Nam.
+
+Không triển khai toàn bộ bản đồ Huế trong lần cập nhật này.
+
+Không tự thiết kế tám nhiệm vụ.
+
+Không tự đặt tên tám trạm.
+
+Không cấp con dấu.
+
+Không sử dụng màn hình trắng làm trang chờ.
+
+---
+
+# XV. GIAO DIỆN BẢN ĐỒ
+
+Thiết kế theo phong cách game phiêu lưu cao cấp.
+
+Bản đồ chiếm phần lớn diện tích màn hình.
+
+## Góc trên bên trái
+
+- Logo DẤU CHÂN DI SẢN.
+- Điều hướng quay lại.
+
+## Góc trên bên phải
+
+- Hình đại diện nhân vật.
+- Hộ chiếu.
+- Túi đồ.
+
+## Cạnh dưới màn hình
+
+- Robot DẤU khi cần thiết.
+- Hội thoại ngắn theo ngữ cảnh.
+
+## Cạnh phải hoặc cạnh dưới
+
+- Phóng to.
+- Thu nhỏ.
+- Trở về toàn cảnh.
+
+Các nút phải nhỏ gọn, đẹp và thống nhất với hệ thống thiết kế.
+
+Không tạo một sidebar lớn chứa toàn bộ danh sách tỉnh, thành phố.
+
+Không tạo nhiều card thống kê.
+
+Không đưa thông tin quản trị hoặc dữ liệu kỹ thuật lên giao diện học sinh.
+
+## Typography
+
+Giữ nhận diện chữ DẤU CHÂN DI SẢN đã được thống nhất.
+
+- Tiêu đề serif.
+- Màu kem ngà hoặc xanh cổ phù hợp nền.
+- Nội dung sử dụng font hỗ trợ tiếng Việt.
+- Nút hành động vàng kim.
+
+Không tự ý thay đổi logo hoặc font toàn bộ website.
+
+---
+
+# XVI. TÍCH HỢP HỘ CHIẾU VÀ TÚI ĐỒ
+
+Khi học sinh nhấn biểu tượng hộ chiếu:
+
+- Mở đúng cuốn hộ chiếu đã nhận ở thư viện.
+- Giữ thiết kế hiện có.
+- Hiển thị đúng thông tin nhân vật.
+- Hiển thị mã hộ chiếu.
+- Hiển thị tám vị trí con dấu Huế.
+- Hiển thị đúng số con dấu đã nhận.
+
+Không tạo hộ chiếu mới.
+
+Không thay đổi thiết kế hộ chiếu đã được phê duyệt.
+
+Khi mở túi đồ:
+
+- Giữ chức năng nhân vật.
+- Giữ trang phục.
+- Giữ phụ kiện.
+- Giữ vật phẩm.
+- Giữ mục Tích lũy.
+
+Chỉ khi mở mục Tích lũy mới hiển thị bộ sưu tập con dấu theo thiết kế đã thống nhất.
+
+Không làm mất ngoại hình khi chuyển phân cảnh.
+
+---
+
+# XVII. KIẾN TRÚC DỮ LIỆU
+
+Xây dựng cấu trúc có khả năng mở rộng.
+
+Mỗi địa phương cần có các trường tương đương:
+
+- provinceId.
+- provinceName.
+- administrativeReference.
+- mapAnchor.
+- geographicCoordinates.
+- landmarkAsset.
+- landmarkSource.
+- interactionRegion.
+- available.
+- unlockCondition.
+- destinationRoute.
+- totalStations.
+- verificationStatus.
+
+Dữ liệu địa phương và dữ liệu tiến trình học sinh phải độc lập.
+
+Tiến trình gồm:
+
+- userId.
+- provinceId.
+- status.
+- startedAt.
+- completedAt.
+- completedStations.
+- collectedStamps.
+- lastVisitedAt.
+
+Nếu đã có backend, kết nối với hệ thống dữ liệu hiện tại.
+
+Nếu chưa có backend, sử dụng lớp lưu trữ demo đang có và báo cáo giới hạn.
+
+Không thay đổi cơ chế xác thực hoặc database chỉ để triển khai bản đồ.
+
+Không dùng trạng thái phía trình duyệt để giả định đã có phân quyền phía máy chủ.
+
+---
+
+# XVIII. KIẾN TRÚC MODULE
+
+Tổ chức module theo trách nhiệm:
+
+## World Map
+
+- VietnamWorldMapScene.
+- GeographicBaseLayer.
+- TerrainArtLayer.
+- OceanLayer.
+- EnvironmentAnimationLayer.
+
+## Landmark
+
+- LandmarkRegistry.
+- LandmarkRenderer.
+- LandmarkInteraction.
+
+## Camera
+
+- MapCameraController.
+- MapInteractionController.
+- ProvinceFocusTransition.
+
+## Progression
+
+- ProvinceUnlockService.
+- HeritageProgressService.
+- PassportIntegration.
+- InventoryIntegration.
+
+## UI
+
+- WorldMapHUD.
+- ProvincePreview.
+- MapControls.
+- CompanionDialogue.
+
+## Data
+
+- ProvinceRegistry.
+- GeographyConfiguration.
+- MapAssetRegistry.
+
+Có thể sử dụng tên tương đương phù hợp mã nguồn hiện tại.
+
+Không tạo component trùng chức năng.
+
+Không đưa toàn bộ logic bản đồ vào App.tsx.
+
+World Map phải là scene độc lập.
+
+Trang chủ và đăng nhập không được phụ thuộc vào renderer của bản đồ.
+
+---
+
+# XIX. ASSET INTEGRITY — QUẢN LÝ TÀI NGUYÊN
+
+Phân loại tài nguyên:
+
+- Geographic base map.
+- Administrative boundaries.
+- Terrain illustrations.
+- Ocean textures.
+- Heritage landmarks.
+- Environment effects.
+- UI icons.
+
+Mỗi asset cần xác định:
+
+- ID.
+- Đường dẫn thực tế.
+- Kích thước.
+- Định dạng.
+- Nguồn.
+- Phân cảnh sử dụng.
+- Tình trạng tải.
+- Tình trạng kiểm chứng.
+
+Bản đồ tham chiếu phải được lưu và bảo toàn.
+
+Không ghi đè ảnh gốc khi xử lý đồ họa.
+
+Không sử dụng ảnh bản đồ AI tạo ngẫu nhiên để thay thế dữ liệu địa lý.
+
+Nếu cần tạo hình minh họa địa hình, giới hạn nó theo đường biên bản đồ đã xác minh.
+
+Không để công cụ tạo ảnh thay đổi lãnh thổ.
+
+---
+
+# XX. PERFORMANCE & RESPONSIVE
+
+Tối ưu:
+
+- Tải tài nguyên theo nhu cầu.
+- Preload bản đồ trước khi chuyển cảnh.
+- Cache asset.
+- Tối ưu texture và ảnh.
+- Giới hạn độ phân giải render theo thiết bị.
+- Giảm số hiệu ứng với thiết bị yếu.
+- Dừng animation khi rời bản đồ.
+- Không tạo nhiều animation loop trùng nhau.
+- Giải phóng tài nguyên WebGL nếu sử dụng.
+- Không tải toàn bộ website lại mỗi lần chọn địa phương.
+
+Hỗ trợ desktop, tablet và mobile.
+
+Khi thu nhỏ màn hình:
+
+- Không cắt mất Hoàng Sa hoặc Trường Sa.
+- Không che khuất Huế.
+- Không để giao diện tràn màn hình.
+- Không làm lệch vùng tương tác.
+
+Nếu không hỗ trợ WebGL, sử dụng bản đồ 2D/2.5D tương tác từ dữ liệu địa lý hợp lệ.
+
+Không thay thế bằng bản đồ sai hoặc đồ họa sơ sài.
+
+---
+
+# XXI. TRÌNH TỰ TRIỂN KHAI CÓ KIỂM SOÁT
+
+## PHASE 07A — AUDIT & PROTECTION
+
+Kiểm tra hệ thống.
+
+Tạo checkpoint.
+
+Xác định phạm vi thay đổi.
+
+Bảo vệ các phase trước.
+
+## PHASE 07B — GEOGRAPHIC BASE
+
+Tích hợp bản đồ tham chiếu.
+
+Kiểm tra lãnh thổ, ranh giới, biển, đảo.
+
+Chưa thêm hiệu ứng phức tạp.
+
+## PHASE 07C — VISUAL ENVIRONMENT
+
+Tích hợp đồ họa địa hình, biển và chuyển động môi trường.
+
+Kiểm tra tính chính xác của bản đồ sau khi thêm lớp hình ảnh.
+
+## PHASE 07D — INTERACTION
+
+Triển khai pan, zoom, hover và chọn địa phương.
+
+Kiểm tra vùng nhấp.
+
+## PHASE 07E — LANDMARKS
+
+Tích hợp các biểu tượng có tài nguyên đạt yêu cầu.
+
+Ưu tiên hoàn thiện biểu tượng Huế.
+
+## PHASE 07F — UNLOCK & PROGRESSION
+
+Chỉ mở khóa Huế.
+
+Kết nối dữ liệu tiến trình thực tế.
+
+## PHASE 07G — CINEMATIC & AI COMPANION
+
+Tích hợp chuyển cảnh từ hộ chiếu.
+
+Tích hợp robot DẤU.
+
+## PHASE 07H — PASSPORT & HUE GATEWAY
+
+Kết nối hộ chiếu, túi đồ và route bản đồ Huế.
+
+## PHASE 07I — TESTING
+
+Kiểm tra toàn bộ Phase 07 và hồi quy các chức năng trước đó.
+
+Sau mỗi chặng:
+
+- Kiểm tra build.
+- Kiểm tra giao diện thực tế.
+- Kiểm tra console.
+- Kiểm tra tài nguyên.
+- Kiểm tra chức năng.
+- Tạo checkpoint nếu có thể.
+
+Nếu một chặng gây hỏng sản phẩm, hoàn tác phần thay đổi của chặng đó.
+
+Không tiếp tục sửa chồng khi chưa xác định nguyên nhân.
+
+Không thay đổi những phân cảnh đã được nghiệm thu.
+
+---
+
+# XXII. ACCEPTANCE CHECKLIST — PHASE 07
+
+## A. Bảo toàn hệ thống
+
+- [ ] Trang chủ không bị thay đổi ngoài phạm vi.
+- [ ] Đăng nhập vẫn hoạt động.
+- [ ] Nhân vật không bị lỗi.
+- [ ] Đồ họa trường học và thư viện được bảo toàn.
+- [ ] Hộ chiếu không bị mất.
+- [ ] Tiến trình người dùng không bị reset.
+
+## B. Bản đồ địa lý
+
+- [ ] Sử dụng đúng tài liệu bản đồ tham chiếu.
+- [ ] Hình dạng lãnh thổ chính xác theo dữ liệu đã kiểm chứng.
+- [ ] Đường bờ biển phù hợp.
+- [ ] Ranh giới hành chính thống nhất.
+- [ ] Có Hoàng Sa và Trường Sa.
+- [ ] Không tự ý dịch chuyển đảo.
+- [ ] Không tô màu theo tình trạng sáp nhập.
+
+## C. Đồ họa
+
+- [ ] Phù hợp phong cách điện ảnh của Phase 06.2.
+- [ ] Hình ảnh sắc nét.
+- [ ] Địa hình đẹp.
+- [ ] Biển có chuyển động phù hợp.
+- [ ] Biểu tượng di sản có chất lượng.
+- [ ] Không sử dụng hình học sơ sài làm sản phẩm hoàn chỉnh.
+- [ ] Không giống PowerPoint.
+
+## D. Tương tác
+
+- [ ] Phóng to được.
+- [ ] Thu nhỏ được.
+- [ ] Kéo bản đồ được.
+- [ ] Lựa chọn địa phương được.
+- [ ] Có thể trở về góc nhìn tổng thể.
+- [ ] Biểu tượng bám đúng tọa độ.
+- [ ] Vùng nhấp không bị lệch khi zoom.
+
+## E. Hệ thống mở khóa
+
+- [ ] Chỉ Huế có thể bắt đầu khám phá.
+- [ ] Địa phương khác giữ trạng thái chưa mở.
+- [ ] Điều kiện truy cập được kiểm tra.
+- [ ] Tiến trình hiển thị theo dữ liệu thật.
+
+## F. Robot và cinematic
+
+- [ ] Sử dụng đúng robot DẤU.
+- [ ] Có hội thoại mở đầu.
+- [ ] Chuyển cảnh từ hộ chiếu hoạt động.
+- [ ] Có thể bỏ qua cinematic.
+- [ ] Robot không che khuất bản đồ.
+
+## G. Hộ chiếu và bản đồ Huế
+
+- [ ] Có thể mở hộ chiếu đã nhận.
+- [ ] Không cấp hộ chiếu trùng.
+- [ ] Có kết nối sang bản đồ Huế.
+- [ ] Không tự mở Đại Nội khi chọn Huế.
+- [ ] Không triển khai vượt phạm vi Phase 07.
+
+## H. Kỹ thuật
+
+- [ ] Build thành công.
+- [ ] Không có lỗi console nghiêm trọng.
+- [ ] Không có đường dẫn asset hỏng.
+- [ ] Không có màn hình trắng.
+- [ ] Có hỗ trợ thiết bị cảm ứng.
+- [ ] Không làm hỏng các phase trước.
+
+---
+
+# XXIII. BÁO CÁO NGHIỆM THU
+
+Sau khi hoàn thành, cung cấp:
+
+1. Danh sách file đã chỉnh sửa.
+2. Danh sách module mới.
+3. Danh sách tài nguyên đã tích hợp.
+4. Nguồn và mốc thời gian của dữ liệu bản đồ.
+5. Công nghệ đồ họa thực tế đang sử dụng.
+6. Kết quả kiểm tra tính chính xác địa lý.
+7. Kết quả kiểm tra chuyển cảnh.
+8. Kết quả kiểm tra camera.
+9. Kết quả mở khóa Huế.
+10. Hình ảnh giao diện thực tế nếu có thể.
+11. Acceptance Checklist.
+12. Danh sách tài nguyên còn thiếu.
+13. Những lỗi chưa được xử lý.
+
+Sử dụng trạng thái:
+
+- PASS.
+- PARTIAL.
+- FAIL.
+- NOT TESTED.
+- ASSET REQUIRED.
+
+Không đánh dấu PASS chỉ vì đã viết mã nguồn.
+
+Không tự tuyên bố đã tạo được mô hình 3D thật nếu thực tế chỉ sử dụng hình ảnh 2.5D.
+
+Không báo cáo hoàn thành nếu bản đồ sai địa lý hoặc làm hỏng các phase trước.
+
+---
+
+# FINAL EXECUTION COMMAND
+
+Bắt đầu triển khai PHASE 07 — VIETNAM HERITAGE WORLD MAP trên dự án DẤU CHÂN DI SẢN hiện tại.
+
+Áp dụng phong cách đồ họa điện ảnh 2.5D đã thống nhất tại Phase 06.2.
+
+Sử dụng trực tiếp tài nguyên bản đồ và hình ảnh do tôi cung cấp.
+
+Không tạo bản đồ bằng các khối hình học sơ sài.
+
+Không sử dụng bản đồ AI sinh ngẫu nhiên.
+
+Không thay đổi các phân cảnh trường học và thư viện đã hoàn thiện.
+
+Không làm hỏng trang chủ, đăng nhập, nhân vật và hộ chiếu.
+
+Chỉ mở khóa hành trình Huế.
+
+Đại Nội Huế chỉ xuất hiện đúng vị trí trong hành trình.
+
+Tạo trải nghiệm bản đồ đẹp, sống động, chính xác, có khả năng tương tác và mở rộng.
+
+Triển khai theo từng chặng, kiểm tra từng chặng và bảo vệ các chức năng hiện có.
+
+Không triển khai Phase 08.
+
+**PRESERVE THE SYSTEM. USE VERIFIED GEOGRAPHY. LOCK THE ART STYLE. BUILD THE WORLD MAP.**
+
+BẮT ĐẦU TRIỂN KHAI PHASE 07.

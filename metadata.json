@@ -1,0 +1,6 @@
+{
+  "name": "Dấu Chân Di Sản (Heritage Footprints)",
+  "description": "Nền tảng giáo dục di sản số kết hợp Educational Adventure Web Game 2D và hệ thống quản lý học tập thu gọn dành cho học sinh THCS và giáo viên.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

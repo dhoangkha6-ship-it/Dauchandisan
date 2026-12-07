@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./features/welcome/styles/welcome.css";
+@import "./features/auth/styles/auth.css";
+@import "./features/character/styles/character.css";
+
+@theme {
+  --color-heritage-green: #284e40;
+  --color-heritage-green-dark: #1c382e;
+  --color-heritage-green-light: #386b58;
+  --color-heritage-gold: #e5a237;
+  --color-heritage-gold-dark: #b67a1c;
+  --color-parchment: #f8f1dd;
+  --color-parchment-light: #fdf9ee;
+  --color-parchment-dark: #e6d7b8;
+  --color-natural-wood: #714b32;
+  --color-soft-sky: #91aeb4;
+  --color-heritage-stone: #77766b;
+  --color-vermilion: #9c493d;
+  --color-deep-blue: #374f60;
+  --color-deep-blue-dark: #263947;
+  --font-sans: 'Be Vietnam Pro', 'Segoe UI', 'Roboto', 'Noto Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Lora', 'Noto Serif', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink-primary);
+    background-color: var(--color-surface-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

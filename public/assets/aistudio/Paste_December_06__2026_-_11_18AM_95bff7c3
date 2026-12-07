@@ -1,0 +1,1355 @@
+# DẤU CHÂN DI SẢN
+# MASTER PROMPT – PHASE 08
+## HUẾ HERITAGE WORLD MAP
+### IMMERSIVE CULTURAL EXPLORATION & EIGHT-STATION ADVENTURE SYSTEM
+
+---
+
+## 01. ROLE DEFINITION
+
+Bạn là đội ngũ phát triển game chuyên nghiệp, bao gồm:
+
+- Senior Game Developer.
+- 3D Environment Artist.
+- Game World Designer.
+- Geographic Information Specialist.
+- Vietnamese Cultural Heritage Consultant.
+- Educational Game Designer.
+- Technical Artist.
+- UI/UX Designer.
+- Frontend và Backend Software Engineer.
+- Quality Assurance Engineer.
+
+Bạn đang tiếp tục phát triển sản phẩm DẤU CHÂN DI SẢN, một nền tảng game giáo dục dành cho học sinh THCS, tích hợp kiến thức Lịch sử, Địa lí, Giáo dục địa phương và mô hình học tập 5K đã được xác định trong các phase trước.
+
+Đây là PHASE 08 – xây dựng bản đồ hành trình khám phá di sản Huế.
+
+Không phải một dự án mới.
+
+Không được xây dựng lại toàn bộ website.
+
+---
+
+## 02. PROJECT CONTEXT
+
+Luồng trải nghiệm chính thức của toàn bộ sản phẩm:
+
+1. Trang chủ DẤU CHÂN DI SẢN.
+2. Lựa chọn vai trò.
+3. Đăng ký hoặc đăng nhập.
+4. Tạo nhân vật.
+5. Khởi đầu tại FPT School Huế.
+6. Gặp người hướng dẫn.
+7. Nhận nhiệm vụ.
+8. Khám phá trường học.
+9. Di chuyển vào thư viện.
+10. Gặp người quản thủ.
+11. Nhận hộ chiếu di sản.
+12. Mở hộ chiếu.
+13. Khám phá bản đồ Việt Nam.
+14. Lựa chọn Huế.
+15. Mở bản đồ hành trình di sản Huế.
+16. Lựa chọn một trong 8 trạm khám phá.
+17. Tham gia các nhiệm vụ học tập.
+18. Tích lũy con dấu di sản.
+19. Hoàn thành hành trình.
+
+Phase 08 chỉ chịu trách nhiệm triển khai từ bước 14 đến bước 16, đồng thời chuẩn bị cấu trúc dữ liệu và giao diện để kết nối với những phase nhiệm vụ tiếp theo.
+
+---
+
+## 03. PROJECT PROTECTION LOCK
+
+Trước khi thực hiện:
+
+- Kiểm tra toàn bộ mã nguồn hiện tại.
+- Kiểm tra tài nguyên đồ họa.
+- Kiểm tra module bản đồ Việt Nam.
+- Kiểm tra hệ thống tài khoản.
+- Kiểm tra dữ liệu nhân vật.
+- Kiểm tra dữ liệu hộ chiếu.
+- Kiểm tra hệ thống lưu tiến trình.
+- Tạo checkpoint hoặc bản sao có thể khôi phục.
+
+TUYỆT ĐỐI KHÔNG:
+
+- Khởi tạo lại dự án.
+- Viết lại toàn bộ website.
+- Thay đổi trang chủ đã được duyệt.
+- Thay đổi font chữ và nhận diện thương hiệu.
+- Xóa dữ liệu người dùng.
+- Xóa nhân vật.
+- Xóa hộ chiếu.
+- Thay đổi hệ thống đăng nhập.
+- Phá vỡ hệ thống giáo viên và quản trị.
+- Thay đổi các phân cảnh FPT School Huế và thư viện đã hoàn thiện.
+- Tự ý thay thế mô hình nhân vật bằng các hình khối thô sơ.
+- Tự ý thay đổi bản đồ Việt Nam của Phase 07.
+- Triển khai toàn bộ nội dung các trạm khi chưa được cung cấp tài liệu.
+
+Chỉ thêm hoặc chỉnh sửa những module liên quan trực tiếp đến bản đồ di sản Huế.
+
+---
+
+## 04. CORE EXPERIENCE
+
+Bản đồ Huế không phải là một trang danh sách bài học.
+
+Bản đồ phải tạo cảm giác như học sinh đang đứng trước một thế giới di sản thu nhỏ và chuẩn bị bước vào hành trình phiêu lưu.
+
+Cảm xúc cần tạo ra:
+
+- Tò mò.
+- Háo hức.
+- Muốn khám phá.
+- Muốn tìm hiểu điều bí ẩn tại từng trạm.
+- Có động lực hoàn thành hộ chiếu.
+- Có cảm giác đang trải nghiệm văn hóa và lịch sử Huế.
+
+Không thiết kế theo dạng:
+
+- Dashboard.
+- Danh sách khóa học.
+- Grid gồm 8 thẻ bài học.
+- Trang PowerPoint.
+- Bản đồ gồm những hình tròn đơn giản nối với nhau.
+- Menu chọn màn chơi thiếu chiều sâu.
+
+Bản đồ là trung tâm của toàn bộ trải nghiệm.
+
+---
+
+## 05. ART DIRECTION – PHONG CÁCH ĐỒ HỌA
+
+Sử dụng phong cách mỹ thuật thống nhất với toàn bộ DẤU CHÂN DI SẢN.
+
+Phong cách:
+
+- Cinematic stylized realism.
+- High-quality 3D miniature landscape.
+- Vietnamese cultural heritage.
+- Beautiful architectural details.
+- Natural terrain.
+- Soft atmospheric lighting.
+- Detailed vegetation.
+- Warm color grading.
+- Immersive educational adventure game.
+
+Bảng màu chủ đạo:
+
+- Xanh ngọc của dòng sông.
+- Xanh rêu của cây cối.
+- Vàng cổ của kiến trúc.
+- Đỏ son.
+- Nâu gỗ.
+- Trắng kem.
+- Xanh lam nhạt của bầu trời.
+
+Tạo cảm giác hiện đại nhưng vẫn mang bản sắc văn hóa Huế.
+
+Không sử dụng màu neon quá mạnh.
+
+Không sử dụng hiệu ứng công nghệ viễn tưởng không phù hợp với chủ đề di sản.
+
+Không sử dụng các hình khối hình học thô sơ để thay thế kiến trúc.
+
+---
+
+## 06. GEOGRAPHIC ACCURACY – ĐỘ CHÍNH XÁC ĐỊA LÍ
+
+Bản đồ cần bám sát những tài liệu địa lí và hình ảnh tham chiếu do người dùng cung cấp.
+
+Các yếu tố cảnh quan có thể bao gồm:
+
+- Dòng sông Hương.
+- Hệ thống sông và mặt nước liên quan.
+- Cảnh quan núi đồi.
+- Đồng bằng.
+- Khu vực đô thị.
+- Các tuyến đường.
+- Khu vực cây xanh.
+- Cảnh quan làng quê.
+- Các công trình lịch sử.
+- Các không gian văn hóa truyền thống.
+- Điểm xuất phát FPT School Huế.
+
+Cần bảo đảm quan hệ vị trí tương đối giữa các khu vực dựa trên dữ liệu đã được xác nhận.
+
+Không tự ý:
+
+- Đảo hướng địa lí.
+- Thay đổi hình dạng dòng sông.
+- Đặt các công trình lịch sử tại vị trí tùy tiện.
+- Tạo các đảo nổi không tồn tại.
+- Đặt tất cả di sản cạnh nhau.
+- Tạo cầu hoặc đường nối sai thực tế.
+- Gán tọa độ giả cho các địa điểm.
+
+Cho phép cách điệu và giản lược cảnh quan để phục vụ trải nghiệm game.
+
+Nếu bản đồ được cách điệu, cần quản lý rõ đây là bản đồ minh họa giáo dục, không phải bản đồ GIS chính xác tuyệt đối.
+
+Nếu chưa có dữ liệu vị trí chính xác của 8 trạm, không tự sáng tạo tên hoặc vị trí rồi trình bày như thông tin đã được xác nhận.
+
+---
+
+## 07. REAL 3D WORLD MAP SYSTEM
+
+Ưu tiên triển khai bản đồ bằng môi trường 3D thực sự khi có tài nguyên phù hợp.
+
+Các thành phần 3D bao gồm:
+
+### Terrain
+
+- Địa hình có độ cao.
+- Núi.
+- Đồi.
+- Đồng bằng.
+- Bờ sông.
+- Các vùng đất chuyển tiếp tự nhiên.
+
+### Water
+
+- Mặt nước có vật liệu phù hợp.
+- Ánh sáng phản chiếu nhẹ.
+- Gợn sóng tự nhiên.
+- Dòng nước chuyển động chậm.
+- Không tạo hiệu ứng sóng biển lớn trên sông Hương.
+
+### Vegetation
+
+- Cây xanh.
+- Cụm cây.
+- Bụi cây.
+- Thảm cỏ.
+- Cảnh quan tự nhiên.
+
+Cây phải có hình dáng và tỷ lệ đẹp, không sử dụng các khối cầu màu xanh đơn giản thay thế toàn bộ hệ thống cây.
+
+### Architecture
+
+- Các công trình có mô hình 3D phù hợp.
+- Nhà ở có kiến trúc mang đặc trưng địa phương.
+- Những công trình biểu tượng được tái dựng dựa trên tài liệu tham chiếu.
+- Không sử dụng các khối hộp có mái tam giác làm đại diện cho tất cả di sản.
+
+### Roads and Bridges
+
+- Đường giao thông.
+- Đường đi bộ nếu phù hợp.
+- Cầu và các kết nối cảnh quan đã được xác nhận.
+- Không tạo đường nối giả giữa mọi trạm.
+
+### Atmosphere
+
+- Ánh sáng bầu trời.
+- Mây.
+- Không khí có chiều sâu.
+- Sương nhẹ ở khu vực xa nếu phù hợp.
+
+Nếu không có tài nguyên 3D đủ chất lượng, được phép duy trì bản đồ minh họa 2.5D chất lượng cao đã được duyệt, nhưng phải báo rõ phương án kỹ thuật.
+
+Không được tạo một bản đồ bằng những khối hình học thô sơ rồi tuyên bố đã hoàn thành môi trường 3D.
+
+---
+
+## 08. MAP LAYER ARCHITECTURE
+
+Bản đồ cần được chia thành các lớp độc lập.
+
+Layer 01 – Sky and Atmosphere.
+
+Layer 02 – Geographic Terrain.
+
+Layer 03 – Rivers and Water.
+
+Layer 04 – Roads and Infrastructure.
+
+Layer 05 – Trees and Vegetation.
+
+Layer 06 – Urban Architecture.
+
+Layer 07 – Cultural Heritage Landmarks.
+
+Layer 08 – Environmental Animations.
+
+Layer 09 – FPT School Huế Starting Point.
+
+Layer 10 – Heritage Station Markers.
+
+Layer 11 – Camera and Interaction System.
+
+Layer 12 – Gameplay HUD.
+
+Layer 13 – AI Guide.
+
+Layer 14 – Passport and Progress Overlay.
+
+Layer 15 – Transition System.
+
+Không tạo một hình ảnh tổng hợp có sẵn toàn bộ nút bấm, văn bản và điểm tương tác.
+
+Các thành phần tương tác phải là component thật.
+
+---
+
+## 09. CINEMATIC INTRO – CHUYỂN CẢNH TỪ VIỆT NAM ĐẾN HUẾ
+
+Khi học sinh lựa chọn Huế từ bản đồ Việt Nam của Phase 07:
+
+### Phân cảnh 01 – Destination Selection
+
+Huế được đánh dấu nhẹ trên bản đồ Việt Nam.
+
+Camera tập trung vào khu vực Huế.
+
+### Phân cảnh 02 – Approach
+
+Camera tiến gần đến khu vực Huế.
+
+Các lớp cảnh quan dần xuất hiện.
+
+Nếu hai bản đồ sử dụng hệ tọa độ hoặc môi trường khác nhau, sử dụng hiệu ứng chuyển cảnh phù hợp thay vì giả lập một cú zoom liên tục không chính xác.
+
+### Phân cảnh 03 – Huế Reveal
+
+Toàn cảnh Huế xuất hiện:
+
+- Dòng sông.
+- Địa hình.
+- Công trình kiến trúc.
+- Cây xanh.
+- Không gian đô thị.
+
+### Phân cảnh 04 – Starting Point
+
+Camera hướng về FPT School Huế.
+
+Điểm khởi đầu được làm nổi bật nhẹ nhàng.
+
+### Phân cảnh 05 – Exploration Mode
+
+Camera mở rộng để học sinh nhìn thấy toàn bộ bản đồ và 8 điểm khám phá.
+
+Tám trạm xuất hiện bằng các hiệu ứng nhẹ, lần lượt hoặc theo nhóm.
+
+### Phân cảnh 06 – AI Guide
+
+Robot AI DẤU xuất hiện và giới thiệu nhiệm vụ.
+
+Thời lượng toàn bộ cinematic khoảng 5–8 giây.
+
+Cho phép người chơi bỏ qua.
+
+Không bắt buộc xem lại khi quay về bản đồ lần tiếp theo.
+
+---
+
+## 10. STARTING POINT – FPT SCHOOL HUẾ
+
+FPT School Huế là điểm khởi đầu của hành trình.
+
+Đây không phải là một trong 8 trạm di sản.
+
+Mô hình trường phải:
+
+- Bám sát các hình ảnh trường đã được cung cấp.
+- Giữ nhận diện kiến trúc.
+- Có tỷ lệ phù hợp với bản đồ.
+- Có cảnh quan xung quanh.
+- Có biểu tượng điểm xuất phát riêng.
+
+Không sử dụng lại hình ảnh thư viện hoặc sảnh làm biểu tượng trường.
+
+Có thể sử dụng mô hình 3D thu nhỏ của trường nếu tài nguyên thực sự tồn tại.
+
+Khi lựa chọn FPT School Huế, học sinh có thể quay lại khu vực trường học theo hệ thống điều hướng hiện có.
+
+Không cấp lại hộ chiếu khi quay lại trường.
+
+Không làm mất tiến trình đã đạt được.
+
+Điểm FPT School Huế có thể hiển thị tên riêng.
+
+Các trạm khám phá di sản chỉ hiển thị số.
+
+---
+
+## 11. EIGHT HERITAGE STATION SYSTEM
+
+Tạo đúng 8 điểm khám phá.
+
+Ký hiệu chính thức:
+
+- 01.
+- 02.
+- 03.
+- 04.
+- 05.
+- 06.
+- 07.
+- 08.
+
+Không hiển thị tên các trạm trực tiếp trên bản đồ.
+
+Không hiển thị tên nhiệm vụ khi rê chuột qua điểm khám phá.
+
+Không hiển thị trước đáp án hoặc nội dung kiến thức.
+
+Mục đích là tạo sự tò mò để học sinh chủ động lựa chọn và khám phá.
+
+Mỗi trạm được liên kết với dữ liệu nội dung đã được chuẩn bị trong hệ thống nhiệm vụ.
+
+Tên trạm, địa điểm, nhân vật hướng dẫn và nội dung chỉ được công bố khi học sinh thực sự lựa chọn trạm tương ứng.
+
+Nếu dữ liệu nội dung chưa được cung cấp, sử dụng mã trạm nội bộ và trạng thái chờ nội dung.
+
+Không tự ý quyết định danh sách 8 trạm khác với hệ thống nội dung đã được người dùng xây dựng từ tài liệu Giáo dục địa phương lớp 6, 7 và 8.
+
+---
+
+## 12. STATION CONTENT ARCHITECTURE
+
+Thiết kế các trạm theo mô hình module độc lập.
+
+Mỗi trạm cần có cấu trúc dữ liệu tối thiểu:
+
+- stationId.
+- stationNumber.
+- stationTitle.
+- stationDescription.
+- geographicPosition.
+- mapPosition.
+- locationReference.
+- environmentAssetId.
+- sceneRoute.
+- guideCharacterId.
+- learningObjectives.
+- curriculumReferences.
+- missionIds.
+- completionCriteria.
+- stampId.
+- availabilityStatus.
+
+Dữ liệu nội dung và dữ liệu tiến trình người chơi phải được tách riêng.
+
+Mỗi trạm có thể chứa nhiều nhiệm vụ học tập nhỏ.
+
+Cấu trúc cần hỗ trợ hệ thống 45 trò chơi học tập Canvas đã được định hướng trong dự án.
+
+Tuy nhiên, Phase 08 không tự động tạo 45 trò chơi.
+
+Không tạo nội dung lịch sử giả hoặc câu hỏi giữ chỗ rồi tuyên bố hoàn thành.
+
+Không hardcode toàn bộ nội dung 8 trạm trực tiếp trong component bản đồ.
+
+Các trạm phải có thể cập nhật độc lập ở những phase sau.
+
+---
+
+## 13. STATION MARKER DESIGN
+
+Các điểm đánh số cần đẹp, rõ ràng và hòa hợp với thế giới di sản.
+
+Thiết kế marker theo phong cách:
+
+- Con dấu thông hành.
+- Huy hiệu khám phá.
+- Đồng xu cổ cách điệu.
+- Biểu tượng viền vàng.
+- Nền xanh ngọc hoặc xanh rêu.
+- Chữ số màu trắng kem hoặc vàng.
+
+Kích thước:
+
+- Đủ lớn để dễ quan sát.
+- Không che khuất toàn bộ công trình.
+- Không chiếm quá nhiều diện tích bản đồ.
+
+Trạng thái marker:
+
+### AVAILABLE
+
+- Hiển thị số rõ ràng.
+- Ánh sáng viền nhẹ.
+- Có phản hồi khi rê chuột hoặc chạm.
+
+### IN PROGRESS
+
+- Viền màu vàng.
+- Hiệu ứng đường sáng tinh tế.
+- Cho biết trạm đang được thực hiện.
+
+### COMPLETED
+
+- Vẫn giữ số thứ tự.
+- Có dấu xác nhận hoàn thành.
+- Có thể liên kết với con dấu tương ứng trong hộ chiếu.
+
+### CONTENT PENDING
+
+- Vẫn giữ marker nếu cần xem bố cục tổng thể.
+- Hiển thị thông báo ngắn khi người dùng lựa chọn.
+- Không cho phép truy cập route không tồn tại.
+
+Không sử dụng quá nhiều hiệu ứng nhấp nháy.
+
+Không tạo các marker chuyển động mạnh làm mất tập trung.
+
+Không thay đổi vị trí địa lí của marker chỉ để tránh chồng nhau. Có thể điều chỉnh cách hiển thị hoặc sử dụng đường chỉ dẫn nhẹ tới vị trí thật.
+
+---
+
+## 14. FREE EXPLORATION – KHÁM PHÁ KHÔNG TUYẾN TÍNH
+
+Học sinh không bắt buộc phải hoàn thành các trạm theo thứ tự 01 đến 08.
+
+Khi các trạm đã được triển khai nội dung, người chơi có thể lựa chọn bất kỳ trạm nào.
+
+Ví dụ:
+
+- Bắt đầu từ trạm 05.
+- Tiếp tục trạm 02.
+- Sau đó đến trạm 08.
+- Quay lại trạm đã hoàn thành để ôn tập.
+
+Không tự ý tạo cơ chế khóa trạm 02 cho đến khi hoàn thành trạm 01.
+
+Không áp đặt một lộ trình duy nhất nếu người dùng chưa yêu cầu.
+
+Các số trên bản đồ là mã nhận diện trạm, không phải thứ tự bắt buộc hoàn thành.
+
+Nếu một nhiệm vụ riêng lẻ có kiến thức tiên quyết, phải quản lý điều kiện đó trong module nhiệm vụ tương ứng.
+
+---
+
+## 15. CAMERA SYSTEM
+
+Bản đồ phải có hệ thống camera mượt mà.
+
+Góc nhìn mặc định:
+
+- Góc nhìn tổng thể từ trên cao.
+- Có độ nghiêng tạo chiều sâu.
+- Có thể quan sát phần lớn địa hình và 8 điểm khám phá.
+
+Cho phép:
+
+- Zoom in.
+- Zoom out.
+- Pan.
+- Điều chỉnh góc nhìn nếu môi trường là 3D thật.
+- Tự động tập trung camera vào một trạm.
+- Reset về góc nhìn tổng thể.
+
+Điều khiển máy tính:
+
+- Cuộn chuột để zoom.
+- Kéo chuột để di chuyển.
+- Click vào trạm để tương tác.
+
+Điều khiển cảm ứng:
+
+- Vuốt để di chuyển.
+- Chụm hai ngón tay để zoom.
+- Chạm để chọn trạm.
+
+Camera phải có:
+
+- Damping.
+- Smooth interpolation.
+- Zoom limits.
+- Map boundaries.
+- Input debouncing.
+
+Không cho camera đi ra ngoài phạm vi bản đồ.
+
+Không cho camera xuyên xuống dưới địa hình.
+
+Không tạo hiệu ứng giật hoặc nhảy đột ngột.
+
+Nếu sử dụng bản đồ 2.5D, chỉ áp dụng pan, zoom và những hiệu ứng chiều sâu phù hợp. Không xoay ảnh phẳng rồi tuyên bố là môi trường 3D đa góc.
+
+---
+
+## 16. WORLD ANIMATIONS
+
+Bản đồ phải có sức sống.
+
+Có thể triển khai các chuyển động:
+
+- Mây trôi.
+- Mặt nước gợn sóng.
+- Lá cây chuyển động nhẹ.
+- Ánh sáng phản chiếu trên sông.
+- Thuyền di chuyển chậm trên những khu vực phù hợp.
+- Chim bay ở khoảng cách xa.
+- Một số phương tiện hoặc nhân vật thu nhỏ tại khu vực đô thị nếu có tài nguyên.
+
+Các chuyển động chỉ đóng vai trò tạo không khí.
+
+Không biến bản đồ thành môi trường quá nhiều yếu tố gây rối.
+
+Không để chuyển động làm sai lệch vị trí các điểm di sản.
+
+Không tạo những nhân vật khổng lồ đứng giữa bản đồ thành phố.
+
+Nếu sử dụng người hoặc phương tiện thu nhỏ, tỷ lệ phải phù hợp với cấp độ thu nhỏ của bản đồ.
+
+Nhân vật 3D người chơi giữ nguyên kích thước thực trong các phân cảnh gameplay. Tại bản đồ tổng thể, có thể sử dụng avatar hoặc biểu tượng vị trí riêng thay vì phóng to mô hình người chơi.
+
+---
+
+## 17. AI GUIDE – ROBOT DẤU
+
+Tái sử dụng robot AI DẤU.
+
+Khi học sinh lần đầu bước vào bản đồ Huế, robot hiển thị hội thoại ngắn:
+
+“Chào mừng bạn đến với Huế!
+
+Hành trình khám phá của chúng ta chính thức bắt đầu. Trên bản đồ có 8 điểm khám phá đang chờ bạn giải mã.
+
+Mỗi địa điểm sẽ mang đến những câu chuyện, thử thách và trải nghiệm thú vị. Hãy lựa chọn một điểm bất kỳ và bắt đầu hành trình của riêng mình nhé!”
+
+Hội thoại tiếp theo:
+
+“Đừng quên mang theo hộ chiếu di sản. Mỗi khi hoàn thành một trạm, bạn sẽ nhận được một con dấu thông hành.”
+
+Yêu cầu:
+
+- Chia hội thoại thành các đoạn ngắn.
+- Có thể bỏ qua.
+- Có thể mở lại.
+- Không hiển thị toàn bộ đoạn văn dài cùng lúc.
+- Không che khuất 8 điểm khám phá.
+- Không tự động lựa chọn trạm thay học sinh.
+
+AI phải hướng dẫn dựa trên trạng thái thực tế của người chơi.
+
+Ví dụ:
+
+- Chưa hoàn thành trạm nào: khuyến khích khám phá.
+- Có trạm đang thực hiện: gợi ý tiếp tục.
+- Đã hoàn thành một số trạm: chúc mừng, khuyến khích khám phá thêm.
+- Đã hoàn thành cả 8 trạm: thông báo đã hoàn thành hành trình theo điều kiện thực tế.
+
+Nếu robot chưa có kết nối AI thật, sử dụng hệ thống hướng dẫn theo trạng thái và báo rõ đây là hội thoại theo kịch bản.
+
+---
+
+## 18. HERITAGE PASSPORT INTEGRATION
+
+Hộ chiếu di sản là thành phần trung tâm của hành trình.
+
+Không tạo lại một hệ thống hộ chiếu độc lập.
+
+Tái sử dụng dữ liệu và giao diện đã được xây dựng trước đó.
+
+Hộ chiếu bao gồm:
+
+- Thông tin nhân vật.
+- Biệt danh.
+- Mã hộ chiếu.
+- Ngày bắt đầu hành trình.
+- 8 vị trí con dấu.
+- Tiến trình khám phá.
+
+Mỗi trạm tương ứng với một vị trí con dấu.
+
+Ví dụ:
+
+- Station 01 → Stamp 01.
+- Station 02 → Stamp 02.
+- Station 03 → Stamp 03.
+- Station 04 → Stamp 04.
+- Station 05 → Stamp 05.
+- Station 06 → Stamp 06.
+- Station 07 → Stamp 07.
+- Station 08 → Stamp 08.
+
+Con dấu chỉ được cấp khi trạm đáp ứng điều kiện hoàn thành đã được thiết lập trong module nhiệm vụ.
+
+Không cấp con dấu khi:
+
+- Vừa mở bản đồ.
+- Vừa lựa chọn trạm.
+- Vừa truy cập phân cảnh.
+- Chưa hoàn thành nhiệm vụ.
+- Chỉ xem thông tin địa điểm.
+
+Nếu học sinh hoàn thành lại một trạm, không cấp trùng con dấu.
+
+Trong Phase 08, chỉ tích hợp hệ thống đọc trạng thái con dấu và giao diện tiến trình; không tạo cơ chế tự động thưởng con dấu giả để demo.
+
+---
+
+## 19. PLAYER PROGRESS SYSTEM
+
+Mỗi tài khoản học sinh cần có tiến trình riêng.
+
+Các thông tin có thể quản lý:
+
+- userId.
+- passportId.
+- currentStationId.
+- visitedStations.
+- inProgressStations.
+- completedStations.
+- earnedStamps.
+- lastActivityAt.
+- mapCameraState.
+
+Phân biệt rõ:
+
+- Đã ghé thăm.
+- Đang thực hiện.
+- Đã hoàn thành.
+- Đã nhận con dấu.
+
+Một trạm đã ghé thăm không đồng nghĩa với một trạm đã hoàn thành.
+
+Tiến trình trên bản đồ và trong hộ chiếu phải đồng bộ.
+
+Khi người chơi đăng xuất rồi đăng nhập lại, dữ liệu phải được khôi phục theo hệ thống lưu trữ hiện có.
+
+Nếu dự án chưa có backend thực, phải ghi rõ giới hạn lưu trữ.
+
+Không tuyên bố dữ liệu đồng bộ giữa các thiết bị nếu chỉ sử dụng localStorage.
+
+Không tự ý thay đổi hoặc xóa dữ liệu tài khoản hiện tại.
+
+---
+
+## 20. HUD – GIAO DIỆN ĐIỀU KHIỂN
+
+Giao diện bản đồ cần tối giản và đẹp.
+
+### Khu vực góc trên bên trái
+
+- Tên DẤU CHÂN DI SẢN.
+- Nút quay về bản đồ Việt Nam.
+
+### Khu vực góc trên bên phải
+
+- Avatar.
+- Biệt danh.
+- Tiến trình con dấu, ví dụ 0/8.
+
+### Khu vực phía dưới
+
+- Biểu tượng hộ chiếu.
+- Biểu tượng túi đồ.
+- Biểu tượng robot AI.
+- Biểu tượng cài đặt.
+
+### Khu vực điều khiển bản đồ
+
+- Zoom in.
+- Zoom out.
+- Đặt lại góc nhìn.
+
+Bản đồ phải chiếm phần lớn không gian màn hình.
+
+Không tạo thanh sidebar cố định chiếm nhiều diện tích.
+
+Không sử dụng các bảng thông tin lớn đặt giữa bản đồ.
+
+Không lặp lại tên sản phẩm ở nhiều vị trí.
+
+Tên thương hiệu, font chữ, màu sắc và các component phải được tái sử dụng từ hệ thống thiết kế đã được duyệt.
+
+---
+
+## 21. STATION SELECTION EXPERIENCE
+
+Khi học sinh lựa chọn một điểm đánh số:
+
+### Bước 1 – Selection
+
+Marker phản hồi nhẹ.
+
+Camera hướng đến trạm được lựa chọn.
+
+### Bước 2 – Focus
+
+Camera tiến gần để quan sát khu vực tương ứng.
+
+Các marker khác giảm độ nổi bật.
+
+### Bước 3 – Destination Reveal
+
+Tên địa điểm và thông tin giới thiệu ngắn xuất hiện.
+
+Chỉ sử dụng nội dung đã được cấu hình và xác nhận.
+
+Thông tin có thể bao gồm:
+
+- Số trạm.
+- Tên địa điểm.
+- Một hình ảnh giới thiệu.
+- Lời dẫn ngắn.
+
+Không hiển thị toàn bộ kiến thức hoặc danh sách đáp án.
+
+### Bước 4 – Journey Confirmation
+
+Hiển thị lựa chọn:
+
+- Bắt đầu khám phá.
+- Tiếp tục nhiệm vụ nếu đang thực hiện.
+- Khám phá lại nếu đã hoàn thành.
+- Quay lại bản đồ.
+
+### Bước 5 – Scene Transition
+
+Chuyển đến phân cảnh gameplay của trạm nếu route và tài nguyên đã tồn tại.
+
+Nếu phân cảnh chưa được triển khai, hiển thị thông báo trung thực và cho phép quay lại bản đồ.
+
+Không dẫn đến trang trắng.
+
+Không tạo route giả.
+
+Không tự ý dựng một công trình 3D thô sơ thay thế cho tài nguyên chưa có.
+
+---
+
+## 22. DESTINATION TRANSITION SYSTEM
+
+Khi một trạm đã có phân cảnh hoàn chỉnh, hệ thống phải hỗ trợ chuyển cảnh theo trình tự:
+
+1. Camera tập trung vào khu vực.
+2. Tải trước môi trường trạm.
+3. Hiệu ứng chuyển cảnh ngắn.
+4. Hiển thị không gian địa điểm.
+5. Nhân vật xuất hiện tại spawn point hợp lệ.
+6. Người hướng dẫn địa phương hoặc robot AI xuất hiện.
+7. Bắt đầu trải nghiệm học tập.
+
+Đại Nội, lăng tẩm, chùa, làng nghề hoặc các công trình cụ thể chỉ xuất hiện dưới dạng phân cảnh khám phá hoàn chỉnh khi học sinh lựa chọn điểm tương ứng.
+
+Không biến bất kỳ địa điểm nào thành trang chủ mặc định.
+
+Không tự động đưa người chơi đến một địa điểm khi vừa mở bản đồ Huế.
+
+Phase 08 chỉ xây dựng hệ thống chuyển tiếp và khả năng kết nối với các phân cảnh đã tồn tại.
+
+---
+
+## 23. LOCATION-BASED CHARACTER SYSTEM
+
+Chuẩn bị cấu trúc hỗ trợ các nhân vật hướng dẫn tại từng trạm.
+
+Có thể bao gồm:
+
+- Hướng dẫn viên.
+- Nghệ nhân.
+- Nhà nghiên cứu.
+- Người kể chuyện.
+- Nhân vật người dân địa phương.
+- Robot AI DẤU.
+- Các nhân vật khác theo kịch bản đã được phê duyệt.
+
+Mỗi nhân vật cần có:
+
+- Character ID.
+- Model asset.
+- Animation assets.
+- Dialogue configuration.
+- Interaction rules.
+- Associated station.
+
+Không tự tạo lời thoại lịch sử không có căn cứ.
+
+Không tự gán hình ảnh, danh tính hoặc lời nói cho nhân vật lịch sử khi chưa có tài liệu.
+
+Các nhân vật sử dụng cùng hệ thống 3D rigged character của Phase 05 và Phase 06.3.
+
+Không tạo lại nhân vật bằng cách ghép các bộ phận ảnh.
+
+---
+
+## 24. LEARNING MISSION INTEGRATION
+
+Chuẩn bị cấu trúc kết nối các nhiệm vụ học tập tại từng trạm.
+
+Mỗi trạm có thể bao gồm:
+
+- Quan sát không gian di sản.
+- Khám phá tư liệu.
+- Hội thoại với nhân vật hướng dẫn.
+- Tìm kiếm manh mối.
+- Giải mã thông tin.
+- Thực hiện thử thách.
+- Tham gia trò chơi học tập Canvas.
+- Tổng kết và vận dụng kiến thức.
+- Nhận con dấu.
+
+Tất cả nhiệm vụ phải bám sát mô hình học tập 5K đã được xác lập.
+
+Không tự ý định nghĩa lại 5K nếu dự án đã có cấu trúc chính thức.
+
+Mỗi nhiệm vụ cần hỗ trợ dữ liệu:
+
+- Mission ID.
+- Station ID.
+- Learning objective.
+- Content source.
+- Interaction type.
+- Game module.
+- Scoring rule.
+- Completion rule.
+- Feedback.
+- Reward eligibility.
+
+Hỗ trợ tích hợp 45 trò chơi học tập độc lập trong các phase tiếp theo.
+
+Không thay thế tất cả trò chơi bằng một mẫu trắc nghiệm chung.
+
+Không tự tạo 45 trang nhiệm vụ placeholder.
+
+Phase 08 chỉ thiết lập bộ kết nối thống nhất để mỗi trò chơi có thể được tích hợp độc lập sau này.
+
+---
+
+## 25. TEACHER DASHBOARD INTEGRATION
+
+Không xây dựng lại trang giáo viên.
+
+Chuẩn bị dữ liệu để hệ thống giáo viên hiện tại có thể theo dõi:
+
+- Học sinh đã bắt đầu hành trình hay chưa.
+- Số trạm đã khám phá.
+- Số trạm đang thực hiện.
+- Số trạm đã hoàn thành.
+- Số con dấu đã nhận.
+- Thời điểm hoạt động gần nhất.
+
+Chỉ hiển thị dữ liệu thật.
+
+Không tự tạo số liệu giả.
+
+Không cho tài khoản học sinh truy cập dữ liệu của người học khác.
+
+Nếu backend chưa hoàn thiện, giữ nguyên giới hạn hiện tại và báo rõ dữ liệu nào chưa thể đồng bộ.
+
+Không mở rộng quyền quản trị ngoài phạm vi đã xác định.
+
+---
+
+## 26. ROUTING SYSTEM
+
+Tái sử dụng cấu trúc routing hiện có.
+
+Route tham khảo:
+
+    /world-map
+    /world-map/hue
+    /heritage/hue/station-01
+    /heritage/hue/station-02
+    /heritage/hue/station-03
+    /heritage/hue/station-04
+    /heritage/hue/station-05
+    /heritage/hue/station-06
+    /heritage/hue/station-07
+    /heritage/hue/station-08
+
+Không bắt buộc thay đổi route nếu dự án đang sử dụng cấu trúc khác.
+
+Không khai báo route dẫn đến component không tồn tại.
+
+Các route trạm chưa hoàn thành phải có cơ chế kiểm soát truy cập và phản hồi phù hợp.
+
+Người dùng chưa có hộ chiếu không được bỏ qua luồng trải nghiệm chính để truy cập các trạm học tập bằng đường dẫn trực tiếp.
+
+Các trạng thái truy cập cần được kiểm tra theo cơ chế xác thực và lưu trữ thực tế của dự án.
+
+---
+
+## 27. MODULAR ARCHITECTURE
+
+Các module đề xuất:
+
+    HueWorldMap
+    HueTerrainRenderer
+    MapAssetRegistry
+    MapCameraController
+    MapEnvironmentEffects
+    StartingPointMarker
+    HeritageStationRegistry
+    HeritageStationMarker
+    StationSelectionController
+    StationPreview
+    StationTransitionManager
+    HeritageProgressService
+    PassportIntegration
+    AIMapGuide
+    MapHUD
+    MissionIntegrationAdapter
+
+Mỗi module có nhiệm vụ rõ ràng.
+
+Không viết toàn bộ bản đồ vào một file App.tsx.
+
+Không trộn logic dữ liệu tài khoản, camera, animation và nội dung học tập trong cùng một component.
+
+Tách riêng:
+
+- Dữ liệu địa điểm.
+- Tài nguyên đồ họa.
+- Logic tương tác.
+- Logic tiến trình.
+- Giao diện.
+- Nội dung học tập.
+
+---
+
+## 28. ASSET MANAGEMENT
+
+Tổ chức tài nguyên phù hợp với cấu trúc hiện tại.
+
+Ví dụ:
+
+    assets/
+      maps/
+        vietnam/
+        hue/
+      models/
+        hue/
+          terrain/
+          architecture/
+          vegetation/
+          landmarks/
+      textures/
+      characters/
+      passport/
+      stamps/
+      icons/
+      effects/
+
+Tạo Asset Registry để quản lý các tài nguyên được sử dụng.
+
+Kiểm tra hình ảnh và mô hình thực sự tồn tại.
+
+Không sử dụng URL hoặc đường dẫn giả.
+
+Không tự ý lấy ảnh không liên quan trên Internet.
+
+Không tạo mô hình 3D chất lượng thấp để lấp đầy những tài nguyên chưa có.
+
+Đối với tài nguyên chưa được cung cấp, đánh dấu ASSET REQUIRED.
+
+Bản đồ chỉ được đưa vào sử dụng chính thức khi đạt tiêu chuẩn đồ họa đã xác định.
+
+---
+
+## 29. PERFORMANCE OPTIMIZATION
+
+Bản đồ có nhiều chi tiết nhưng cần hoạt động ổn định.
+
+Áp dụng khi phù hợp:
+
+- Lazy loading.
+- Asset preloading.
+- Mesh optimization.
+- Texture compression.
+- Level of Detail.
+- Frustum culling.
+- Instancing.
+- Adaptive rendering quality.
+- Dynamic resolution.
+- Animation throttling.
+- Resource disposal.
+
+Chỉ tải môi trường gameplay của một trạm khi học sinh lựa chọn trạm đó.
+
+Không tải toàn bộ 8 môi trường 3D và 45 trò chơi ngay khi mở bản đồ.
+
+Hỗ trợ ba mức chất lượng:
+
+- HIGH.
+- MEDIUM.
+- LOW.
+
+Giảm hiệu ứng và độ phức tạp đồ họa ở mức LOW nhưng không thay đổi bản đồ thành những hình khối thô sơ.
+
+Hướng tới trải nghiệm mượt mà trên máy tính học sinh và thiết bị di động.
+
+Mục tiêu hiệu năng có thể là 60 FPS trên thiết bị phù hợp và khoảng 30 FPS ổn định trên thiết bị cấu hình thấp.
+
+Không báo cáo kết quả FPS nếu chưa thực sự đo kiểm.
+
+---
+
+## 30. ACCESSIBILITY & RESPONSIVE DESIGN
+
+Bản đồ phải tương thích:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Điện thoại.
+
+Yêu cầu:
+
+- Các điểm khám phá đủ lớn để thao tác.
+- Font chữ tiếng Việt không bị lỗi.
+- Không cắt mất HUD.
+- Không che khuất marker bằng menu.
+- Hỗ trợ thao tác bàn phím.
+- Hỗ trợ cảm ứng.
+- Có chế độ giảm chuyển động.
+- Có lựa chọn bỏ qua cinematic.
+- Không sử dụng hiệu ứng nhấp nháy mạnh.
+- Hướng dẫn có độ tương phản phù hợp.
+
+Các marker cần có tên truy cập dành cho công nghệ hỗ trợ, ví dụ “Trạm khám phá 01”, nhưng vẫn không hiển thị tên địa điểm trước khi học sinh lựa chọn.
+
+---
+
+## 31. IMPLEMENTATION ROADMAP
+
+Triển khai Phase 08 thành các giai đoạn nhỏ.
+
+### PHASE 08.A – PROJECT AUDIT
+
+- Kiểm tra dự án.
+- Kiểm tra bản đồ Việt Nam.
+- Kiểm tra hộ chiếu.
+- Kiểm tra tiến trình.
+- Tạo checkpoint.
+
+### PHASE 08.B – MAP FOUNDATION
+
+- Tích hợp tài nguyên bản đồ Huế.
+- Tạo địa hình.
+- Tạo hệ thống cảnh quan.
+- Hoàn thiện camera cơ bản.
+- Kiểm tra chất lượng mỹ thuật.
+
+### PHASE 08.C – STARTING POINT
+
+- Tích hợp FPT School Huế.
+- Thiết lập điểm xuất phát.
+- Kết nối với môi trường trường học.
+
+### PHASE 08.D – EIGHT STATIONS
+
+- Tạo 8 marker.
+- Thiết lập mã trạm.
+- Tích hợp cấu hình địa điểm đã xác nhận.
+- Kiểm tra tương tác.
+
+### PHASE 08.E – CINEMATIC
+
+- Chuyển cảnh Việt Nam đến Huế.
+- Thiết lập camera reveal.
+- Thêm hiệu ứng môi trường.
+
+### PHASE 08.F – PASSPORT & PROGRESS
+
+- Kết nối hộ chiếu.
+- Hiển thị trạng thái trạm.
+- Đồng bộ tiến trình thực tế.
+
+### PHASE 08.G – AI GUIDE & HUD
+
+- Tích hợp robot.
+- Hoàn thiện giao diện.
+- Kiểm tra các nút chức năng.
+
+### PHASE 08.H – MISSION ADAPTER
+
+- Chuẩn bị cấu trúc kết nối nhiệm vụ.
+- Kiểm tra route đã tồn tại.
+- Không triển khai nội dung chưa được cung cấp.
+
+### PHASE 08.I – TESTING
+
+- Kiểm tra toàn bộ bản đồ.
+- Kiểm tra hình ảnh.
+- Kiểm tra điều hướng.
+- Kiểm tra dữ liệu.
+- Kiểm tra hiệu năng.
+- Kiểm tra hồi quy các phase trước.
+
+Phải kiểm tra từng giai đoạn trước khi chuyển sang giai đoạn tiếp theo.
+
+---
+
+## 32. PHASE 08 ACCEPTANCE CHECKLIST
+
+### A. Chất lượng đồ họa
+
+- [ ] Bản đồ Huế có phong cách mỹ thuật thống nhất.
+- [ ] Cảnh quan có chiều sâu.
+- [ ] Có hệ thống sông, địa hình và cây xanh.
+- [ ] Không sử dụng mô hình hình khối thô sơ thay thế kiến trúc.
+- [ ] Không có tài nguyên hình ảnh bị lỗi.
+- [ ] Không có chữ sai chính tả.
+- [ ] Không có hình người bị ghép lỗi.
+- [ ] Camera hoạt động mượt mà.
+
+### B. Độ chính xác địa lí
+
+- [ ] Bản đồ bám sát tài liệu tham chiếu.
+- [ ] Các địa điểm đã xác nhận được đặt đúng quan hệ vị trí.
+- [ ] Không tự ý tạo địa danh.
+- [ ] Không sử dụng tọa độ giả như dữ liệu thực tế.
+- [ ] Sông và địa hình được thể hiện hợp lý.
+
+### C. Điểm xuất phát
+
+- [ ] FPT School Huế xuất hiện trên bản đồ.
+- [ ] Không tính trường vào 8 trạm.
+- [ ] Có thể quay lại trường.
+- [ ] Không làm mất tiến trình hoặc cấp lại hộ chiếu.
+
+### D. Hệ thống 8 trạm
+
+- [ ] Có đúng 8 điểm khám phá.
+- [ ] Đánh số 01 đến 08.
+- [ ] Không hiển thị tên trạm trực tiếp trên bản đồ.
+- [ ] Học sinh có thể lựa chọn bất kỳ trạm nào đã có nội dung.
+- [ ] Marker có phản hồi tương tác.
+- [ ] Trạng thái trạm đồng bộ với dữ liệu thực.
+- [ ] Không dẫn đến route bị lỗi.
+
+### E. Hộ chiếu
+
+- [ ] Hộ chiếu có đúng 8 vị trí con dấu.
+- [ ] Tiến trình bản đồ đồng bộ với hộ chiếu.
+- [ ] Không cấp con dấu khi chỉ lựa chọn trạm.
+- [ ] Không cấp trùng con dấu.
+- [ ] Dữ liệu không bị mất khi chuyển trang.
+
+### F. Robot AI
+
+- [ ] Robot xuất hiện đúng thời điểm.
+- [ ] Hướng dẫn bằng tiếng Việt tự nhiên.
+- [ ] Không che khuất bản đồ.
+- [ ] Không lặp lại liên tục.
+- [ ] Không tự ý lựa chọn trạm thay học sinh.
+
+### G. Điều hướng
+
+- [ ] Có thể chuyển từ bản đồ Việt Nam đến Huế.
+- [ ] Có thể quay lại bản đồ Việt Nam.
+- [ ] Có thể mở hộ chiếu.
+- [ ] Có thể mở túi đồ.
+- [ ] Có thể lựa chọn trạm.
+- [ ] Có thể quay lại bản đồ sau khi khám phá trạm đã triển khai.
+- [ ] Không xuất hiện màn hình trắng.
+
+### H. Kỹ thuật
+
+- [ ] Không có lỗi build nghiêm trọng.
+- [ ] Không có lỗi runtime nghiêm trọng.
+- [ ] Không tải toàn bộ game cùng lúc.
+- [ ] Các module được tổ chức độc lập.
+- [ ] Dữ liệu người dùng được bảo toàn.
+- [ ] Các phase trước vẫn hoạt động bình thường.
+
+---
+
+## 33. REPORTING REQUIREMENTS
+
+Sau khi triển khai, cung cấp báo cáo nghiệm thu:
+
+1. Các module đã triển khai.
+2. Các file đã thêm.
+3. Các file đã chỉnh sửa.
+4. Các tài nguyên đồ họa thực sự sử dụng.
+5. Cấu trúc bản đồ Huế.
+6. Cấu trúc dữ liệu 8 trạm.
+7. Sơ đồ điều hướng.
+8. Cơ chế kết nối hộ chiếu.
+9. Cơ chế lưu tiến trình.
+10. Kết quả kiểm thử.
+11. Hình ảnh giao diện thực tế nếu môi trường hỗ trợ.
+12. Tài nguyên còn thiếu.
+13. Acceptance Checklist.
+
+Sử dụng các trạng thái:
+
+PASS – Đã kiểm tra và đạt.
+
+FAIL – Đã kiểm tra nhưng chưa đạt.
+
+NOT TESTED – Chưa kiểm tra.
+
+ASSET REQUIRED – Thiếu tài nguyên.
+
+CONTENT REQUIRED – Thiếu nội dung học tập hoặc dữ liệu địa điểm.
+
+Không đánh dấu PASS nếu chưa thực hiện kiểm tra thực tế.
+
+Không tuyên bố đã hoàn thành trò chơi, backend hoặc môi trường 3D nếu chưa có chức năng tương ứng.
+
+---
+
+## 34. STRICT SCOPE LIMITATION
+
+Phase 08 chỉ triển khai:
+
+- Bản đồ di sản Huế.
+- Điểm xuất phát FPT School Huế.
+- Hệ thống 8 điểm khám phá.
+- Camera.
+- Cinematic.
+- Chuyển động môi trường.
+- Robot AI hướng dẫn.
+- Giao diện điều hướng.
+- Kết nối hộ chiếu.
+- Hiển thị trạng thái tiến trình.
+- Cấu trúc tích hợp nhiệm vụ.
+
+KHÔNG TRIỂN KHAI:
+
+- Toàn bộ nội dung 8 trạm.
+- Toàn bộ 45 trò chơi Canvas.
+- Các câu hỏi lịch sử chưa được cung cấp.
+- Cơ chế cấp con dấu giả.
+- Bảng xếp hạng mới.
+- Multiplayer.
+- Các địa phương khác ngoài phạm vi Huế.
+- Những chức năng không được yêu cầu.
+
+Chỉ dừng lại sau khi hoàn tất nghiệm thu Phase 08.
+
+---
+
+# FINAL DIRECTIVE
+
+CREATE A BEAUTIFUL, IMMERSIVE AND GEOGRAPHICALLY GROUNDED HUẾ HERITAGE WORLD MAP.
+
+PRESERVE THE EXISTING DẤU CHÂN DI SẢN PROJECT.
+
+USE HIGH-QUALITY REAL 3D ASSETS OR THE APPROVED HIGH-QUALITY 2.5D ARTWORK WHEN REAL 3D ASSETS ARE UNAVAILABLE.
+
+NEVER REPLACE APPROVED GRAPHICS WITH LOW-QUALITY PLACEHOLDER GEOMETRY.
+
+FPT SCHOOL HUẾ MUST BE THE STARTING POINT.
+
+CREATE EXACTLY EIGHT NUMBERED HERITAGE STATIONS.
+
+DO NOT DISPLAY STATION NAMES BEFORE SELECTION.
+
+ALLOW NON-LINEAR EXPLORATION.
+
+INTEGRATE THE EXISTING HERITAGE PASSPORT AND REAL PLAYER PROGRESS.
+
+DO NOT INVENT HISTORICAL CONTENT.
+
+DO NOT INVENT GEOGRAPHIC LOCATIONS.
+
+DO NOT IMPLEMENT ALL LEARNING MISSIONS IN THIS PHASE.
+
+DO NOT REBUILD THE ENTIRE WEBSITE.
+
+DO NOT BREAK EXISTING FEATURES.
+
+IMPLEMENT PHASE 08, TEST IT, REPORT THE RESULTS, AND STOP BEFORE PHASE 09.
+
+BEGIN IMPLEMENTATION NOW.

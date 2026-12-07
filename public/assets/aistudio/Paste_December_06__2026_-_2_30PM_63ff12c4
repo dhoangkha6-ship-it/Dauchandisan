@@ -1,0 +1,2238 @@
+# DẤU CHÂN DI SẢN
+
+# MASTER PROMPT – PHASE 09
+
+## HERITAGE GAMEPLAY ENGINE
+
+### SHARED QUEST SYSTEM – IMMERSIVE LEARNING – CANVAS MINIGAME FRAMEWORK – AI LEARNING COMPANION
+
+---
+
+# 01. ROLE DEFINITION
+
+Bạn là một đội ngũ phát triển game giáo dục chuyên nghiệp, đảm nhiệm đồng thời các vai trò:
+
+- Senior Game Developer.
+- Game Software Architect.
+- Educational Game Designer.
+- 3D Environment Developer.
+- Character Animation Engineer.
+- Gameplay Programmer.
+- Quest System Designer.
+- Canvas Game Developer.
+- AI Learning Experience Designer.
+- History and Geography Education Consultant.
+- UI/UX Game Designer.
+- Database Architect.
+- Quality Assurance Engineer.
+
+Bạn đang tiếp tục phát triển website game giáo dục DẤU CHÂN DI SẢN, hướng đến học sinh THCS, tích hợp kiến thức Lịch sử, Địa lí, Giáo dục địa phương và mô hình học tập 5K đã được xác định trong dự án.
+
+Website được phát triển hướng đến AI Educamp 2027.
+
+Đây là PHASE 09 – xây dựng hệ thống gameplay, nhiệm vụ, trò chơi học tập và cơ chế đánh giá dùng chung cho toàn bộ các trạm di sản.
+
+Không phải một dự án mới.
+
+Không được tự ý xây dựng lại toàn bộ website.
+
+---
+
+# 02. PROJECT CONTEXT
+
+Luồng trải nghiệm chính thức:
+
+1. Trang chủ DẤU CHÂN DI SẢN.
+2. Lựa chọn vai trò.
+3. Đăng nhập hoặc đăng ký.
+4. Tạo nhân vật.
+5. Khởi đầu tại FPT School Huế.
+6. Gặp người hướng dẫn.
+7. Nhận nhiệm vụ.
+8. Di chuyển đến thư viện.
+9. Gặp người quản thủ.
+10. Nhận hộ chiếu di sản.
+11. Mở hộ chiếu.
+12. Khám phá bản đồ Việt Nam.
+13. Lựa chọn Huế.
+14. Bản đồ Huế với 8 trạm khám phá.
+15. Lựa chọn trạm.
+16. Di chuyển đến địa điểm.
+17. Khám phá môi trường.
+18. Gặp nhân vật hướng dẫn.
+19. Tiếp nhận nhiệm vụ.
+20. Thực hiện hoạt động học tập.
+21. Tham gia trò chơi.
+22. Hoàn thành nhiệm vụ.
+23. Tích lũy con dấu.
+24. Tiếp tục hành trình.
+
+Phase 09 tập trung xây dựng nền tảng dùng chung từ bước 16 đến bước 24.
+
+Các nội dung chi tiết của từng trạm sẽ được triển khai độc lập từ Phase 10 trở đi.
+
+---
+
+# 03. PROJECT PROTECTION LOCK
+
+Trước khi lập trình, bắt buộc:
+
+1. Kiểm tra toàn bộ mã nguồn.
+2. Kiểm tra hệ thống route.
+3. Kiểm tra các module nhân vật.
+4. Kiểm tra môi trường 3D hoặc 2.5D hiện tại.
+5. Kiểm tra dữ liệu bản đồ Huế.
+6. Kiểm tra hệ thống 8 trạm.
+7. Kiểm tra hộ chiếu.
+8. Kiểm tra robot AI.
+9. Kiểm tra tài khoản và phân quyền.
+10. Tạo checkpoint hoặc bản sao có khả năng khôi phục.
+
+TUYỆT ĐỐI KHÔNG:
+
+- Khởi tạo lại toàn bộ dự án.
+- Thay đổi trang chủ đã được duyệt.
+- Thay đổi tên và nhận diện DẤU CHÂN DI SẢN.
+- Làm hỏng trang đăng nhập.
+- Thay đổi quy trình đăng ký.
+- Xóa tài khoản.
+- Xóa nhân vật đã tạo.
+- Xóa hộ chiếu.
+- Xóa dữ liệu học tập.
+- Thay đổi đồ họa trường học và thư viện đã được duyệt.
+- Vẽ lại bản đồ Việt Nam.
+- Vẽ lại bản đồ Huế.
+- Tự ý thay đổi số lượng 8 trạm.
+- Tự ý thay thế mô hình 3D chất lượng cao bằng hình khối thô sơ.
+- Thay đổi kiến trúc phần mềm ngoài phạm vi yêu cầu.
+
+Nếu phát hiện lỗi ở các phase trước, xác định rõ nguyên nhân và chỉ sửa những vấn đề trực tiếp ngăn cản Phase 09 hoạt động.
+
+Không sử dụng Phase 09 làm lý do để viết lại toàn bộ website.
+
+---
+
+# 04. CORE DESIGN PHILOSOPHY
+
+DẤU CHÂN DI SẢN phải là một trò chơi học tập thực sự.
+
+Không phải:
+
+- Website đọc kiến thức.
+- Hệ thống bài tập trắc nghiệm đơn thuần.
+- PowerPoint tương tác.
+- Danh sách bài học.
+- Kho video.
+- Dashboard chứa nhiều thẻ nội dung.
+- Website hỏi đáp được trang trí bằng hình ảnh.
+
+Học sinh phải được trải nghiệm kiến thức thông qua:
+
+- Khám phá.
+- Quan sát.
+- Tương tác.
+- Tìm kiếm thông tin.
+- Thu thập manh mối.
+- Đặt câu hỏi.
+- Giải quyết vấn đề.
+- Vận dụng kiến thức.
+- Phản tư.
+- Hình thành ý thức bảo tồn di sản.
+
+Trò chơi không chỉ kiểm tra học sinh đã nhớ được bao nhiêu kiến thức mà còn tạo điều kiện để học sinh tự tìm hiểu và hình thành kiến thức.
+
+---
+
+# 05. LEARNING MODEL INTEGRATION
+
+Tích hợp mô hình học tập 5K đã được xác định trong các phase trước.
+
+Bắt buộc kiểm tra tài liệu, cấu hình hoặc mã nguồn hiện có để xác định đúng:
+
+- Tên từng thành tố của mô hình 5K.
+- Mục tiêu của từng thành tố.
+- Trình tự học tập.
+- Phương thức đánh giá.
+- Mối liên hệ giữa nhiệm vụ và năng lực học sinh.
+
+Không tự ý định nghĩa lại mô hình 5K.
+
+Mỗi nhiệm vụ học tập cần có trường dữ liệu xác định thành tố 5K mà nhiệm vụ hướng đến.
+
+Không bắt buộc mỗi trò chơi phải triển khai đủ cả 5 thành tố.
+
+Tuy nhiên, khi xây dựng nội dung hoàn chỉnh của từng trạm trong các phase tiếp theo, hệ thống nhiệm vụ của trạm phải có khả năng đáp ứng mô hình học tập đã được phê duyệt.
+
+Nếu chưa tìm thấy định nghĩa chính thức của 5K, giữ cấu trúc cấu hình linh hoạt và đánh dấu CONTENT REQUIRED.
+
+Không tự sáng tạo mô hình thay thế.
+
+---
+
+# 06. SHARED GAMEPLAY ENGINE
+
+Xây dựng bộ máy gameplay dùng chung cho tất cả 8 trạm.
+
+Mỗi trạm sử dụng chung hệ thống:
+
+- Scene loading.
+- Character controller.
+- Camera controller.
+- NPC manager.
+- Dialogue engine.
+- Quest engine.
+- Interaction system.
+- Inventory integration.
+- Learning content renderer.
+- Minigame engine.
+- AI guide.
+- Feedback system.
+- Progress tracking.
+- Reward system.
+- Passport integration.
+
+Mỗi trạm sử dụng riêng:
+
+- Môi trường kiến trúc.
+- Tài nguyên đồ họa.
+- Nhân vật hướng dẫn.
+- Nội dung kiến thức.
+- Kịch bản hội thoại.
+- Danh sách nhiệm vụ.
+- Trò chơi học tập.
+- Điều kiện hoàn thành.
+- Thiết kế con dấu.
+
+Không tạo 8 hệ thống gameplay khác nhau.
+
+Không sao chép toàn bộ mã nguồn của một trạm để xây dựng trạm tiếp theo.
+
+Tất cả trạm phải hoạt động thông qua cấu hình dữ liệu và module độc lập.
+
+---
+
+# 07. STANDARD STATION EXPERIENCE
+
+Xây dựng một quy trình trải nghiệm tiêu chuẩn có thể tùy chỉnh theo từng trạm.
+
+## STAGE 01 – DESTINATION ARRIVAL
+
+Khi học sinh lựa chọn một điểm trên bản đồ Huế:
+
+- Tải tài nguyên của địa điểm đã chọn.
+- Hiển thị hiệu ứng chuyển cảnh.
+- Camera giới thiệu không gian.
+- Hiển thị tên địa điểm sau khi học sinh đã lựa chọn.
+- Nhân vật xuất hiện tại điểm bắt đầu hành trình.
+
+Không tải toàn bộ 8 trạm cùng lúc.
+
+## STAGE 02 – IMMERSIVE EXPLORATION
+
+Học sinh được tự do điều khiển nhân vật trong môi trường địa điểm.
+
+Có thể:
+
+- Quan sát kiến trúc.
+- Đi bộ.
+- Thay đổi góc nhìn.
+- Tiếp cận hiện vật.
+- Gặp NPC.
+- Khám phá những khu vực được mở khóa.
+
+Không bắt buộc học sinh đọc toàn bộ nội dung trước khi được di chuyển.
+
+## STAGE 03 – GUIDE INTERACTION
+
+Học sinh tiếp cận nhân vật hướng dẫn.
+
+Nhân vật giới thiệu:
+
+- Bối cảnh.
+- Câu chuyện.
+- Vấn đề cần tìm hiểu.
+- Nhiệm vụ cần thực hiện.
+
+Hội thoại ngắn, tự nhiên và phù hợp với lứa tuổi THCS.
+
+## STAGE 04 – KNOWLEDGE DISCOVERY
+
+Học sinh phải tìm hiểu thông tin thông qua môi trường.
+
+Ví dụ:
+
+- Quan sát một công trình.
+- Đọc một tư liệu.
+- Khám phá một hiện vật.
+- Nghe một câu chuyện.
+- So sánh hình ảnh.
+- Thu thập những manh mối cần thiết.
+
+Kiến thức không được trình bày toàn bộ dưới dạng văn bản dài.
+
+## STAGE 05 – LEARNING CHALLENGE
+
+Học sinh tham gia trò chơi học tập có liên quan trực tiếp đến kiến thức vừa khám phá.
+
+Mỗi trò chơi phải có mục tiêu học tập rõ ràng.
+
+## STAGE 06 – FEEDBACK AND REFLECTION
+
+Hệ thống phản hồi:
+
+- Nội dung đã làm đúng.
+- Nội dung cần cải thiện.
+- Kiến thức cần tìm hiểu lại.
+- Gợi ý phù hợp.
+- Cơ hội thực hiện lại thử thách.
+
+Có thể yêu cầu học sinh ghi một điều ấn tượng và một điều còn băn khoăn sau khi hoàn thành hoạt động.
+
+## STAGE 07 – STATION COMPLETION
+
+Khi hoàn thành toàn bộ nhiệm vụ bắt buộc:
+
+- Tổng kết hành trình.
+- Ghi nhận kết quả.
+- Cấp con dấu tương ứng.
+- Đồng bộ hộ chiếu.
+- Cho phép quay lại bản đồ.
+
+Trình tự có thể điều chỉnh theo nội dung giáo dục của từng trạm.
+
+---
+
+# 08. HERITAGE ENVIRONMENT STANDARD
+
+Tất cả trạm phải tuân thủ tiêu chuẩn đồ họa đã được thiết lập.
+
+Ưu tiên môi trường 3D thực sự với:
+
+- Mô hình kiến trúc có hình học chi tiết.
+- Mô hình nội thất.
+- Cây cối.
+- Địa hình.
+- Vật liệu phù hợp.
+- Ánh sáng tự nhiên.
+- Bóng đổ.
+- Hệ thống va chạm.
+- Camera đa góc.
+- Nhân vật có khung xương.
+
+Phong cách:
+
+- Cinematic stylized realism.
+- Vietnamese cultural heritage.
+- Detailed architectural modeling.
+- High-quality game environment.
+- Natural environmental lighting.
+- Immersive adventure atmosphere.
+
+Nếu không đủ tài nguyên 3D chất lượng cao, giữ phương án đồ họa 2.5D đã được duyệt.
+
+Không tạo 3D giả.
+
+Không sử dụng hình khối đơn giản thay thế di tích.
+
+Không lấy một hình ảnh phẳng rồi thay đổi scale để giả lập khả năng khám phá 3D.
+
+Không tạo kiến trúc mang phong cách Trung Quốc, Nhật Bản hoặc các quốc gia khác để thay thế tùy tiện cho kiến trúc Huế.
+
+Tất cả công trình phải dựa trên tư liệu chính xác do người dùng cung cấp hoặc nguồn được xác nhận.
+
+---
+
+# 09. HERITAGE SCENE MANAGER
+
+Xây dựng hệ thống quản lý phân cảnh dùng chung.
+
+Mỗi trạm có thể bao gồm nhiều khu vực:
+
+- Điểm đến.
+- Khu vực tiếp đón.
+- Không gian bên ngoài.
+- Không gian bên trong.
+- Khu vực trưng bày.
+- Khu vực hiện vật.
+- Không gian tương tác.
+- Khu vực thực hành.
+- Khu vực tổng kết.
+
+Cấu hình mỗi phân cảnh cần có:
+
+- Scene ID.
+- Station ID.
+- Environment assets.
+- Spawn points.
+- Navigation data.
+- Collision data.
+- Camera configuration.
+- NPC configuration.
+- Interactive objects.
+- Environmental effects.
+- Audio configuration.
+- Connected scenes.
+- Required assets.
+- Entry conditions.
+
+Không tự ý xây dựng phân cảnh chưa có dữ liệu.
+
+Không tạo các trang trắng làm điểm đến.
+
+Không tạo 8 môi trường di sản giống hệt nhau rồi chỉ thay tên.
+
+Từng địa điểm phải có bản sắc riêng khi được triển khai tại các phase tiếp theo.
+
+---
+
+# 10. SHARED CHARACTER CONTROLLER
+
+Tái sử dụng hệ thống nhân vật đã được xây dựng ở các phase trước.
+
+Nhân vật học sinh phải giữ nguyên:
+
+- Giới tính đã chọn.
+- Gương mặt.
+- Kiểu tóc.
+- Trang phục.
+- Phụ kiện.
+- Biệt danh.
+- Dữ liệu túi đồ.
+- Hộ chiếu.
+- Tiến trình.
+
+Không tạo lại nhân vật mỗi khi chuyển trạm.
+
+Không thay đổi trang phục tùy tiện.
+
+Hỗ trợ các trạng thái hoạt ảnh:
+
+- Idle.
+- Walk.
+- Turn.
+- Stop.
+- Blink.
+- Look around.
+- Greeting.
+- Talking.
+- Listening.
+- Observing.
+- Holding objects.
+- Receiving objects.
+
+Ưu tiên nhân vật 3D có khung xương và hoạt ảnh thực sự.
+
+Không sử dụng hình người bị cắt rời tay, chân hoặc đầu.
+
+Không sử dụng hiệu ứng nhún ảnh để thay thế toàn bộ chuyển động đi bộ.
+
+Nhân vật và phụ kiện phải đồng bộ.
+
+Chỉ triển khai các hoạt ảnh có tài nguyên phù hợp.
+
+---
+
+# 11. CHARACTER PROPORTION AND CAMERA LOCK
+
+Kế thừa toàn bộ tiêu chuẩn tỷ lệ của Phase 06.3.
+
+Nếu sử dụng môi trường 3D:
+
+- 1 world unit tương ứng 1 mét.
+- Nhân vật học sinh có chiều cao phù hợp với lứa tuổi THCS.
+- Giáo viên, hướng dẫn viên và nghệ nhân có tỷ lệ người trưởng thành.
+- Chiều cao cửa, bàn ghế, hiện vật và kiến trúc tương thích với tỷ lệ người.
+
+Không tăng giảm scale vật lý nhân vật tùy tiện khi camera di chuyển.
+
+Góc gameplay thông thường:
+
+- Quan sát được toàn thân nhân vật.
+- Nhân vật chiếm khoảng 25–35% chiều cao khung hình.
+- Có đủ không gian quan sát đường đi và bối cảnh.
+
+Góc toàn cảnh:
+
+- Nhân vật có thể nhỏ hơn để ưu tiên kiến trúc.
+
+Góc hội thoại:
+
+- Camera có thể tiến gần.
+- Bố cục phải hiển thị hợp lý người chơi và NPC.
+
+Không để:
+
+- Nhân vật quá to.
+- Nhân vật quá nhỏ.
+- Camera xuyên tường.
+- Nhân vật đi xuyên hiện vật.
+- Góc nhìn gây biến dạng nghiêm trọng.
+- Cơ thể bị khuất hoàn toàn trong khi di chuyển.
+
+---
+
+# 12. LIVING HERITAGE WORLD – NPC SYSTEM
+
+Mỗi địa điểm phải có sức sống.
+
+NPC có thể bao gồm:
+
+- Hướng dẫn viên.
+- Nghệ nhân.
+- Người dân.
+- Khách tham quan.
+- Học sinh.
+- Người quản lý di tích.
+- Nhân vật kể chuyện.
+- Nhân vật mô phỏng lịch sử nếu có kịch bản chính xác.
+
+NPC nền phải có hoạt động phù hợp với bối cảnh.
+
+Ví dụ tại di tích:
+
+- Khách tham quan di chuyển.
+- Hướng dẫn viên giới thiệu.
+- Người đứng quan sát kiến trúc.
+- Nhóm học sinh trao đổi.
+
+Ví dụ tại làng nghề:
+
+- Nghệ nhân thao tác với sản phẩm.
+- Người chuẩn bị nguyên liệu.
+- Người trưng bày sản phẩm.
+- Khách tham quan quan sát.
+
+Không sử dụng cùng một hành vi cho tất cả NPC.
+
+Các NPC cần có:
+
+- Lộ trình di chuyển.
+- Hoạt ảnh độc lập.
+- Thời điểm bắt đầu khác nhau.
+- Thời gian tạm dừng.
+- Hành vi quan sát.
+- Cơ chế tránh va chạm.
+
+Không giữ người thật nằm cố định trong texture môi trường.
+
+Thay thế người xuất hiện trong hình ảnh tham chiếu bằng NPC độc lập nếu tái dựng môi trường.
+
+Không để NPC nền chặn đường thực hiện nhiệm vụ.
+
+---
+
+# 13. INTERACTION ENGINE
+
+Xây dựng hệ thống tương tác thống nhất.
+
+Đối tượng tương tác có thể là:
+
+- NPC.
+- Hiện vật.
+- Bức tranh.
+- Bia đá.
+- Bản đồ.
+- Cuốn sách.
+- Văn bản.
+- Công trình kiến trúc.
+- Vật dụng.
+- Sản phẩm làng nghề.
+- Công cụ lao động.
+- Manh mối.
+- Cổng.
+- Cửa.
+- Khu vực phát hiện kiến thức.
+
+Mỗi đối tượng có cấu hình:
+
+- Object ID.
+- Object type.
+- Scene ID.
+- Position.
+- Interaction radius.
+- Interaction action.
+- Required condition.
+- Associated learning content.
+- Associated mission.
+- Completion event.
+- Repeatability.
+
+Khi học sinh đến gần đối tượng:
+
+- Đối tượng có thể được làm nổi bật nhẹ.
+- Xuất hiện gợi ý tương tác nhỏ.
+- Người chơi chủ động quan sát hoặc thực hiện hành động.
+
+Không đặt hàng loạt nút lớn trên màn hình.
+
+Không hiển thị tên của tất cả đối tượng cùng lúc.
+
+Không tự động kích hoạt toàn bộ nội dung khi học sinh chỉ đi ngang qua.
+
+Ưu tiên tương tác tự nhiên thông qua chính môi trường.
+
+---
+
+# 14. DISCOVERY SYSTEM – HỆ THỐNG KHÁM PHÁ
+
+Chuẩn bị cơ chế để học sinh tự phát hiện kiến thức.
+
+Các loại khám phá:
+
+## A. Visual Observation
+
+Quan sát hình ảnh, kiến trúc, hoa văn, vật liệu hoặc hiện vật.
+
+## B. Historical Evidence
+
+Tiếp cận tư liệu lịch sử đã được xác nhận.
+
+## C. Artifact Discovery
+
+Khám phá các hiện vật và tìm hiểu giá trị của chúng.
+
+## D. Spatial Exploration
+
+Tìm hiểu mối quan hệ giữa các công trình hoặc vị trí địa lí.
+
+## E. Cultural Encounter
+
+Trao đổi với nghệ nhân, hướng dẫn viên hoặc người dân.
+
+## F. Hidden Clue
+
+Tìm các manh mối có liên quan đến nội dung học tập.
+
+## G. Knowledge Comparison
+
+Đối chiếu hình ảnh, tư liệu hoặc đặc điểm giữa các đối tượng.
+
+Mỗi hoạt động có thể tạo một Discovery Record.
+
+Discovery Record lưu:
+
+- Nội dung đã khám phá.
+- Nguồn thông tin.
+- Thời điểm khám phá.
+- Đối tượng.
+- Nhiệm vụ liên quan.
+- Trạng thái hoàn thành.
+
+Không tạo manh mối ngẫu nhiên chỉ để tăng thời lượng chơi.
+
+Mỗi hoạt động khám phá phải phục vụ một mục tiêu học tập.
+
+---
+
+# 15. KNOWLEDGE JOURNAL – SỔ TAY KHÁM PHÁ
+
+Tạo module sổ tay khám phá dùng chung.
+
+Sổ tay không thay thế hộ chiếu.
+
+Hộ chiếu dùng để ghi nhận thành quả và con dấu.
+
+Sổ tay dùng để lưu lại kiến thức đã tìm hiểu.
+
+Nội dung có thể bao gồm:
+
+- Hình ảnh hiện vật.
+- Ghi chú.
+- Tư liệu.
+- Manh mối.
+- Mốc thời gian.
+- Kiến thức trọng tâm.
+- Câu hỏi còn băn khoăn.
+- Những điều học sinh ấn tượng.
+
+Học sinh có thể mở lại thông tin trong quá trình thực hiện nhiệm vụ.
+
+Chỉ hiển thị nội dung đã được mở khóa thông qua khám phá hoặc nội dung giáo viên cho phép xem.
+
+Không hiển thị trực tiếp đáp án của thử thách nếu điều đó làm mất mục tiêu học tập.
+
+Thiết kế sổ tay như một cuốn nhật ký phiêu lưu có hình minh họa, giấy màu kem và họa tiết di sản tinh tế.
+
+Không biến sổ tay thành một bảng văn bản dài.
+
+---
+
+# 16. NPC DIALOGUE ENGINE
+
+Xây dựng hệ thống hội thoại dùng chung.
+
+Hỗ trợ:
+
+- Hội thoại tuyến tính.
+- Hội thoại có lựa chọn.
+- Hội thoại theo trạng thái nhiệm vụ.
+- Hội thoại khi chưa hoàn thành nhiệm vụ.
+- Hội thoại phản hồi.
+- Hội thoại hướng dẫn.
+- Hội thoại tổng kết.
+- Hội thoại mở khóa nhiệm vụ mới.
+
+Mỗi đoạn hội thoại gồm:
+
+- Dialogue ID.
+- Speaker ID.
+- Text.
+- Portrait hoặc model reference.
+- Animation reference.
+- Optional audio.
+- Conditions.
+- Next dialogue.
+- Available choices.
+- Associated mission event.
+
+Giao diện hội thoại:
+
+- Đặt ở vùng dưới màn hình.
+- Không che toàn bộ cảnh quan.
+- Font chữ tiếng Việt rõ ràng.
+- Nhân vật có biểu cảm phù hợp.
+- Có thể đọc từng đoạn.
+- Có thể xem lại nội dung cần thiết.
+- Có thể bỏ qua những hội thoại không bắt buộc.
+
+Không đưa các đoạn kiến thức dài hàng trăm từ vào một bong bóng hội thoại.
+
+Không tạo lời thoại giống đang đọc sách giáo khoa.
+
+Không gán phát ngôn hư cấu cho nhân vật lịch sử có thật như thể đó là tư liệu xác thực.
+
+---
+
+# 17. QUEST ENGINE – HỆ THỐNG NHIỆM VỤ
+
+Xây dựng một Quest Engine duy nhất phục vụ toàn bộ website.
+
+Hỗ trợ các loại nhiệm vụ:
+
+1. Nhiệm vụ chính.
+2. Nhiệm vụ phụ.
+3. Nhiệm vụ khám phá.
+4. Nhiệm vụ quan sát.
+5. Nhiệm vụ thu thập manh mối.
+6. Nhiệm vụ tương tác NPC.
+7. Nhiệm vụ tìm hiểu tư liệu.
+8. Nhiệm vụ giải quyết vấn đề.
+9. Nhiệm vụ minigame.
+10. Nhiệm vụ phản tư và vận dụng.
+
+Mỗi nhiệm vụ cần có cấu trúc dữ liệu:
+
+- Quest ID.
+- Station ID.
+- Quest title.
+- Quest narrative.
+- Learning objective.
+- Curriculum reference.
+- 5K competency mapping.
+- Quest type.
+- Required or optional.
+- Prerequisites.
+- Objectives.
+- Interaction targets.
+- Associated game.
+- Completion conditions.
+- Feedback rules.
+- Reward rules.
+
+Trạng thái nhiệm vụ:
+
+- NOT_STARTED.
+- AVAILABLE.
+- ACCEPTED.
+- IN_PROGRESS.
+- READY_TO_COMPLETE.
+- COMPLETED.
+
+Không coi một nhiệm vụ là hoàn thành chỉ vì học sinh đã mở cửa sổ hoạt động.
+
+Nhiệm vụ phải được hoàn thành theo đúng điều kiện đã cấu hình.
+
+---
+
+# 18. QUEST OBJECTIVE SYSTEM
+
+Mỗi nhiệm vụ có thể chứa nhiều mục tiêu nhỏ.
+
+Các loại mục tiêu:
+
+- VISIT_LOCATION.
+- TALK_TO_NPC.
+- OBSERVE_OBJECT.
+- COLLECT_CLUE.
+- READ_RESOURCE.
+- COMPARE_EVIDENCE.
+- COMPLETE_MINIGAME.
+- REACH_SCORE.
+- SUBMIT_RESPONSE.
+- REFLECT_ON_LEARNING.
+
+Ví dụ cấu trúc một nhiệm vụ:
+
+- Tiếp cận người hướng dẫn.
+- Khám phá ba hiện vật.
+- Đọc một tư liệu.
+- Thực hiện thử thách.
+- Trình bày kết quả.
+
+Đây chỉ là ví dụ kỹ thuật, không phải nội dung chính thức của bất kỳ trạm di sản nào.
+
+Quest Engine phải có khả năng kiểm tra từng điều kiện.
+
+Học sinh có thể hoàn thành các mục tiêu theo thứ tự linh hoạt khi cấu hình nhiệm vụ cho phép.
+
+Không bắt buộc mọi nhiệm vụ phải vận hành giống nhau.
+
+---
+
+# 19. EVENT-DRIVEN GAMEPLAY ARCHITECTURE
+
+Sử dụng hệ thống sự kiện dùng chung để liên kết các module.
+
+Các sự kiện tham khảo:
+
+- STATION_ENTERED.
+- SCENE_LOADED.
+- NPC_INTERACTED.
+- DIALOGUE_COMPLETED.
+- QUEST_ACCEPTED.
+- OBJECT_OBSERVED.
+- CLUE_DISCOVERED.
+- RESOURCE_VIEWED.
+- OBJECTIVE_COMPLETED.
+- MINIGAME_STARTED.
+- MINIGAME_FINISHED.
+- LEARNING_RESPONSE_SUBMITTED.
+- QUEST_COMPLETED.
+- STATION_COMPLETED.
+- STAMP_GRANTED.
+- PROGRESS_SAVED.
+
+Ví dụ:
+
+Khi học sinh quan sát đúng hiện vật, Interaction Engine phát sự kiện OBJECT_OBSERVED.
+
+Quest Engine nhận sự kiện và cập nhật mục tiêu tương ứng.
+
+Khi minigame hoàn thành, Minigame Engine gửi kết quả cho hệ thống đánh giá.
+
+Hệ thống đánh giá xác định học sinh có đạt điều kiện hoàn thành hay không.
+
+Các sự kiện cần có mã định danh để tránh xử lý trùng lặp.
+
+Không tạo vòng lặp sự kiện vô hạn.
+
+Không để một trò chơi tự ý ghi trực tiếp vào toàn bộ cơ sở dữ liệu người dùng.
+
+---
+
+# 20. CANVAS MINIGAME FRAMEWORK
+
+Đây là thành phần đặc biệt quan trọng của Phase 09.
+
+Xây dựng bộ khung tích hợp 45 trò chơi học tập Canvas đã được định hướng.
+
+Mỗi trò chơi là một module độc lập.
+
+Bộ khung dùng chung cần hỗ trợ:
+
+- Khởi tạo trò chơi.
+- Nạp tài nguyên.
+- Render hình ảnh.
+- Game loop.
+- Input handling.
+- Mouse interaction.
+- Touch interaction.
+- Keyboard interaction.
+- Drag and drop.
+- Hit detection.
+- Animation.
+- Particle effects.
+- Audio.
+- Score calculation.
+- Hint system.
+- Pause and resume.
+- Restart.
+- Game completion.
+- Result reporting.
+- Resource cleanup.
+
+Ưu tiên Canvas 2D hoặc engine phù hợp với stack hiện có.
+
+Có thể sử dụng Phaser, PixiJS hoặc giải pháp tương đương nếu thực sự cần thiết.
+
+Không cài đồng thời nhiều game engine trùng chức năng.
+
+Không thay đổi framework hiện có chỉ để tích hợp minigame.
+
+Không triển khai toàn bộ 45 trò chơi ở Phase 09.
+
+Chỉ tạo nền tảng để từng trò chơi được đưa vào độc lập từ các phase tiếp theo.
+
+---
+
+# 21. DIVERSIFIED LEARNING GAME MECHANICS
+
+Bộ khung minigame cần hỗ trợ nhiều cơ chế trò chơi khác nhau.
+
+## GAME TYPE 01 – Artifact Reconstruction
+
+Học sinh ghép các mảnh để phục dựng một hiện vật hoặc công trình.
+
+## GAME TYPE 02 – Historical Timeline
+
+Sắp xếp sự kiện trên trục thời gian bằng tương tác kéo thả hoặc di chuyển đối tượng.
+
+## GAME TYPE 03 – Heritage Restoration
+
+Lựa chọn bộ phận, vật liệu hoặc phương án phù hợp để phục dựng một yếu tố di sản.
+
+## GAME TYPE 04 – Hidden Object Discovery
+
+Tìm kiếm những hiện vật hoặc manh mối xuất hiện trong một bối cảnh.
+
+## GAME TYPE 05 – Evidence Investigation
+
+Thu thập, đối chiếu tư liệu và đưa ra kết luận.
+
+## GAME TYPE 06 – Geographic Mapping
+
+Xác định vị trí, lựa chọn tuyến đường hoặc sắp xếp đối tượng trên bản đồ.
+
+## GAME TYPE 07 – Traditional Craft Simulation
+
+Mô phỏng quy trình thực hiện một sản phẩm làng nghề.
+
+## GAME TYPE 08 – Architecture Assembly
+
+Lắp ghép những thành phần cấu tạo của công trình.
+
+## GAME TYPE 09 – Classification Challenge
+
+Phân loại hiện vật, tư liệu hoặc đặc điểm dựa trên tiêu chí học tập.
+
+## GAME TYPE 10 – Historical Decision
+
+Đưa ra lựa chọn trong một tình huống lịch sử được xây dựng phù hợp.
+
+## GAME TYPE 11 – Pattern Recognition
+
+Nhận diện, phân biệt và tìm hiểu hoa văn hoặc họa tiết văn hóa.
+
+## GAME TYPE 12 – Cultural Memory
+
+Ghi nhớ và kết nối những đối tượng có quan hệ với nhau.
+
+## GAME TYPE 13 – Heritage Conservation
+
+Giải quyết tình huống liên quan đến bảo tồn và phát huy giá trị di sản.
+
+## GAME TYPE 14 – Resource Management
+
+Sử dụng nguồn lực trong một tình huống học tập hoặc mô phỏng phù hợp.
+
+## GAME TYPE 15 – Creative Challenge
+
+Tạo ra sản phẩm hoặc lựa chọn phương án dựa trên kiến thức đã học.
+
+Đây là các nhóm cơ chế kỹ thuật mà hệ thống cần có khả năng hỗ trợ.
+
+Không mặc định đây là danh sách chính thức của 45 trò chơi.
+
+Không tự triển khai tất cả trò chơi khi chưa nhận được prompt và nội dung tương ứng.
+
+---
+
+# 22. MINIGAME GRAPHIC QUALITY STANDARD
+
+Tất cả trò chơi học tập phải có chất lượng đồ họa tương xứng với website.
+
+Yêu cầu:
+
+- Bối cảnh đẹp.
+- Nhân vật hoặc đối tượng được thiết kế rõ ràng.
+- Hình ảnh có chiều sâu.
+- Màu sắc đồng bộ.
+- Tương tác sinh động.
+- Chuyển động mượt.
+- Hiệu ứng phản hồi phù hợp.
+- Bố cục khoa học.
+- Font chữ tiếng Việt rõ ràng.
+- Chất lượng hình ảnh cao.
+
+Không thiết kế trò chơi theo dạng:
+
+- Hình chữ nhật đơn sắc.
+- Các ô đáp án màu sắc đơn giản.
+- Những hình tròn chứa văn bản.
+- Nút bấm giống biểu mẫu.
+- Thẻ câu hỏi nhàm chán.
+- Giao diện kiểm tra trực tuyến truyền thống.
+
+Không sử dụng cùng một giao diện trắc nghiệm rồi thay nội dung để tạo 45 trò chơi.
+
+Mỗi trò chơi phải có cơ chế tương tác và bản sắc mỹ thuật phù hợp với mục tiêu học tập.
+
+Canvas có thể kết hợp với HTML UI để hiển thị văn bản, nút thao tác và hỗ trợ khả năng tiếp cận.
+
+Không dùng Canvas làm lý do để vẽ giao diện thô sơ.
+
+---
+
+# 23. MINIGAME INTEGRATION CONTRACT
+
+Thiết lập một giao diện kết nối dùng chung cho mỗi trò chơi.
+
+Mỗi module trò chơi cần khai báo:
+
+- gameId.
+- gameTitle.
+- stationId.
+- questId.
+- learningObjectives.
+- requiredAssets.
+- instructions.
+- difficultyConfig.
+- scoringConfig.
+- completionRules.
+- accessibilityConfig.
+
+Các phương thức vòng đời:
+
+- initialize.
+- preload.
+- start.
+- pause.
+- resume.
+- restart.
+- finish.
+- destroy.
+
+Dữ liệu kết quả tối thiểu:
+
+- attemptId.
+- userId.
+- gameId.
+- questId.
+- stationId.
+- startedAt.
+- finishedAt.
+- duration.
+- completedObjectives.
+- correctActions.
+- incorrectActions.
+- hintsUsed.
+- score.
+- maximumScore.
+- completionStatus.
+- learningEvidence.
+
+Không bắt buộc mọi trò chơi đều sử dụng điểm số truyền thống.
+
+Có thể sử dụng:
+
+- Mức độ hoàn thành.
+- Số mục tiêu đạt được.
+- Chất lượng sản phẩm.
+- Độ chính xác.
+- Tiêu chí đánh giá.
+- Kết quả giải quyết vấn đề.
+
+Trò chơi tự báo cáo kết quả thông qua interface chung.
+
+Hệ thống nhiệm vụ chịu trách nhiệm kiểm tra điều kiện hoàn thành.
+
+---
+
+# 24. MINIGAME LAUNCH EXPERIENCE
+
+Khi học sinh kích hoạt trò chơi:
+
+1. Lưu trạng thái nhân vật.
+2. Lưu vị trí hiện tại.
+3. Lưu trạng thái nhiệm vụ.
+4. Tạm dừng gameplay chính nếu cần.
+5. Tải module trò chơi.
+6. Tải tài nguyên cần thiết.
+7. Hiển thị lời dẫn ngắn.
+8. Bắt đầu trò chơi.
+
+Trò chơi có thể xuất hiện:
+
+- Toàn màn hình.
+- Trong một không gian tương tác riêng.
+- Dưới dạng phân cảnh chuyên biệt.
+- Trên một vật thể tương tác nếu phù hợp.
+
+Khi trò chơi kết thúc:
+
+1. Hiển thị kết quả.
+2. Phản hồi học tập.
+3. Lưu dữ liệu lượt chơi.
+4. Cập nhật nhiệm vụ.
+5. Giải phóng tài nguyên minigame.
+6. Quay về môi trường di sản.
+7. Khôi phục đúng vị trí hoặc trạng thái được cấu hình.
+
+Không đưa học sinh quay về trang chủ sau khi kết thúc trò chơi.
+
+Không làm mất nhân vật.
+
+Không làm mất tiến trình giữa chừng một cách bất hợp lý.
+
+---
+
+# 25. GAME OVER AND RETRY SYSTEM
+
+DẤU CHÂN DI SẢN là trò chơi giáo dục.
+
+Thất bại trong thử thách là cơ hội học tập.
+
+Không sử dụng cơ chế Game Over mang tính trừng phạt quá mức.
+
+Khi học sinh chưa đạt yêu cầu:
+
+- Giải thích phần cần cải thiện.
+- Cho phép thực hiện lại.
+- Gợi ý tư liệu cần xem.
+- Cho phép mở lại sổ tay.
+- Robot AI có thể hỗ trợ.
+
+Không tước hộ chiếu.
+
+Không xóa toàn bộ tiến trình.
+
+Không giảm thành tích đã đạt ở trạm khác.
+
+Không bắt học sinh chơi lại toàn bộ trạm chỉ vì chưa hoàn thành một thử thách nhỏ.
+
+Điểm số và số lần thực hiện có thể được lưu để phục vụ đánh giá quá trình.
+
+Không sử dụng đồng hồ đếm ngược cho mọi trò chơi.
+
+Chỉ sử dụng giới hạn thời gian khi phù hợp với mục tiêu học tập và có phương án hỗ trợ khả năng tiếp cận.
+
+---
+
+# 26. LEARNING ASSESSMENT ENGINE
+
+Xây dựng hệ thống đánh giá học tập dùng chung.
+
+Hệ thống cần hỗ trợ:
+
+## A. Knowledge Assessment
+
+Đánh giá mức độ hiểu kiến thức.
+
+## B. Skill Assessment
+
+Đánh giá khả năng quan sát, phân tích, so sánh và xử lý thông tin.
+
+## C. Application Assessment
+
+Đánh giá khả năng vận dụng kiến thức vào tình huống.
+
+## D. Learning Process Assessment
+
+Ghi nhận quá trình học tập, số lần thử và mức độ cải thiện.
+
+## E. Reflection Assessment
+
+Ghi nhận suy nghĩ và phản hồi sau trải nghiệm.
+
+Mỗi nhiệm vụ có thể sử dụng tiêu chí đánh giá riêng.
+
+Không lấy thời gian hoàn thành làm tiêu chí duy nhất.
+
+Không mặc định học sinh chơi càng nhanh thì học càng tốt.
+
+Không quy đổi điểm game thành điểm kiểm tra chính thức nếu giáo viên chưa thiết lập quy tắc đó.
+
+Mọi kết quả cần có căn cứ từ hoạt động thực tế của học sinh.
+
+---
+
+# 27. LEARNING FEEDBACK SYSTEM
+
+Phản hồi phải có giá trị giáo dục.
+
+Khi làm đúng:
+
+- Ghi nhận kết quả.
+- Giải thích ngắn vì sao đúng.
+- Liên hệ với kiến thức đã khám phá.
+
+Khi làm chưa đúng:
+
+- Không chỉ hiển thị Sai.
+- Chỉ ra phần cần xem xét.
+- Gợi ý hướng suy nghĩ.
+- Cho học sinh cơ hội thực hiện lại.
+
+Khi hoàn thành:
+
+- Tóm tắt điều học sinh vừa khám phá.
+- Hiển thị những mục tiêu đã đạt.
+- Gợi ý hoạt động tiếp theo.
+
+Không sử dụng những lời nhận xét mang tính tiêu cực hoặc gây áp lực.
+
+Không trao lời khen giả khi hệ thống chưa có kết quả thực tế.
+
+Phản hồi dựa trên nội dung đã được giáo viên xác nhận.
+
+---
+
+# 28. AI LEARNING COMPANION – ROBOT DẤU
+
+Mở rộng vai trò của robot AI DẤU từ hướng dẫn điều hướng sang trợ lý học tập.
+
+Robot cần hỗ trợ:
+
+- Giới thiệu nhiệm vụ.
+- Giải thích cách chơi.
+- Hướng dẫn khi học sinh gặp khó khăn.
+- Đặt câu hỏi gợi mở.
+- Cung cấp gợi ý.
+- Giải thích kiến thức.
+- Khuyến khích học sinh tự suy nghĩ.
+- Tổng kết hành trình.
+- Hỗ trợ phản tư.
+
+Robot phải biết ngữ cảnh hiện tại:
+
+- Trạm đang khám phá.
+- Phân cảnh hiện tại.
+- Nhiệm vụ đang thực hiện.
+- Mục tiêu chưa hoàn thành.
+- Kiến thức đã được mở khóa.
+- Kết quả trò chơi.
+- Gợi ý đã sử dụng.
+
+Không hiển thị robot liên tục giữa màn hình.
+
+Không tự động nói quá nhiều.
+
+Không liên tục mở cửa sổ hội thoại khi người chơi đang di chuyển.
+
+Robot xuất hiện khi:
+
+- Bắt đầu trạm.
+- Nhận nhiệm vụ mới.
+- Người chơi chủ động yêu cầu.
+- Học sinh gặp khó khăn theo điều kiện phù hợp.
+- Hoàn thành hoạt động.
+
+Thiết kế robot thân thiện, thống nhất với tạo hình hiện có.
+
+---
+
+# 29. AI PEDAGOGICAL SCAFFOLDING
+
+Thiết kế cơ chế hỗ trợ học tập theo nhiều mức độ.
+
+## HINT LEVEL 01 – Gợi mở
+
+Đặt câu hỏi hướng học sinh quan sát hoặc suy nghĩ.
+
+## HINT LEVEL 02 – Định hướng
+
+Chỉ ra đối tượng, tư liệu hoặc kiến thức liên quan.
+
+## HINT LEVEL 03 – Giải thích
+
+Giải thích cơ sở kiến thức cần thiết để học sinh tự thực hiện.
+
+## HINT LEVEL 04 – Phản hồi chi tiết
+
+Sử dụng khi đã kết thúc lượt chơi hoặc giáo viên cho phép.
+
+Không cung cấp toàn bộ đáp án ngay khi học sinh yêu cầu.
+
+Không để AI làm thay nhiệm vụ.
+
+Không trao con dấu dựa trên lời xác nhận tự do của chatbot.
+
+Hệ thống kiểm tra hoàn thành phải hoạt động độc lập với phần hội thoại AI.
+
+Không sử dụng AI để tự động đánh giá các phản hồi mở có ảnh hưởng đến kết quả chính thức nếu chưa có tiêu chí và cơ chế giám sát phù hợp.
+
+---
+
+# 30. AI KNOWLEDGE GROUNDING
+
+Nội dung AI phải bám sát tài liệu giáo dục đã được xác nhận.
+
+Nguồn tài liệu trọng tâm của dự án:
+
+- Tài liệu Giáo dục địa phương lớp 6.
+- Tài liệu Giáo dục địa phương lớp 7.
+- Tài liệu Giáo dục địa phương lớp 8.
+- Nội dung từng trạm do người dùng cung cấp.
+- Tư liệu lịch sử và văn hóa được giáo viên phê duyệt.
+
+Chuẩn bị hệ thống Knowledge Registry để quản lý:
+
+- Resource ID.
+- Document title.
+- Grade level.
+- Topic.
+- Source reference.
+- Page reference.
+- Approved content.
+- Associated stations.
+- Associated missions.
+
+Nếu có khả năng kết nối AI và truy xuất tài liệu, xây dựng interface cho hệ thống truy xuất kiến thức theo ngữ cảnh.
+
+Không tuyên bố đã xây dựng RAG nếu chưa thực sự triển khai truy xuất tài liệu và kiểm thử.
+
+Không tự tạo trích dẫn.
+
+Không bịa tên tài liệu hoặc số trang.
+
+Khi không có căn cứ, robot phải nói rõ rằng thông tin chưa có trong tài liệu được cung cấp.
+
+Nếu chưa có API key hoặc backend phù hợp:
+
+- Sử dụng hội thoại kịch bản có sẵn.
+- Hệ thống gợi ý dựa trên trạng thái nhiệm vụ.
+- Đánh dấu AI CONNECTION REQUIRED.
+
+Không để API key xuất hiện trong mã nguồn frontend.
+
+Không gửi thông tin cá nhân không cần thiết của học sinh đến dịch vụ AI.
+
+---
+
+# 31. PERSONALIZED LEARNING SUPPORT
+
+Chuẩn bị cơ chế hỗ trợ học tập cá nhân hóa.
+
+Có thể sử dụng dữ liệu:
+
+- Những nhiệm vụ đã hoàn thành.
+- Những nội dung thường làm sai.
+- Những mục tiêu chưa đạt.
+- Số lần thử lại.
+- Những gợi ý đã sử dụng.
+- Những chủ đề học sinh đã khám phá.
+- Những điều học sinh còn băn khoăn.
+
+Hệ thống có thể:
+
+- Đề xuất xem lại tư liệu.
+- Đề xuất thực hiện lại hoạt động.
+- Đưa ra gợi ý phù hợp.
+- Điều chỉnh mức hỗ trợ.
+- Đề xuất nhiệm vụ bổ sung khi đã có nội dung được duyệt.
+
+Không tự ý gắn nhãn học sinh yếu, kém hoặc thiếu năng lực.
+
+Không đánh giá năng lực toàn diện chỉ từ một minigame.
+
+Không tự ý thay đổi nội dung chương trình.
+
+Không tự động giới hạn quyền khám phá dựa trên nhận định của AI.
+
+---
+
+# 32. HERITAGE INVENTORY SYSTEM
+
+Tái sử dụng hệ thống túi đồ hiện có.
+
+Tạo khả năng quản lý các nhóm vật phẩm:
+
+## A. Nhân vật
+
+- Trang phục.
+- Phụ kiện.
+- Ngoại hình.
+
+## B. Công cụ hành trình
+
+- Hộ chiếu.
+- Sổ tay.
+- Bản đồ.
+- Các công cụ khám phá được cấu hình.
+
+## C. Vật phẩm nhiệm vụ
+
+- Manh mối.
+- Hình ảnh.
+- Bản sao hiện vật giáo dục.
+- Tài liệu.
+- Vật phẩm phục vụ trò chơi.
+
+## D. Thành tựu
+
+- Con dấu.
+- Huy hiệu nếu đã được phê duyệt.
+
+Chỉ hiển thị con dấu khi học sinh mở phần tích lũy hoặc hộ chiếu theo giao diện đã được thống nhất.
+
+Không biến mọi vật phẩm thành tiền tệ.
+
+Không tạo cửa hàng mua bán.
+
+Không tạo cơ chế thưởng ngẫu nhiên kiểu hộp quà hoặc loot box.
+
+Không tạo vật phẩm không có giá trị học tập chỉ để tăng số lượng phần thưởng.
+
+---
+
+# 33. PASSPORT AND STAMP ENGINE
+
+Tái sử dụng hộ chiếu di sản đã được cấp tại thư viện FPT School Huế.
+
+Mỗi tài khoản chỉ có một hộ chiếu hợp lệ.
+
+Hộ chiếu có 8 vị trí con dấu chính thức.
+
+Mỗi trạm chỉ tương ứng với một con dấu.
+
+Hoàn thành một minigame không đồng nghĩa với hoàn thành cả trạm.
+
+Chỉ cấp con dấu khi:
+
+1. Học sinh có hộ chiếu hợp lệ.
+2. Đã hoàn thành tất cả nhiệm vụ bắt buộc của trạm.
+3. Đạt các tiêu chí đánh giá đã thiết lập.
+4. Kết quả đã được ghi nhận.
+5. Chưa nhận con dấu tương ứng.
+
+Nếu học sinh quay lại trạm:
+
+- Có thể ôn tập.
+- Có thể chơi lại.
+- Có thể cải thiện kết quả.
+- Không nhận thêm con dấu trùng lặp.
+
+Cơ chế cấp dấu cần bảo đảm tính idempotent.
+
+Nếu có backend thực, xác thực điều kiện và cấp con dấu ở phía server, có ràng buộc duy nhất theo passportId và stationId.
+
+Không cho frontend tự cấp dấu mà không kiểm tra điều kiện.
+
+Nếu dự án vẫn đang sử dụng localStorage, phải ghi rõ đây là cơ chế thử nghiệm, chưa bảo đảm chống sửa dữ liệu.
+
+---
+
+# 34. STAMP REWARD EXPERIENCE
+
+Khi hoàn thành một trạm, hệ thống hiển thị phần thưởng theo dạng cinematic ngắn.
+
+Trình tự:
+
+1. Nhân vật hướng dẫn chúc mừng.
+2. Hiển thị kết quả học tập.
+3. Hộ chiếu xuất hiện.
+4. Mở đúng trang con dấu.
+5. Con dấu được đóng vào vị trí tương ứng.
+6. Phát hiệu ứng âm thanh nhẹ nếu bật âm thanh.
+7. Cập nhật tiến trình.
+8. Cho phép tiếp tục khám phá.
+
+Phong cách:
+
+- Dấu mực truyền thống.
+- Viền trang trí đẹp.
+- Họa tiết văn hóa Huế.
+- Ánh sáng vàng nhẹ.
+- Chuyển động tinh tế.
+
+Không sử dụng hiệu ứng chiến thắng quá rực rỡ.
+
+Không tự tạo biểu trưng lịch sử sai lệch.
+
+Mỗi con dấu chính thức sẽ được thiết kế dựa trên nội dung địa điểm ở những phase tiếp theo.
+
+Phase 09 chỉ xây dựng cơ chế hiển thị, cấp dấu và liên kết dữ liệu.
+
+Không cấp con dấu thật cho một nhiệm vụ demo.
+
+---
+
+# 35. STUDENT PROGRESS MANAGEMENT
+
+Thiết kế hệ thống lưu trữ tiến trình có cấu trúc.
+
+Các nhóm dữ liệu:
+
+- User profile.
+- Character profile.
+- Passport.
+- Station progress.
+- Scene progress.
+- Quest progress.
+- Objective progress.
+- Game attempts.
+- Discovery records.
+- Journal entries.
+- Hint usage.
+- Stamp records.
+- Learning reflections.
+
+Hỗ trợ:
+
+- Tự động lưu khi hoàn thành một mục tiêu.
+- Lưu sau mỗi lượt chơi.
+- Lưu khi chuyển phân cảnh.
+- Lưu trước khi bắt đầu trò chơi.
+- Khôi phục trạng thái khi đăng nhập lại.
+- Tiếp tục nhiệm vụ đang thực hiện.
+
+Không chỉ lưu một biến tổng điểm.
+
+Không dùng chung tiến trình giữa các tài khoản.
+
+Không ghi đè kết quả của người chơi khác.
+
+Không làm mất dữ liệu khi tải lại website.
+
+Nếu backend chưa hoàn thiện, cần tạo storage adapter phù hợp với hệ thống hiện tại và chuẩn bị khả năng nâng cấp, không tuyên bố tính năng đồng bộ đa thiết bị khi chưa có.
+
+---
+
+# 36. TEACHER LEARNING ANALYTICS
+
+Chuẩn bị lớp dữ liệu để trang giáo viên có thể sử dụng.
+
+Các chỉ số cần hỗ trợ:
+
+- Học sinh đã bắt đầu hành trình.
+- Trạm đã ghé thăm.
+- Trạm đang thực hiện.
+- Trạm đã hoàn thành.
+- Nhiệm vụ đã hoàn thành.
+- Trò chơi đã tham gia.
+- Kết quả từng lượt.
+- Số lần thực hiện.
+- Thời gian tham gia.
+- Mức hỗ trợ đã sử dụng.
+- Nội dung cần củng cố.
+- Số con dấu.
+- Phản hồi của học sinh.
+
+Giáo viên có thể sử dụng các dữ liệu này để đánh giá quá trình học tập.
+
+Không suy diễn mức độ chăm chỉ chỉ dựa trên thời gian online.
+
+Không tạo điểm số hoặc biểu đồ từ dữ liệu giả.
+
+Không công khai những thông tin học tập riêng tư của học sinh cho tài khoản khác.
+
+Phase 09 chỉ thiết lập cấu trúc dữ liệu và module kết nối.
+
+Không xây dựng lại toàn bộ Teacher Dashboard.
+
+---
+
+# 37. REFLECTION AND CONSERVATION EDUCATION
+
+Chuẩn bị module phản tư sau trải nghiệm.
+
+Có thể sử dụng các nhóm câu hỏi:
+
+- Em đã khám phá được điều gì?
+- Chi tiết nào khiến em ấn tượng nhất?
+- Em còn băn khoăn về điều gì?
+- Theo em, giá trị của di sản này là gì?
+- Em có thể làm gì để góp phần bảo tồn di sản?
+
+Học sinh có thể ghi lại:
+
+- Một điều em thích.
+- Một điều em còn băn khoăn.
+- Một hành động thiết thực em có thể thực hiện.
+
+Phản hồi được lưu trong sổ tay hoặc dữ liệu học tập của trạm.
+
+Không bắt buộc tất cả câu trả lời mở phải được AI chấm điểm.
+
+Cho phép giáo viên xem và nhận xét khi hệ thống phân quyền đã được triển khai.
+
+Mục tiêu là giúp học sinh phát triển tình yêu quê hương và ý thức bảo tồn di sản.
+
+Không biến phần phản tư thành những câu hỏi hình thức giống nhau tại mọi trạm.
+
+---
+
+# 38. GAMEPLAY HUD DESIGN
+
+Thiết kế HUD dùng chung cho các trạm.
+
+## Góc trên bên trái
+
+- Biểu tượng quay về bản đồ.
+- Tên địa điểm hiện tại.
+
+## Góc trên bên phải
+
+- Avatar.
+- Biệt danh.
+- Tiến trình hành trình.
+
+## Góc dưới
+
+- Hộ chiếu.
+- Túi đồ.
+- Sổ tay.
+- Nhiệm vụ.
+- Robot AI.
+- Cài đặt.
+
+Khi nhận nhiệm vụ, chỉ hiển thị thông báo ngắn.
+
+Danh sách nhiệm vụ đầy đủ chỉ mở khi học sinh lựa chọn biểu tượng tương ứng.
+
+Không đặt một sidebar nhiệm vụ lớn cố định trên màn hình.
+
+Không làm mất diện tích quan sát bối cảnh.
+
+Không ghi tên vai trò của toàn bộ NPC trên đầu nhân vật.
+
+Không sử dụng nhiều icon chuyển động cùng lúc.
+
+Không làm thay đổi hình dáng tên DẤU CHÂN DI SẢN giữa các trang.
+
+Màu sắc và font chữ thống nhất với hệ thống thiết kế đã được duyệt.
+
+---
+
+# 39. AUDIO AND SOUND DESIGN
+
+Chuẩn bị hệ thống âm thanh độc lập.
+
+Các nhóm âm thanh:
+
+- Nhạc nền.
+- Âm thanh môi trường.
+- Bước chân.
+- Tương tác.
+- Hội thoại có âm thanh nếu được cung cấp.
+- Hiệu ứng khám phá.
+- Hiệu ứng trò chơi.
+- Hiệu ứng nhận con dấu.
+
+Âm thanh môi trường tùy thuộc địa điểm.
+
+Ví dụ:
+
+- Tiếng gió.
+- Tiếng chim.
+- Tiếng nước.
+- Tiếng người trò chuyện nhỏ.
+- Âm thanh hoạt động làng nghề.
+
+Không tự ý lấy nhạc có bản quyền.
+
+Không sử dụng âm thanh không phù hợp với không gian di sản.
+
+Cài đặt âm lượng riêng cho:
+
+- Music.
+- Environment.
+- Effects.
+- Voice.
+
+Có chế độ tắt toàn bộ âm thanh.
+
+Tuân thủ yêu cầu tương tác của trình duyệt trước khi phát âm thanh.
+
+Không bắt buộc học sinh phải nghe được âm thanh để hoàn thành nhiệm vụ.
+
+---
+
+# 40. ROUTING AND STATION NAVIGATION
+
+Tái sử dụng hệ thống route hiện tại.
+
+Cấu trúc tham khảo:
+
+```
+/world-map/hue
+/heritage/hue/:stationId
+/heritage/hue/:stationId/:sceneId
+```
+
+Minigame có thể được mở thông qua game overlay hoặc route riêng tùy kiến trúc hiện có.
+
+Phải bảo đảm:
+
+- Chọn trạm đúng ID.
+- Chuyển đúng phân cảnh.
+- Khôi phục nhân vật.
+- Khôi phục nhiệm vụ.
+- Quay lại bản đồ.
+- Không xuất hiện vòng lặp điều hướng.
+- Không mất dữ liệu.
+- Không xuất hiện trang trắng.
+
+Trạm chưa có nội dung phải được đánh dấu CONTENT REQUIRED.
+
+Không tạo route giả.
+
+Không tự mở khóa trạm chưa có tài nguyên.
+
+Không cho phép truy cập trái phép hoặc bỏ qua các điều kiện của hộ chiếu chỉ bằng cách nhập URL.
+
+---
+
+# 41. CONFIGURATION-DRIVEN ARCHITECTURE
+
+Mỗi trạm phải được xây dựng dựa trên cấu hình.
+
+Cấu trúc Station Definition cần hỗ trợ:
+
+- stationId.
+- stationNumber.
+- title.
+- description.
+- sourceReferences.
+- mapPosition.
+- entryScene.
+- scenes.
+- characters.
+- dialogueFiles.
+- quests.
+- minigames.
+- completionPolicy.
+- stampDefinition.
+- availabilityStatus.
+
+Các thư mục tham khảo:
+
+```
+src/
+  heritage/
+    core/
+      gameplay/
+      scenes/
+      characters/
+      interactions/
+      dialogue/
+      quests/
+      discovery/
+      minigames/
+      assessment/
+      ai/
+      progress/
+      rewards/
+      audio/
+    stations/
+      station-01/
+      station-02/
+      station-03/
+      station-04/
+      station-05/
+      station-06/
+      station-07/
+      station-08/
+    shared/
+      components/
+      types/
+      services/
+      configurations/
+```
+
+Đây là kiến trúc tham khảo.
+
+Không bắt buộc đổi toàn bộ cấu trúc hiện có.
+
+Nếu những module tương đương đã tồn tại, hãy tái sử dụng và chuẩn hóa.
+
+Không sao chép logic dùng chung vào thư mục từng trạm.
+
+---
+
+# 42. INDEPENDENT GAME MODULE STRUCTURE
+
+Mỗi trò chơi học tập cần có cấu trúc độc lập.
+
+Ví dụ:
+
+```
+minigames/
+  game-id/
+    GameModule
+    GameRenderer
+    GameLogic
+    GameConfiguration
+    GameAssets
+    GameInstructions
+    GameResultAdapter
+```
+
+Mỗi trò chơi có thể chỉnh sửa mà không ảnh hưởng đến trò chơi khác.
+
+Không sử dụng biến toàn cục tùy tiện.
+
+Không làm rò rỉ game loop khi đóng trò chơi.
+
+Không để event listener tồn tại sau khi thoát.
+
+Không giữ tài nguyên GPU không còn sử dụng.
+
+Khi người dùng cung cấp prompt mới cho một trò chơi, chỉ chỉnh sửa module tương ứng.
+
+Đây là nguyên tắc bắt buộc để quản lý 45 trò chơi mà không phá vỡ toàn bộ dự án.
+
+---
+
+# 43. PERFORMANCE MANAGEMENT
+
+Không tải toàn bộ tài nguyên dự án cùng lúc.
+
+Cần triển khai:
+
+- Lazy loading theo trạm.
+- Lazy loading theo phân cảnh.
+- Lazy loading theo trò chơi.
+- Preload tài nguyên sắp sử dụng.
+- Asset caching.
+- Image optimization.
+- Texture compression khi phù hợp.
+- Mesh optimization.
+- Level of Detail.
+- GPU resource disposal.
+- Background simulation throttling.
+- Adaptive graphics quality.
+
+Khi mở minigame, có thể tạm dừng hoặc giảm hoạt động render của môi trường 3D chính.
+
+Khi quay lại môi trường, khôi phục đúng trạng thái.
+
+Không chạy đồng thời tất cả 45 game loop.
+
+Không tải các mô hình của 8 trạm khi học sinh mới mở bản đồ.
+
+Không hy sinh hoàn toàn chất lượng đồ họa để tăng hiệu năng.
+
+Mục tiêu là hướng đến 60 FPS trên thiết bị phù hợp và chế độ ổn định cho thiết bị cấu hình thấp hơn.
+
+Chỉ báo cáo thông số đã đo kiểm thực tế.
+
+---
+
+# 44. ACCESSIBILITY AND RESPONSIVE GAMEPLAY
+
+Hỗ trợ:
+
+- Máy tính.
+- Laptop.
+- Tablet.
+- Điện thoại.
+
+Các cơ chế:
+
+- Điều khiển bàn phím.
+- Điều khiển chuột.
+- Điều khiển cảm ứng.
+- Nút tạm dừng.
+- Chế độ giảm chuyển động.
+- Điều chỉnh âm lượng.
+- Nội dung hội thoại dễ đọc.
+- Gợi ý thao tác.
+- Trạng thái focus rõ ràng.
+- Phương án tương tác thay thế khi phù hợp.
+
+Không thiết kế nhiệm vụ phụ thuộc hoàn toàn vào việc phân biệt màu sắc.
+
+Không sử dụng văn bản quá nhỏ.
+
+Không cắt mất các đối tượng tương tác trên màn hình mobile.
+
+Không sử dụng hiệu ứng nhấp nháy mạnh.
+
+Không yêu cầu phản xạ quá nhanh trong những trò chơi không có mục tiêu đánh giá phản xạ.
+
+---
+
+# 45. INTERNAL TESTING SANDBOX
+
+Trước khi triển khai nội dung thật, tạo một môi trường kiểm thử nội bộ.
+
+Môi trường kiểm thử phải tái sử dụng tài nguyên đã có và không tự tạo một di sản giả.
+
+Mục đích kiểm tra:
+
+1. Tải một phân cảnh.
+2. Khôi phục nhân vật.
+3. Điều khiển nhân vật.
+4. Tương tác với một NPC.
+5. Nhận nhiệm vụ thử nghiệm.
+6. Quan sát một vật thể.
+7. Ghi nhận mục tiêu khám phá.
+8. Mở một minigame kiểm thử.
+9. Nhận kết quả từ minigame.
+10. Cập nhật tiến trình thử nghiệm.
+11. Thử hoàn thành nhiệm vụ.
+12. Kiểm tra cơ chế phần thưởng bằng dữ liệu test.
+13. Quay lại phân cảnh.
+14. Quay lại bản đồ.
+
+Môi trường test không được xuất hiện như một trạm di sản chính thức.
+
+Không tính sandbox thành trạm thứ 9.
+
+Không ghi kết quả test vào hồ sơ học sinh thật.
+
+Không cấp con dấu thật trong sandbox.
+
+Không tạo dữ liệu lịch sử hoặc địa lí sai chỉ để trình diễn.
+
+Nếu có một minigame thử nghiệm, chỉ sử dụng để xác minh interface kỹ thuật và không tuyên bố đó là một trong 45 trò chơi chính thức.
+
+---
+
+# 46. SAFETY AND DATA PROTECTION
+
+Website phục vụ học sinh THCS.
+
+Cần bảo đảm:
+
+- Xác thực tài khoản phù hợp.
+- Phân quyền học sinh, giáo viên và quản trị.
+- Không công khai dữ liệu cá nhân.
+- Không lưu mật khẩu dạng văn bản thuần.
+- Không nhúng mật khẩu quản trị vào mã nguồn.
+- Không đưa khóa API lên frontend.
+- Không gửi dữ liệu cá nhân không cần thiết cho AI.
+- Không hiển thị thông tin học sinh khác trái phép.
+- Không để học sinh tự chỉnh sửa điểm hoặc con dấu thông qua frontend.
+
+Kết quả học tập có giá trị chính thức phải được xác thực theo cơ chế backend thực tế.
+
+Không tuyên bố hệ thống đã bảo mật hoàn chỉnh nếu chỉ mới triển khai ở trình duyệt.
+
+Không tự ý thay đổi hệ thống xác thực trong phase này.
+
+Nếu phát hiện giới hạn về backend, phải báo rõ để xử lý trong phase phù hợp.
+
+---
+
+# 47. IMPLEMENTATION STAGES
+
+Triển khai lần lượt theo từng giai đoạn nhỏ.
+
+## PHASE 09.A – TECHNICAL AUDIT
+
+- Kiểm tra toàn bộ kiến trúc.
+- Kiểm kê module.
+- Tạo checkpoint.
+- Xác định interface dùng chung.
+
+## PHASE 09.B – GAMEPLAY FOUNDATION
+
+- Scene Manager.
+- Character integration.
+- Camera integration.
+- Interaction Engine.
+- NPC integration.
+
+## PHASE 09.C – QUEST ENGINE
+
+- Quest Registry.
+- Objective System.
+- Quest State Management.
+- Gameplay Events.
+
+## PHASE 09.D – LEARNING DISCOVERY
+
+- Discovery Records.
+- Knowledge Registry.
+- Sổ tay khám phá.
+- NPC Dialogue Engine.
+
+## PHASE 09.E – MINIGAME FRAMEWORK
+
+- Minigame Registry.
+- Canvas Game Host.
+- Input System.
+- Game Lifecycle.
+- Game Results Adapter.
+
+## PHASE 09.F – ASSESSMENT
+
+- Evaluation Rules.
+- Learning Feedback.
+- Retry Mechanism.
+- Reflection Module.
+
+## PHASE 09.G – AI COMPANION
+
+- Context Management.
+- Hint System.
+- Knowledge Grounding Interface.
+- AI Safety Boundaries.
+
+## PHASE 09.H – PROGRESS AND REWARDS
+
+- Progress persistence.
+- Inventory integration.
+- Passport integration.
+- Station Completion Service.
+- Stamp Engine.
+
+## PHASE 09.I – INTERNAL TESTING
+
+- Sandbox.
+- Integration tests.
+- Performance tests.
+- Regression tests.
+
+Không thực hiện đồng thời tất cả stage khi chưa kiểm tra stage trước.
+
+Nếu phát hiện lỗi nghiêm trọng, dừng mở rộng để xử lý module hiện tại.
+
+Không ghi đè một phiên bản đã hoạt động bằng phiên bản chưa được kiểm tra.
+
+---
+
+# 48. PHASE 09 ACCEPTANCE CHECKLIST
+
+## A. Gameplay Foundation
+
+- [ ] Có bộ khung gameplay dùng chung.
+- [ ] Có thể tải module phân cảnh.
+- [ ] Nhân vật được khôi phục đúng.
+- [ ] Camera hoạt động bình thường.
+- [ ] Có thể tương tác với NPC.
+- [ ] Có thể tương tác với vật thể.
+- [ ] Không làm hỏng đồ họa hiện tại.
+
+## B. Quest Engine
+
+- [ ] Có Quest Registry.
+- [ ] Có nhiều loại nhiệm vụ.
+- [ ] Có trạng thái nhiệm vụ.
+- [ ] Có nhiều mục tiêu trong một nhiệm vụ.
+- [ ] Có thể kiểm tra điều kiện hoàn thành.
+- [ ] Không đánh dấu hoàn thành khi chưa đủ điều kiện.
+- [ ] Có thể khôi phục tiến trình.
+
+## C. Learning Discovery
+
+- [ ] Có cơ chế khám phá hiện vật.
+- [ ] Có thể lưu manh mối.
+- [ ] Có sổ tay khám phá.
+- [ ] Có hệ thống hội thoại.
+- [ ] Có cấu trúc quản lý nguồn kiến thức.
+- [ ] Không có nội dung lịch sử được tự bịa đặt.
+
+## D. Minigame Framework
+
+- [ ] Có bộ khung Canvas hoặc engine tương đương.
+- [ ] Có Minigame Registry.
+- [ ] Có thể mở trò chơi độc lập.
+- [ ] Có thể xử lý input.
+- [ ] Có thể bắt đầu và tạm dừng.
+- [ ] Có thể thực hiện lại.
+- [ ] Có thể nhận kết quả.
+- [ ] Có thể chuyển kết quả cho Quest Engine.
+- [ ] Giải phóng tài nguyên khi đóng game.
+- [ ] Quay lại đúng gameplay.
+- [ ] Có khả năng tích hợp 45 module trò chơi độc lập.
+
+## E. Learning Assessment
+
+- [ ] Có cấu trúc đánh giá.
+- [ ] Có phản hồi.
+- [ ] Có cơ chế hỗ trợ khi chưa đạt.
+- [ ] Có thể lưu nhiều lượt chơi.
+- [ ] Có module phản tư.
+- [ ] Không sử dụng kết quả giả.
+
+## F. AI Guide
+
+- [ ] Robot nhận biết trạng thái nhiệm vụ.
+- [ ] Có hệ thống gợi ý nhiều mức.
+- [ ] Không làm thay toàn bộ nhiệm vụ.
+- [ ] Có cấu trúc liên kết nguồn kiến thức.
+- [ ] Không tuyên bố kết nối AI khi chưa có.
+- [ ] Không lộ API key.
+
+## G. Passport and Rewards
+
+- [ ] Tái sử dụng hộ chiếu hiện có.
+- [ ] Giữ đúng 8 vị trí con dấu.
+- [ ] Chỉ cấp dấu khi đủ điều kiện.
+- [ ] Không cấp dấu trùng.
+- [ ] Không cấp dấu thật từ nhiệm vụ demo.
+- [ ] Tiến trình bản đồ và hộ chiếu đồng bộ.
+
+## H. Project Stability
+
+- [ ] Trang chủ hoạt động.
+- [ ] Đăng nhập hoạt động.
+- [ ] Đăng ký hoạt động.
+- [ ] Nhân vật hoạt động.
+- [ ] Trường học hoạt động.
+- [ ] Thư viện hoạt động.
+- [ ] Bản đồ Việt Nam hoạt động.
+- [ ] Bản đồ Huế hoạt động.
+- [ ] Dữ liệu cũ không bị mất.
+- [ ] Không có lỗi build nghiêm trọng.
+- [ ] Không có lỗi runtime nghiêm trọng.
+- [ ] Không làm thay đổi nhận diện website.
+
+---
+
+# 49. REQUIRED TECHNICAL DOCUMENTATION
+
+Sau khi thực hiện, tạo tài liệu kỹ thuật phục vụ những phase tiếp theo.
+
+Tài liệu cần có:
+
+1. Kiến trúc Gameplay Engine.
+2. Cấu trúc Station Definition.
+3. Cách tạo một phân cảnh mới.
+4. Cách tích hợp NPC.
+5. Cách tạo hội thoại.
+6. Cách tạo đối tượng tương tác.
+7. Cách khai báo nhiệm vụ.
+8. Cách khai báo mục tiêu.
+9. Cách tích hợp một minigame.
+10. Cách báo cáo kết quả minigame.
+11. Cách liên kết mô hình 5K.
+12. Cách liên kết tài liệu giáo dục.
+13. Cách thiết lập điều kiện hoàn thành trạm.
+14. Cách cấp con dấu.
+15. Cách kiểm thử độc lập từng module.
+
+Tạo bộ template cấu hình trạm dùng chung.
+
+Tạo bộ template cấu hình nhiệm vụ.
+
+Tạo bộ template tích hợp minigame.
+
+Các template là mã hoặc dữ liệu có thể tái sử dụng, không phải nội dung giáo dục giả.
+
+Từ Phase 10 trở đi, người dùng phải có thể cung cấp một prompt trạm hoặc prompt trò chơi mà không cần xây dựng lại toàn bộ hệ thống.
+
+---
+
+# 50. FINAL ACCEPTANCE REPORT
+
+Báo cáo theo các mục:
+
+- Những module được thêm.
+- Những module được chỉnh sửa.
+- Những module cũ được tái sử dụng.
+- Tài nguyên được sử dụng.
+- Kiến trúc mới.
+- Kết quả kiểm tra sandbox.
+- Kết quả kiểm tra minigame.
+- Kết quả kiểm tra nhiệm vụ.
+- Kết quả kiểm tra hộ chiếu.
+- Kết quả kiểm tra dữ liệu.
+- Kết quả kiểm tra hồi quy.
+- Hạn chế kỹ thuật.
+- Tài nguyên còn thiếu.
+- Nội dung giáo dục còn thiếu.
+
+Sử dụng các trạng thái:
+
+PASS – Đã kiểm tra và đạt.
+
+FAIL – Đã kiểm tra nhưng chưa đạt.
+
+NOT TESTED – Chưa kiểm tra.
+
+ASSET REQUIRED – Thiếu tài nguyên.
+
+CONTENT REQUIRED – Thiếu nội dung giáo dục.
+
+BACKEND REQUIRED – Thiếu hệ thống lưu trữ hoặc xác thực phía server.
+
+AI CONNECTION REQUIRED – Chưa có kết nối AI thực tế.
+
+Không đánh dấu PASS chỉ dựa trên việc đã viết mã.
+
+Phải kiểm tra hành vi thực tế của chức năng trong phạm vi công cụ hỗ trợ.
+
+---
+
+# 51. STRICT PHASE SCOPE
+
+PHASE 09 CHỈ TRIỂN KHAI:
+
+- Shared Gameplay Engine.
+- Scene Manager.
+- Character Integration.
+- NPC Integration.
+- Interaction Engine.
+- Dialogue Engine.
+- Quest Engine.
+- Objective System.
+- Discovery System.
+- Knowledge Journal.
+- Canvas Minigame Framework.
+- Learning Assessment.
+- AI Learning Companion Interface.
+- Progress Management.
+- Passport Integration.
+- Stamp Engine.
+- Internal Testing Sandbox.
+- Technical Documentation.
+
+PHASE 09 KHÔNG TRIỂN KHAI:
+
+- Toàn bộ Trạm 01.
+- Toàn bộ 8 trạm.
+- Toàn bộ 45 trò chơi.
+- Tự ý lựa chọn tên 8 trạm.
+- Tự ý thay đổi nội dung Giáo dục địa phương.
+- Tự ý tạo mô hình di sản chưa được thẩm định.
+- Tự ý tạo nhiệm vụ lịch sử.
+- Cấp phần thưởng thử nghiệm cho tài khoản thật.
+- Xây dựng lại toàn bộ website.
+- Thay đổi giao diện đã được duyệt.
+- Phase 10.
+
+Chỉ hoàn thiện nền tảng kỹ thuật dùng chung và kiểm thử sự kết nối giữa các module.
+
+---
+
+# FINAL MASTER DIRECTIVE
+
+Build a reusable, modular and extensible heritage gameplay engine for DẤU CHÂN DI SẢN.
+
+Preserve the existing website, visual identity, character system, school environments, Vietnamese map, Huế map and heritage passport.
+
+Create a genuine educational adventure experience.
+
+Support immersive exploration, meaningful NPC interactions, knowledge discovery, independent quests, interactive learning games, pedagogical feedback, AI-assisted learning and persistent educational progress.
+
+Design the system to support exactly eight heritage stations and the planned forty-five independent Canvas learning games.
+
+Do not implement all eight stations.
+
+Do not generate all forty-five games.
+
+Do not invent historical content.
+
+Do not invent educational sources.
+
+Do not use low-quality placeholder graphics.
+
+Do not replace approved 3D assets with crude geometric models.
+
+Do not rebuild the entire application.
+
+Do not break existing features.
+
+Implement only the shared foundation required for future phases.
+
+Test the complete gameplay lifecycle in an isolated development environment.
+
+Report all real limitations honestly.
+
+Complete Phase 09 and stop before Phase 10.
+
+BEGIN PHASE 09 IMPLEMENTATION NOW.

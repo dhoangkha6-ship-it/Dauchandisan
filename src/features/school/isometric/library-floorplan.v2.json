@@ -1,0 +1,415 @@
+{
+  "version": "2.0.0",
+  "phase": "06.6",
+  "campus": "FPT School Huế",
+  "artStyle": "2.5D_HAND_PAINTED_ISOMETRIC_GAME_MAP",
+  "authoritativeSource": "OFFICIAL_FLOOR_PLAN_V2",
+  "mirrored": false,
+  "removedLegacyRoutes": [
+    "HALLWAY_NUMBER_5",
+    "corridor_5_values",
+    "library_glass_view_corridor",
+    "behind_nov20_to_library"
+  ],
+  "mapBounds": {
+    "minX": 0,
+    "maxX": 100,
+    "minY": 0,
+    "maxY": 118,
+    "interiorMinY": 0,
+    "interiorMaxY": 100
+  },
+  "camera": {
+    "yawDeg": -22,
+    "pitchDeg": 38,
+    "defaultZoom": 1.0,
+    "libraryZoom": 1.18,
+    "dialogueZoom": 1.38,
+    "overviewZoom": 0.78,
+    "minZoom": 0.72,
+    "maxZoom": 1.55,
+    "deadZoneWorld": 2.4
+  },
+  "spawns": {
+    "entrance": { "x": 70, "y": 108, "facing": "N" },
+    "lobby": { "x": 70, "y": 86, "facing": "NW" },
+    "library": { "x": 34.5, "y": 70, "facing": "W" },
+    "fstar": { "x": 29, "y": 25.5, "facing": "N" }
+  },
+  "zones": [
+    {
+      "id": "MAIN_ENTRANCE",
+      "label": "Cổng chính FPT School Huế",
+      "bounds": { "minX": 52, "maxX": 88, "minY": 99, "maxY": 118 }
+    },
+    {
+      "id": "MAIN_LOBBY",
+      "label": "Sảnh chính FPT School Huế",
+      "bounds": { "minX": 39, "maxX": 100, "minY": 0, "maxY": 100 }
+    },
+    {
+      "id": "NOVEMBER_20_DECORATION",
+      "label": "Khu vực Trang trí 20/11",
+      "bounds": { "minX": 55, "maxX": 86, "minY": 11, "maxY": 30 }
+    },
+    {
+      "id": "FSTAR_CORNER",
+      "label": "F-STAR CORNER · Góc Vinh Danh",
+      "bounds": { "minX": 19, "maxX": 39, "minY": 10, "maxY": 23 }
+    },
+    {
+      "id": "UPPER_GLASS_PARTITION",
+      "label": "Vách kính phía trên Thư viện",
+      "bounds": { "minX": 0, "maxX": 39, "minY": 30, "maxY": 38 }
+    },
+    {
+      "id": "LIBRARY",
+      "label": "Thư viện FPT School Huế",
+      "bounds": { "minX": 0, "maxX": 39, "minY": 38, "maxY": 100 }
+    },
+    {
+      "id": "LIBRARY_GLASS_ENTRANCE",
+      "label": "Cửa kính vào Thư viện",
+      "bounds": { "minX": 37.5, "maxX": 40.5, "minY": 55, "maxY": 86 }
+    }
+  ],
+  "doorways": [
+    {
+      "id": "MAIN_GLASS_DOOR",
+      "label": "Cửa kính chính trường",
+      "axis": "HORIZONTAL",
+      "center": { "x": 70, "y": 100 },
+      "minX": 63,
+      "maxX": 77,
+      "minY": 98.8,
+      "maxY": 101.2,
+      "triggerRadius": 11
+    },
+    {
+      "id": "LIBRARY_GLASS_DOOR",
+      "label": "Cửa kính có thể đi vào Thư viện",
+      "axis": "VERTICAL",
+      "center": { "x": 39, "y": 70.5 },
+      "minX": 37.8,
+      "maxX": 40.2,
+      "minY": 56.5,
+      "maxY": 84.5,
+      "triggerRadius": 10
+    }
+  ],
+  "furniture": [
+    {
+      "id": "TABLE_1",
+      "kind": "READING_TABLE",
+      "zone": "LIBRARY",
+      "label": "Bàn đọc sách 1",
+      "order": 1,
+      "orientation": "VERTICAL_STACK",
+      "rect": { "x": 1.2, "y": 40.5, "w": 6.6, "h": 11.5 },
+      "height": 3.4,
+      "seatPoint": { "x": 4.5, "y": 46.2 },
+      "interactPoint": { "x": 8.9, "y": 46.2 }
+    },
+    {
+      "id": "TABLE_2",
+      "kind": "READING_TABLE",
+      "zone": "LIBRARY",
+      "label": "Bàn đọc sách 2",
+      "order": 2,
+      "orientation": "VERTICAL_STACK",
+      "rect": { "x": 1.2, "y": 56.0, "w": 6.6, "h": 11.5 },
+      "height": 3.4,
+      "seatPoint": { "x": 4.5, "y": 61.8 },
+      "interactPoint": { "x": 8.9, "y": 61.8 }
+    },
+    {
+      "id": "TABLE_3",
+      "kind": "READING_TABLE",
+      "zone": "LIBRARY",
+      "label": "Bàn đọc sách 3",
+      "order": 3,
+      "orientation": "VERTICAL_STACK",
+      "rect": { "x": 1.2, "y": 71.0, "w": 6.6, "h": 11.0 },
+      "height": 3.4,
+      "seatPoint": { "x": 4.5, "y": 76.5 },
+      "interactPoint": { "x": 9.2, "y": 76.5 }
+    },
+    {
+      "id": "TABLE_4",
+      "kind": "READING_TABLE",
+      "zone": "LIBRARY",
+      "label": "Bàn đọc sách 4",
+      "order": 4,
+      "orientation": "VERTICAL_STACK",
+      "rect": { "x": 1.2, "y": 85.2, "w": 6.6, "h": 11.8 },
+      "height": 3.4,
+      "seatPoint": { "x": 4.5, "y": 91.0 },
+      "interactPoint": { "x": 9.4, "y": 91.0 }
+    },
+    {
+      "id": "BOOKSHELF_4",
+      "kind": "BOOKSHELF",
+      "zone": "LIBRARY",
+      "label": "Tủ sách số 4 · Văn học & Kỹ năng",
+      "numberLabel": "4",
+      "orientation": "VERTICAL",
+      "rect": { "x": 10.2, "y": 43.0, "w": 3.0, "h": 18.8 },
+      "height": 5.8,
+      "interactPoint": { "x": 9.0, "y": 52.5 }
+    },
+    {
+      "id": "BOOKSHELF_3",
+      "kind": "BOOKSHELF",
+      "zone": "LIBRARY",
+      "label": "Tủ sách số 3 · Khoa học & Khám phá",
+      "numberLabel": "3",
+      "orientation": "VERTICAL",
+      "rect": { "x": 15.2, "y": 43.0, "w": 3.0, "h": 18.8 },
+      "height": 5.8,
+      "interactPoint": { "x": 19.6, "y": 52.5 }
+    },
+    {
+      "id": "BOOKSHELF_2",
+      "kind": "BOOKSHELF",
+      "zone": "LIBRARY",
+      "label": "Tủ sách số 2 · Di sản Văn hóa Huế",
+      "numberLabel": "2",
+      "orientation": "HORIZONTAL",
+      "rect": { "x": 21.0, "y": 43.2, "w": 13.8, "h": 5.4 },
+      "height": 5.2,
+      "interactPoint": { "x": 27.8, "y": 51.0 }
+    },
+    {
+      "id": "BOOKSHELF_1",
+      "kind": "BOOKSHELF",
+      "zone": "LIBRARY",
+      "label": "Tủ sách số 1 · Lịch sử & Địa lí Việt Nam",
+      "numberLabel": "1",
+      "orientation": "HORIZONTAL",
+      "rect": { "x": 21.0, "y": 54.0, "w": 13.2, "h": 5.4 },
+      "height": 5.2,
+      "interactPoint": { "x": 27.6, "y": 62.5 }
+    },
+    {
+      "id": "LIBRARIAN_DESK",
+      "kind": "LIBRARIAN_DESK",
+      "zone": "LIBRARY",
+      "label": "Quầy Quản thủ · INFORMATION",
+      "orientation": "CURVED_COUNTER",
+      "rect": { "x": 16.8, "y": 82.0, "w": 18.4, "h": 14.0 },
+      "height": 4.4,
+      "interactPoint": { "x": 26.0, "y": 76.5 }
+    },
+    {
+      "id": "NOV20_STAGE",
+      "kind": "DECORATION_BOARD",
+      "zone": "NOVEMBER_20_DECORATION",
+      "label": "Bảng Trang trí 20/11 · Tri ân Thầy Cô",
+      "orientation": "HORIZONTAL",
+      "rect": { "x": 55.0, "y": 11.0, "w": 31.0, "h": 14.0 },
+      "height": 11.5,
+      "interactPoint": { "x": 70.5, "y": 31.5 }
+    },
+    {
+      "id": "FSTAR_DISPLAY",
+      "kind": "FSTAR_CORNER",
+      "zone": "FSTAR_CORNER",
+      "label": "F-STAR CORNER · Bảng Vinh Danh",
+      "orientation": "HORIZONTAL",
+      "rect": { "x": 19.0, "y": 10.0, "w": 20.0, "h": 11.0 },
+      "height": 10.8,
+      "interactPoint": { "x": 29.0, "y": 25.5 }
+    },
+    {
+      "id": "LOBBY_PIANO",
+      "kind": "PIANO",
+      "zone": "MAIN_LOBBY",
+      "label": "Góc Âm nhạc · Đàn Piano Sảnh chính",
+      "orientation": "VERTICAL",
+      "rect": { "x": 91.5, "y": 48.0, "w": 6.2, "h": 12.5 },
+      "height": 6.2,
+      "interactPoint": { "x": 86.5, "y": 54.2 }
+    }
+  ],
+  "colliders": [
+    { "id": "wall_north_outer", "kind": "WALL", "minX": 0, "maxX": 100, "minY": 0, "maxY": 9.8 },
+    { "id": "wall_west_outer", "kind": "WALL", "minX": -2, "maxX": 0.9, "minY": 0, "maxY": 101 },
+    { "id": "wall_east_outer", "kind": "WALL", "minX": 98.5, "maxX": 102, "minY": 0, "maxY": 101 },
+    { "id": "wall_fstar_west_wing", "kind": "WALL", "minX": 0, "maxX": 17.5, "minY": 9.5, "maxY": 31.0 },
+    { "id": "glass_upper_partition", "kind": "GLASS_WALL", "minX": 0, "maxX": 39.8, "minY": 30.8, "maxY": 38.2 },
+    { "id": "glass_library_right_top", "kind": "GLASS_WALL", "minX": 38.2, "maxX": 39.9, "minY": 38.0, "maxY": 55.2 },
+    { "id": "glass_library_right_bottom", "kind": "GLASS_WALL", "minX": 38.2, "maxX": 39.9, "minY": 85.8, "maxY": 100.8 },
+    { "id": "wall_south_library_and_lobby_left", "kind": "WALL", "minX": 0, "maxX": 62.6, "minY": 98.8, "maxY": 101.2 },
+    { "id": "wall_south_lobby_right", "kind": "WALL", "minX": 77.4, "maxX": 100, "minY": 98.8, "maxY": 101.2 },
+    { "id": "col_table_1", "kind": "FURNITURE", "minX": 1.0, "maxX": 8.0, "minY": 40.3, "maxY": 52.3 },
+    { "id": "col_table_2", "kind": "FURNITURE", "minX": 1.0, "maxX": 8.0, "minY": 55.8, "maxY": 67.8 },
+    { "id": "col_table_3", "kind": "FURNITURE", "minX": 1.0, "maxX": 8.0, "minY": 70.8, "maxY": 82.2 },
+    { "id": "col_table_4", "kind": "FURNITURE", "minX": 1.0, "maxX": 8.0, "minY": 85.0, "maxY": 97.2 },
+    { "id": "col_bookshelf_4", "kind": "FURNITURE", "minX": 10.0, "maxX": 13.4, "minY": 42.8, "maxY": 62.0 },
+    { "id": "col_bookshelf_3", "kind": "FURNITURE", "minX": 15.0, "maxX": 18.4, "minY": 42.8, "maxY": 62.0 },
+    { "id": "col_bookshelf_2", "kind": "FURNITURE", "minX": 20.8, "maxX": 35.0, "minY": 43.0, "maxY": 48.8 },
+    { "id": "col_bookshelf_1", "kind": "FURNITURE", "minX": 20.8, "maxX": 34.4, "minY": 53.8, "maxY": 59.6 },
+    { "id": "col_librarian_desk", "kind": "FURNITURE", "minX": 16.6, "maxX": 35.4, "minY": 81.8, "maxY": 96.4 },
+    { "id": "col_nov20_stage", "kind": "FURNITURE", "minX": 54.8, "maxX": 86.2, "minY": 10.8, "maxY": 25.4 },
+    { "id": "col_fstar_display", "kind": "FURNITURE", "minX": 18.8, "maxX": 39.2, "minY": 9.8, "maxY": 21.4 },
+    { "id": "col_lobby_piano", "kind": "FURNITURE", "minX": 91.2, "maxX": 98.0, "minY": 47.6, "maxY": 60.8 },
+    { "id": "col_exterior_planter_left", "kind": "PROP", "minX": 54.5, "maxX": 61.5, "minY": 103.5, "maxY": 108.5 },
+    { "id": "col_exterior_planter_right", "kind": "PROP", "minX": 79.0, "maxX": 86.0, "minY": 103.5, "maxY": 108.5 }
+  ],
+  "interactionAnchors": [
+    { "id": "teacher", "label": "Cô giáo hướng dẫn", "actionPrompt": "Trò chuyện (E)", "pos": { "x": 76.5, "y": 105.5 }, "radius": 8.5 },
+    { "id": "nov20_stage", "label": "Bảng Trang trí 20/11", "actionPrompt": "Chiêm ngưỡng (E)", "pos": { "x": 70.5, "y": 30.5 }, "radius": 10.5 },
+    { "id": "fstar_corner", "label": "F-STAR CORNER", "actionPrompt": "Xem Bảng Vinh Danh (E)", "pos": { "x": 29.0, "y": 25.2 }, "radius": 9.5 },
+    { "id": "lobby_piano", "label": "Góc Âm nhạc Piano", "actionPrompt": "Khám phá (E)", "pos": { "x": 87.5, "y": 54.2 }, "radius": 8.0 },
+    { "id": "librarian", "label": "Cô quản thủ Thư viện", "actionPrompt": "Gặp cô thủ thư (E)", "pos": { "x": 26.0, "y": 76.8 }, "radius": 9.5 },
+    { "id": "bookshelf_1", "label": "Tủ sách số 1 · Lịch sử Việt Nam", "actionPrompt": "Đọc sách (E)", "pos": { "x": 27.6, "y": 62.2 }, "radius": 7.5 },
+    { "id": "bookshelf_2", "label": "Tủ sách số 2 · Di sản Huế", "actionPrompt": "Đọc sách (E)", "pos": { "x": 27.8, "y": 51.0 }, "radius": 6.2 },
+    { "id": "bookshelf_3", "label": "Tủ sách số 3 · Khoa học", "actionPrompt": "Khám phá (E)", "pos": { "x": 19.6, "y": 52.5 }, "radius": 6.2 },
+    { "id": "bookshelf_4", "label": "Tủ sách số 4 · Văn học", "actionPrompt": "Khám phá (E)", "pos": { "x": 9.1, "y": 52.5 }, "radius": 6.0 }
+  ],
+  "npcSpawns": [
+    {
+      "id": "npc_teacher_guide",
+      "name": "Cô giáo hướng dẫn",
+      "role": "TEACHER",
+      "zone": "MAIN_ENTRANCE",
+      "behavior": "GUIDE_WAVE",
+      "gender": "FEMALE",
+      "pos": { "x": 77.2, "y": 104.2 },
+      "facing": "SW"
+    },
+    {
+      "id": "npc_librarian",
+      "name": "Cô thủ thư FPT Huế",
+      "role": "LIBRARIAN",
+      "zone": "LIBRARY",
+      "behavior": "LIBRARIAN_DESK",
+      "gender": "FEMALE",
+      "pos": { "x": 26.2, "y": 90.2 },
+      "facing": "N"
+    },
+    {
+      "id": "npc_lobby_walker_1",
+      "name": "Minh Anh",
+      "role": "STUDENT",
+      "zone": "MAIN_LOBBY",
+      "behavior": "PATROL",
+      "gender": "FEMALE",
+      "pos": { "x": 62, "y": 72 },
+      "waypoints": [{ "x": 62, "y": 72 }, { "x": 49, "y": 64 }, { "x": 56, "y": 42 }, { "x": 74, "y": 46 }]
+    },
+    {
+      "id": "npc_lobby_walker_2",
+      "name": "Gia Huy",
+      "role": "STUDENT",
+      "zone": "MAIN_LOBBY",
+      "behavior": "PATROL",
+      "gender": "MALE",
+      "pos": { "x": 82, "y": 78 },
+      "waypoints": [{ "x": 82, "y": 78 }, { "x": 84, "y": 44 }, { "x": 64, "y": 38 }, { "x": 78, "y": 72 }]
+    },
+    {
+      "id": "npc_lobby_nov20_viewer_1",
+      "name": "Bảo Ngọc",
+      "role": "STUDENT",
+      "zone": "MAIN_LOBBY",
+      "behavior": "TALK_PAIR",
+      "gender": "FEMALE",
+      "pos": { "x": 65, "y": 31.5 },
+      "facing": "NE"
+    },
+    {
+      "id": "npc_lobby_nov20_viewer_2",
+      "name": "Quốc Bảo",
+      "role": "STUDENT",
+      "zone": "MAIN_LOBBY",
+      "behavior": "TALK_PAIR",
+      "gender": "MALE",
+      "pos": { "x": 71.5, "y": 32.0 },
+      "facing": "NW"
+    },
+    {
+      "id": "npc_fstar_visitor_1",
+      "name": "Thảo Nhi",
+      "role": "STUDENT",
+      "zone": "FSTAR_CORNER",
+      "behavior": "ADMIRE_FSTAR",
+      "gender": "FEMALE",
+      "pos": { "x": 25.5, "y": 24.8 },
+      "facing": "N"
+    },
+    {
+      "id": "npc_fstar_walker",
+      "name": "Đức Minh",
+      "role": "STUDENT",
+      "zone": "FSTAR_CORNER",
+      "behavior": "PATROL",
+      "gender": "MALE",
+      "pos": { "x": 35.5, "y": 25.8 },
+      "waypoints": [{ "x": 35.5, "y": 25.8 }, { "x": 46, "y": 28 }, { "x": 51, "y": 48 }, { "x": 45, "y": 26 }]
+    },
+    {
+      "id": "npc_lobby_piano_listener",
+      "name": "Khánh Linh",
+      "role": "STUDENT",
+      "zone": "MAIN_LOBBY",
+      "behavior": "IDLE_OBSERVE",
+      "gender": "FEMALE",
+      "pos": { "x": 86.2, "y": 54.0 },
+      "facing": "E"
+    },
+    {
+      "id": "npc_lib_reader_t1",
+      "name": "Hoàng Nam",
+      "role": "STUDENT",
+      "zone": "LIBRARY",
+      "behavior": "SIT_READ",
+      "gender": "MALE",
+      "seatTableId": "TABLE_1",
+      "pos": { "x": 6.4, "y": 45.8 },
+      "facing": "W"
+    },
+    {
+      "id": "npc_lib_reader_t2",
+      "name": "Phương Vy",
+      "role": "STUDENT",
+      "zone": "LIBRARY",
+      "behavior": "SIT_READ",
+      "gender": "FEMALE",
+      "seatTableId": "TABLE_2",
+      "pos": { "x": 6.4, "y": 61.4 },
+      "facing": "W"
+    },
+    {
+      "id": "npc_lib_reader_t4",
+      "name": "Tuấn Kiệt",
+      "role": "STUDENT",
+      "zone": "LIBRARY",
+      "behavior": "SIT_READ",
+      "gender": "MALE",
+      "seatTableId": "TABLE_4",
+      "pos": { "x": 6.4, "y": 90.8 },
+      "facing": "W"
+    },
+    {
+      "id": "npc_lib_browser_s1",
+      "name": "Hà My",
+      "role": "STUDENT",
+      "zone": "LIBRARY",
+      "behavior": "BROWSE_SHELF",
+      "gender": "FEMALE",
+      "pos": { "x": 29.8, "y": 62.2 },
+      "facing": "N"
+    },
+    {
+      "id": "npc_lib_browser_s3",
+      "name": "Nhật Huy",
+      "role": "STUDENT",
+      "zone": "LIBRARY",
+      "behavior": "PATROL",
+      "gender": "MALE",
+      "pos": { "x": 19.6, "y": 53.5 },
+      "waypoints": [{ "x": 19.6, "y": 53.5 }, { "x": 19.6, "y": 67.0 }, { "x": 11.8, "y": 73.0 }, { "x": 19.6, "y": 66.0 }]
+    }
+  ]
+}

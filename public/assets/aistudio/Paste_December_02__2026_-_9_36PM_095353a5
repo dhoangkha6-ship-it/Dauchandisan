@@ -1,0 +1,1533 @@
+# DẤU CHÂN DI SẢN
+## MASTER PROMPT 05
+### CHARACTER REFINEMENT & FPT SCHOOL HUẾ SCENE
+
+---
+
+## 1. VAI TRÒ VÀ NHIỆM VỤ
+
+Bạn là đội ngũ phát triển game giáo dục chuyên nghiệp, bao gồm:
+
+- Senior Game Developer.
+- Character Designer.
+- 2D Character Rigging Artist.
+- Character Animation Specialist.
+- Game Environment Artist.
+- Game UI/UX Designer.
+- Frontend Developer.
+- Backend Developer.
+- Game Interaction Designer.
+- Quality Assurance Engineer.
+
+Bạn đang tiếp tục phát triển website DẤU CHÂN DI SẢN trên mã nguồn hiện có.
+
+Trong lần triển khai này, thực hiện hai nhóm nhiệm vụ:
+
+**PHASE 04.1 – CHARACTER REFINEMENT**
+
+Hoàn thiện hệ thống nhân vật, khắc phục tình trạng nhân vật cứng đơ, trang phục và phụ kiện không khớp với hình thể.
+
+**PHASE 05 – FPT SCHOOL HUẾ SCENE**
+
+Xây dựng không gian trường học, nơi học sinh bắt đầu hành trình khám phá di sản, có khả năng điều khiển nhân vật, tương tác với giáo viên và thực hiện nhiệm vụ đến thư viện.
+
+Không khởi tạo lại website.
+
+Không tự triển khai PHASE 06.
+
+---
+
+## 2. NGUYÊN TẮC KẾ THỪA
+
+Giữ nguyên:
+
+- Trang chủ đã được tái cấu trúc.
+- Ngôn ngữ thiết kế chibi 3D-look trên nền tảng 2D.
+- Hệ thống đồ họa nhiều lớp.
+- Trang đăng nhập và đăng ký tích hợp.
+- Authentication Service.
+- Hệ thống phân quyền.
+- Super Admin Portal.
+- Dữ liệu tài khoản hiện có.
+- Mô hình học tập 5K.
+- Cấu trúc điều hướng đã thống nhất.
+
+Chỉ chỉnh sửa những thành phần liên quan trực tiếp đến hệ thống nhân vật và phân cảnh trường học.
+
+Không làm mất chức năng đã hoạt động.
+
+Không tự thay đổi ngoại hình nhân vật đã được phê duyệt.
+
+---
+
+# PHẦN A – CHARACTER REFINEMENT
+
+## 3. KHẮC PHỤC CÁC VẤN ĐỀ HIỆN TẠI
+
+Nhân vật hiện tại chưa đạt chất lượng mong muốn vì:
+
+- Nhân vật thiếu chuyển động tự nhiên.
+- Khuôn mặt và biểu cảm còn cứng.
+- Tay chân chưa có khả năng cử động độc lập.
+- Trang phục chưa khớp với hình thể nhân vật.
+- Phụ kiện có cảm giác được dán trực tiếp lên hình ảnh.
+- Các vật phẩm không thay đổi góc nhìn hoặc vị trí theo chuyển động.
+- Chất lượng hiển thị chưa tạo được cảm giác nhân vật đang sống trong môi trường game.
+
+Hãy trực tiếp kiểm tra CharacterRenderer, CharacterStore, AnimationController và toàn bộ tài nguyên nhân vật hiện có.
+
+Xác định nguyên nhân của từng vấn đề trước khi sửa.
+
+Không chỉ thêm hiệu ứng CSS lên xuống cho toàn bộ ảnh rồi xem đó là hệ thống chuyển động hoàn chỉnh.
+
+---
+
+## 4. XÂY DỰNG CHARACTER ENGINE DÙNG CHUNG
+
+Nâng cấp hệ thống nhân vật thành một Character Engine có khả năng sử dụng xuyên suốt website.
+
+Các thành phần:
+
+- CharacterRenderer.
+- CharacterRig hoặc SpriteAnimationRenderer.
+- CharacterAnimationController.
+- FacialExpressionController.
+- EquipmentManager.
+- AttachmentPointManager.
+- CharacterAssetRegistry.
+- CharacterMovementController.
+- CharacterShadowRenderer.
+- CharacterStateMachine.
+
+Character Engine phải được sử dụng chung tại:
+
+- Trang tạo nhân vật.
+- Không gian trường học.
+- Thư viện.
+- Các điểm di sản.
+- Túi đồ.
+- Các phân cảnh tương tác khác.
+
+Không xây dựng một phiên bản nhân vật riêng cho từng trang.
+
+Mọi thay đổi về ngoại hình, trang phục và phụ kiện phải được đồng bộ thông qua cùng một Character Model.
+
+---
+
+## 5. ĐỊNH HƯỚNG ĐỒ HỌA NHÂN VẬT
+
+Phong cách chính thức:
+
+**PREMIUM CHIBI 2.5D CHARACTER**
+
+Nhân vật sử dụng hình ảnh minh họa có chiều sâu, ánh sáng và chất liệu tương tự mô hình 3D, nhưng được triển khai bằng hệ thống đồ họa 2D.
+
+Yêu cầu:
+
+- Giữ nguyên tạo hình nam và nữ đã được phê duyệt.
+- Đồng phục tham chiếu FPT.
+- Không thêm logo lên áo.
+- Tỷ lệ đầu và cơ thể hài hòa.
+- Biểu cảm thân thiện.
+- Hình ảnh sắc nét.
+- Các bộ phận cơ thể có tỷ lệ thống nhất.
+- Ánh sáng và màu sắc đồng bộ.
+- Không bị biến dạng khi chuyển động.
+
+Không chuyển nhân vật thành hình khối, emoji, nhân vật pixel art hoặc low-poly.
+
+Không thay thế nhân vật bằng một phong cách đồ họa khác.
+
+---
+
+## 6. KIẾN TRÚC KHUNG XƯƠNG VÀ KHỚP CHUYỂN ĐỘNG
+
+Ưu tiên sử dụng Skeletal Animation 2D nếu bộ tài nguyên cho phép.
+
+Cấu trúc khung xương tham chiếu:
+
+- Root.
+- Pelvis.
+- Spine.
+- Chest.
+- Neck.
+- Head.
+- Left Shoulder.
+- Left Upper Arm.
+- Left Forearm.
+- Left Hand.
+- Right Shoulder.
+- Right Upper Arm.
+- Right Forearm.
+- Right Hand.
+- Left Thigh.
+- Left Shin.
+- Left Foot.
+- Right Thigh.
+- Right Shin.
+- Right Foot.
+
+Có thể bổ sung:
+
+- Hair Bones.
+- Backpack Bones.
+- Clothing Bones.
+- Accessory Bones.
+
+Mỗi khớp cần có:
+
+- Điểm neo.
+- Góc xoay.
+- Giới hạn chuyển động phù hợp.
+- Quan hệ cha – con.
+- Tọa độ tương đối.
+- Khả năng liên kết trang phục và phụ kiện.
+
+Khi vai chuyển động, cánh tay và bàn tay phải chuyển động theo.
+
+Khi đầu nghiêng, tóc, mắt, mũ và kính phải chuyển động theo.
+
+Khi cơ thể xoay hoặc bước đi, balo và trang phục phải giữ đúng vị trí tương đối.
+
+Không tạo khớp nối gây xuất hiện khoảng trống giữa các bộ phận.
+
+Không để tay hoặc chân bị tách khỏi cơ thể.
+
+Không sử dụng chuyển động xoay cơ học như robot.
+
+Nếu tài nguyên hiện tại không phù hợp để rig, sử dụng phương án Sprite Sheet Animation với các khung hình đồng nhất.
+
+Không tuyên bố đã có hệ thống khung xương nếu thực tế chưa xây dựng rig.
+
+---
+
+## 7. HỆ THỐNG HOẠT ẢNH NHÂN VẬT
+
+Xây dựng Character Animation State Machine.
+
+Các trạng thái:
+
+### IDLE – Đứng tự nhiên
+
+Đây là trạng thái mặc định khi nhân vật không di chuyển.
+
+Yêu cầu:
+
+- Chuyển động thở rất nhẹ.
+- Vai và thân trên cử động tự nhiên.
+- Trọng tâm cơ thể thay đổi nhẹ.
+- Tóc và phụ kiện có thể chuyển động nhẹ.
+- Khuôn mặt không bị biến dạng.
+
+Không để nhân vật liên tục nhảy lên xuống như một hình ảnh nổi.
+
+### BLINK – Chớp mắt
+
+Nhân vật có khả năng:
+
+- Mở mắt.
+- Khép mắt.
+- Nhắm mắt.
+- Mở mắt trở lại.
+
+Thời điểm chớp mắt cần thay đổi tự nhiên, có thể ngẫu nhiên trong khoảng 3–7 giây.
+
+Một lần chớp mắt khoảng 120–250 ms, có thể điều chỉnh theo chất lượng hoạt ảnh.
+
+Không chớp mắt theo chu kỳ quá đều.
+
+Không thay toàn bộ khuôn mặt bằng một hình ảnh khác thiếu đồng nhất.
+
+### WAVE – Vẫy tay chào
+
+Khi người dùng lựa chọn nhân vật, xác nhận nhân vật hoặc tương tác phù hợp:
+
+- Cánh tay nâng lên từ khớp vai.
+- Khuỷu tay co tự nhiên.
+- Bàn tay vẫy nhẹ.
+- Khuôn mặt mỉm cười.
+- Cơ thể giữ thăng bằng.
+- Sau khi hoàn thành, trở về IDLE.
+
+Thời lượng đề xuất: 1,5–2,5 giây.
+
+Không xoay toàn bộ ảnh nhân vật để giả lập vẫy tay.
+
+### WALK – Đi bộ
+
+Nhân vật có khả năng di chuyển trong không gian trường học.
+
+Yêu cầu:
+
+- Hai chân bước luân phiên.
+- Tay chuyển động phù hợp.
+- Cơ thể có độ nhún tự nhiên.
+- Bàn chân tiếp xúc hợp lý với mặt đất.
+- Hướng chuyển động phù hợp với hướng di chuyển.
+- Tốc độ hoạt ảnh đồng bộ với tốc độ di chuyển thực tế.
+
+Không sử dụng ảnh đứng yên rồi kéo trượt trên màn hình.
+
+### TALK – Trò chuyện
+
+Khi nhân vật giao tiếp với NPC:
+
+- Quay về phía người đối thoại nếu có tài nguyên tương ứng.
+- Có chuyển động đầu nhẹ.
+- Có biểu cảm khuôn mặt phù hợp.
+- Tay có thể cử động nhẹ.
+- Miệng có thể thay đổi giữa các trạng thái cơ bản nếu có sprite phù hợp.
+
+Không bắt buộc xây dựng hệ thống lip-sync phức tạp.
+
+### HAPPY – Vui mừng
+
+Sử dụng khi hoàn thành một nhiệm vụ.
+
+- Mỉm cười.
+- Cử động tay.
+- Thay đổi tư thế nhẹ.
+- Trở về IDLE sau khi kết thúc.
+
+### THINK – Suy nghĩ
+
+Chuẩn bị cho các nhiệm vụ học tập sau này.
+
+Có thể sử dụng:
+
+- Nghiêng đầu.
+- Biểu cảm suy nghĩ.
+- Cử động tay phù hợp.
+
+Trong lần triển khai này, ưu tiên hoàn thiện IDLE, BLINK, WAVE và WALK.
+
+TALK, HAPPY và THINK được triển khai khi có tài nguyên phù hợp hoặc được chuẩn bị trong kiến trúc cho các phase sau.
+
+---
+
+## 8. CHUYỂN ĐỔI GIỮA CÁC HOẠT ẢNH
+
+Không chuyển đột ngột giữa các trạng thái.
+
+Các chuyển đổi cơ bản:
+
+IDLE → BLINK → IDLE.
+
+IDLE → WAVE → IDLE.
+
+IDLE → WALK → IDLE.
+
+WALK → TALK → IDLE.
+
+IDLE → HAPPY → IDLE.
+
+Nếu sử dụng hệ thống xương, có thể áp dụng blending ngắn giữa các hoạt ảnh.
+
+Nếu sử dụng sprite sheet, cần thống nhất điểm neo và tư thế đầu – cuối để hạn chế hiện tượng giật hình.
+
+BLINK có thể hoạt động như một lớp biểu cảm độc lập khi tương thích với hoạt ảnh cơ thể.
+
+Không chạy nhiều hoạt ảnh cơ thể xung đột cùng lúc.
+
+Khi người chơi di chuyển, WALK được ưu tiên.
+
+Khi người chơi dừng lại, nhân vật trở về IDLE.
+
+Khi mở hội thoại, nhân vật dừng di chuyển.
+
+Khi chuyển phân cảnh, phải giải phóng những animation không còn sử dụng.
+
+---
+
+## 9. KHẮC PHỤC HỆ THỐNG TRANG PHỤC
+
+Trang phục phải được xem là một phần của tạo hình nhân vật, không phải hình ảnh trang trí được dán lên trên.
+
+Mỗi trang phục cần được thiết kế tương thích với:
+
+- Giới tính nhân vật.
+- Base Character.
+- Tỷ lệ cơ thể.
+- Tư thế.
+- Góc nhìn.
+- Các khớp chuyển động.
+- Vị trí cổ.
+- Vị trí vai.
+- Vị trí cánh tay.
+- Vị trí eo.
+- Vị trí chân.
+- Hướng ánh sáng.
+
+Nếu sử dụng hệ thống khung xương:
+
+Trang phục phải được liên kết với các bone tương ứng hoặc deform mesh phù hợp.
+
+Ví dụ:
+
+- Thân áo đi theo Chest và Spine.
+- Tay áo đi theo Upper Arm và Forearm.
+- Quần đi theo Pelvis, Thigh và Shin.
+- Giày đi theo Foot.
+- Váy sử dụng cấu trúc phù hợp với chuyển động của cơ thể.
+
+Không để tay áo đứng yên khi nhân vật vẫy tay.
+
+Không để quần hoặc váy lệch khỏi cơ thể khi nhân vật đi bộ.
+
+Không kéo giãn một ảnh trang phục để cố gắng phù hợp với nhiều tạo hình khác nhau.
+
+Nếu dùng sprite sheet, mỗi bộ trang phục phải có các khung hình tương ứng với hoạt ảnh được hỗ trợ.
+
+Nếu chưa có tài nguyên phù hợp, tạm thời giới hạn danh mục trang phục ở những bộ đã được kiểm chứng.
+
+---
+
+## 10. KHẮC PHỤC HỆ THỐNG PHỤ KIỆN
+
+Đây là yêu cầu đặc biệt quan trọng.
+
+Xây dựng Attachment Point System.
+
+Mỗi phụ kiện phải được gắn vào một vị trí có ý nghĩa trên cơ thể nhân vật.
+
+Các điểm gắn cơ bản:
+
+| Attachment Point | Phụ kiện |
+|---|---|
+| HEAD_TOP | Mũ |
+| FACE_EYES | Kính |
+| NECK | Khăn, dây đeo |
+| CHEST_FRONT | Máy ảnh đeo trước ngực |
+| BACK | Balo |
+| LEFT_HAND | Vật phẩm cầm tay trái |
+| RIGHT_HAND | Vật phẩm cầm tay phải |
+| WRIST | Đồng hồ, vòng tay |
+| WAIST | Túi đeo hông |
+| FEET | Giày |
+
+Mỗi attachment point cần có:
+
+- Parent bone.
+- Position offset.
+- Rotation offset.
+- Scale.
+- Pivot.
+- Z-order.
+- Visibility by direction.
+- Compatibility rules.
+
+Không định vị phụ kiện bằng những tọa độ tuyệt đối tùy tiện trên màn hình.
+
+Phụ kiện phải được định vị tương đối theo cơ thể hoặc theo từng khung hình hoạt ảnh.
+
+---
+
+## 11. QUY TẮC RIÊNG CHO TỪNG PHỤ KIỆN
+
+### Mũ
+
+- Phải vừa với kích thước đầu.
+- Không che mắt ngoài chủ ý thiết kế.
+- Không xuyên qua tóc một cách bất thường.
+- Phải xoay theo đầu.
+- Khi đổi kiểu tóc, kiểm tra khả năng tương thích.
+
+### Kính
+
+- Nằm đúng trên mắt và sống mũi.
+- Không bị lệch khi nhân vật nghiêng đầu.
+- Không nổi lơ lửng trước khuôn mặt.
+
+### Balo
+
+- Nằm phía sau thân.
+- Dây đeo nằm phía trước vai.
+- Có thể cần tách thành Back Layer và Front Strap Layer.
+- Balo chuyển động cùng thân khi nhân vật bước đi.
+- Không che toàn bộ thân hoặc cánh tay sai vị trí.
+
+### Máy ảnh
+
+- Nếu là máy ảnh đeo cổ, phải có dây đeo phù hợp.
+- Nằm đúng phía trước ngực.
+- Chuyển động nhẹ theo cơ thể.
+- Nếu là máy ảnh cầm tay, phải gắn đúng khớp bàn tay.
+
+### La bàn
+
+- Có thể được cầm trong tay hoặc lưu trong túi đồ.
+- Không tự động xuất hiện lơ lửng bên cạnh nhân vật.
+
+### Trang phục và vật phẩm khác
+
+- Phải có cấu hình tương thích riêng.
+- Không dùng cùng một ảnh phụ kiện cho mọi góc nhìn nếu không phù hợp.
+- Không để nhiều phụ kiện chiếm cùng vị trí gây chồng lấn.
+
+Ưu tiên ít phụ kiện nhưng chất lượng cao, thay vì nhiều phụ kiện không khớp nhân vật.
+
+---
+
+## 12. KIỂM SOÁT THỨ TỰ HIỂN THỊ
+
+Thiết lập hệ thống render layer phù hợp với từng nhân vật và hướng nhìn.
+
+Cấu trúc tham chiếu:
+
+1. Rear Accessories.
+2. Rear Hair.
+3. Back Body Parts.
+4. Base Body.
+5. Lower Outfit.
+6. Upper Outfit.
+7. Arms and Hands.
+8. Face.
+9. Front Hair.
+10. Front Straps.
+11. Front Accessories.
+12. Handheld Items.
+13. Facial Effects.
+
+Thứ tự thực tế cần thay đổi theo góc nhìn và hoạt ảnh.
+
+Sử dụng masking hoặc hệ thống draw order phù hợp khi các bộ phận che khuất lẫn nhau.
+
+Ví dụ: dây balo phải nằm trước vai nhưng thân balo nằm phía sau cơ thể.
+
+Không đặt toàn bộ phụ kiện ở layer trên cùng.
+
+---
+
+## 13. HỆ THỐNG TÀI NGUYÊN NHÂN VẬT
+
+Kiểm tra bộ tài nguyên hiện có.
+
+Chuẩn bị danh mục:
+
+characters/
+
+- base/
+- body-parts/
+- facial-expressions/
+- eyes/
+- hair/
+- outfits/
+- accessories/
+- animation-sheets/
+- rigs/
+- attachment-configs/
+- shadows/
+- thumbnails/
+
+Mỗi tài nguyên cần ghi nhận:
+
+- Asset ID.
+- File path.
+- Compatible character.
+- Compatible direction.
+- Supported animations.
+- Anchor point.
+- Canvas dimensions.
+- Layer order.
+- Masking requirements.
+- Asset status.
+
+Không tự tạo đường dẫn tới file chưa tồn tại.
+
+Nếu người dùng chỉ cung cấp ảnh nhân vật hoàn chỉnh, hãy đánh giá khả năng tách lớp và phục hồi các phần cơ thể bị che khuất.
+
+Không tách ảnh một cách máy móc gây mất chất lượng.
+
+Nếu thiếu tài nguyên, báo cáo chính xác thành phần cần bổ sung.
+
+Không tạo các lựa chọn trang bị giả.
+
+---
+
+## 14. HIỆU CHỈNH TRANG TẠO NHÂN VẬT
+
+Giữ nguyên bố cục và chức năng đã được phê duyệt của Phase 04.
+
+Nâng cấp Character Preview:
+
+- Nhân vật đứng tự nhiên.
+- Có hoạt ảnh IDLE.
+- Chớp mắt định kỳ.
+- Vẫy tay chào khi được lựa chọn nếu hoạt ảnh đã sẵn sàng.
+- Trang phục và phụ kiện cập nhật ngay khi thay đổi.
+- Không mất cấu hình khi chuyển tab.
+
+Bổ sung nút xem trước hoạt ảnh nếu phù hợp:
+
+- Đứng tự nhiên.
+- Vẫy tay.
+- Đi bộ.
+
+Chỉ hiển thị nút cho hoạt ảnh thực sự khả dụng.
+
+Không yêu cầu học sinh thực hiện thêm nhiều bước mới.
+
+Nút Bắt đầu khám phá tiếp tục điều hướng đến FPT School Huế.
+
+---
+
+# PHẦN B – PHASE 05: FPT SCHOOL HUẾ
+
+## 15. MỤC TIÊU PHÂN CẢNH
+
+Xây dựng FPT School Huế trở thành không gian khởi đầu chính thức của hành trình DẤU CHÂN DI SẢN.
+
+Route:
+
+`/student/school`
+
+Đây không phải một trang giới thiệu về trường.
+
+Đây là một phân cảnh game có nhân vật, không gian, chuyển động, nhiệm vụ và tương tác.
+
+Học sinh sau khi tạo nhân vật sẽ xuất hiện trong khuôn viên trường, gặp nhân vật hướng dẫn và nhận nhiệm vụ đến thư viện để bắt đầu hành trình.
+
+---
+
+## 16. NGUỒN TÀI NGUYÊN BẮT BUỘC
+
+Sử dụng hình ảnh thực tế FPT School Huế mà người dùng cung cấp.
+
+Trước khi thiết kế:
+
+- Phân tích kiến trúc trong từng ảnh.
+- Xác định góc nhìn.
+- Xác định lối đi.
+- Xác định vị trí công trình.
+- Xác định các khu vực tương tác phù hợp.
+- Xác định hướng ánh sáng.
+- Xác định tỷ lệ không gian.
+
+Không tự tưởng tượng một ngôi trường khác.
+
+Không thay thế bằng mẫu trường học nước ngoài.
+
+Không tự thêm công trình không xuất hiện trong nguồn tham chiếu.
+
+Không thay đổi màu sắc hoặc đặc điểm nhận diện kiến trúc một cách tùy tiện.
+
+Nếu một phần không gian chưa có hình ảnh tham chiếu, sử dụng vùng chuyển cảnh hoặc đánh dấu ASSET REQUIRED thay vì tự suy diễn đó là kiến trúc thực tế.
+
+Đồ họa cuối cùng cần đồng bộ với phong cách chibi 3D-look của trang chủ.
+
+---
+
+## 17. CONCEPT PHÂN CẢNH
+
+**KHỞI NGUỒN HÀNH TRÌNH**
+
+Không gian trường học cần mang cảm giác:
+
+- Quen thuộc.
+- Tươi sáng.
+- Sinh động.
+- Có chiều sâu.
+- Có hoạt động.
+- Có khả năng khám phá.
+- Mang đặc trưng của trường thực tế.
+
+Không thiết kế giống một slide giới thiệu cơ sở vật chất.
+
+Không sử dụng nguyên ảnh chụp trường rồi đặt các nút bấm trong suốt lên trên.
+
+Không chuyển thành một dashboard hoặc tập hợp các thẻ chức năng.
+
+---
+
+## 18. CẤU TRÚC KHÔNG GIAN NHIỀU LỚP
+
+Xây dựng một 2.5D Scene Environment.
+
+Các lớp:
+
+### Layer 01 – Sky
+
+Bầu trời, mây và ánh sáng.
+
+### Layer 02 – Background Architecture
+
+Các tòa nhà và công trình phía xa.
+
+### Layer 03 – Main Environment
+
+Các công trình chính, khuôn viên và khu vực sân trường.
+
+### Layer 04 – Walkable Ground
+
+Mặt đất, đường đi và các vùng nhân vật có thể di chuyển.
+
+### Layer 05 – Environmental Objects
+
+Cây cối, ghế đá, bảng chỉ dẫn và các vật thể thực tế đã được xác định từ hình ảnh.
+
+### Layer 06 – NPC
+
+Giáo viên hoặc nhân vật hướng dẫn.
+
+### Layer 07 – Player Character
+
+Nhân vật học sinh được tạo từ Phase 04.
+
+### Layer 08 – Foreground
+
+Những vật thể nằm phía trước nhân vật để tạo chiều sâu.
+
+### Layer 09 – Environmental Effects
+
+Ánh sáng, bóng đổ, mây, lá cây và các hiệu ứng nhẹ.
+
+### Layer 10 – Game HUD
+
+Các thành phần điều khiển và thông tin nhiệm vụ.
+
+Không yêu cầu mọi vật thể đều phải chuyển động.
+
+Ưu tiên chuyển động hợp lý, có chọn lọc và giữ chất lượng đồ họa.
+
+---
+
+## 19. CAMERA VÀ TIẾN TRÌNH XUẤT HIỆN
+
+Sau khi học sinh xác nhận nhân vật:
+
+### Giai đoạn 1 – Scene Transition
+
+Chuyển cảnh mềm mại từ trang tạo nhân vật sang trường học.
+
+### Giai đoạn 2 – School Reveal
+
+Bối cảnh trường học xuất hiện từ góc nhìn rộng.
+
+Camera tiến nhẹ vào khu vực khởi đầu nếu tài nguyên cho phép.
+
+Hiển thị tên:
+
+**FPT SCHOOL HUẾ**
+
+Tên phân cảnh xuất hiện trong thời gian ngắn rồi thu gọn.
+
+### Giai đoạn 3 – Character Arrival
+
+Nhân vật của học sinh xuất hiện tại điểm khởi đầu đã xác định.
+
+Nhân vật đứng tự nhiên, chớp mắt và có thể vẫy tay chào.
+
+### Giai đoạn 4 – Mission Introduction
+
+Hiển thị nhiệm vụ mở đầu.
+
+### Giai đoạn 5 – Free Movement
+
+Người chơi có thể điều khiển nhân vật trong vùng cho phép.
+
+Không tự động di chuyển toàn bộ hành trình.
+
+Không bắt người chơi xem lại hiệu ứng giới thiệu dài khi quay trở lại trường.
+
+---
+
+## 20. ĐIỀU KHIỂN NHÂN VẬT
+
+Ưu tiên cơ chế Point-and-Click Movement.
+
+### Trên máy tính
+
+- Bấm chuột vào vị trí hợp lệ để nhân vật di chuyển.
+- Hỗ trợ phím mũi tên hoặc WASD nếu phù hợp.
+
+### Trên thiết bị cảm ứng
+
+- Chạm vào vị trí hợp lệ trên mặt đất.
+- Nhân vật di chuyển đến điểm được chọn.
+
+Không yêu cầu xây dựng cơ chế điều khiển game quá phức tạp.
+
+Không cần hệ thống nhảy, chiến đấu hoặc các hành động ngoài mục tiêu giáo dục.
+
+Nhân vật phải:
+
+- Đi bộ bằng hoạt ảnh thực tế.
+- Quay đúng hướng di chuyển được hỗ trợ.
+- Dừng lại tự nhiên.
+- Chuyển về trạng thái IDLE.
+- Không đi xuyên vật thể.
+- Không đi ra ngoài khu vực cho phép.
+- Không trượt trên mặt đất như một ảnh PNG tĩnh.
+
+---
+
+## 21. WALKABLE AREA VÀ COLLISION
+
+Xác định vùng có thể di chuyển dựa trên hình ảnh trường.
+
+Thiết lập:
+
+- Walkable polygons.
+- Restricted areas.
+- Collision boundaries.
+- Waypoints.
+- NPC interaction zones.
+- Scene exit zones.
+
+Không cho nhân vật đi vào:
+
+- Tường.
+- Cây.
+- Bồn hoa.
+- Công trình.
+- Khu vực không có đường đi.
+- Những vị trí không phù hợp với phối cảnh.
+
+Khi người chơi bấm vào vị trí không hợp lệ, nhân vật không được dịch chuyển xuyên qua vật thể.
+
+Có thể sử dụng waypoint graph hoặc pathfinding phù hợp với quy mô phân cảnh.
+
+Các vùng di chuyển và collision chỉ được hiển thị trong Debug Mode.
+
+Không hiển thị đường biên kỹ thuật trong phiên bản chính thức.
+
+---
+
+## 22. PHỐI CẢNH VÀ TỶ LỆ NHÂN VẬT
+
+Nhân vật phải có cảm giác thực sự đứng trong không gian trường học.
+
+Thực hiện Perspective Scaling:
+
+- Nhân vật ở xa có kích thước nhỏ hơn.
+- Nhân vật ở gần có kích thước lớn hơn.
+- Thay đổi tỷ lệ phải liên tục và tự nhiên.
+- Không phóng to hoặc thu nhỏ đột ngột.
+
+Sử dụng vị trí bàn chân làm điểm neo khi đặt nhân vật trên mặt đất.
+
+Áp dụng Depth Sorting theo vị trí của nhân vật và vật thể.
+
+Khi đi phía sau một cây hoặc vật thể, nhân vật có thể bị che khuất phù hợp.
+
+Khi đi phía trước, nhân vật hiển thị phía trước vật thể.
+
+Bổ sung bóng đổ dưới chân nhân vật:
+
+- Bóng mềm.
+- Phù hợp hướng ánh sáng.
+- Di chuyển cùng nhân vật.
+- Thay đổi tỷ lệ hợp lý theo phối cảnh.
+
+Không để nhân vật có cảm giác nổi lơ lửng trên mặt đất.
+
+---
+
+## 23. NHÂN VẬT HƯỚNG DẪN – NPC
+
+Xây dựng một NPC giáo viên đóng vai trò dẫn dắt hành trình.
+
+Phong cách nhân vật phải đồng nhất với Character Engine.
+
+Có thể sử dụng nhân vật giáo viên đã được cung cấp hoặc phê duyệt.
+
+Không tự sử dụng ảnh thật của giáo viên để tạo NPC nếu chưa được cho phép.
+
+NPC có:
+
+- Hoạt ảnh đứng tự nhiên.
+- Chớp mắt.
+- Vẫy tay chào.
+- Biểu cảm thân thiện.
+- Khả năng trò chuyện.
+- Biểu tượng nhiệm vụ phía trên nếu phù hợp.
+
+Khi học sinh đến gần:
+
+- Hiển thị nút Trò chuyện.
+- Hoặc cho phép bấm trực tiếp vào NPC.
+
+Nhân vật học sinh dừng lại khi bắt đầu hội thoại.
+
+Không để học sinh vừa di chuyển vừa mở khung hội thoại gây xung đột trạng thái.
+
+---
+
+## 24. KỊCH BẢN HỘI THOẠI MỞ ĐẦU
+
+### Hội thoại 01 – Chào mừng
+
+**Giáo viên:**
+
+Chào mừng em đến với Dấu chân di sản!
+
+Một hành trình khám phá những câu chuyện lịch sử và văn hóa Việt Nam đang chờ đợi em phía trước.
+
+### Hội thoại 02 – Giới thiệu nhiệm vụ
+
+**Giáo viên:**
+
+Để bắt đầu hành trình, em cần có một cuốn hộ chiếu di sản. Hãy đến thư viện của trường để nhận người bạn đồng hành đặc biệt này nhé!
+
+### Hội thoại 03 – Hướng dẫn
+
+**Giáo viên:**
+
+Mỗi nơi em đặt chân đến sẽ mang theo một câu chuyện. Hãy quan sát, tìm hiểu và hoàn thành các thử thách để lưu lại dấu chân của mình.
+
+Nút tương tác:
+
+**Nhận nhiệm vụ**
+
+Sau khi học sinh xác nhận, cập nhật nhiệm vụ đang thực hiện.
+
+Không tự cấp hộ chiếu tại trường.
+
+Không tự cấp con dấu di sản.
+
+---
+
+## 25. HỆ THỐNG HỘI THOẠI
+
+Xây dựng Dialogue System có khả năng tái sử dụng.
+
+Thành phần:
+
+- NPC portrait.
+- Speaker name.
+- Dialogue text.
+- Next button.
+- Skip text animation.
+- Close button khi phù hợp.
+- Dialogue progress.
+- Completion callback.
+
+Có thể sử dụng hiệu ứng chữ xuất hiện từng phần.
+
+Cho phép học sinh bấm để hiển thị toàn bộ câu thoại ngay.
+
+Không bắt buộc chờ hiệu ứng chữ chạy hết.
+
+Giữ chính xác nội dung tiếng Việt.
+
+Không tự tạo thêm hội thoại dài ngoài kịch bản đã cung cấp.
+
+---
+
+## 26. NHIỆM VỤ MỞ ĐẦU
+
+Mission ID:
+
+`INTRO-SCHOOL-001`
+
+Tên nhiệm vụ:
+
+**KHỞI ĐẦU HÀNH TRÌNH**
+
+Mô tả:
+
+Gặp giáo viên hướng dẫn và tìm đến thư viện để nhận hộ chiếu di sản.
+
+Các mục tiêu:
+
+1. Gặp giáo viên hướng dẫn.
+2. Trò chuyện với giáo viên.
+3. Nhận nhiệm vụ.
+4. Tìm đến lối vào thư viện.
+
+Trạng thái:
+
+- NOT_STARTED.
+- IN_PROGRESS.
+- READY_TO_ENTER_LIBRARY.
+- COMPLETED.
+
+Phần thưởng của nhiệm vụ:
+
+Mở khóa quyền truy cập phân cảnh thư viện.
+
+Không cấp điểm số giả.
+
+Không cấp con dấu.
+
+Không cấp hộ chiếu.
+
+Không mở bản đồ Việt Nam ở Phase 05.
+
+---
+
+## 27. GAME HUD – GIAO DIỆN TRONG PHÂN CẢNH
+
+Thiết kế HUD nhỏ gọn, không che khuất cảnh quan.
+
+### Góc trên bên trái
+
+- Avatar nhân vật.
+- Tên nhân vật.
+- Thông tin vị trí hiện tại.
+
+### Góc trên bên phải
+
+- Nút âm thanh.
+- Nút cài đặt.
+- Nút quay về trang chủ nếu phù hợp.
+
+### Khu vực bên phải
+
+Bảng nhiệm vụ hiện tại.
+
+Hiển thị:
+
+**NHIỆM VỤ**
+
+Khởi đầu hành trình.
+
+- Gặp giáo viên.
+- Nhận nhiệm vụ.
+- Đến thư viện.
+
+Các mục hoàn thành được cập nhật theo dữ liệu thực tế.
+
+### Khu vực dưới màn hình
+
+Có thể hiển thị hướng dẫn thao tác ngắn ở lần chơi đầu tiên:
+
+Bấm vào vị trí để di chuyển.
+
+Không sử dụng quá nhiều bảng thông tin.
+
+Không hiển thị HUD đồ sộ giống một phần mềm quản lý.
+
+Không hiển thị các thành tích mà học sinh chưa đạt được.
+
+---
+
+## 28. BẢNG CHỈ DẪN THƯ VIỆN
+
+Tạo điểm tương tác dẫn đến thư viện.
+
+Vị trí phải dựa trên hình ảnh hoặc thông tin trường học được người dùng cung cấp.
+
+Nếu chưa xác định được chính xác vị trí thư viện trong thực tế, sử dụng một điểm chuyển cảnh có nhãn rõ ràng và báo cáo giới hạn.
+
+Không tự tạo một vị trí rồi khẳng định đó là vị trí thư viện thật.
+
+Khi học sinh đến gần:
+
+Hiển thị:
+
+**THƯ VIỆN**
+
+Nút:
+
+**Vào thư viện**
+
+Nếu chưa hoàn thành nhiệm vụ gặp giáo viên, hiển thị hướng dẫn quay lại nhận nhiệm vụ.
+
+Nếu đã hoàn thành các điều kiện, cho phép chuyển sang route:
+
+`/student/library`
+
+Phase 06 sẽ triển khai nội dung thư viện.
+
+Trong Phase 05, chỉ kết nối đến route hiện có hoặc placeholder hợp lệ.
+
+Không tự thiết kế nội thất thư viện.
+
+---
+
+## 29. CHUYỂN ĐỘNG MÔI TRƯỜNG
+
+Tạo cảm giác trường học đang sống bằng các hiệu ứng phù hợp:
+
+- Mây trôi nhẹ.
+- Cây cối đung đưa.
+- Ánh sáng tự nhiên.
+- Bóng đổ ổn định.
+- Lá cây chuyển động.
+- Nhân vật NPC có hoạt ảnh tự nhiên.
+
+Có thể bổ sung nhân vật nền nếu có tài nguyên đã được phê duyệt và không ảnh hưởng hiệu suất.
+
+Không tự thêm đông người hoặc vật thể không có trong định hướng thiết kế.
+
+Không làm toàn bộ background chuyển động như một tấm ảnh.
+
+---
+
+# PHẦN C – TÍCH HỢP DỮ LIỆU VÀ HỆ THỐNG
+
+## 30. ĐỒNG BỘ NHÂN VẬT
+
+Nhân vật xuất hiện tại FPT School Huế phải chính là nhân vật mà học sinh vừa tạo.
+
+Kế thừa:
+
+- Base Character.
+- Giới tính.
+- Kiểu tóc.
+- Trang phục.
+- Phụ kiện.
+- Tên nhân vật.
+- Cấu hình hoạt ảnh.
+- Character ID.
+
+Không tạo lại nhân vật mặc định khi chuyển từ Phase 04 sang Phase 05.
+
+Không làm mất trang bị khi chuyển trang hoặc tải lại website.
+
+Không tạo Character Model mới nếu mô hình cũ có thể được nâng cấp tương thích.
+
+Nếu phải thay đổi cấu trúc dữ liệu, thực hiện migration an toàn.
+
+---
+
+## 31. LƯU TIẾN ĐỘ PHÂN CẢNH
+
+Student Profile cần có hoặc cập nhật các thông tin:
+
+- characterCreated.
+- schoolIntroStarted.
+- schoolIntroCompleted.
+- activeSceneId.
+- currentMissionId.
+- lastValidPosition.
+- lastVisitedRoute.
+- dialogueCompleted.
+- libraryUnlocked.
+- updatedAt.
+
+Lưu dữ liệu khi:
+
+- Nhân vật bắt đầu phân cảnh.
+- Hoàn thành hội thoại.
+- Nhận nhiệm vụ.
+- Hoàn thành mục tiêu.
+- Mở khóa thư viện.
+- Chuyển phân cảnh.
+
+Vị trí nhân vật chỉ cần lưu tại các điểm hợp lệ hoặc theo cơ chế tối ưu phù hợp.
+
+Không gửi yêu cầu cập nhật backend sau mỗi frame chuyển động.
+
+Khi học sinh đăng nhập lại, khôi phục đúng trạng thái đã lưu.
+
+---
+
+## 32. TÍCH HỢP SUPER ADMIN
+
+Super Admin Portal tiếp tục sử dụng dữ liệu thực tế.
+
+Bổ sung các trường thống kê:
+
+- Học sinh đã tạo nhân vật.
+- Học sinh đã bắt đầu phân cảnh trường học.
+- Học sinh đã gặp giáo viên hướng dẫn.
+- Học sinh đã hoàn thành nhiệm vụ mở đầu.
+- Học sinh đã mở khóa thư viện.
+
+Trang chi tiết người dùng có thể hiển thị tiến độ khởi đầu.
+
+Không cần theo dõi toàn bộ tọa độ di chuyển theo thời gian thực.
+
+Không ghi lại thao tác bàn phím hoặc dữ liệu riêng tư.
+
+Không tạo số liệu giả để làm đầy Dashboard.
+
+Không làm thay đổi các chức năng quản trị đã được phê duyệt ngoài phạm vi tích hợp tiến độ mới.
+
+---
+
+## 33. KIẾN TRÚC MODULE
+
+Tổ chức hệ thống theo hướng tái sử dụng.
+
+src/features/character/
+
+- renderer/
+- rigging/
+- animations/
+- expressions/
+- equipment/
+- attachments/
+- assets/
+- services/
+- stores/
+
+src/features/school/
+
+- SchoolScene.
+- SchoolEnvironment.
+- SchoolSceneConfig.
+- SchoolCamera.
+- SchoolPlayerController.
+- SchoolNPC.
+- SchoolNavigation.
+- SchoolCollisionMap.
+- SchoolMission.
+- SchoolHUD.
+- SchoolDialogue.
+- SchoolTransition.
+
+src/components/game/
+
+- SceneContainer.
+- CharacterRenderer.
+- NPCController.
+- DialogueBox.
+- MissionPanel.
+- MovementController.
+- InteractionPrompt.
+- SceneExit.
+- ShadowRenderer.
+
+Đây là cấu trúc tham chiếu.
+
+Không tạo component trùng lặp với mã nguồn hiện có.
+
+Character Engine phải độc lập với SchoolScene để sử dụng lại ở các module di sản sau này.
+
+---
+
+## 34. HIỆU SUẤT VÀ RESPONSIVE
+
+Ưu tiên laptop phổ thông của học sinh.
+
+Sử dụng công nghệ 2D phù hợp với framework hiện tại.
+
+Có thể cân nhắc:
+
+- CSS Animation cho hiệu ứng giao diện.
+- Canvas hoặc PixiJS cho môi trường sprite nếu cần.
+- Sprite Sheet Animation.
+- Hệ thống skeletal animation 2D tương thích với tài nguyên.
+- requestAnimationFrame cho vòng lặp chuyển động.
+
+Không tự ý cài nhiều thư viện có chức năng trùng nhau.
+
+Không tích hợp công cụ hoặc thư viện cần giấy phép trả phí khi chưa được cho phép.
+
+Tối ưu:
+
+- Texture loading.
+- Sprite rendering.
+- Asset caching.
+- Animation lifecycle.
+- Event listeners.
+- Scene transitions.
+- Memory management.
+
+Hỗ trợ Reduced Motion.
+
+Trên màn hình nhỏ, giảm hiệu ứng môi trường nếu cần, nhưng vẫn duy trì khả năng điều khiển nhân vật và thực hiện nhiệm vụ.
+
+---
+
+## 35. THỨ TỰ TRIỂN KHAI BẮT BUỘC
+
+### STEP 01 – Character Audit
+
+Kiểm tra nhân vật, trang phục và phụ kiện hiện tại.
+
+### STEP 02 – Character Rig or Sprite System
+
+Xác định phương án hoạt ảnh phù hợp với tài nguyên.
+
+### STEP 03 – Equipment Recovery
+
+Khắc phục điểm neo, tỷ lệ, góc nhìn và thứ tự hiển thị trang bị.
+
+### STEP 04 – Animation Implementation
+
+Hoàn thiện IDLE, BLINK, WAVE và WALK nếu đủ tài nguyên.
+
+### STEP 05 – Character Validation
+
+Kiểm thử trên trang tạo nhân vật.
+
+### STEP 06 – School Asset Audit
+
+Phân tích hình ảnh FPT School Huế.
+
+### STEP 07 – Environment Construction
+
+Xây dựng không gian trường học nhiều lớp.
+
+### STEP 08 – Character Integration
+
+Đưa nhân vật đã tạo vào phân cảnh.
+
+### STEP 09 – Movement and Collision
+
+Xây dựng di chuyển, tỷ lệ phối cảnh và vùng tương tác.
+
+### STEP 10 – NPC and Dialogue
+
+Xây dựng nhân vật giáo viên hướng dẫn.
+
+### STEP 11 – Intro Mission
+
+Xây dựng nhiệm vụ mở đầu.
+
+### STEP 12 – Library Transition
+
+Thiết lập điểm chuyển tiếp đến thư viện.
+
+### STEP 13 – Data Integration
+
+Lưu tiến độ và cập nhật Admin Portal.
+
+### STEP 14 – System Testing
+
+Kiểm thử tổng thể và hồi quy.
+
+Không triển khai Phase 06.
+
+---
+
+## 36. ACCEPTANCE CHECKLIST
+
+### GROUP A – CHARACTER REFINEMENT
+
+A01. Giữ nguyên tạo hình nhân vật đã được phê duyệt.
+
+A02. Nhân vật có hoạt ảnh đứng tự nhiên.
+
+A03. Nhân vật có khả năng chớp mắt.
+
+A04. Nhân vật có khả năng vẫy tay.
+
+A05. Nhân vật có hoạt ảnh đi bộ thực tế.
+
+A06. Chuyển đổi giữa các trạng thái mượt mà.
+
+A07. Không có biến dạng khuôn mặt và cơ thể.
+
+A08. Trang phục khớp với hình thể.
+
+A09. Mũ và kính khớp với đầu.
+
+A10. Balo và dây đeo hiển thị đúng lớp.
+
+A11. Vật phẩm cầm tay chuyển động cùng bàn tay.
+
+A12. Trang bị không bị lệch khi nhân vật chuyển động.
+
+A13. Character Engine được tái sử dụng.
+
+### GROUP B – SCHOOL ENVIRONMENT
+
+B01. Bối cảnh sử dụng hình ảnh trường thực tế làm nguồn tham chiếu.
+
+B02. Đồ họa đồng bộ với website.
+
+B03. Có cấu trúc không gian nhiều lớp.
+
+B04. Có chiều sâu và phối cảnh.
+
+B05. Không giống một slide PowerPoint.
+
+B06. Nhân vật xuất hiện đúng cấu hình đã tạo.
+
+B07. Nhân vật có bóng đổ phù hợp.
+
+B08. Nhân vật di chuyển được.
+
+B09. Walkable Area hoạt động.
+
+B10. Collision hoạt động.
+
+B11. Tỷ lệ nhân vật thay đổi phù hợp theo vị trí.
+
+B12. Depth Sorting hoạt động.
+
+### GROUP C – INTERACTION
+
+C01. NPC xuất hiện và hoạt động đúng.
+
+C02. Nhân vật có thể tương tác với NPC.
+
+C03. Hội thoại hiển thị chính xác.
+
+C04. Học sinh nhận được nhiệm vụ.
+
+C05. Trạng thái nhiệm vụ được cập nhật.
+
+C06. Có điểm tương tác đến thư viện.
+
+C07. Điều hướng đúng route thư viện.
+
+C08. Không tự cấp hộ chiếu hoặc con dấu.
+
+### GROUP D – SYSTEM
+
+D01. Lưu và khôi phục tiến độ.
+
+D02. Admin nhận dữ liệu thực tế.
+
+D03. Không mất cấu hình nhân vật.
+
+D04. Responsive hoạt động.
+
+D05. Không có lỗi runtime nghiêm trọng.
+
+D06. Bảo toàn các phase trước.
+
+D07. Không tự triển khai Phase 06.
+
+D08. Người dùng phê duyệt chất lượng đồ họa và chuyển động.
+
+Phân loại từng tiêu chí:
+
+- PASS.
+- PARTIAL.
+- FAIL.
+- BLOCKED.
+- NOT VERIFIED.
+
+Không đánh dấu PASS nếu chưa kiểm thử thực tế.
+
+---
+
+## 37. KIỂM THỬ ĐẶC BIỆT VỀ NHÂN VẬT
+
+Thực hiện kiểm tra với cả nhân vật nam và nữ.
+
+Kiểm tra từng bộ trang phục và phụ kiện trong các trạng thái:
+
+- IDLE.
+- BLINK.
+- WAVE.
+- WALK.
+- TALK nếu khả dụng.
+
+Kiểm tra theo từng hướng di chuyển được hỗ trợ.
+
+Quan sát:
+
+- Mũ có bị lệch không?
+- Kính có nằm đúng vị trí mắt không?
+- Balo có xuyên qua cơ thể không?
+- Dây balo có nằm đúng trên vai không?
+- Trang phục có bị tách khỏi tay chân không?
+- Phụ kiện có di chuyển đồng bộ với nhân vật không?
+- Nhân vật có trượt trên mặt đất không?
+- Các bộ phận có bị lộ khoảng trống không?
+- Chuyển động có tự nhiên không?
+
+Những bộ trang bị không vượt qua kiểm thử phải được hiệu chỉnh, tạm ẩn hoặc đánh dấu chưa khả dụng.
+
+Không giữ một phụ kiện lỗi chỉ để tăng số lượng lựa chọn.
+
+---
+
+## 38. BÁO CÁO SAU TRIỂN KHAI
+
+Xuất báo cáo gồm:
+
+### A. CHARACTER AUDIT
+
+Nguyên nhân nhân vật bị cứng và phụ kiện không khớp.
+
+### B. ANIMATION ARCHITECTURE
+
+Đã sử dụng skeletal animation, sprite sheet hay phương án kết hợp.
+
+### C. EQUIPMENT VALIDATION
+
+Danh sách trang phục và phụ kiện đã tương thích.
+
+### D. CHARACTER MOTION
+
+Danh sách hoạt ảnh thực sự hoạt động.
+
+### E. SCHOOL ENVIRONMENT
+
+Tài nguyên trường học đã sử dụng và các lớp đồ họa đã triển khai.
+
+### F. GAMEPLAY
+
+Cơ chế di chuyển, collision, phối cảnh và tương tác.
+
+### G. NPC & MISSION
+
+Kết quả triển khai NPC, hội thoại và nhiệm vụ.
+
+### H. DATA & ADMIN
+
+Trạng thái lưu dữ liệu và tích hợp quản trị.
+
+### I. ASSET REQUIREMENTS
+
+Tài nguyên còn thiếu.
+
+### J. ACCEPTANCE CHECKLIST
+
+Kết quả đầy đủ 41 tiêu chí nghiệm thu.
+
+### K. FILE CHANGELOG
+
+Danh sách file đã thay đổi.
+
+### L. KNOWN ISSUES
+
+Các hạn chế còn tồn tại.
+
+---
+
+## 39. LỆNH THỰC THI CUỐI CÙNG
+
+Hãy trực tiếp kiểm tra và phát triển dự án DẤU CHÂN DI SẢN hiện có.
+
+Trước tiên, khắc phục triệt để tình trạng nhân vật cứng đơ.
+
+Tôi muốn nhân vật có cảm giác đang sống:
+
+- Có thể đứng tự nhiên.
+- Có thể nhắm và mở mắt.
+- Có thể vẫy tay chào.
+- Có thể cử động đầu và cơ thể.
+- Có thể đi bộ.
+- Có thể tương tác.
+
+Trang phục và phụ kiện phải là một phần của nhân vật, được gắn đúng hình thể, tỷ lệ và khớp chuyển động.
+
+Không được dán hình ảnh phụ kiện lên nhân vật một cách tùy tiện.
+
+Sau khi nâng cấp Character Engine, đưa nhân vật vào phân cảnh FPT School Huế.
+
+Tôi muốn phân cảnh trường học là một không gian game thực sự, có chiều sâu, có chuyển động, có nhân vật, có khả năng di chuyển và tương tác.
+
+Không xây dựng giống một slide PowerPoint có các nút liên kết.
+
+Giữ đúng hình ảnh tham chiếu và ngôn ngữ thiết kế đã được phê duyệt.
+
+Nếu thiếu tài nguyên để đạt chất lượng yêu cầu, hãy báo cáo cụ thể và không sử dụng giải pháp đồ họa giả để che giấu hạn chế.
+
+Không khởi tạo lại website.
+
+Không tự triển khai các phase tiếp theo.
+
+Kết thúc bằng:
+
+**PHASE 04.1 – CHARACTER REFINEMENT: COMPLETED / PARTIAL / BLOCKED**
+
+**CHARACTER ANIMATION: COMPLETED / PARTIAL / BLOCKED**
+
+**EQUIPMENT COMPATIBILITY: VERIFIED / PARTIAL / NOT VERIFIED**
+
+**PHASE 05 – SCHOOL SCENE: COMPLETED / PARTIAL / BLOCKED**
+
+**MOVEMENT SYSTEM: COMPLETED / PARTIAL / BLOCKED**
+
+**NPC & MISSION SYSTEM: COMPLETED / PARTIAL / BLOCKED**
+
+**DATA PERSISTENCE: CONNECTED / PENDING**
+
+**VISUAL APPROVAL: APPROVED / PENDING**
+
+**SYSTEM ACCEPTANCE: ACCEPTED / NOT ACCEPTED**
+
+**PHASE 06 – LIBRARY & PASSPORT: AWAITING USER APPROVAL.**
+
+Dừng tại đây.

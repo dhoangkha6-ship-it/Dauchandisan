@@ -1,0 +1,76 @@
+/* Phase 05 — FPT School Huế 2.5D Environment & Ambient Motion
+ * Strictly GPU-composited animations; architectural backdrop stays grounded & static.
+ */
+
+@keyframes schoolCloudDrift {
+  0%   { transform: translate3d(-6%, 0, 0); }
+  50%  { transform: translate3d(8%, 0, 0); }
+  100% { transform: translate3d(-6%, 0, 0); }
+}
+
+@keyframes schoolTreeSway {
+  0%, 100% { transform: rotate(-0.8deg); }
+  50%      { transform: rotate(1.1deg); }
+}
+
+@keyframes schoolFoliageSway {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50%      { transform: translate3d(-4px, 2px, 0) rotate(-0.8deg); }
+}
+
+@keyframes schoolLeafFloat {
+  0%   { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+  15%  { opacity: 0.72; }
+  85%  { opacity: 0.65; }
+  100% { transform: translate3d(80px, 160px, 0) rotate(140deg); opacity: 0; }
+}
+
+@keyframes schoolTargetPing {
+  0%   { transform: translate(-50%, -50%) scale(0.55); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
+}
+
+@keyframes schoolQuestFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -5px, 0); }
+}
+
+.school-cloud-drift {
+  animation: schoolCloudDrift 34s ease-in-out infinite;
+  will-change: transform;
+}
+
+.school-tree-sway {
+  animation: schoolTreeSway 6.2s ease-in-out infinite;
+  transform-origin: 50% 96%;
+  will-change: transform;
+}
+
+.school-foliage-sway {
+  animation: schoolFoliageSway 7.4s ease-in-out infinite;
+  transform-origin: right bottom;
+  will-change: transform;
+}
+
+.school-leaf-float {
+  animation: schoolLeafFloat 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.school-target-ring {
+  animation: schoolTargetPing 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.school-quest-float {
+  animation: schoolQuestFloat 2.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .school-cloud-drift,
+  .school-tree-sway,
+  .school-foliage-sway,
+  .school-leaf-float,
+  .school-quest-float {
+    animation: none !important;
+  }
+}

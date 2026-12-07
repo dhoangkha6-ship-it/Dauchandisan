@@ -1,0 +1,213 @@
+/* ==========================================================================
+   LIBRARY SCENE — Calm Academic 2.5D Atmospheric Motion (PHASE 06)
+   GPU-composited transform/opacity animations only; pauses when hidden or
+   Reduced Motion is enabled. Zero camera shake, zero distracting bounce.
+   ========================================================================== */
+
+@keyframes lib-sunbeam-breathe {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: translateX(0px);
+  }
+  50% {
+    opacity: 0.44;
+    transform: translateX(4px);
+  }
+}
+
+@keyframes lib-dust-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.8);
+  }
+  25% {
+    opacity: 0.72;
+  }
+  75% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(18px, -26px, 0) scale(1.1);
+  }
+}
+
+@keyframes lib-leaf-sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.4deg);
+  }
+}
+
+@keyframes lib-librarian-idle {
+  0%,
+  100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scaleY(1.012);
+  }
+}
+
+@keyframes lib-librarian-talk {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  35% {
+    transform: translateY(-3px) rotate(-1.2deg);
+  }
+  70% {
+    transform: translateY(-1.5px) rotate(1.1deg);
+  }
+}
+
+@keyframes lib-camera-reveal {
+  0% {
+    transform: scale(1.045);
+    opacity: 0.88;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes lib-banner-fade {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  15%,
+  80% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+
+@keyframes lib-target-ring {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.65);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.45);
+  }
+}
+
+.lib-sunbeam-breathe {
+  animation: lib-sunbeam-breathe 7.5s ease-in-out infinite;
+}
+
+.lib-dust-float {
+  animation: lib-dust-float 9s ease-in-out infinite;
+}
+
+.lib-leaf-sway {
+  transform-origin: bottom center;
+  animation: lib-leaf-sway 6.2s ease-in-out infinite;
+}
+
+.lib-librarian-idle {
+  transform-origin: bottom center;
+  animation: lib-librarian-idle 3.6s ease-in-out infinite;
+}
+
+.lib-librarian-talk {
+  transform-origin: bottom center;
+  animation: lib-librarian-talk 1.2s ease-in-out infinite;
+}
+
+.lib-camera-reveal {
+  animation: lib-camera-reveal 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lib-banner-fade {
+  animation: lib-banner-fade 2.8s ease-in-out forwards;
+}
+
+.lib-target-ring {
+  animation: lib-target-ring 520ms ease-out forwards;
+}
+
+@keyframes lib-librarian-wave {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-4px) rotate(-2.4deg);
+  }
+  55% {
+    transform: translateY(-2px) rotate(2.2deg);
+  }
+  80% {
+    transform: translateY(-3px) rotate(-1.2deg);
+  }
+}
+
+@keyframes lib-passport-glint {
+  0%,
+  100% {
+    box-shadow: 0 4px 10px rgba(16, 38, 28, 0.45), 0 0 0 0 rgba(246, 196, 69, 0.35);
+  }
+  50% {
+    box-shadow: 0 4px 14px rgba(16, 38, 28, 0.5), 0 0 12px 3px rgba(246, 196, 69, 0.65);
+  }
+}
+
+.lib-librarian-wave {
+  transform-origin: bottom center;
+  animation: lib-librarian-wave 1.5s ease-in-out infinite;
+}
+
+.lib-passport-glint {
+  animation: lib-passport-glint 2.6s ease-in-out infinite;
+}
+
+[data-tab-hidden='true'] .lib-sunbeam-breathe,
+[data-tab-hidden='true'] .lib-dust-float,
+[data-tab-hidden='true'] .lib-leaf-sway,
+[data-tab-hidden='true'] .lib-librarian-idle,
+[data-tab-hidden='true'] .lib-librarian-wave,
+[data-tab-hidden='true'] .lib-librarian-talk,
+[data-tab-hidden='true'] .lib-passport-glint {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-sunbeam-breathe,
+  .lib-dust-float,
+  .lib-leaf-sway,
+  .lib-librarian-idle,
+  .lib-librarian-wave,
+  .lib-librarian-talk,
+  .lib-passport-glint,
+  .lib-camera-reveal,
+  .lib-banner-fade,
+  .lib-target-ring {
+    animation: none !important;
+  }
+}
+
+[data-reduced-motion='true'] .lib-sunbeam-breathe,
+[data-reduced-motion='true'] .lib-dust-float,
+[data-reduced-motion='true'] .lib-leaf-sway,
+[data-reduced-motion='true'] .lib-librarian-idle,
+[data-reduced-motion='true'] .lib-librarian-wave,
+[data-reduced-motion='true'] .lib-librarian-talk,
+[data-reduced-motion='true'] .lib-passport-glint,
+[data-reduced-motion='true'] .lib-camera-reveal,
+[data-reduced-motion='true'] .lib-banner-fade,
+[data-reduced-motion='true'] .lib-target-ring {
+  animation: none !important;
+}

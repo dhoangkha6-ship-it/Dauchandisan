@@ -1,0 +1,1215 @@
+# DẤU CHÂN DI SẢN
+# MASTER PROMPT – PHASE 06.4
+## VIDEO-TO-INTERACTIVE 3D ENVIRONMENT
+### FPT SCHOOL HUẾ – IMMERSIVE LIBRARY EXPLORATION
+
+---
+
+## 01. ROLE DEFINITION
+
+Bạn đang đảm nhiệm vai trò của một đội ngũ phát triển game chuyên nghiệp, bao gồm:
+
+- Senior 3D Game Developer.
+- Game Environment Artist.
+- Architectural Visualization Specialist.
+- Video Analysis Specialist.
+- Technical Artist.
+- Game Camera Designer.
+- Character Animation Engineer.
+- NPC Behavior Designer.
+- Interactive Environment Designer.
+- Game Physics Engineer.
+- UI/UX Game Designer.
+- Quality Assurance Engineer.
+
+Bạn đang tiếp tục phát triển website game giáo dục DẤU CHÂN DI SẢN.
+
+Tôi cung cấp một video mô phỏng quá trình di chuyển và khám phá không gian thư viện tại FPT School Huế.
+
+Video này thể hiện chất lượng đồ họa, bố cục kiến trúc, màu sắc, ánh sáng, góc nhìn và trình tự xuất hiện của các không gian mà tôi mong muốn.
+
+Nhiệm vụ của bạn là sử dụng video làm tài liệu tham chiếu để thay thế toàn bộ môi trường thư viện hiện tại bằng một môi trường gameplay có khả năng tương tác.
+
+Đây là bản hiệu chỉnh cục bộ, không phải xây dựng lại toàn bộ website.
+
+---
+
+## 02. CRITICAL INSTRUCTION – HIỂU ĐÚNG VAI TRÒ CỦA VIDEO
+
+Đây là yêu cầu quan trọng nhất.
+
+VIDEO ĐƯỢC CUNG CẤP KHÔNG PHẢI LÀ VIDEO ĐỂ PHÁT TRỰC TIẾP TRONG WEBSITE.
+
+Video chỉ đóng vai trò:
+
+- Visual reference.
+- Architectural reference.
+- Environment reference.
+- Spatial layout reference.
+- Camera reference.
+- Art direction reference.
+- Character proportion reference.
+- Scene progression reference.
+- Lighting reference.
+
+Tuyệt đối không được:
+
+- Nhúng video làm nền gameplay.
+- Tự động phát video khi học sinh vào thư viện.
+- Thêm nhân vật 3D đứng trước một video đang phát.
+- Dùng video tua chậm để giả lập gameplay.
+- Dừng video tại từng khung hình để tạo cảm giác người chơi đang di chuyển trong môi trường 3D.
+- Dùng thanh tiến trình video làm hệ thống điều khiển nhân vật.
+- Bắt buộc người chơi di chuyển theo tốc độ camera trong video.
+- Tạo trải nghiệm xem phim thay cho trải nghiệm chơi game.
+- Ép nhân vật tự động đi hết lộ trình của video.
+
+Video có thời lượng ngắn vì được tạo nhằm mô phỏng tổng thể không gian và trình tự xuất hiện của các phân cảnh.
+
+Trong website, học sinh phải được toàn quyền điều khiển nhân vật.
+
+Học sinh có thể dành vài phút hoặc lâu hơn để khám phá thư viện, tùy theo nhu cầu.
+
+Thời gian trải nghiệm không phụ thuộc vào thời lượng video.
+
+---
+
+## 03. PROJECT PROTECTION LOCK
+
+Trước khi chỉnh sửa:
+
+1. Kiểm tra kiến trúc mã nguồn hiện tại.
+2. Xác định các module liên quan đến trường học và thư viện.
+3. Kiểm tra hệ thống nhân vật.
+4. Kiểm tra NPC.
+5. Kiểm tra camera và hệ thống di chuyển.
+6. Kiểm tra nhiệm vụ nhận hộ chiếu.
+7. Tạo checkpoint hoặc bản sao có thể khôi phục.
+
+Giữ nguyên toàn bộ các chức năng đã được xây dựng từ Phase 01 đến Phase 09.
+
+Không được thay đổi:
+
+- Trang chủ.
+- Trang lựa chọn vai trò.
+- Trang đăng nhập.
+- Trang đăng ký.
+- Tài khoản học sinh.
+- Tài khoản giáo viên.
+- Trang quản trị.
+- Hệ thống tạo nhân vật.
+- Dữ liệu trang phục và phụ kiện.
+- Hộ chiếu di sản.
+- Bản đồ Việt Nam.
+- Bản đồ Huế.
+- Hệ thống 8 trạm di sản.
+- Gameplay Engine.
+- Quest Engine.
+- Minigame Framework.
+- Tiến trình học tập.
+
+Chỉ chỉnh sửa môi trường thư viện, các khu vực liền kề và những module trực tiếp phục vụ việc khám phá không gian này.
+
+Không được khởi tạo lại dự án.
+
+Không được xóa toàn bộ code đang hoạt động.
+
+---
+
+## 04. VIDEO ANALYSIS – PHÂN TÍCH TOÀN BỘ VIDEO
+
+Trước khi triển khai, phân tích video theo từng đoạn và từng góc máy.
+
+Xác định:
+
+- Trình tự xuất hiện của các phân cảnh.
+- Vị trí tương đối của từng khu vực.
+- Hướng di chuyển của camera.
+- Vị trí mặt tiền.
+- Vị trí sảnh trường.
+- Vị trí cửa kính thư viện.
+- Vị trí quầy quản thủ.
+- Vị trí bàn ghế.
+- Vị trí các kệ sách.
+- Vị trí góc đọc sách.
+- Vị trí F-STAR CORNER.
+- Vị trí bảng vinh danh.
+- Các lối đi.
+- Hệ thống cửa kính.
+- Nguồn sáng.
+- Màu sắc.
+- Chất liệu.
+- Tỷ lệ người và vật thể.
+
+Nếu có khả năng trích xuất khung hình, lựa chọn các keyframe đại diện để xây dựng bộ tài liệu tham chiếu môi trường.
+
+Mỗi keyframe cần được liên kết với:
+
+- Scene ID.
+- Camera position.
+- Camera direction.
+- Visible objects.
+- Architectural details.
+- Adjacent areas.
+- Movement direction.
+
+Không coi mỗi khung hình trong video là một căn phòng độc lập.
+
+Những góc máy khác nhau của cùng một thư viện phải được hợp nhất thành một không gian thống nhất.
+
+Nếu video có những chi tiết bị biến dạng hoặc sai lệch do AI tạo video, ưu tiên đối chiếu lại với 8 hình ảnh gốc và những yêu cầu bố trí không gian đã được người dùng xác nhận.
+
+Không sao chép các lỗi đồ họa trong video vào website.
+
+---
+
+## 05. SPATIAL LAYOUT LOCK – KHÓA BỐ CỤC KHÔNG GIAN
+
+Tái dựng đúng mối quan hệ giữa các khu vực.
+
+Không gian chính bao gồm:
+
+1. Sảnh trường.
+2. Khu vực phía trước thư viện.
+3. Cửa kính thư viện.
+4. Không gian bên trong thư viện.
+5. Quầy quản thủ.
+6. Các kệ sách.
+7. Bàn đọc sách.
+8. Góc đọc sách hình mái nhà.
+9. Hành lang.
+10. Khu vực F-STAR CORNER và bảng vinh danh.
+
+Các yêu cầu đặc biệt:
+
+- Bảng vinh danh nằm ở khu vực đối diện quầy thủ thư, được ngăn cách bởi hệ thống vách kính theo bố cục đã được người dùng xác nhận.
+- Để tiếp cận bảng vinh danh từ bên trong thư viện, nhân vật phải di chuyển ra ngoài qua đúng cửa chính của thư viện và đi theo lối đi phù hợp.
+- Không tạo một lối đi xuyên qua vách kính.
+- Không đặt bảng vinh danh trực tiếp bên trong thư viện nếu không đúng với hình ảnh tham chiếu.
+- Không tự ý di chuyển các kệ sách để thuận tiện cho camera.
+- Kệ sách số 1 và số 2 phải giữ đúng hình dáng và quan hệ vị trí.
+- Quầy quản thủ phải được đặt ở vị trí thống nhất giữa tất cả các góc nhìn.
+- Các bàn, ghế, cửa sổ và đèn trần phải được bố trí hợp lý.
+
+Khi camera thay đổi hướng, vị trí các vật thể không được thay đổi.
+
+Không để cùng một kệ sách xuất hiện tại hai vị trí khác nhau.
+
+Không tạo thêm cửa hoặc phòng không có căn cứ.
+
+Những khu vực bị khuất trong video cần được tái dựng thận trọng dựa trên hình ảnh tham chiếu, không tuyên bố chính xác tuyệt đối khi thiếu dữ liệu kiến trúc.
+
+---
+
+## 06. REAL 3D ENVIRONMENT RECONSTRUCTION
+
+Chuyển đổi không gian được thể hiện trong video thành môi trường 3D có thể tương tác.
+
+Ưu tiên sử dụng:
+
+- Three.js hoặc React Three Fiber nếu phù hợp với kiến trúc hiện tại.
+- GLB/GLTF models.
+- Detailed 3D meshes.
+- PBR materials.
+- Real-time rendering.
+- Baked lighting.
+- Environment lighting.
+- Collision meshes.
+- Navigation mesh.
+
+Các thành phần chính phải tồn tại dưới dạng vật thể độc lập:
+
+- Tường.
+- Sàn.
+- Trần.
+- Cửa kính.
+- Khung cửa.
+- Quầy thông tin.
+- Bàn.
+- Ghế.
+- Kệ sách.
+- Sách.
+- Máy tính.
+- Cây cảnh.
+- Đèn trần.
+- Khung tranh.
+- Bảng vinh danh.
+- Vật phẩm trang trí.
+
+Mỗi vật thể có vị trí, kích thước và hướng xoay riêng trong không gian XYZ.
+
+Không sử dụng hình ảnh phẳng phủ lên toàn bộ căn phòng để giả lập môi trường 3D.
+
+Không dùng các khối hộp đơn sắc thay thế kiến trúc và nội thất có nhiều chi tiết.
+
+Có thể sử dụng hình học đơn giản cho những bộ phận vốn có hình dạng đơn giản, nhưng sản phẩm cuối cùng phải có chất lượng mỹ thuật cao, chất liệu phù hợp và tỷ lệ chính xác.
+
+Nếu chưa có tài nguyên hoặc công cụ để tái dựng môi trường 3D đạt yêu cầu, phải:
+
+1. Xác định những mô hình còn thiếu.
+2. Báo rõ ASSET REQUIRED.
+3. Giữ phiên bản đồ họa ổn định hiện tại.
+4. Chuẩn bị hệ thống tích hợp mô hình sau khi được cung cấp.
+
+Không được làm hỏng đồ họa hiện tại chỉ để hoàn thành việc chuyển đổi.
+
+---
+
+## 07. VISUAL QUALITY LOCK – GIỮ CHẤT LƯỢNG ĐỒ HỌA CỦA VIDEO
+
+Video được cung cấp là tiêu chuẩn tham chiếu chính thức về chất lượng mỹ thuật.
+
+Giữ đúng tinh thần:
+
+- High-quality stylized 3D.
+- Cinematic architectural visualization.
+- Soft natural lighting.
+- Realistic materials.
+- Detailed furniture.
+- Warm and friendly school atmosphere.
+- Natural character proportions.
+- Immersive educational adventure.
+
+Cần tái hiện:
+
+- Hệ thống đèn trần nhiều màu.
+- Ánh sáng tự nhiên từ cửa kính.
+- Sàn gạch.
+- Kệ sách màu trắng viền cam.
+- Quầy thông tin trắng và cam.
+- Ghế xanh dương và trắng.
+- Các góc đọc sách hình mái nhà.
+- Cây xanh.
+- Hệ thống vách kính.
+- Các chi tiết nhận diện trường học đã được cung cấp.
+
+Không được chuyển đồ họa thành phong cách:
+
+- Low-poly thô sơ.
+- Hình khối đơn sắc.
+- Minecraft.
+- Hình người dạng que.
+- Mô hình nhựa thiếu chi tiết.
+- Website triển lãm ảnh.
+- PowerPoint tương tác.
+
+Không làm thay đổi phong cách toàn bộ website để phù hợp với một phân cảnh mới.
+
+---
+
+## 08. REMOVE ALL VIDEO-BAKED CHARACTERS
+
+Toàn bộ nhân vật xuất hiện trong video chỉ đóng vai trò tham chiếu.
+
+Không sử dụng hình ảnh những nhân vật đó như một phần cố định của môi trường.
+
+Loại bỏ:
+
+- Học sinh có sẵn trong video.
+- Giáo viên có sẵn trong video.
+- Thủ thư có sẵn trong video.
+- Người đang ngồi đọc sách.
+- Người đang đi lại.
+- Bóng đổ cố định của những người này.
+
+Thay thế bằng hệ thống nhân vật 3D chính thức của website.
+
+Mỗi nhân vật phải là một đối tượng độc lập.
+
+Mỗi NPC có:
+
+- Character model.
+- Skeleton.
+- Animation controller.
+- Position.
+- Rotation.
+- Collider.
+- Behavior state.
+- Navigation path.
+
+Không tạo tình trạng có một người xuất hiện trong texture và một NPC đứng đè lên cùng vị trí.
+
+Không tạo người có bộ phận cơ thể biến dạng.
+
+Không cho nhân vật ngồi trên kệ sách hoặc các vật thể không phải ghế.
+
+Các hình ảnh trang trí nằm trong khung tranh có thể được giữ lại, vì chúng không phải người hoạt động trong gameplay.
+
+---
+
+## 09. PLAYER-CONTROLLED EXPLORATION
+
+Sau khi vào khu vực thư viện, học sinh phải được quyền tự điều khiển nhân vật.
+
+Hỗ trợ:
+
+- WASD.
+- Phím mũi tên.
+- Click-to-move nếu hệ thống hiện tại hỗ trợ.
+- Điều khiển cảm ứng.
+- Xoay camera bằng chuột hoặc cảm ứng.
+
+Nhân vật có thể:
+
+- Đi về phía trước.
+- Đi về phía sau.
+- Rẽ trái.
+- Rẽ phải.
+- Dừng lại.
+- Quay người.
+- Quan sát xung quanh.
+- Đi vòng qua bàn ghế.
+- Đi giữa các kệ sách.
+- Tiếp cận thủ thư.
+- Khám phá các góc đọc sách.
+- Quay lại sảnh.
+- Đi tới khu vực F-STAR CORNER.
+
+Không tự động điều khiển nhân vật đi hết lộ trình.
+
+Không buộc học sinh tiếp tục khi chưa muốn di chuyển.
+
+Không giới hạn thời gian khám phá.
+
+Không tự động chuyển sang cảnh tiếp theo chỉ vì đã hết số giây tương ứng trong video.
+
+Nhân vật phải đứng yên nếu người chơi không thực hiện thao tác.
+
+Robot AI có thể gợi ý hướng đi nhưng không tự điều khiển nhân vật thay học sinh.
+
+---
+
+## 10. MOVEMENT SPEED – TỐC ĐỘ DI CHUYỂN
+
+Video tham chiếu có thể di chuyển nhanh qua nhiều khu vực để giới thiệu tổng thể.
+
+Tốc độ đó không được áp dụng vào gameplay.
+
+Trong website:
+
+- Nhân vật phải đi bộ với tốc độ tự nhiên.
+- Tốc độ tham chiếu khoảng 1,1–1,5 m/s.
+- Có tăng tốc và giảm tốc nhẹ.
+- Có hoạt ảnh bước đi đồng bộ.
+- Có chuyển tiếp giữa đứng yên và đi bộ.
+- Có chuyển động tay phù hợp.
+- Có thay đổi hướng tự nhiên.
+- Có chớp mắt và chuyển động đầu nhẹ.
+
+Không để nhân vật:
+
+- Trượt trên sàn.
+- Di chuyển nhanh như tua video.
+- Tự động chạy liên tục.
+- Dịch chuyển tức thời giữa các khu vực.
+- Xoay người đột ngột.
+- Đi xuyên qua bàn ghế.
+- Đi xuyên qua kệ sách.
+- Đi xuyên qua vách kính.
+
+Camera không được di chuyển nhanh hơn nhân vật một cách bất hợp lý.
+
+Chuyển động cần phù hợp với tốc độ khám phá của học sinh.
+
+---
+
+## 11. THIRD-PERSON CAMERA SYSTEM
+
+Camera trong video là tài liệu tham chiếu về:
+
+- Bố cục.
+- Góc nhìn đẹp.
+- Hướng quan sát.
+- Trình tự không gian.
+- Khả năng nhìn thấy các vật thể quan trọng.
+
+Camera trong game phải hoạt động theo thời gian thực.
+
+Sử dụng góc nhìn thứ ba.
+
+Camera mặc định:
+
+- Đặt phía sau hoặc chếch sau nhân vật.
+- Quan sát được toàn thân.
+- Có thể nhìn thấy đường đi phía trước.
+- Có khoảng cách phù hợp với không gian thư viện.
+- Không che khuất tầm nhìn bằng nhân vật.
+
+Các thông số tham chiếu:
+
+- FOV khoảng 45–60 độ.
+- Khoảng cách camera từ 3–5 mét tùy không gian.
+- Camera follow có damping.
+- Smooth rotation.
+- Camera collision detection.
+- Adaptive camera distance.
+
+### Camera khi di chuyển
+
+Camera theo dõi nhân vật tự nhiên.
+
+Không rung lắc.
+
+Không tự động xoay liên tục.
+
+Không ép góc nhìn thay đổi theo timeline của video.
+
+### Camera khi quan sát
+
+Người chơi có thể chủ động xoay góc nhìn để quan sát môi trường.
+
+### Camera khi hội thoại
+
+Khi học sinh tiếp cận thủ thư hoặc giáo viên:
+
+- Camera chuyển nhẹ đến góc nhìn phù hợp.
+- Hiển thị được cả hai nhân vật.
+- Không xuyên qua quầy thông tin.
+- Không che khuất gương mặt.
+- Sau hội thoại, trả lại quyền điều khiển camera.
+
+### Camera tại vị trí hẹp
+
+Tự điều chỉnh khoảng cách để tránh xuyên tường, kính và kệ sách.
+
+Không khiến người chơi bị mất phương hướng.
+
+---
+
+## 12. CHARACTER AND ENVIRONMENT PROPORTION
+
+Bảo đảm tỷ lệ nhân vật, vật thể và khung hình tương thích với nhau.
+
+Quy ước môi trường 3D:
+
+1 World Unit = 1 mét.
+
+Các kích thước tham chiếu:
+
+| Đối tượng | Kích thước tham chiếu |
+|---|---|
+| Học sinh THCS | 1,40–1,70m |
+| Giáo viên | 1,55–1,80m |
+| Thủ thư | 1,50–1,70m |
+| Cửa ra vào | 2,10–2,40m |
+| Bàn đọc sách | 0,70–0,76m |
+| Mặt ghế | 0,40–0,46m |
+| Kệ sách thấp | 0,90–1,30m |
+| Quầy thông tin | 0,90–1,10m |
+
+Các thông số chỉ là tham chiếu, cần điều chỉnh theo mô hình thực tế.
+
+Nhân vật học sinh phải có tỷ lệ phù hợp với lứa tuổi THCS.
+
+Không biến nhân vật thành trẻ nhỏ có đầu quá lớn.
+
+Không để giáo viên thấp bất thường so với học sinh.
+
+Tỷ lệ hiển thị:
+
+- Gameplay thông thường: nhân vật chiếm khoảng 25–35% chiều cao màn hình.
+- Góc quan sát rộng: khoảng 12–20%.
+- Góc tương tác: khoảng 35–55%, tùy bố cục.
+
+Không để nhân vật che toàn bộ môi trường.
+
+Không để nhân vật quá nhỏ đến mức khó nhận biết.
+
+Không kéo giãn hình dáng cơ thể.
+
+Không thay đổi kích thước vật lý của nhân vật theo vị trí camera.
+
+Không để học sinh cao hơn cửa kính hoặc ngồi sai kích thước ghế.
+
+Trong không gian 3D, sự thay đổi kích thước biểu kiến của nhân vật phải đến từ phối cảnh camera.
+
+---
+
+## 13. LIVING LIBRARY – HỆ THỐNG NPC
+
+Thư viện phải có cảm giác đang hoạt động thực sự.
+
+Bổ sung NPC 3D với nhiều hoạt động khác nhau.
+
+### Khu vực sảnh
+
+- Học sinh đi bộ.
+- Nhóm học sinh trò chuyện.
+- Học sinh đi về phía thư viện.
+- Học sinh đứng chờ bạn.
+
+Số lượng tham chiếu: 6–10 NPC.
+
+### Khu vực cửa thư viện
+
+- Học sinh đi vào.
+- Học sinh đi ra.
+- Học sinh chờ bạn.
+- Học sinh đi qua hành lang.
+
+Số lượng tham chiếu: 2–4 NPC.
+
+### Không gian thư viện
+
+- Học sinh ngồi đọc sách.
+- Học sinh đứng chọn sách.
+- Học sinh đi giữa các kệ.
+- Học sinh cầm sách.
+- Học sinh trao đổi nhẹ nhàng.
+- Học sinh di chuyển đến quầy thông tin.
+
+Số lượng tham chiếu: 8–12 NPC.
+
+### Khu vực bảng vinh danh
+
+- Học sinh quan sát.
+- Học sinh đứng trò chuyện.
+- Học sinh đi ngang qua.
+
+Số lượng tham chiếu: 2–4 NPC.
+
+### Quầy quản thủ
+
+- Một NPC thủ thư chính thức.
+- Có thể có một hoặc hai học sinh đang trao đổi tại quầy.
+
+Số lượng NPC phải được điều chỉnh theo diện tích và hiệu năng thiết bị.
+
+Các khu vực nhìn thấy qua vách kính phải sử dụng chung NPC registry.
+
+Không sinh bản sao NPC mỗi khi camera chuyển góc.
+
+Không để thư viện quá đông hoặc cản trở người chơi thực hiện nhiệm vụ.
+
+---
+
+## 14. NATURAL NPC BEHAVIOR
+
+Mỗi NPC phải có hành vi độc lập.
+
+Các trạng thái:
+
+- Idle.
+- Walking.
+- Turning.
+- Talking.
+- Listening.
+- Reading.
+- Sitting.
+- Standing up.
+- Looking around.
+- Selecting a book.
+- Carrying a book.
+
+Thiết lập:
+
+- Điểm xuất phát riêng.
+- Lộ trình riêng.
+- Tốc độ riêng.
+- Thời gian dừng riêng.
+- Thời điểm chuyển trạng thái khác nhau.
+
+Không để tất cả NPC đi cùng chiều.
+
+Không để tất cả NPC vẫy tay cùng lúc.
+
+Không để NPC đứng yên như tượng.
+
+Không để NPC lặp một hành động liên tục với tốc độ bất thường.
+
+NPC ngồi đọc sách phải:
+
+- Ngồi đúng vị trí ghế.
+- Đặt chân hợp lý trên sàn.
+- Không xuyên qua bàn.
+- Không ngồi trên kệ sách.
+- Không ngồi lơ lửng.
+- Có sách được gắn đúng vị trí bàn tay nếu tài nguyên hỗ trợ.
+
+NPC đứng chọn sách phải hướng mặt về phía kệ.
+
+NPC đi bộ phải tránh vật cản và các nhân vật khác.
+
+Chỉ sử dụng những hoạt ảnh có tài nguyên thực sự tương thích với nhân vật.
+
+---
+
+## 15. COLLISION AND NAVIGATION SYSTEM
+
+Tạo navigation mesh hoặc hệ thống tìm đường phù hợp cho thư viện.
+
+Phân loại:
+
+- Walkable surfaces.
+- Restricted areas.
+- Static obstacles.
+- Dynamic obstacles.
+- Doorways.
+- Seating points.
+- NPC routes.
+- Interaction points.
+
+Thiết lập collider cho:
+
+- Tường.
+- Vách kính.
+- Kệ sách.
+- Quầy quản thủ.
+- Bàn.
+- Ghế.
+- Cây cảnh.
+- Cột.
+- Nhân vật.
+
+Các yêu cầu bắt buộc:
+
+- Không đi xuyên vật thể.
+- Không leo lên kệ sách.
+- Không đi trên bàn.
+- Không đi xuyên cửa kính đóng.
+- Không đi xuyên qua thủ thư.
+- Không đi xuyên qua các NPC khác.
+- Không bước ra khỏi môi trường.
+- Không rơi xuống dưới mặt sàn.
+
+Khi người chơi click vào vị trí bị vật cản che khuất, hệ thống cần tìm lối đi hợp lệ nếu có.
+
+Nếu không có lối đi, nhân vật dừng tại vị trí phù hợp.
+
+Không tạo dịch chuyển tức thời để vượt chướng ngại vật.
+
+---
+
+## 16. SCENE PROGRESSION – TRÌNH TỰ KHÁM PHÁ
+
+Sử dụng trình tự video làm tham chiếu cho cấu trúc không gian.
+
+Tuy nhiên, tiến trình gameplay được điều khiển bằng hành động thực tế của học sinh.
+
+### STAGE 01 – TIẾP CẬN THƯ VIỆN
+
+Học sinh đang ở khu vực sảnh hoặc hành lang.
+
+Có thể nhìn thấy không gian thư viện qua cửa kính.
+
+Robot AI cung cấp hướng dẫn ngắn nếu cần:
+
+“Thư viện ở ngay phía trước. Hãy đi vào và gặp cô quản thủ để nhận hộ chiếu di sản nhé!”
+
+Học sinh tự điều khiển nhân vật đến cửa.
+
+### STAGE 02 – BƯỚC VÀO THƯ VIỆN
+
+Khi đến đúng vị trí cửa, nhân vật có thể đi qua.
+
+Cửa có hiệu ứng mở phù hợp nếu tài nguyên hỗ trợ.
+
+Camera được điều chỉnh nhẹ theo không gian trong nhà.
+
+Không tự phát video giới thiệu.
+
+### STAGE 03 – TỰ DO KHÁM PHÁ
+
+Học sinh được tự do lựa chọn:
+
+- Đi tới quầy quản thủ.
+- Quan sát kệ sách.
+- Đi qua các bàn đọc.
+- Khám phá các góc đọc sách.
+- Quan sát các NPC.
+- Quay lại cửa.
+
+Không bắt buộc thực hiện mọi hành động theo cùng một thứ tự như video.
+
+### STAGE 04 – GẶP THỦ THƯ
+
+Khi nhân vật đến gần quầy thông tin, xuất hiện gợi ý tương tác nhỏ.
+
+Người chơi chủ động bắt đầu hội thoại.
+
+Camera chuyển đến góc hội thoại phù hợp.
+
+Thủ thư chào hỏi và giới thiệu hộ chiếu.
+
+### STAGE 05 – NHẬN HỘ CHIẾU
+
+Nếu học sinh chưa nhận hộ chiếu và đủ điều kiện:
+
+- Thủ thư thực hiện hành động trao hộ chiếu nếu có animation tương ứng.
+- Hộ chiếu xuất hiện.
+- Học sinh có thể mở xem.
+- Hộ chiếu được lưu vào tài khoản.
+
+Nếu đã nhận hộ chiếu:
+
+- Không cấp lại.
+- Không xóa dữ liệu.
+- Có thể xem hộ chiếu hiện tại.
+
+### STAGE 06 – TIẾP TỤC KHÁM PHÁ
+
+Sau khi nhận hộ chiếu, học sinh vẫn có thể điều khiển nhân vật khám phá thư viện.
+
+Không tự động chuyển ngay sang bản đồ Việt Nam.
+
+Việc chuyển sang bản đồ chỉ diễn ra khi học sinh lựa chọn chức năng tương ứng theo quy trình đã được xây dựng.
+
+### STAGE 07 – RA KHỎI THƯ VIỆN
+
+Học sinh đi bộ đến cửa chính.
+
+Sau đó đi ra sảnh hoặc hành lang.
+
+Nếu muốn quan sát bảng vinh danh ở phía đối diện quầy thủ thư, nhân vật phải đi theo lối thực tế bên ngoài vách kính.
+
+Không đi xuyên kính.
+
+Không dịch chuyển tức thời đến bảng vinh danh.
+
+---
+
+## 17. NON-LINEAR EXPLORATION
+
+Lộ trình trong video chỉ là một tuyến tham chiếu.
+
+Gameplay không bắt buộc tuân theo timeline video.
+
+Học sinh có thể:
+
+- Quay lại khu vực vừa đi qua.
+- Đổi hướng.
+- Đứng yên quan sát.
+- Bỏ qua những khu vực không bắt buộc.
+- Khám phá một khu vực nhiều lần.
+- Gặp thủ thư trước hoặc sau khi quan sát kệ sách.
+- Rời thư viện sau khi các điều kiện nhiệm vụ cho phép.
+- Quay lại thư viện trong những lần truy cập sau.
+
+Không tự động kích hoạt một phân cảnh mới khi đã hết thời gian.
+
+Các tương tác được kích hoạt dựa trên:
+
+- Vị trí nhân vật.
+- Điều kiện nhiệm vụ.
+- Hành động của người chơi.
+- Trạng thái tiến trình.
+
+Không kích hoạt bằng video timestamp.
+
+---
+
+## 18. OPTIONAL CINEMATIC
+
+Có thể sử dụng những góc máy đẹp trong video để tham chiếu cho một đoạn giới thiệu ngắn khi học sinh lần đầu bước vào thư viện.
+
+Tuy nhiên:
+
+- Cinematic không phải gameplay chính.
+- Thời lượng tham chiếu 3–5 giây.
+- Có thể bỏ qua.
+- Không chạy lại mỗi lần vào thư viện.
+- Sau cinematic phải trả ngay quyền điều khiển cho học sinh.
+
+Nếu không có mô hình 3D thực để thực hiện camera cinematic, không tự động thay thế bằng video phát toàn màn hình.
+
+Ưu tiên bỏ qua cinematic để bảo đảm trải nghiệm tương tác.
+
+---
+
+## 19. LIGHTING AND MATERIAL CONSISTENCY
+
+Giữ chất lượng ánh sáng và chất liệu tương đồng với video.
+
+Tái hiện:
+
+- Ánh sáng dịu từ cửa sổ.
+- Ánh sáng đèn trần.
+- Phản chiếu nhẹ từ vách kính.
+- Bóng đổ trên mặt sàn.
+- Chất liệu gỗ.
+- Chất liệu nhựa của ghế.
+- Chất liệu sơn của kệ sách.
+- Chất liệu giấy và bìa sách.
+- Màu sắc của cây xanh.
+
+Bóng đổ nhân vật phải được tạo theo môi trường ánh sáng thực tế hoặc giải pháp baked phù hợp.
+
+Không sử dụng bóng đổ cố định của người trong video.
+
+Không tạo hiệu ứng nhựa bóng quá mức.
+
+Không làm thư viện quá tối.
+
+Không sử dụng hiệu ứng bloom mạnh làm mất chi tiết.
+
+Giữ màu sắc trong trẻo, ấm áp và tự nhiên như video tham chiếu.
+
+---
+
+## 20. INTERACTIVE OBJECT SYSTEM
+
+Tái sử dụng Interaction Engine được xây dựng trong Phase 09.
+
+Các đối tượng có thể tương tác:
+
+- Cửa thư viện.
+- Thủ thư.
+- Quầy thông tin.
+- Một số kệ sách.
+- Khu vực đọc sách.
+- Bảng vinh danh.
+- Những vật phẩm đã có nội dung tương tác.
+
+Khi nhân vật tiến gần:
+
+- Chỉ hiển thị gợi ý nhỏ.
+- Có thể làm nổi bật đối tượng nhẹ nhàng.
+- Cho phép người chơi chủ động tương tác.
+
+Không hiển thị hàng loạt nút giữa màn hình.
+
+Không ghi tên vai trò trên đầu mọi NPC.
+
+Không bổ sung nhiệm vụ học tập mới nếu chưa được cung cấp nội dung.
+
+Không tự tạo thêm phần thưởng ngoài hệ thống hiện tại.
+
+---
+
+## 21. AI GUIDE INTEGRATION
+
+Giữ nguyên robot AI DẤU.
+
+Robot hướng dẫn theo trạng thái thực tế của người chơi.
+
+Robot không điều khiển camera liên tục.
+
+Robot không tự động di chuyển nhân vật.
+
+Robot không bắt buộc học sinh đi theo lộ trình video.
+
+Robot chỉ hỗ trợ khi:
+
+- Học sinh lần đầu tiếp cận thư viện.
+- Học sinh cần hướng dẫn.
+- Nhân vật đến gần thủ thư.
+- Học sinh nhận hộ chiếu.
+- Học sinh muốn tiếp tục hành trình.
+
+Không lặp lại hội thoại liên tục.
+
+Không hiển thị văn bản hướng dẫn dài làm rối bối cảnh.
+
+---
+
+## 22. HERITAGE PASSPORT PROTECTION
+
+Giữ nguyên toàn bộ thiết kế và logic hộ chiếu đã xây dựng.
+
+Yêu cầu:
+
+- Một tài khoản chỉ có một hộ chiếu.
+- Giữ nguyên mã hộ chiếu.
+- Giữ nguyên ngày cấp.
+- Giữ nguyên thông tin nhân vật.
+- Giữ nguyên 8 ô con dấu.
+- Bảo toàn con dấu đã nhận.
+- Bảo toàn tiến trình học tập.
+- Không cấp lại hộ chiếu khi quay lại thư viện.
+
+Không thay đổi dữ liệu bản đồ Huế.
+
+Không tự động đánh dấu hoàn thành 8 trạm.
+
+Không cấp phần thưởng giả.
+
+Chỉ tích hợp phân cảnh thủ thư mới với hệ thống nhiệm vụ cấp hộ chiếu đang có.
+
+---
+
+## 23. TECHNICAL ARCHITECTURE
+
+Ưu tiên tái sử dụng những module đã xây dựng trong Phase 06 và Phase 09.
+
+Các module liên quan:
+
+- LibraryEnvironment.
+- SchoolWorldManager.
+- EnvironmentAssetRegistry.
+- CharacterController.
+- NPCManager.
+- NPCBehaviorController.
+- NavigationSystem.
+- CollisionSystem.
+- ThirdPersonCameraController.
+- InteractionEngine.
+- DialogueEngine.
+- QuestEngine.
+- PassportService.
+- AICompanion.
+- SceneTransitionManager.
+
+Không tạo một thư viện code mới hoàn toàn nếu đã có module tương đương.
+
+Không viết lại toàn bộ App.tsx.
+
+Không tạo hai hệ thống thư viện chạy song song trong bản chính thức.
+
+Nếu cần thử nghiệm môi trường mới, sử dụng một route hoặc development flag riêng.
+
+Chỉ thay thế môi trường cũ sau khi bản mới đã được kiểm tra.
+
+---
+
+## 24. PERFORMANCE OPTIMIZATION
+
+Môi trường thư viện có nhiều chi tiết và NPC, vì vậy cần tối ưu hiệu năng.
+
+Áp dụng:
+
+- Mesh optimization.
+- Texture compression.
+- GLB optimization.
+- Asset caching.
+- Lazy loading.
+- Frustum culling.
+- Level of detail.
+- Object instancing.
+- Adaptive lighting.
+- NPC animation throttling.
+- Dynamic NPC density.
+- GPU resource disposal.
+
+Sử dụng các mô hình dùng chung cho những loại đồ nội thất giống nhau nếu phù hợp.
+
+Không chạy video nền đồng thời với toàn bộ hệ thống render 3D.
+
+Không tải tất cả phân cảnh di sản trong lúc học sinh đang khám phá thư viện.
+
+Hỗ trợ các cấu hình:
+
+- High: đồ họa đầy đủ và nhiều NPC.
+- Medium: giảm một số hiệu ứng phụ.
+- Low: giảm mật độ NPC và độ phân giải hiệu ứng nhưng giữ chất lượng hình dáng kiến trúc.
+
+Không biến môi trường thành các khối hộp ở chế độ Low.
+
+Hướng tới trải nghiệm ổn định trên máy tính học sinh.
+
+Chỉ báo cáo kết quả FPS sau khi thực sự đo kiểm.
+
+---
+
+## 25. IMPLEMENTATION ROADMAP
+
+Thực hiện theo thứ tự:
+
+### STAGE A – VIDEO ANALYSIS
+
+Phân tích video và các ảnh tham chiếu.
+
+Lập bảng phân cảnh, lộ trình và sơ đồ quan hệ giữa các khu vực.
+
+### STAGE B – ASSET AUDIT
+
+Kiểm tra những tài nguyên 3D thực tế đang tồn tại.
+
+Xác định tài nguyên có thể tái sử dụng và tài nguyên cần bổ sung.
+
+### STAGE C – ENVIRONMENT PROTOTYPE
+
+Tái dựng một khu vực chính của thư viện.
+
+Kiểm tra chất lượng kiến trúc, vật liệu và tỷ lệ.
+
+Không thay thế bản chính thức khi prototype chưa đạt.
+
+### STAGE D – COMPLETE ENVIRONMENT
+
+Hoàn thiện không gian thư viện và các khu vực liền kề theo bố cục video.
+
+### STAGE E – CHARACTER INTEGRATION
+
+Thay thế toàn bộ người trong video bằng nhân vật 3D của website.
+
+### STAGE F – NPC BEHAVIOR
+
+Bổ sung NPC có hành vi độc lập.
+
+Kiểm tra vị trí ngồi, đứng, đi bộ và đọc sách.
+
+### STAGE G – FREE EXPLORATION
+
+Hoàn thiện camera, điều khiển nhân vật, va chạm và tìm đường.
+
+### STAGE H – QUEST INTEGRATION
+
+Kết nối hội thoại thủ thư và nhiệm vụ nhận hộ chiếu.
+
+### STAGE I – TESTING
+
+Kiểm tra toàn bộ hành trình.
+
+Kiểm tra hiệu năng.
+
+Kiểm tra hồi quy các phase trước.
+
+### STAGE J – FINAL REPLACEMENT
+
+Chỉ thay thế phân cảnh cũ bằng môi trường mới khi đã đáp ứng các tiêu chí nghiệm thu.
+
+---
+
+## 26. ACCEPTANCE CHECKLIST
+
+### A. Sử dụng video đúng mục đích
+
+- [ ] Video đã được phân tích.
+- [ ] Video được sử dụng làm tài liệu tham chiếu.
+- [ ] Không nhúng video làm gameplay chính.
+- [ ] Không sử dụng timeline video làm hệ thống điều khiển.
+- [ ] Không sử dụng video tua nhanh hoặc tua chậm để giả lập nhân vật di chuyển.
+
+### B. Kiến trúc
+
+- [ ] Môi trường thư viện bám sát video.
+- [ ] Vị trí quầy thủ thư chính xác theo tài liệu tham chiếu.
+- [ ] Vị trí các kệ sách phù hợp.
+- [ ] Bảng vinh danh nằm đúng khu vực.
+- [ ] Vách kính phân chia các không gian hợp lý.
+- [ ] Có lối đi thực tế ra ngoài thư viện.
+- [ ] Không có vật thể bị trùng lặp khi đổi góc nhìn.
+
+### C. Đồ họa
+
+- [ ] Có hình học 3D thực nếu triển khai chế độ 3D.
+- [ ] Không sử dụng phông nền video.
+- [ ] Không sử dụng mô hình hình khối thô sơ.
+- [ ] Chất lượng đồ họa tương đồng với video tham chiếu.
+- [ ] Ánh sáng và vật liệu phù hợp.
+- [ ] Không còn hình người nằm cố định trong môi trường.
+
+### D. Nhân vật
+
+- [ ] Nhân vật sử dụng đúng tài nguyên chính thức.
+- [ ] Tỷ lệ người và kiến trúc cân đối.
+- [ ] Nhân vật không quá to hoặc quá nhỏ.
+- [ ] Nhân vật di chuyển tự nhiên.
+- [ ] Có thể đứng yên.
+- [ ] Có thể đổi hướng.
+- [ ] Có thể quay lại khu vực đã đi qua.
+- [ ] Có thể tự do quan sát.
+
+### E. NPC
+
+- [ ] Có nhiều NPC hoạt động độc lập.
+- [ ] Có NPC đi bộ.
+- [ ] Có NPC đọc sách.
+- [ ] Có NPC trò chuyện.
+- [ ] NPC ngồi đúng vị trí ghế.
+- [ ] Không có NPC ngồi trên kệ sách.
+- [ ] NPC không đi xuyên vật thể.
+- [ ] NPC không cản trở nhiệm vụ chính.
+
+### F. Camera
+
+- [ ] Camera theo dõi nhân vật theo thời gian thực.
+- [ ] Không di chuyển theo timeline video.
+- [ ] Người chơi có thể chủ động điều chỉnh góc nhìn.
+- [ ] Camera không xuyên vật thể.
+- [ ] Camera chuyển cảnh tự nhiên.
+- [ ] Camera không tạo cảm giác tua nhanh.
+
+### G. Gameplay
+
+- [ ] Học sinh tự điều khiển nhân vật.
+- [ ] Có thể dừng khám phá bất cứ lúc nào.
+- [ ] Có thể đi qua cửa thư viện.
+- [ ] Có thể tiếp cận quầy thủ thư.
+- [ ] Có thể đi vòng qua các kệ sách.
+- [ ] Có thể ra ngoài để đến bảng vinh danh.
+- [ ] Có thể nhận và mở hộ chiếu.
+- [ ] Không cấp hộ chiếu trùng lặp.
+
+### H. Bảo toàn dự án
+
+- [ ] Trang chủ không bị ảnh hưởng.
+- [ ] Đăng nhập và đăng ký hoạt động.
+- [ ] Dữ liệu nhân vật được bảo toàn.
+- [ ] Hộ chiếu được bảo toàn.
+- [ ] Bản đồ Việt Nam hoạt động.
+- [ ] Bản đồ Huế hoạt động.
+- [ ] Gameplay Engine của Phase 09 không bị ảnh hưởng.
+- [ ] Không có lỗi build nghiêm trọng.
+- [ ] Không có lỗi runtime nghiêm trọng.
+
+---
+
+## 27. FINAL REPORTING
+
+Sau khi thực hiện, cung cấp báo cáo gồm:
+
+1. Kết quả phân tích video.
+2. Danh sách các phân cảnh đã xác định.
+3. Sơ đồ bố trí không gian thư viện.
+4. Danh sách tài nguyên 3D thực tế đã sử dụng.
+5. Danh sách module đã chỉnh sửa.
+6. Danh sách NPC được tích hợp.
+7. Kết quả kiểm tra tỷ lệ nhân vật.
+8. Kết quả kiểm tra camera.
+9. Kết quả kiểm tra va chạm.
+10. Kết quả kiểm tra nhiệm vụ hộ chiếu.
+11. Hình ảnh gameplay thực tế ở nhiều góc nhìn nếu có thể.
+12. Các tài nguyên còn thiếu.
+13. Acceptance Checklist.
+
+Sử dụng các trạng thái:
+
+- PASS.
+- FAIL.
+- NOT TESTED.
+- ASSET REQUIRED.
+
+Không báo cáo hoàn thành môi trường 3D nếu chỉ mới nhúng một video hoặc hình ảnh.
+
+Không xác nhận PASS nếu chưa thực sự kiểm tra.
+
+---
+
+# FINAL MASTER DIRECTIVE
+
+THE PROVIDED VIDEO IS A VISUAL, ARCHITECTURAL AND SPATIAL REFERENCE, NOT A PLAYABLE VIDEO BACKGROUND.
+
+RECONSTRUCT THE LIBRARY AS AN INTERACTIVE GAME ENVIRONMENT.
+
+PRESERVE THE VISUAL QUALITY, SPATIAL RELATIONSHIPS, LIGHTING, ARCHITECTURE AND FURNITURE SHOWN IN THE VIDEO.
+
+REMOVE ALL BAKED HUMAN FIGURES.
+
+REPLACE THEM WITH INDEPENDENT 3D CHARACTERS AND LIVING NPCS.
+
+THE STUDENT MUST CONTROL THE CHARACTER AT ALL TIMES DURING GAMEPLAY.
+
+ALLOW NATURAL WALKING, STOPPING, TURNING, CAMERA CONTROL, FREE EXPLORATION AND BACKTRACKING.
+
+DO NOT FOLLOW THE VIDEO TIMELINE.
+
+DO NOT FORCE THE PLAYER TO MOVE ALONG THE VIDEO PATH.
+
+DO NOT FAST-FORWARD THE EXPERIENCE.
+
+DO NOT EMBED THE VIDEO AS THE GAMEPLAY ENVIRONMENT.
+
+DO NOT CREATE FAKE 3D WITH VIDEO PLAYBACK.
+
+MAINTAIN BALANCED CHARACTER PROPORTIONS AND NATURAL NPC BEHAVIOR.
+
+PRESERVE THE EXISTING QUEST, PASSPORT, MAP AND LEARNING SYSTEMS.
+
+DO NOT REBUILD THE ENTIRE WEBSITE.
+
+DO NOT BREAK PREVIOUS PHASES.
+
+IF HIGH-QUALITY 3D RECONSTRUCTION IS NOT POSSIBLE WITH AVAILABLE ASSETS OR TOOLS, REPORT THE MISSING REQUIREMENTS AND PRESERVE THE STABLE ENVIRONMENT.
+
+IMPLEMENT AND TEST PHASE 06.4 NOW.

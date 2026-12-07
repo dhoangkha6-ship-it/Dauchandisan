@@ -1,0 +1,1444 @@
+# DẤU CHÂN DI SẢN
+# MASTER PROMPT – PHASE 06.6
+## AUTHORITATIVE FLOOR PLAN RECONSTRUCTION
+## 2.5D HAND-PAINTED ISOMETRIC GAME MAP
+### FPT SCHOOL HUẾ – LOBBY & LIBRARY ENVIRONMENT
+
+---
+
+# 01. VAI TRÒ VÀ NHIỆM VỤ
+
+Bạn là một đội ngũ phát triển game chuyên nghiệp, bao gồm:
+
+- Senior Game Developer.
+- 2.5D Isometric Game Artist.
+- Hand-painted Environment Artist.
+- Architectural Visualization Specialist.
+- Level Designer.
+- Game Map Designer.
+- Character Animator.
+- Pathfinding Engineer.
+- Technical Artist.
+- UI/UX Game Designer.
+- Quality Assurance Engineer.
+
+Bạn đang tiếp tục phát triển website game giáo dục DẤU CHÂN DI SẢN.
+
+Hiện tại, bản đồ sảnh và thư viện FPT School Huế đang bị sai nghiêm trọng về bố cục kiến trúc, vị trí các vật thể, đường di chuyển và phong cách đồ họa.
+
+Tôi cung cấp một sơ đồ mặt bằng chính thức thể hiện chính xác quan hệ vị trí giữa các thành phần trong không gian.
+
+Nhiệm vụ của bạn là:
+
+1. Phân tích chính xác sơ đồ mặt bằng được cung cấp.
+2. Thiết kế lại toàn bộ bản đồ sảnh và thư viện.
+3. Áp dụng phong cách 2.5D Hand-painted Isometric Game Map.
+4. Xây dựng lại hệ thống tọa độ, vùng di chuyển và va chạm.
+5. Bổ sung nhân vật và NPC độc lập.
+6. Bảo đảm học sinh có thể tự do khám phá.
+7. Giữ nguyên hệ thống nhiệm vụ nhận hộ chiếu và các chức năng hiện có.
+
+Đây là bản hiệu chỉnh cục bộ môi trường trường học, không phải yêu cầu xây dựng lại toàn bộ website.
+
+---
+
+# 02. AUTHORITATIVE FLOOR PLAN LOCK
+
+Sơ đồ mặt bằng mới nhất do tôi cung cấp là tài liệu có mức độ ưu tiên cao nhất.
+
+Từ thời điểm này, sơ đồ chính thức thay thế tất cả những suy luận về vị trí kiến trúc trong các phase trước.
+
+Thứ tự ưu tiên tài liệu:
+
+1. Sơ đồ mặt bằng chính thức mới nhất.
+2. Những yêu cầu bố trí được mô tả trong prompt này.
+3. Bộ hình ảnh thực tế của FPT School Huế.
+4. Video mô phỏng thư viện.
+5. Những tài nguyên và bản đồ trong mã nguồn hiện tại.
+
+Nếu hình ảnh hoặc video có bố cục mâu thuẫn với sơ đồ, phải sửa lại theo sơ đồ.
+
+Không được tự ý:
+
+- Đảo trái thành phải.
+- Đảo trên thành dưới.
+- Di chuyển các kệ sách sang vị trí khác.
+- Đưa thư viện ra phía sau bảng 20/11.
+- Tạo thêm hành lang không có trên sơ đồ.
+- Thay đổi vị trí quầy thủ thư.
+- Thay đổi hướng cửa kính đi vào thư viện.
+- Di chuyển bảng F-STAR vào bên trong thư viện.
+- Thêm cửa ra vào không có căn cứ.
+
+Chỉ được cách điệu mỹ thuật.
+
+Không được cách điệu làm sai bố cục mặt bằng.
+
+---
+
+# 03. PROJECT PROTECTION LOCK
+
+Trước khi thực hiện, kiểm tra mã nguồn hiện tại và tạo checkpoint có thể khôi phục.
+
+Chỉ chỉnh sửa:
+
+- School Lobby Map.
+- Library Map.
+- Environment Assets.
+- Isometric Camera.
+- Character Integration trong khu vực trường học.
+- NPC Behavior.
+- Navigation Map.
+- Collision Map.
+- Interaction Zones.
+- Library Quest Integration.
+
+Giữ nguyên:
+
+- Trang chủ.
+- Tên DẤU CHÂN DI SẢN.
+- Đăng nhập và đăng ký.
+- Phân quyền học sinh, giáo viên, quản trị.
+- Dữ liệu tài khoản.
+- Dữ liệu nhân vật.
+- Trang phục và phụ kiện.
+- Hệ thống hộ chiếu.
+- Bản đồ Việt Nam.
+- Bản đồ Huế.
+- Hệ thống 8 trạm di sản.
+- Gameplay Engine của Phase 09.
+- Quest Engine.
+- Minigame Framework.
+- Tiến trình học tập.
+
+Không khởi tạo lại dự án.
+
+Không viết lại toàn bộ App.tsx.
+
+Không thay đổi những module ngoài phạm vi yêu cầu.
+
+Không xóa những tài nguyên cũ trước khi phiên bản mới được kiểm tra và nghiệm thu.
+
+---
+
+# 04. ART DIRECTION OVERRIDE
+
+Phong cách đồ họa chính thức bắt buộc:
+
+**2.5D HAND-PAINTED ISOMETRIC GAME MAP**
+
+Yêu cầu này thay thế yêu cầu dựng toàn bộ thư viện bằng môi trường 3D thực trong các phase trước.
+
+Thiết kế theo phong cách bản đồ môi trường game phiêu lưu chất lượng cao.
+
+Đặc điểm:
+
+- Detailed hand-painted environment.
+- Isometric orthographic composition.
+- Stylized realistic architecture.
+- Beautiful hand-painted textures.
+- Rich environmental details.
+- Soft ambient shadows.
+- Natural lighting.
+- Detailed furniture.
+- Layered environmental assets.
+- Cutaway architecture.
+- Consistent character proportions.
+
+Không sử dụng:
+
+- Khối hộp đơn sắc.
+- Hình trụ đơn giản.
+- Đồ họa low-poly thô sơ.
+- Nhân vật hình que.
+- Emoji làm nhân vật.
+- SVG đơn giản thay thế toàn bộ bối cảnh.
+- CSS perspective để giả lập đồ họa isometric.
+- Ảnh chụp bị nghiêng để giả lập bản đồ.
+- Giao diện dạng PowerPoint.
+- Video phát tự động.
+
+Sơ đồ được cung cấp chỉ là bản thiết kế vị trí.
+
+Không sử dụng nguyên sơ đồ mặt bằng làm hình nền gameplay.
+
+Phải chuyển thể sơ đồ thành một bản đồ game được minh họa đẹp, chi tiết và sinh động.
+
+---
+
+# 05. MASTER SPATIAL ORIENTATION
+
+Quy ước hướng của bản đồ logic:
+
+- Phía dưới sơ đồ: cửa chính và bảng Welcome.
+- Phía trên sơ đồ: khu vực bảng 20/11 và F-STAR.
+- Phía bên phải sơ đồ: sảnh chính.
+- Phía bên trái sơ đồ: thư viện và khu vực F-STAR.
+
+Hướng trái và phải được xác định theo sơ đồ mặt bằng gốc, tương ứng với người đứng ở cửa chính nhìn vào bên trong trường.
+
+Khi chuyển từ góc nhìn mặt bằng sang góc nhìn isometric, phải giữ nguyên quan hệ vị trí giữa tất cả các vật thể.
+
+Không được lật hoặc phản chiếu sơ đồ.
+
+Không sử dụng ảnh isometric bị mirror làm thay đổi vị trí thật.
+
+---
+
+# 06. OFFICIAL FLOOR PLAN CONFIGURATION
+
+Chia toàn bộ bản đồ thành các khu vực logic sau.
+
+## ZONE A – MAIN SCHOOL ENTRANCE
+
+Vị trí: phía dưới, lệch về bên phải của sơ đồ.
+
+Bao gồm:
+
+- Bảng Welcome to FPT Schools.
+- Khu vực ngoài cửa chính.
+- Bậc thềm.
+- Cửa kính chính của trường.
+- Điểm xuất hiện của nhân vật.
+
+Cửa chính dẫn trực tiếp vào sảnh.
+
+Nhân vật không xuất hiện ngay trong thư viện.
+
+Không có hành lang trung gian giữa cửa chính và sảnh.
+
+## ZONE B – MAIN LOBBY
+
+Vị trí: toàn bộ khu vực rộng phía bên phải bản đồ.
+
+Đây là không gian chính để học sinh di chuyển và quan sát.
+
+Khi vừa bước vào sảnh:
+
+- Phía trước là khu vực bảng 20/11.
+- Phía bên trái là thư viện.
+- Có thể nhìn thấy cửa kính đi vào thư viện.
+- Không cần đi vòng qua bất kỳ hành lang nào.
+
+Giữ đủ khoảng trống để nhân vật và NPC di chuyển.
+
+## ZONE C – NOVEMBER 20 DECORATION
+
+Vị trí: phía trên của sảnh chính, lệch về bên phải bản đồ.
+
+Tái hiện bảng trang trí 20/11 theo ảnh thực tế.
+
+Bảng 20/11 là vật thể trang trí độc lập.
+
+Không phải cửa ra vào.
+
+Không phải điểm chuyển cảnh.
+
+Không phải lối dẫn tới thư viện.
+
+Không đặt thư viện phía sau bảng.
+
+## ZONE D – F-STAR CORNER
+
+Vị trí: phía trên bên trái bản đồ, bên ngoài thư viện.
+
+Tái hiện:
+
+- Bảng F-STAR CORNER.
+- Hệ thống tủ màu xanh dương, đỏ và xanh lá.
+- Các ngôi sao.
+- Hình ảnh hoạt động.
+- Vật phẩm trưng bày.
+- Cúp và bằng khen nếu có trong tài nguyên tham chiếu.
+
+Khu vực này nằm phía trên vách kính thư viện theo sơ đồ.
+
+Không đặt bảng F-STAR bên trong thư viện.
+
+Không tự tạo một căn phòng mới ở vị trí khác để chứa bảng F-STAR.
+
+## ZONE E – LIBRARY
+
+Vị trí: khu vực phía dưới bên trái bản đồ.
+
+Thư viện tiếp giáp trực tiếp với sảnh thông qua hệ thống vách kính và cửa kính ở cạnh bên phải.
+
+Thư viện không nằm phía sau bảng 20/11.
+
+Thư viện không nằm ở cuối hành lang.
+
+## ZONE F – LIBRARY GLASS ENTRANCE
+
+Vị trí: cạnh bên phải của thư viện, giáp với sảnh chính.
+
+Cửa kính này được thể hiện rõ trong sơ đồ với chú thích “Cửa kính có thể đi vào”.
+
+Đây là lối vào và ra của thư viện được xác nhận.
+
+Nhân vật từ sảnh đi sang trái, tiếp cận cửa kính và bước vào thư viện.
+
+Không bố trí cửa thư viện ở cạnh trên, cạnh dưới hoặc cạnh trái nếu không có tài liệu xác nhận.
+
+## ZONE G – UPPER GLASS PARTITION
+
+Vị trí: cạnh phía trên của thư viện, hướng về khu vực F-STAR.
+
+Đây là hệ thống kính ngăn cách không gian.
+
+Không mặc định đây là một lối đi.
+
+Không thiết lập trigger chuyển cảnh qua phần kính này.
+
+Nếu chưa có thông tin xác nhận về cửa có thể mở ở cạnh trên, toàn bộ phần kính phải được xem là vật cản.
+
+---
+
+# 07. LIBRARY FURNITURE POSITION LOCK
+
+Phải thiết kế đúng 4 bàn đọc sách, 4 tủ sách và 1 bàn thủ thư theo sơ đồ.
+
+## 07.1. Bàn đọc sách
+
+Bốn bàn được đặt dọc theo cạnh bên trái thư viện.
+
+Thứ tự từ trên xuống dưới:
+
+- Bàn 1.
+- Bàn 2.
+- Bàn 3.
+- Bàn 4.
+
+Các bàn phải có:
+
+- Ghế ngồi phù hợp.
+- Bề mặt bàn có chi tiết.
+- Sách hoặc vật dụng đọc sách.
+- Chất liệu bám sát ảnh thực tế.
+- Bóng đổ mềm.
+
+Không sắp xếp 4 bàn thành một hàng ngang.
+
+Không chuyển toàn bộ bàn về giữa phòng.
+
+Không tự ý thay đổi thứ tự.
+
+## 07.2. Tủ sách 4
+
+Vị trí: bên phải khu vực Bàn 1.
+
+Hướng đặt: dọc theo trục trên – dưới của sơ đồ.
+
+Tủ sách 4 nằm bên trái tủ sách 3.
+
+## 07.3. Tủ sách 3
+
+Vị trí: ngay bên phải tủ sách 4.
+
+Hướng đặt: dọc theo trục trên – dưới.
+
+Tủ sách 3 nằm bên trái nhóm tủ sách 1 và 2.
+
+## 07.4. Tủ sách 2
+
+Vị trí: bên phải tủ sách 3, ở nửa trên thư viện.
+
+Hướng đặt: ngang theo trục trái – phải.
+
+Tủ sách 2 nằm phía trên tủ sách 1.
+
+## 07.5. Tủ sách 1
+
+Vị trí: bên dưới tủ sách 2.
+
+Hướng đặt: ngang theo trục trái – phải.
+
+Không đặt tủ sách 1 và tủ sách 2 thành hai tủ dọc.
+
+Không đổi vị trí của tủ 1 với tủ 2.
+
+## 07.6. Bàn thủ thư
+
+Vị trí: phía dưới bên phải trong thư viện.
+
+Bàn thủ thư nằm gần khu vực cửa kính đi vào.
+
+Tái hiện:
+
+- Quầy màu trắng và cam.
+- Thiết kế bo cong.
+- Chữ INFORMATION nếu phù hợp ảnh gốc.
+- Máy tính.
+- Máy in.
+- Sách.
+- Ghế thủ thư.
+- Vật dụng làm việc.
+
+Không chuyển quầy thủ thư về phía trên thư viện.
+
+Không đặt quầy thủ thư ở trung tâm làm cản trở lối đi.
+
+Không đặt quầy thủ thư bên ngoài thư viện.
+
+Khoảng trống giữa các khu vực nội thất phải dành cho nhân vật di chuyển.
+
+---
+
+# 08. NORMALIZED MAP COORDINATES
+
+Trước khi tạo đồ họa, xây dựng một hệ tọa độ mặt bằng logic theo sơ đồ chính thức.
+
+Sử dụng tọa độ chuẩn hóa từ 0 đến 100 trên phạm vi nội thất toàn bản đồ.
+
+- Trục X tăng từ trái sang phải.
+- Trục Y tăng từ trên xuống dưới.
+
+Các vùng tọa độ tham chiếu:
+
+| Đối tượng | X tương đối | Y tương đối |
+|---|---|---|
+| F-STAR CORNER | 19–39 | 10–23 |
+| Bảng 20/11 | 55–86 | 11–30 |
+| Sảnh chính | 39–100 | 0–100 |
+| Thư viện | 0–39 | 38–100 |
+| Vách kính phía trên | 0–39 | 30–38 |
+| Cửa kính đi vào thư viện | Khoảng 39 | 55–86 |
+| Cửa chính trường | 63–77 | Khoảng 100 |
+| Bàn 1 | 0–8 | 39–54 |
+| Bàn 2 | 0–8 | 56–70 |
+| Bàn 3 | 0–8 | 70–84 |
+| Bàn 4 | 0–8 | 84–99 |
+| Tủ sách 4 | 9–13 | 43–62 |
+| Tủ sách 3 | 14–19 | 43–62 |
+| Tủ sách 2 | 20–35 | 43–50 |
+| Tủ sách 1 | 20–34 | 53–62 |
+| Bàn thủ thư | 16–37 | 80–97 |
+
+Đây là tọa độ tương đối được suy ra từ sơ đồ, không phải số đo kiến trúc chính xác.
+
+Sơ đồ gốc vẫn là căn cứ quyết định nếu tọa độ tham chiếu có chênh lệch.
+
+Dùng tọa độ logic để đồng bộ:
+
+- Vị trí hình ảnh.
+- Vị trí nhân vật.
+- Vị trí NPC.
+- Collision polygons.
+- Navigation grid.
+- Interaction points.
+- Doorways.
+- Camera bounds.
+
+Không đặt đồ họa một nơi nhưng vùng va chạm lại nằm ở nơi khác.
+
+---
+
+# 09. ISOMETRIC ARCHITECTURAL VISUALIZATION
+
+Chuyển thể mặt bằng 2D thành môi trường 2.5D isometric chất lượng cao.
+
+Góc nhìn đề xuất:
+
+- Isometric orthographic camera.
+- Góc xoay phương ngang khoảng 45 độ.
+- Góc nhìn xuống khoảng 30–40 độ.
+- Sử dụng phối cảnh thống nhất.
+
+Ưu tiên thiết kế dạng dollhouse cutaway hoặc open-roof environment.
+
+Người chơi có thể nhìn thấy đồng thời:
+
+- Sảnh trường.
+- Bảng 20/11.
+- Cửa chính.
+- Cửa kính thư viện.
+- Nội thất thư viện.
+- Quầy thủ thư.
+- Khu vực F-STAR.
+
+Trần nhà có thể được cắt mở một phần để không che khuất tầm nhìn.
+
+Giữ lại các chi tiết đặc trưng của trần dưới dạng thành phần kiến trúc nhìn thấy hợp lý ở góc isometric.
+
+Không để hệ thống đèn hoặc trần nhà che kín mặt bằng.
+
+Không thay đổi vị trí vật thể để bố cục isometric trông đẹp hơn.
+
+Độ chính xác của mặt bằng phải được ưu tiên trước bố cục trang trí.
+
+---
+
+# 10. HAND-PAINTED ART QUALITY
+
+Sử dụng hình ảnh thực tế làm tham chiếu cho chất liệu, kiến trúc và màu sắc.
+
+## Sảnh
+
+- Sàn lát gạch xám, trắng và đen.
+- Bảng trang trí 20/11.
+- Đàn piano nếu có thể xác định vị trí phù hợp.
+- Cây xanh.
+- Thanh trang trí trần đỏ, trắng và xám.
+- Cửa kính lớn.
+- Bàn cờ sàn theo hình ảnh tham chiếu.
+
+## Thư viện
+
+- Sàn sáng màu.
+- Nội thất trắng viền cam.
+- Kệ sách bo tròn.
+- Sách được minh họa chi tiết.
+- Ghế xanh dương và trắng.
+- Bàn đọc sách.
+- Các góc đọc sách đặc trưng từ ảnh thực tế.
+- Đèn tròn đỏ, vàng, xanh và trắng.
+- Vách kính.
+- Quầy thông tin.
+
+Các chi tiết trang trí bổ sung không được làm thay đổi số lượng, hướng đặt và vị trí của bốn bàn, bốn tủ sách hoặc bàn thủ thư trong sơ đồ.
+
+Phong cách màu sắc:
+
+- Tươi sáng.
+- Ấm áp.
+- Thân thiện.
+- Có độ sâu.
+- Màu sắc tự nhiên.
+- Ánh sáng ban ngày.
+- Bóng đổ mềm.
+- Hạn chế màu neon.
+
+Không biến thư viện hiện đại thành thư viện cổ, cung điện hoặc không gian giả tưởng.
+
+---
+
+# 11. ENVIRONMENT ASSET LAYERING
+
+Tách toàn bộ đồ họa thành các lớp tương ứng.
+
+## Layer 01 – Ground
+
+- Sàn sảnh.
+- Sàn thư viện.
+- Bậc thềm.
+- Lối đi.
+
+## Layer 02 – Architecture
+
+- Tường.
+- Cột.
+- Khung cửa.
+- Vách kính.
+- Cửa chính.
+- Cửa thư viện.
+
+## Layer 03 – Furniture
+
+- Bàn đọc sách.
+- Ghế.
+- Tủ sách.
+- Bàn thủ thư.
+- Tủ trưng bày.
+
+## Layer 04 – Decorative Assets
+
+- Bảng Welcome.
+- Bảng 20/11.
+- Bảng F-STAR.
+- Sách.
+- Cây xanh.
+- Đèn.
+- Khung ảnh.
+
+## Layer 05 – Characters
+
+- Người chơi.
+- Thủ thư.
+- Giáo viên.
+- NPC học sinh.
+
+## Layer 06 – Lighting and Shadows
+
+- Bóng vật thể.
+- Bóng nhân vật.
+- Ánh sáng môi trường.
+- Phản chiếu kính nhẹ.
+
+## Layer 07 – Occlusion
+
+- Phần vật thể phía trước nhân vật.
+- Tường có khả năng làm mờ.
+- Kệ sách.
+- Quầy thông tin.
+
+## Layer 08 – Navigation and Interaction
+
+- Walkable polygons.
+- Collision polygons.
+- Door triggers.
+- Seating anchors.
+- Quest interaction points.
+
+## Layer 09 – Game HUD
+
+- Hộ chiếu.
+- Túi đồ.
+- Nhiệm vụ.
+- Robot AI.
+- Cài đặt.
+
+Các lớp kỹ thuật phải được ẩn khỏi người chơi.
+
+Không hiển thị bounding box hoặc lưới tìm đường trong bản chính thức.
+
+---
+
+# 12. REMOVE ALL INCORRECT SCENES
+
+Loại bỏ hoàn toàn tuyến đường dẫn vào thư viện thông qua hành lang có chữ số 5.
+
+Kiểm tra và vô hiệu hóa:
+
+- Hình ảnh hành lang số 5 trong tuyến vào thư viện.
+- Route trung gian.
+- Scene ID tương ứng.
+- Waypoint.
+- Spawn point.
+- Navigation links.
+- Trigger chuyển cảnh.
+- Lời thoại hướng dẫn sai.
+- Camera path.
+- Các liên kết cũ từ hành lang đến thư viện.
+
+Không chỉ ẩn chữ số 5.
+
+Không giữ nguyên một hành lang sai rồi thay đổi hình ảnh của hành lang.
+
+Không cho phép pathfinding tiếp tục sử dụng tuyến đường cũ.
+
+Nếu tài nguyên hành lang được sử dụng cho khu vực khác ngoài phạm vi này, không xóa tài nguyên dùng chung; chỉ loại bỏ nó khỏi lộ trình thư viện.
+
+---
+
+# 13. OFFICIAL NAVIGATION ROUTE
+
+Lộ trình chính thức:
+
+MAIN_ENTRANCE
+→ MAIN_LOBBY
+→ LEFT_LIBRARY_APPROACH
+→ LIBRARY_GLASS_DOOR
+→ LIBRARY_INTERIOR
+→ LIBRARIAN_INTERACTION.
+
+Lộ trình quay lại:
+
+LIBRARY_INTERIOR
+→ LIBRARY_GLASS_DOOR
+→ MAIN_LOBBY.
+
+Lộ trình tới F-STAR từ thư viện:
+
+LIBRARY_INTERIOR
+→ LIBRARY_GLASS_DOOR
+→ MAIN_LOBBY
+→ CONFIRMED_EXTERNAL_WALKWAY
+→ FSTAR_CORNER.
+
+Không cho phép tuyến đường đi xuyên qua vách kính phía trên thư viện.
+
+Chỉ sử dụng lối đi bên ngoài phù hợp với sơ đồ và tài liệu thực tế.
+
+Không tự tạo đường tắt chỉ vì khoảng cách từ thủ thư đến bảng F-STAR nhìn trên màn hình có vẻ gần nhau.
+
+---
+
+# 14. WALKABLE AREA RECONSTRUCTION
+
+Xây dựng lại toàn bộ vùng di chuyển theo bản đồ logic mới.
+
+Vùng có thể đi bộ:
+
+- Sân trước cửa chính.
+- Khu vực cửa vào.
+- Sảnh chính.
+- Khoảng trống trước bảng 20/11.
+- Lối đi từ sảnh đến cửa thư viện.
+- Cửa kính có thể đi vào.
+- Lối đi giữa các bàn.
+- Lối đi giữa các tủ sách.
+- Khoảng trống trước bàn thủ thư.
+- Lối đi bên ngoài tới F-STAR nếu được xác nhận.
+
+Vùng không thể đi bộ:
+
+- Tường.
+- Vách kính cố định.
+- Bàn đọc sách.
+- Ghế.
+- Tủ sách.
+- Bàn thủ thư.
+- Bảng 20/11.
+- Tủ trưng bày.
+- Cây cảnh.
+- Vật thể nội thất cố định.
+
+Sử dụng navigation grid, walkable polygons hoặc navigation mesh phù hợp với engine.
+
+Phải kiểm tra vùng di chuyển dựa trên chân nhân vật và footprint của đồ vật.
+
+Không chỉ kiểm tra vị trí hình ảnh bằng bounding box hình chữ nhật.
+
+Không để nhân vật đứng trên bàn hoặc kệ sách.
+
+---
+
+# 15. PATHFINDING AND PLAYER CONTROL
+
+Học sinh được tự do điều khiển nhân vật.
+
+Hỗ trợ:
+
+- WASD.
+- Phím mũi tên.
+- Click-to-move.
+- Điều khiển cảm ứng.
+
+Khi click vào một vị trí:
+
+1. Chuyển tọa độ màn hình thành tọa độ mặt bằng.
+2. Kiểm tra vùng có thể đi bộ.
+3. Tìm đường hợp lệ.
+4. Tránh vật cản.
+5. Di chuyển với tốc độ tự nhiên.
+6. Dừng tại vị trí đích.
+
+Có thể sử dụng A* Pathfinding hoặc hệ thống tương đương.
+
+Không đi xuyên kính để đến vị trí được chọn.
+
+Không cắt góc qua kệ sách.
+
+Không dịch chuyển tức thời.
+
+Không tự động điều khiển nhân vật đi hết bản đồ.
+
+Không tự chuyển sang phân cảnh tiếp theo theo thời gian.
+
+Học sinh có thể dừng lại, quay đầu, đổi hướng và khám phá bất kỳ khu vực hợp lệ nào.
+
+---
+
+# 16. LIBRARY DOOR SYSTEM
+
+Cửa kính ở cạnh bên phải thư viện là đối tượng tương tác thật.
+
+Khi nhân vật tiến đến cửa:
+
+- Có thể tự động mở cửa khi đến đủ gần, nếu tài nguyên hỗ trợ.
+- Cho phép nhân vật bước qua đúng khoảng mở.
+- Camera tiếp tục theo dõi nhân vật.
+- Không xuất hiện nút “Vào thư viện”.
+- Không phát video.
+- Không đưa nhân vật đến một phòng không liên quan.
+
+Khi nhân vật đi ra:
+
+- Đi qua đúng cửa kính này.
+- Quay về sảnh.
+- Giữ nguyên hướng di chuyển hợp lý.
+- Không bị đưa trở lại cửa chính.
+- Không xuất hiện tại hành lang số 5.
+
+Những phần kính còn lại phải có collision.
+
+Không coi toàn bộ vách kính là vùng đi bộ.
+
+---
+
+# 17. CHARACTER INTEGRATION
+
+Tái sử dụng tạo hình nhân vật chính thức của website.
+
+Không tạo nhân vật mới thay thế tùy tiện.
+
+Giữ nguyên:
+
+- Ngoại hình.
+- Giới tính.
+- Kiểu tóc.
+- Trang phục.
+- Phụ kiện.
+- Biệt danh.
+- Dữ liệu người chơi.
+
+Ưu tiên một trong hai phương án:
+
+### Phương án A
+
+Nhân vật 3D có rig hoàn chỉnh, được render bằng camera trực giao đồng bộ với góc nhìn isometric.
+
+### Phương án B
+
+Nhân vật pre-rendered isometric sprite có nhiều hướng nhìn và chuỗi khung hình hoạt ảnh.
+
+Không sử dụng một ảnh chính diện duy nhất cho mọi hướng di chuyển.
+
+Không ghép tay, chân, đầu bằng những hình ảnh rời bị biến dạng.
+
+Hỗ trợ tối thiểu 4 hướng di chuyển, ưu tiên 8 hướng khi có tài nguyên phù hợp.
+
+Các trạng thái:
+
+- Idle.
+- Walk.
+- Turn.
+- Blink.
+- Wave.
+- Talk.
+- Listen.
+- Sit.
+- Read.
+- Receive passport.
+
+Nhân vật phải có bóng đổ tiếp xúc mặt sàn.
+
+Không được nổi lơ lửng.
+
+---
+
+# 18. CHARACTER PROPORTION STANDARD
+
+Tỷ lệ nhân vật phải đồng bộ với tỷ lệ nội thất.
+
+Sử dụng cửa kính, bàn đọc sách, ghế, tủ sách và bàn thủ thư làm các đối tượng tham chiếu.
+
+Yêu cầu:
+
+- Học sinh thấp hơn cửa ra vào.
+- Học sinh có chiều cao phù hợp với bàn đọc sách.
+- Ghế vừa vặn với nhân vật khi ngồi.
+- Giáo viên và thủ thư có tỷ lệ người trưởng thành.
+- Các NPC không có kích thước chênh lệch bất thường.
+- Người chơi không lớn gấp đôi NPC.
+- Nhân vật không che khuất toàn bộ căn phòng.
+
+Tại góc nhìn mặc định, nhân vật có thể chiếm khoảng 8–12% chiều cao vùng hiển thị gameplay.
+
+Khi camera zoom vào khu vực tương tác, nhân vật có thể chiếm khoảng 15–25%.
+
+Đây là tỷ lệ hiển thị tham chiếu.
+
+Không thay đổi kích thước vật lý của nhân vật mỗi khi camera zoom.
+
+Không zoom riêng nhân vật mà không zoom môi trường.
+
+---
+
+# 19. DEPTH SORTING AND OCCLUSION
+
+Đây là tiêu chí kỹ thuật bắt buộc.
+
+Nhân vật phải có khả năng:
+
+- Đi trước tủ sách.
+- Đi sau tủ sách.
+- Đi vòng qua bàn.
+- Đi giữa các vật thể.
+- Đi sau phần tường có thể che khuất.
+- Đến gần quầy thủ thư.
+
+Áp dụng:
+
+- Ground-anchor depth sorting.
+- Isometric footprint sorting.
+- Occlusion masking.
+- Foreground layers.
+- Dynamic wall fading khi cần.
+
+Khi nhân vật đi sau tủ sách, tủ sách phải che nhân vật đúng phối cảnh.
+
+Khi nhân vật đi trước tủ sách, nhân vật phải hiển thị phía trước.
+
+Không để nhân vật luôn nổi lên trên toàn bộ đồ họa như một sticker.
+
+Không sử dụng z-index cố định cho tất cả đối tượng.
+
+Không cho nhân vật bị mất hoàn toàn sau vật thể mà người chơi không thể xác định vị trí.
+
+---
+
+# 20. LIVING NPC SYSTEM
+
+Bổ sung nhiều NPC có hoạt động độc lập.
+
+Không giữ người xuất hiện trong ảnh hoặc video làm hình người cố định trong bản đồ.
+
+## NPC sảnh trường
+
+Khoảng 6–10 NPC tùy diện tích bản đồ.
+
+Hoạt động:
+
+- Đi bộ.
+- Trò chuyện.
+- Quan sát bảng 20/11.
+- Đi đến cửa thư viện.
+- Đi tới khu vực F-STAR.
+
+## NPC bàn đọc sách
+
+Bố trí học sinh tại các bàn 1, 2, 3 và 4.
+
+Không bắt buộc tất cả bàn đều có người.
+
+NPC có thể:
+
+- Ngồi đọc sách.
+- Lật trang.
+- Quay đầu.
+- Đứng dậy.
+- Rời bàn.
+- Đi tới kệ sách.
+
+## NPC tủ sách
+
+Bố trí một số học sinh đứng trước tủ sách 1, 2, 3 và 4.
+
+NPC có thể:
+
+- Quan sát.
+- Chọn sách.
+- Cầm sách.
+- Đi đến bàn đọc.
+
+## NPC thủ thư
+
+Một nhân vật thủ thư chính thức tại bàn thủ thư.
+
+Có thể thực hiện:
+
+- Ngồi làm việc.
+- Gật đầu.
+- Chớp mắt.
+- Chào hỏi.
+- Hội thoại.
+- Trao hộ chiếu.
+
+Tất cả NPC phải có vị trí, hành vi và thời gian chuyển động độc lập.
+
+Không nhân bản NPC vô hạn.
+
+Không cho NPC ngồi trên tủ sách.
+
+Không cho NPC đứng xuyên bàn ghế.
+
+Không để NPC chặn cửa kính.
+
+Không để NPC chặn điểm tương tác với thủ thư.
+
+---
+
+# 21. ISOMETRIC CAMERA SYSTEM
+
+Sử dụng camera isometric với góc nhìn cố định nhất quán.
+
+Camera cần:
+
+- Smooth follow.
+- Controlled pan.
+- Zoom in.
+- Zoom out.
+- Camera bounds.
+- Dead zone.
+- Camera easing.
+
+Khi nhân vật đi qua cửa chính, camera phải cho phép quan sát được sảnh và khu vực thư viện phía bên trái.
+
+Khi nhân vật đi vào thư viện, có thể zoom nhẹ để tăng khả năng quan sát.
+
+Khi nhân vật tiến đến quầy thủ thư, có thể chuyển sang bố cục hội thoại phù hợp.
+
+Không để camera:
+
+- Tự động bay liên tục.
+- Quay 360 độ quanh ảnh phẳng.
+- Chuyển cảnh theo timeline video.
+- Cắt mất đường đi.
+- Phóng đại nhân vật bất thường.
+- Làm đảo hướng bản đồ.
+
+Người chơi vẫn giữ quyền kiểm soát trong toàn bộ gameplay.
+
+---
+
+# 22. VIDEO AND IMAGE REFERENCE POLICY
+
+Video tôi cung cấp chỉ được sử dụng để tham chiếu:
+
+- Chất lượng đồ họa.
+- Ánh sáng.
+- Chất liệu.
+- Kiến trúc.
+- Màu sắc.
+- Chuyển động.
+- Không khí trường học.
+
+Sơ đồ mặt bằng mới nhất quyết định vị trí và cấu trúc không gian.
+
+Không được:
+
+- Phát video thay cho gameplay.
+- Nhúng video làm nền.
+- Cho nhân vật đi theo tốc độ video.
+- Dừng từng khung hình video để giả lập di chuyển.
+- Tua nhanh trải nghiệm.
+- Sao chép bố cục sai trong video.
+- Biến mỗi góc quay thành một căn phòng độc lập.
+
+Môi trường phải tồn tại dưới dạng bản đồ game có thể tương tác.
+
+---
+
+# 23. ROBOT AI GUIDE CORRECTION
+
+Cập nhật toàn bộ nội dung hướng dẫn đường đi.
+
+Khi nhân vật ở bên ngoài trường:
+
+“Chúng ta đã đến FPT School Huế rồi! Hãy bước qua cửa chính để bắt đầu hành trình nhé.”
+
+Khi nhân vật bước vào sảnh:
+
+“Bạn có thấy khu vực thư viện ở bên trái không? Hãy đi sang trái và bước qua cửa kính để gặp cô thủ thư nhé!”
+
+Khi nhân vật vào thư viện:
+
+“Bạn có thể khám phá các kệ sách và khu vực đọc sách. Cô thủ thư đang chờ bạn ở quầy thông tin gần cửa vào.”
+
+Khi nhân vật đến gần thủ thư:
+
+“Đây là nơi bạn sẽ nhận hộ chiếu di sản và chính thức bắt đầu hành trình khám phá.”
+
+Không sử dụng bất kỳ lời hướng dẫn nào yêu cầu đi qua hành lang số 5.
+
+Không hướng dẫn đi ra phía sau bảng 20/11.
+
+Robot không tự điều khiển nhân vật.
+
+---
+
+# 24. PASSPORT QUEST INTEGRATION
+
+Giữ nguyên hệ thống cấp hộ chiếu đã được xây dựng.
+
+Luồng nhiệm vụ:
+
+1. Gặp người hướng dẫn.
+2. Nhận nhiệm vụ.
+3. Đi qua cửa chính.
+4. Quan sát sảnh.
+5. Rẽ trái.
+6. Đi qua cửa kính thư viện.
+7. Tiếp cận bàn thủ thư.
+8. Tương tác với thủ thư.
+9. Nhận hộ chiếu.
+10. Mở hộ chiếu.
+11. Tiếp tục khám phá hoặc mở bản đồ.
+
+Chỉ cấp hộ chiếu khi tài khoản chưa nhận và đáp ứng đủ điều kiện.
+
+Một tài khoản chỉ có một hộ chiếu.
+
+Không xóa hộ chiếu hiện tại.
+
+Không thay đổi 8 vị trí con dấu.
+
+Sau khi nhận hộ chiếu, học sinh vẫn được tự do di chuyển trong thư viện.
+
+Không ép chuyển sang bản đồ Việt Nam ngay lập tức.
+
+---
+
+# 25. TECHNICAL ARCHITECTURE
+
+Tái sử dụng engine phù hợp đang có trong dự án.
+
+Có thể sử dụng:
+
+- Canvas 2D.
+- PixiJS.
+- Phaser.
+- WebGL.
+- React cho HUD.
+
+Không cài toàn bộ các engine cùng lúc.
+
+Các module đề xuất:
+
+    SchoolIsometricMap
+    LibraryFloorPlan
+    EnvironmentAssetRegistry
+    IsometricRenderer
+    IsometricProjection
+    IsometricCameraController
+    CharacterRenderer
+    CharacterMovementController
+    WalkableAreaSystem
+    NavigationGrid
+    PathfindingSystem
+    CollisionSystem
+    DepthSortingSystem
+    OcclusionSystem
+    DoorInteractionController
+    NPCManager
+    NPCBehaviorController
+    LibrarianInteraction
+    PassportQuestAdapter
+
+Tạo một file cấu hình mặt bằng độc lập, ví dụ:
+
+    library-floorplan.v2.json
+
+File này quản lý:
+
+- Map bounds.
+- Architectural zones.
+- Furniture IDs.
+- Object coordinates.
+- Object footprints.
+- Door coordinates.
+- Collision polygons.
+- Navigation polygons.
+- NPC spawn points.
+- Seating points.
+- Interaction anchors.
+- Camera configuration.
+
+Tất cả hệ thống phải sử dụng chung dữ liệu mặt bằng.
+
+Không để đồ họa, pathfinding và collider sử dụng ba bản đồ khác nhau.
+
+---
+
+# 26. ASSET QUALITY AND FAILURE POLICY
+
+Nếu có khả năng tạo tài nguyên hình ảnh, hãy tạo một bản đồ hand-painted isometric chất lượng cao dựa trên sơ đồ và các hình ảnh thực tế.
+
+Ưu tiên tạo:
+
+- Ground clean plate.
+- Architectural layer.
+- Furniture layer.
+- Decorative objects.
+- Transparent glass layer.
+- Occlusion masks.
+- Character sprites hoặc model-compatible assets.
+
+Không đưa người vào ảnh nền cố định.
+
+Nếu không có đủ công cụ hoặc tài nguyên để tạo bản đồ mỹ thuật đạt yêu cầu:
+
+- Báo rõ ASSET REQUIRED.
+- Liệt kê chính xác tài nguyên cần bổ sung.
+- Chuẩn bị cấu hình mặt bằng và hệ thống tích hợp.
+- Giữ phiên bản đồ họa ổn định hiện có.
+
+Không tự tạo bản đồ bằng những hình khối đơn giản để tuyên bố đã hoàn thành đồ họa hand-painted.
+
+Không làm giảm chất lượng sản phẩm chỉ để có một bản demo chạy được.
+
+---
+
+# 27. IMPLEMENTATION ROADMAP
+
+## STAGE A – FLOOR PLAN ANALYSIS
+
+Phân tích sơ đồ chính thức.
+
+Xác định đầy đủ:
+
+- Cửa chính.
+- Sảnh.
+- Bảng 20/11.
+- F-STAR.
+- Thư viện.
+- Cửa thư viện.
+- Vách kính.
+- Bốn bàn.
+- Bốn tủ sách.
+- Bàn thủ thư.
+
+## STAGE B – LAYOUT VALIDATION
+
+Tạo bản mặt bằng logic.
+
+Đối chiếu từng vật thể với sơ đồ.
+
+Kiểm tra hướng đặt bàn và tủ.
+
+Xác nhận vị trí cửa.
+
+Không triển khai mỹ thuật hoàn chỉnh khi mặt bằng logic còn sai.
+
+## STAGE C – ART GENERATION AND INTEGRATION
+
+Tạo và tích hợp bản đồ 2.5D Hand-painted Isometric.
+
+Kiểm tra chất lượng mỹ thuật và phối cảnh.
+
+## STAGE D – NAVIGATION RECONSTRUCTION
+
+Xóa tuyến hành lang số 5.
+
+Tạo lại walkable area.
+
+Thiết lập collision.
+
+Tạo lại lộ trình vào thư viện.
+
+## STAGE E – CHARACTER INTEGRATION
+
+Tích hợp nhân vật chính thức.
+
+Kiểm tra tỷ lệ và hướng hoạt ảnh.
+
+## STAGE F – NPC INTEGRATION
+
+Bổ sung NPC.
+
+Kiểm tra hoạt ảnh ngồi, đứng, đi bộ và đọc sách.
+
+## STAGE G – QUEST INTEGRATION
+
+Cập nhật robot AI.
+
+Kết nối thủ thư.
+
+Kiểm tra nhận hộ chiếu.
+
+## STAGE H – TESTING AND REPLACEMENT
+
+Kiểm tra phiên bản mới.
+
+Chỉ thay thế bản đồ chính thức khi đáp ứng các tiêu chí cốt lõi.
+
+---
+
+# 28. MANDATORY ACCEPTANCE CHECKLIST
+
+## A. Độ chính xác mặt bằng
+
+- [ ] Cửa chính nằm đúng phía dưới bản đồ.
+- [ ] Sảnh nằm ở khu vực bên phải.
+- [ ] Bảng 20/11 nằm đúng vị trí.
+- [ ] Thư viện nằm bên trái sảnh.
+- [ ] F-STAR nằm phía trên bên trái.
+- [ ] Cửa thư viện nằm ở cạnh phải thư viện.
+- [ ] Vách kính phía trên đúng vị trí.
+- [ ] Bàn 1, 2, 3, 4 xếp dọc sát cạnh trái.
+- [ ] Tủ 4 nằm bên trái tủ 3.
+- [ ] Tủ 4 và tủ 3 được đặt dọc.
+- [ ] Tủ 2 nằm phía trên tủ 1.
+- [ ] Tủ 1 và tủ 2 được đặt ngang.
+- [ ] Bàn thủ thư nằm phía dưới bên phải.
+- [ ] Bố cục không bị lật hoặc phản chiếu.
+
+## B. Đồ họa
+
+- [ ] Sử dụng đúng 2.5D Hand-painted Isometric Game Map.
+- [ ] Nội thất được minh họa chi tiết.
+- [ ] Phối cảnh thống nhất.
+- [ ] Có ánh sáng và bóng đổ.
+- [ ] Không có đồ họa khối hộp thô sơ.
+- [ ] Không có người cố định trong ảnh nền.
+- [ ] Không phát video làm gameplay.
+- [ ] Có depth sorting và occlusion.
+
+## C. Điều hướng
+
+- [ ] Đi từ cửa chính vào sảnh.
+- [ ] Nhìn sang trái thấy thư viện.
+- [ ] Đi trực tiếp đến cửa kính thư viện.
+- [ ] Không đi qua hành lang số 5.
+- [ ] Không đi phía sau bảng 20/11 để vào thư viện.
+- [ ] Không đi xuyên qua kính.
+- [ ] Có thể đi vòng qua bàn ghế và tủ sách.
+- [ ] Có thể tiếp cận bàn thủ thư.
+- [ ] Có thể quay lại sảnh bằng đúng cửa thư viện.
+- [ ] Có thể tiếp cận F-STAR bằng đường đi hợp lệ.
+
+## D. Nhân vật và NPC
+
+- [ ] Nhân vật giữ nguyên tạo hình.
+- [ ] Tỷ lệ nhân vật cân đối.
+- [ ] Hoạt ảnh đi bộ đồng bộ.
+- [ ] Không có bộ phận tách rời.
+- [ ] NPC có hành vi độc lập.
+- [ ] NPC ngồi đúng ghế.
+- [ ] NPC không ngồi trên kệ sách.
+- [ ] NPC không cản trở nhiệm vụ chính.
+
+## E. Bảo toàn hệ thống
+
+- [ ] Đăng nhập hoạt động.
+- [ ] Dữ liệu tài khoản được bảo toàn.
+- [ ] Dữ liệu nhân vật được bảo toàn.
+- [ ] Hệ thống hộ chiếu hoạt động.
+- [ ] Không cấp hộ chiếu trùng lặp.
+- [ ] Bản đồ Việt Nam hoạt động.
+- [ ] Bản đồ Huế hoạt động.
+- [ ] Phase 09 không bị ảnh hưởng.
+- [ ] Không có lỗi build nghiêm trọng.
+- [ ] Không có lỗi runtime nghiêm trọng.
+
+---
+
+# 29. MANDATORY WALKTHROUGH TEST
+
+Thực hiện kiểm tra bằng thao tác thực tế trong game.
+
+Test 01:
+
+Xuất hiện bên ngoài cửa chính.
+
+Bước vào sảnh.
+
+Đứng yên và quan sát.
+
+Xác nhận thư viện xuất hiện phía bên trái.
+
+Test 02:
+
+Đi trực tiếp sang trái.
+
+Tiếp cận đúng cửa kính.
+
+Bước vào thư viện.
+
+Không đi qua hành lang số 5.
+
+Test 03:
+
+Quan sát thứ tự bàn 1, 2, 3, 4.
+
+Quan sát hướng đặt tủ 4, tủ 3, tủ 2, tủ 1.
+
+Đi giữa các khoảng trống hợp lệ.
+
+Kiểm tra va chạm.
+
+Test 04:
+
+Tiếp cận bàn thủ thư phía dưới bên phải.
+
+Bắt đầu hội thoại.
+
+Kiểm tra nhận hộ chiếu.
+
+Test 05:
+
+Đi về cửa kính.
+
+Bước ra sảnh.
+
+Đi đến khu vực F-STAR theo lối hợp lệ.
+
+Không xuyên qua kính.
+
+Test 06:
+
+Kiểm tra quay lại thư viện nhiều lần.
+
+Không cấp lại hộ chiếu.
+
+Không tạo NPC trùng.
+
+Không làm mất dữ liệu.
+
+Nếu bất kỳ bài kiểm tra vị trí hoặc lộ trình nào thất bại, chưa được đánh dấu hoàn thành Phase 06.6.
+
+---
+
+# 30. FINAL REPORTING
+
+Sau khi thực hiện, cung cấp:
+
+1. Sơ đồ mặt bằng logic đã triển khai.
+2. Bảng đối chiếu vị trí từng vật thể với sơ đồ gốc.
+3. Danh sách tài nguyên đồ họa mới.
+4. Danh sách file đã chỉnh sửa.
+5. Kết quả kiểm tra cửa kính.
+6. Kết quả kiểm tra pathfinding.
+7. Kết quả kiểm tra collision.
+8. Kết quả kiểm tra nhân vật và NPC.
+9. Kết quả kiểm tra hộ chiếu.
+10. Ảnh chụp gameplay thực tế ở góc tổng thể.
+11. Ảnh chụp gameplay trong thư viện.
+12. Kết quả Acceptance Checklist.
+
+Trạng thái báo cáo:
+
+- PASS.
+- FAIL.
+- NOT TESTED.
+- ASSET REQUIRED.
+
+Không xác nhận hoàn thành nếu chưa kiểm tra được.
+
+Không chỉ viết kế hoạch. Hãy triển khai trực tiếp các thay đổi trong phạm vi dự án hiện tại.
+
+---
+
+# FINAL MASTER DIRECTIVE
+
+THE LATEST USER-PROVIDED FLOOR PLAN IS THE AUTHORITATIVE SPATIAL BLUEPRINT.
+
+RECONSTRUCT THE SCHOOL LOBBY AND LIBRARY EXACTLY ACCORDING TO THIS FLOOR PLAN.
+
+USE HIGH-QUALITY 2.5D HAND-PAINTED ISOMETRIC GAME MAP ART.
+
+PRESERVE ALL RELATIVE OBJECT POSITIONS AND ORIENTATIONS.
+
+THE MAIN LOBBY IS ON THE RIGHT.
+
+THE LIBRARY IS ON THE LOWER LEFT.
+
+THE F-STAR CORNER IS ON THE UPPER LEFT.
+
+THE NOVEMBER 20 DECORATION BOARD IS IN THE UPPER MAIN LOBBY.
+
+THE LIBRARY ENTRANCE IS ON THE RIGHT GLASS BOUNDARY OF THE LIBRARY.
+
+PLACE FOUR READING TABLES VERTICALLY ALONG THE LEFT SIDE.
+
+PLACE BOOKSHELVES 4 AND 3 VERTICALLY.
+
+PLACE BOOKSHELVES 2 AND 1 HORIZONTALLY, WITH BOOKSHELF 2 ABOVE BOOKSHELF 1.
+
+PLACE THE LIBRARIAN DESK IN THE LOWER-RIGHT AREA OF THE LIBRARY.
+
+REMOVE THE INCORRECT HALLWAY NUMBER 5 FROM THE LIBRARY ROUTE.
+
+DO NOT MIRROR THE FLOOR PLAN.
+
+DO NOT REARRANGE THE FURNITURE.
+
+DO NOT INVENT NEW CORRIDORS OR DOORWAYS.
+
+DO NOT PLACE THE LIBRARY BEHIND THE NOVEMBER 20 DECORATION BOARD.
+
+ALLOW FREE PLAYER-CONTROLLED EXPLORATION.
+
+USE PROPER ISOMETRIC DEPTH SORTING, OCCLUSION, COLLISION AND PATHFINDING.
+
+ADD INDEPENDENT ANIMATED NPCS WITH CORRECT CHARACTER PROPORTIONS.
+
+DO NOT USE VIDEO PLAYBACK AS GAMEPLAY.
+
+DO NOT USE CRUDE GEOMETRIC PLACEHOLDER GRAPHICS.
+
+PRESERVE ALL EXISTING ACCOUNT, CHARACTER, PASSPORT, HERITAGE MAP AND LEARNING SYSTEMS.
+
+DO NOT REBUILD THE ENTIRE WEBSITE.
+
+IMPLEMENT, VERIFY AND COMPLETE PHASE 06.6 NOW.
