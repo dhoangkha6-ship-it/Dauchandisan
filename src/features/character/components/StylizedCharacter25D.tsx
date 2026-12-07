@@ -34,17 +34,17 @@ export interface StylizedCharacter25DProps {
 }
 
 /**
- * Stylized Semi-Realistic 2.5D Articulated Human Character Rig (Visual Upgrade V2.0 §V & §VI).
+ * Stylized Semi-Realistic 2.5D Articulated Human Character Rig (V3.0 Master Reference Aligned).
  * - Calibrated THCS student proportions (~5.6 heads tall) & Adult Teacher/Librarian (~6.3 heads tall).
- * - Continuous anatomical skeleton (pelvis -> thighs -> knees -> calves -> shoes; chest -> shoulders -> elbows -> hands; neck -> sculpted head).
+ * - Matches official `turnaround.png` & `additional-views.png`: white polo with orange collar & sleeve cuffs,
+ *   navy trousers/pleated skirt, white sneakers, orange-and-navy backpack, zero logo.
  * - Zero chibi big-head ratios, zero oval-mitten hands, zero whole-body scaleY breathing.
- * - Supports full / face / outfit / bust camera framing + 360° studio rotation + natural blinking & look-around gaze.
  */
 export function StylizedCharacter25D({
   gender,
   roleArchetype = 'STUDENT',
   skinToneId = 'skin_natural',
-  hairColorId = 'hair_chestnut',
+  hairColorId = 'hair_dark_espresso',
   faceId = 'face_cheerful',
   outfitId = 'uniform_default',
   accessoryIds = [],
@@ -70,7 +70,6 @@ export function StylizedCharacter25D({
     startYaw: yaw ?? 0,
   });
 
-  // Smooth adaptive animation loop (~30fps for active motion, ~14fps for calm idle)
   useEffect(() => {
     if (reducedMotion) {
       setTimeSec(0);
@@ -95,7 +94,6 @@ export function StylizedCharacter25D({
     };
   }, [animationState, reducedMotion]);
 
-  // Autonomous natural blinking every 3.0–5.6 seconds
   useEffect(() => {
     if (!enableBlink || reducedMotion) {
       setIsBlinking(false);
@@ -154,7 +152,6 @@ export function StylizedCharacter25D({
   const isFemale = gender === 'FEMALE' || roleArchetype === 'TEACHER' || roleArchetype === 'LIBRARIAN';
   const isAdult = roleArchetype === 'TEACHER' || roleArchetype === 'LIBRARIAN';
 
-  // Outfit Palette & Tailoring Definitions
   const outfitStyle = useMemo(() => {
     switch (effectiveOutfitId) {
       case 'teacher_ao_dai':
@@ -163,6 +160,7 @@ export function StylizedCharacter25D({
           topLight: '#fff8ea',
           topShade: '#dfc79b',
           collar: '#f2e1bc',
+          sleeveTrim: null as string | null,
           sleeveLong: true,
           bottomMain: '#287766',
           bottomShade: '#195447',
@@ -179,9 +177,10 @@ export function StylizedCharacter25D({
           topLight: '#f88a47',
           topShade: '#c24d0f',
           collar: '#f58845',
+          sleeveTrim: '#c24d0f' as string | null,
           sleeveLong: false,
-          bottomMain: '#343a45',
-          bottomShade: '#1f242c',
+          bottomMain: '#2b3240',
+          bottomShade: '#1b2029',
           shoe: '#4c372a',
           shoeSole: '#2c1f17',
           isAoDai: false,
@@ -195,6 +194,7 @@ export function StylizedCharacter25D({
           topLight: '#ffffff',
           topShade: '#d5dfeb',
           collar: '#ffffff',
+          sleeveTrim: null as string | null,
           sleeveLong: false,
           bottomMain: '#232934',
           bottomShade: '#13171e',
@@ -211,6 +211,7 @@ export function StylizedCharacter25D({
           topLight: '#ffffff',
           topShade: '#e5dcc9',
           collar: '#ffffff',
+          sleeveTrim: null as string | null,
           sleeveLong: true,
           bottomMain: '#f5f0e5',
           bottomShade: '#d9d0bb',
@@ -228,6 +229,7 @@ export function StylizedCharacter25D({
               topLight: '#8c50a3',
               topShade: '#4f2261',
               collar: '#874a9e',
+              sleeveTrim: null as string | null,
               sleeveLong: true,
               bottomMain: '#f7f1e1',
               bottomShade: '#dbd0b7',
@@ -243,6 +245,7 @@ export function StylizedCharacter25D({
               topLight: '#385f7c',
               topShade: '#182f40',
               collar: '#345a75',
+              sleeveTrim: null as string | null,
               sleeveLong: true,
               bottomMain: '#f5efe1',
               bottomShade: '#d9ceb8',
@@ -259,6 +262,7 @@ export function StylizedCharacter25D({
           topLight: '#f8f2e2',
           topShade: '#cfbe98',
           collar: '#f5edd9',
+          sleeveTrim: null as string | null,
           sleeveLong: false,
           bottomMain: '#765738',
           bottomShade: '#543c25',
@@ -271,18 +275,21 @@ export function StylizedCharacter25D({
         };
       case 'uniform_default':
       default:
+        // Official approved turnaround.png & FPT School Huế student uniform:
+        // crisp soft-white polo, vibrant orange collar & sleeve cuffs, deep navy trousers/pleated skirt, white sneakers
         return {
-          topMain: '#f06e1e',
-          topLight: '#fb8b42',
-          topShade: '#c64f0c',
-          collar: '#fa893e',
+          topMain: '#f3f2f6',
+          topLight: '#ffffff',
+          topShade: '#d6d7e0',
+          collar: '#eb6e1f',
+          sleeveTrim: '#eb6e1f' as string | null,
           sleeveLong: false,
-          bottomMain: isFemale ? '#c8ad8a' : '#353e4b',
-          bottomShade: isFemale ? '#a68863' : '#212730',
-          shoe: '#f6f4ef',
-          shoeSole: '#cbd5e1',
+          bottomMain: '#2a3245',
+          bottomShade: '#1a202e',
+          shoe: '#f6f6f9',
+          shoeSole: '#d4d8e2',
           isAoDai: false,
-          aoDaiAccent: '#f7c96e',
+          aoDaiAccent: '#eb6e1f',
           hasLotusArt: false,
           isPleatedSkirt: isFemale,
         };
@@ -305,9 +312,6 @@ export function StylizedCharacter25D({
     dragRef.current.active = false;
   };
 
-  // True 5.6–6.3 head human anatomy coordinate canvas (220 x 380):
-  // Head sits at y=28..86 (height ~58u), full figure y=28..354 (height ~326u -> 5.62 heads tall!)
-  // Adult teachers/librarians get slightly slimmer cranium scale (0.93) -> ~6.1 heads tall!
   const viewBox =
     framing === 'face'
       ? '52 14 116 116'
@@ -417,21 +421,21 @@ export function StylizedCharacter25D({
           <g
             transform={`translate(${pose.pelvisShiftX.toFixed(2)} ${pose.pelvisY.toFixed(2)}) rotate(${pose.pelvisTiltDeg.toFixed(2)} 110 206)`}
           >
-            {/* REAR BACKPACK LAYER */}
+            {/* REAR BACKPACK LAYER — Official Orange & Navy Explorer Backpack (`turnaround.png`) */}
             {hasAcc('acc_backpack') && !isBackView && (
               <g transform={`translate(0 ${pose.shoulderLiftY.toFixed(2)}) rotate(${pose.chestTiltDeg.toFixed(2)} 110 186)`}>
                 <rect
-                  x="76"
-                  y="112"
-                  width="68"
+                  x="75"
+                  y="114"
+                  width="70"
                   height="78"
                   rx="16"
-                  fill="#875d32"
+                  fill="#e86f1c"
                   stroke={outline}
                   strokeWidth="1.6"
                 />
-                <rect x="82" y="118" width="56" height="22" rx="8" fill="#a27442" />
-                <rect x="88" y="104" width="44" height="12" rx="5" fill="#bf935a" stroke={outline} strokeWidth="1.3" />
+                <rect x="75" y="168" width="70" height="24" rx="10" fill="#232c3d" stroke={outline} strokeWidth="1.4" />
+                <rect x="88" y="105" width="44" height="12" rx="5" fill="#eb7a2a" stroke={outline} strokeWidth="1.3" />
               </g>
             )}
 
@@ -461,7 +465,7 @@ export function StylizedCharacter25D({
               </g>
             )}
 
-            {/* ==================== ARTICULATED LEGS (HIP -> KNEE -> CALF -> SHOE) ==================== */}
+            {/* ==================== ARTICULATED LEGS ==================== */}
             {/* LEFT LEG */}
             <g transform={`rotate(${pose.leftHipDeg.toFixed(2)} 98 206)`}>
               <path
@@ -475,14 +479,12 @@ export function StylizedCharacter25D({
                 strokeWidth="1.5"
                 strokeLinejoin="round"
               />
-              {/* Subtle inner thigh crease highlight */}
               <path
                 d="M92 212 L94 268"
                 stroke="rgba(255,255,255,0.14)"
                 strokeWidth="2.2"
                 strokeLinecap="round"
               />
-              {/* Left Knee & Calf */}
               <g transform={`rotate(${pose.leftKneeDeg.toFixed(2)} 97 272)`}>
                 <path
                   d={
@@ -502,7 +504,6 @@ export function StylizedCharacter25D({
                     strokeWidth="1.2"
                   />
                 )}
-                {/* Structured Left Shoe */}
                 <path
                   d="M87 334 Q97 330 104 336 L105 347 Q92 352 80 347 Q79 339 87 334 Z"
                   fill={outfitStyle.shoe}
@@ -589,7 +590,7 @@ export function StylizedCharacter25D({
               </g>
             )}
 
-            {/* ==================== UPPER TORSO / SHOULDERS / ARMS (Anatomical breathing lift, ZERO scaleY) ==================== */}
+            {/* ==================== UPPER TORSO / SHOULDERS / ARMS ==================== */}
             <g
               transform={`translate(0 ${pose.shoulderLiftY.toFixed(2)}) rotate(${pose.chestTiltDeg.toFixed(2)} 110 194)`}
             >
@@ -602,12 +603,22 @@ export function StylizedCharacter25D({
                   strokeWidth="1.5"
                 />
                 {!outfitStyle.sleeveLong && (
-                  <path
-                    d="M72 117 Q81 109 90 117 L89 143 Q80 146 71 142 Z"
-                    fill={`url(#${uid}-top)`}
-                    stroke={outline}
-                    strokeWidth="1.5"
-                  />
+                  <>
+                    <path
+                      d="M72 117 Q81 109 90 117 L89 143 Q80 146 71 142 Z"
+                      fill={`url(#${uid}-top)`}
+                      stroke={outline}
+                      strokeWidth="1.5"
+                    />
+                    {outfitStyle.sleeveTrim && (
+                      <path
+                        d="M71.5 137 Q80 141 89 138 L89 143 Q80 146 71 142 Z"
+                        fill={outfitStyle.sleeveTrim}
+                        stroke={outline}
+                        strokeWidth="1.1"
+                      />
+                    )}
+                  </>
                 )}
                 <g transform={`rotate(${pose.leftElbowDeg.toFixed(2)} 79 165)`}>
                   <path
@@ -616,7 +627,6 @@ export function StylizedCharacter25D({
                     stroke={outline}
                     strokeWidth="1.5"
                   />
-                  {/* Sculpted Left Hand (Palm + Thumb + Curled Fingers) */}
                   <path
                     d="M73 207 L82 207 L84 214 Q84 221 79 223 Q74 223 72 218 L70 213 Q70 209 73 207 Z"
                     fill={`url(#${uid}-skin)`}
@@ -636,12 +646,22 @@ export function StylizedCharacter25D({
                   strokeWidth="1.5"
                 />
                 {!outfitStyle.sleeveLong && (
-                  <path
-                    d="M130 117 Q139 109 148 117 L149 142 Q140 146 131 143 Z"
-                    fill={`url(#${uid}-top)`}
-                    stroke={outline}
-                    strokeWidth="1.5"
-                  />
+                  <>
+                    <path
+                      d="M130 117 Q139 109 148 117 L149 142 Q140 146 131 143 Z"
+                      fill={`url(#${uid}-top)`}
+                      stroke={outline}
+                      strokeWidth="1.5"
+                    />
+                    {outfitStyle.sleeveTrim && (
+                      <path
+                        d="M131 138 Q140 141 148.5 137 L149 142 Q140 146 131 143 Z"
+                        fill={outfitStyle.sleeveTrim}
+                        stroke={outline}
+                        strokeWidth="1.1"
+                      />
+                    )}
+                  </>
                 )}
                 <g transform={`rotate(${pose.rightElbowDeg.toFixed(2)} 141 165)`}>
                   <path
@@ -650,7 +670,6 @@ export function StylizedCharacter25D({
                     stroke={outline}
                     strokeWidth="1.5"
                   />
-                  {/* Sculpted Right Hand */}
                   <path
                     d="M138 207 L147 207 Q150 209 150 213 L148 218 Q146 223 141 223 Q136 221 136 214 Z"
                     fill={`url(#${uid}-skin)`}
@@ -673,11 +692,10 @@ export function StylizedCharacter25D({
                 strokeWidth="1.6"
                 strokeLinejoin="round"
               />
-              {/* Soft cloth highlight & side crease */}
               <path
                 d="M90 124 Q94 156 91 194"
                 fill="none"
-                stroke="rgba(255,255,255,0.18)"
+                stroke="rgba(255,255,255,0.22)"
                 strokeWidth="3"
                 strokeLinecap="round"
               />
@@ -692,8 +710,8 @@ export function StylizedCharacter25D({
               {/* Belt / Waistband */}
               {!outfitStyle.isAoDai && !outfitStyle.isPleatedSkirt && (
                 <g>
-                  <rect x="86" y="196" width="48" height="8" rx="3" fill="#473020" stroke={outline} strokeWidth="1.3" />
-                  <rect x="105" y="196.5" width="10" height="7" rx="2" fill="#dbb467" stroke={outline} strokeWidth="1.1" />
+                  <rect x="86" y="196" width="48" height="8" rx="3" fill="#232a38" stroke={outline} strokeWidth="1.3" />
+                  <rect x="105" y="196.5" width="10" height="7" rx="2" fill="#cbd5e1" stroke={outline} strokeWidth="1.0" />
                 </g>
               )}
 
@@ -713,8 +731,8 @@ export function StylizedCharacter25D({
                   ) : (
                     <>
                       <path d="M98 107 L110 121 L122 107" fill="none" stroke={outline} strokeWidth="1.5" strokeLinejoin="round" />
-                      <path d="M97 107 L109 120 L100 122 Z" fill={outfitStyle.collar} stroke={outline} strokeWidth="1.25" />
-                      <path d="M123 107 L111 120 L120 122 Z" fill={outfitStyle.collar} stroke={outline} strokeWidth="1.25" />
+                      <path d="M96 107 L109 121 L99 124 Z" fill={outfitStyle.collar} stroke={outline} strokeWidth="1.25" />
+                      <path d="M124 107 L111 121 L121 124 Z" fill={outfitStyle.collar} stroke={outline} strokeWidth="1.25" />
                       <line x1="110" y1="120" x2="110" y2="144" stroke={outline} strokeWidth="1.2" opacity="0.55" />
                       <circle cx="110" cy="128" r="1.5" fill="#fffdf7" stroke={outline} strokeWidth="0.7" />
                       <circle cx="110" cy="138" r="1.5" fill="#fffdf7" stroke={outline} strokeWidth="0.7" />
@@ -727,6 +745,16 @@ export function StylizedCharacter25D({
                     </>
                   )}
                 </>
+              )}
+
+              {/* Back Collar Strip when viewed from Rear */}
+              {isBackView && !outfitStyle.isAoDai && (
+                <path
+                  d="M96 106 Q110 114 124 106 L123 114 Q110 121 97 114 Z"
+                  fill={outfitStyle.collar}
+                  stroke={outline}
+                  strokeWidth="1.25"
+                />
               )}
 
               {/* FRONT ÁO DÀI FLOWING FLAP */}
@@ -758,17 +786,28 @@ export function StylizedCharacter25D({
               )}
 
               {/* ==================== TORSO-ANCHORED ACCESSORIES ==================== */}
+              {/* Official Orange & Navy Backpack Straps + Buckles (`turnaround.png`) */}
               {hasAcc('acc_backpack') && !isBackView && (
                 <g>
-                  <path d="M89 112 Q91 144 88 188" fill="none" stroke="#6a4522" strokeWidth="4.8" strokeLinecap="round" />
-                  <path d="M131 112 Q129 144 132 188" fill="none" stroke="#6a4522" strokeWidth="4.8" strokeLinecap="round" />
+                  <path d="M89 112 Q91 144 88 188" fill="none" stroke="#232c3d" strokeWidth="7.4" strokeLinecap="round" />
+                  <path d="M89 112 Q91 144 88 188" fill="none" stroke="#e86f1c" strokeWidth="4.4" strokeLinecap="round" />
+                  <rect x="85" y="156" width="7.2" height="6.2" rx="1.5" fill="#232c3d" />
+                  <path d="M131 112 Q129 144 132 188" fill="none" stroke="#232c3d" strokeWidth="7.4" strokeLinecap="round" />
+                  <path d="M131 112 Q129 144 132 188" fill="none" stroke="#e86f1c" strokeWidth="4.4" strokeLinecap="round" />
+                  <rect x="127.8" y="156" width="7.2" height="6.2" rx="1.5" fill="#232c3d" />
                 </g>
               )}
               {hasAcc('acc_backpack') && isBackView && (
                 <g>
-                  <rect x="82" y="116" width="56" height="72" rx="14" fill="#885e33" stroke={outline} strokeWidth="1.6" />
-                  <rect x="88" y="152" width="44" height="26" rx="8" fill="#a47644" stroke={outline} strokeWidth="1.3" />
-                  <path d="M92 124 L128 124" stroke="#e5a237" strokeWidth="2.4" strokeLinecap="round" />
+                  <rect x="81" y="116" width="58" height="74" rx="15" fill="#e86f1c" stroke={outline} strokeWidth="1.6" />
+                  {/* Navy bottom base & mesh side accents */}
+                  <path d="M81 172 L139 172 L139 178 Q139 190 126 190 L94 190 Q81 190 81 178 Z" fill="#232c3d" stroke={outline} strokeWidth="1.4" />
+                  {/* Front zip pocket */}
+                  <rect x="88" y="152" width="44" height="28" rx="9" fill="#f07e2d" stroke={outline} strokeWidth="1.35" />
+                  <path d="M90 158 L130 158" stroke="#232c3d" strokeWidth="2.2" strokeLinecap="round" />
+                  {/* Top zipper arc & carry handle */}
+                  <path d="M90 127 Q110 121 130 127" fill="none" stroke="#232c3d" strokeWidth="2.2" strokeLinecap="round" />
+                  <path d="M103 116 Q110 106 117 116" fill="none" stroke="#e86f1c" strokeWidth="3.8" strokeLinecap="round" />
                 </g>
               )}
 
@@ -812,7 +851,7 @@ export function StylizedCharacter25D({
                 </g>
               )}
 
-              {/* HELD PROPS (Book or Heritage Passport) */}
+              {/* HELD PROPS */}
               {pose.holdItem === 'book' && (
                 <g>
                   <rect x="91" y="166" width="38" height="30" rx="4" fill="#254c3e" stroke={outline} strokeWidth="1.6" />
@@ -828,11 +867,10 @@ export function StylizedCharacter25D({
                 </g>
               )}
 
-              {/* ==================== NECK & SCULPTED SEMI-REALISTIC HEAD ==================== */}
+              {/* ==================== NECK & SCULPTED HEAD ==================== */}
               <g
                 transform={`translate(0 ${pose.headNodY.toFixed(2)}) rotate(${pose.headTiltDeg.toFixed(2)} 110 104)`}
               >
-                {/* Sculpted Neck with Clavicle Shadow */}
                 <path
                   d="M102 90 L118 90 L119 112 Q110 116 101 112 Z"
                   fill={`url(#${uid}-skin)`}
@@ -841,15 +879,12 @@ export function StylizedCharacter25D({
                 />
                 <path d="M102 91 Q110 98 118 91" fill="rgba(120, 74, 46, 0.16)" />
 
-                {/* Head Scale Group (5.6 heads THCS student / 6.1+ heads adult) */}
                 <g transform={`translate(110 62) scale(${headScale}) translate(-110 -62)`}>
-                  {/* Ears with inner fold */}
                   <ellipse cx="83" cy="64" rx="4.6" ry="7.2" fill={skin.base} stroke={outline} strokeWidth="1.35" />
                   <path d="M82.5 61 Q80.5 64 82.8 67" fill="none" stroke={skin.shadow} strokeWidth="1.1" />
                   <ellipse cx="137" cy="64" rx="4.6" ry="7.2" fill={skin.base} stroke={outline} strokeWidth="1.35" />
                   <path d="M137.5 61 Q139.5 64 137.2 67" fill="none" stroke={skin.shadow} strokeWidth="1.1" />
 
-                  {/* Librarian Hair Bun */}
                   {roleArchetype === 'LIBRARIAN' && (
                     <g>
                       <circle cx="134" cy="70" r="12" fill={`url(#${uid}-hair)`} stroke={outline} strokeWidth="1.5" />
@@ -857,7 +892,6 @@ export function StylizedCharacter25D({
                     </g>
                   )}
 
-                  {/* Sculpted Natural Cranium & Jawline */}
                   <path
                     d="M84 58 C84 36, 95 28, 110 28 C125 28, 136 36, 136 58 C136 78, 124 93, 110 94 C96 93, 84 78, 84 58 Z"
                     fill={`url(#${uid}-face)`}
@@ -865,14 +899,11 @@ export function StylizedCharacter25D({
                     strokeWidth="1.55"
                   />
 
-                  {/* FRONT FACIAL FEATURES */}
                   {!isBackView && (
                     <g transform={`translate(${(pose.eyeGazeX * 0.55).toFixed(2)} 0)`}>
-                      {/* Subtle Cheek Shading */}
                       <ellipse cx="94" cy="73" rx="6" ry="3.2" fill={skin.blush} opacity="0.28" />
                       <ellipse cx="126" cy="73" rx="6" ry="3.2" fill={skin.blush} opacity="0.28" />
 
-                      {/* Sculpted Eyebrows */}
                       <path
                         d={
                           faceId === 'face_determined'
@@ -900,7 +931,6 @@ export function StylizedCharacter25D({
                         strokeLinecap="round"
                       />
 
-                      {/* Almond Semi-Realistic Eyes + Natural Blink */}
                       {isBlinking ? (
                         <>
                           <path d="M92 62 Q97.5 65.5 103 62" fill="none" stroke="#2d1c12" strokeWidth="2.1" strokeLinecap="round" />
@@ -908,14 +938,12 @@ export function StylizedCharacter25D({
                         </>
                       ) : (
                         <>
-                          {/* Left Eye */}
                           <path d="M91.5 62 Q97.5 56.5 103.5 62 Q97.5 67 91.5 62 Z" fill="#ffffff" />
                           <circle cx={97.8 + pose.eyeGazeX * 0.45} cy="62.2" r="3.6" fill={`url(#${uid}-iris)`} />
                           <circle cx={99.0 + pose.eyeGazeX * 0.45} cy="60.8" r="1.25" fill="#ffffff" />
                           <circle cx={96.5 + pose.eyeGazeX * 0.45} cy="63.7" r="0.65" fill="#ffffff" opacity="0.7" />
                           <path d="M91 61.5 Q97.5 56 104 61.5" fill="none" stroke="#2a190f" strokeWidth="1.9" strokeLinecap="round" />
 
-                          {/* Right Eye */}
                           <path d="M116.5 62 Q122.5 56.5 128.5 62 Q122.5 67 116.5 62 Z" fill="#ffffff" />
                           <circle cx={122.2 + pose.eyeGazeX * 0.45} cy="62.2" r="3.6" fill={`url(#${uid}-iris)`} />
                           <circle cx={123.4 + pose.eyeGazeX * 0.45} cy="60.8" r="1.25" fill="#ffffff" />
@@ -924,10 +952,8 @@ export function StylizedCharacter25D({
                         </>
                       )}
 
-                      {/* Nose Bridge & Tip Shadow */}
                       <path d="M109.5 64 L109.5 70 Q111.2 72.2 109.2 73" fill="none" stroke={skin.shadow} strokeWidth="1.5" strokeLinecap="round" />
 
-                      {/* Sculpted Mouth */}
                       {pose.mouthOpen > 0.25 ? (
                         <path
                           d={`M103 79.5 Q110 ${(81 + pose.mouthOpen * 7.5).toFixed(1)} 117 79.5 Q110 81 103 79.5 Z`}
