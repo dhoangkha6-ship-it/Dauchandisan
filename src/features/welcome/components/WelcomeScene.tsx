@@ -1,6 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Box, LogIn, LogOut, ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Box,
+  Compass,
+  GraduationCap,
+  LogIn,
+  LogOut,
+  MapPin,
+  ScrollText,
+  ShieldCheck,
+  Sparkles,
+  UserCheck,
+} from 'lucide-react';
 import { BrandIdentity } from '../../../components/brand/BrandIdentity';
 import { CharacterViewer } from '../../../components/character';
 import { ROUTES } from '../../../constants/routes';
@@ -14,6 +27,20 @@ import { useUIStore } from '../../../stores/uiStore';
 import { characterLoader } from '../../../systems/character';
 import { WELCOME_CONFIG } from '../config/welcome.config';
 import { resolveExploreDestination } from '../utils/welcomeNavigation';
+
+const HERO_HIGHLIGHTS = [
+  { icon: Compass, label: 'Phiêu lưu 2.5D trực quan' },
+  { icon: ScrollText, label: 'Hộ chiếu Di sản số' },
+  { icon: GraduationCap, label: 'Lớp học & Học liệu 5K' },
+] as const;
+
+const AMBIENT_MOTES = [
+  { top: '18%', left: '16%', size: 8, delay: '0s', duration: '9s' },
+  { top: '26%', left: '78%', size: 6, delay: '1.8s', duration: '11s' },
+  { top: '42%', left: '28%', size: 5, delay: '3.2s', duration: '10s' },
+  { top: '34%', left: '66%', size: 7, delay: '0.9s', duration: '12s' },
+  { top: '54%', left: '84%', size: 6, delay: '2.4s', duration: '9.5s' },
+] as const;
 
 /**
  * SC-01 — Restored Cinematic Stylized Realistic Welcome Screen (Total Visual Recovery 2.0 §09).
@@ -78,96 +105,168 @@ export function WelcomeScene() {
       data-render-tech="2.5D_LAYERED_ILLUSTRATION"
       data-scene-mode={WELCOME_CONFIG.mode}
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
-      className="relative flex min-h-dvh w-full flex-col justify-between overflow-hidden bg-[#1e3a30] text-[#f8f1dd]"
+      className="relative flex min-h-dvh w-full flex-col justify-between overflow-hidden bg-[#19332a] text-[#f8f1dd]"
     >
       {/* LAYER 00: Generalized Vietnamese Scenic Nature Backdrop (Zero Đại Nội / Zero Ngọ Môn) */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <img
           src={scenicVietnamBackdrop}
           alt="Cảnh quan thiên nhiên Việt Nam mở ra hành trình khám phá"
-          className="h-full w-full object-cover object-center"
+          className="h-full w-full scale-[1.01] object-cover object-center"
         />
 
-        {/* Subtle atmospheric sunlight glow & calm readability scrims (no backdrop distortion) */}
+        {/* Cinematic atmospheric depth & readability scrims */}
         <div
-          className={`absolute inset-x-0 top-0 h-[44%] bg-gradient-to-b from-[#163329]/62 via-[#1b3a2f]/26 to-transparent ${
-            reducedMotion ? '' : 'animate-[pulse_9s_ease-in-out_infinite]'
+          className={`absolute inset-x-0 top-0 h-[54%] bg-gradient-to-b from-[#0f261e]/74 via-[#18372c]/34 to-transparent ${
+            reducedMotion ? '' : 'animate-[pulse_10s_ease-in-out_infinite]'
           }`}
         />
-        <div className="absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-[#162b23]/78 via-[#1b3329]/24 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-[#0f221b]/84 via-[#172e25]/30 to-transparent" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_26%,rgba(252,235,186,0.16)_0%,transparent_54%),radial-gradient(circle_at_50%_50%,transparent_58%,rgba(11,24,19,0.36)_100%)]" />
 
-        {/* Subtle drifting morning sunbeam accent */}
+        {/* Subtle warm morning sunbeam & ambient golden dust motes */}
         {!reducedMotion && (
-          <div className="absolute top-0 left-1/4 h-[52%] w-[48%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(248,241,221,0.16)_0%,transparent_72%)] opacity-80" />
+          <>
+            <div className="welcome-sunbeams opacity-70" />
+            {AMBIENT_MOTES.map((mote, index) => (
+              <span
+                key={index}
+                className="welcome-mote"
+                style={{
+                  top: mote.top,
+                  left: mote.left,
+                  width: `${mote.size}px`,
+                  height: `${mote.size}px`,
+                  animationDelay: mote.delay,
+                  animationDuration: mote.duration,
+                }}
+              />
+            ))}
+          </>
         )}
       </div>
 
-      {/* LAYER 01: Minimal Top Navigation Bar */}
-      <header className="relative z-20 mx-auto flex w-full max-w-[1360px] items-center justify-between gap-2 px-4 py-3.5 sm:px-8 sm:py-5">
-        <BrandIdentity variant="compact" tone="light" className="min-w-0 shrink" />
+      {/* LAYER 01: Frosted Glass Top Navigation Bar */}
+      <header className="relative z-20 mx-auto w-full max-w-[1360px] px-4 pt-3.5 sm:px-8 sm:pt-5">
+        <div className="hf-glass-dark flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3">
+          <Link to={ROUTES.HOME} className="min-w-0 shrink transition-opacity hover:opacity-95">
+            <BrandIdentity variant="compact" tone="light" className="min-w-0 shrink" />
+          </Link>
 
-        <div className="flex shrink-0 items-center gap-2">
-          {isAuthenticated ? (
-            <>
-              <button
-                type="button"
-                onClick={handleStartJourney}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#e5a237]/65 bg-[#284e40]/92 px-3 py-2 text-xs font-bold text-[#f8f1dd] shadow-sm transition hover:bg-[#336251] cursor-pointer sm:gap-2 sm:px-3.5"
-              >
-                <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#f3ca74]" aria-hidden="true" />
-                <span className="max-w-[100px] truncate sm:max-w-[160px]">
-                  {displayName || 'Tiếp tục'}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void signOut()}
-                aria-label="Đăng xuất"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#f8f1dd]/25 bg-[#1b2f28]/85 px-2.5 py-2 text-xs font-semibold text-[#f3e8d2] transition hover:bg-[#284239] cursor-pointer sm:px-3"
-              >
-                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Đăng xuất</span>
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              data-testid="welcome-login-btn"
-              onClick={handleGoLogin}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#e5a237]/70 bg-[#284e40]/88 px-4 py-2 text-xs font-bold text-[#f8f1dd] shadow-sm transition hover:bg-[#336352] cursor-pointer sm:text-sm"
+          <nav
+            aria-label="Điều hướng nhanh"
+            className="hidden items-center gap-1 md:flex"
+          >
+            <Link
+              to={ROUTES.ABOUT}
+              className="rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[#f3e8d0]/90 transition hover:bg-[#fffaf0]/12 hover:text-[#fffaf0]"
             >
-              <LogIn className="h-4 w-4 text-[#f3ca74]" aria-hidden="true" />
-              <span>Đăng nhập</span>
-            </button>
-          )}
+              Giới thiệu
+            </Link>
+            <Link
+              to={ROUTES.GUIDE}
+              className="rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[#f3e8d0]/90 transition hover:bg-[#fffaf0]/12 hover:text-[#fffaf0]"
+            >
+              Hướng dẫn
+            </Link>
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {isAuthenticated ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handleStartJourney}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#f2cf83]/60 bg-gradient-to-b from-[#2e5d4c] to-[#214538] px-3 py-2 text-xs font-bold text-[#fffaf0] shadow-sm transition hover:brightness-110 sm:gap-2 sm:px-4"
+                >
+                  <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#f3ca74]" aria-hidden="true" />
+                  <span className="max-w-[100px] truncate sm:max-w-[160px]">
+                    {displayName || 'Tiếp tục'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  aria-label="Đăng xuất"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#f8f1dd]/22 bg-[#162a23]/80 px-2.5 py-2 text-xs font-semibold text-[#f3e8d2] transition hover:bg-[#244036] sm:px-3"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Đăng xuất</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                data-testid="welcome-login-btn"
+                onClick={handleGoLogin}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#f2cf83]/65 bg-gradient-to-b from-[#2f604e] to-[#214638] px-4 py-2 text-xs font-bold text-[#fffaf0] shadow-[0_4px_14px_rgba(9,20,16,0.28)] transition hover:-translate-y-0.5 hover:brightness-110 sm:text-sm"
+              >
+                <LogIn className="h-4 w-4 text-[#f5cf7a]" aria-hidden="true" />
+                <span>Đăng nhập</span>
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
       {/* LAYER 02: Center-Upper Cinematic Hero Lockup (Sitting in Calm Sky Negative Space) */}
       <section
         aria-label="Giới thiệu Dấu Chân Di Sản"
-        className="relative z-20 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-start px-5 pt-4 pb-52 text-center sm:pt-8 sm:pb-60"
+        className="relative z-20 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-start px-5 pt-6 pb-52 text-center sm:pt-10 sm:pb-60"
       >
-        <BrandIdentity
-          variant="hero"
-          tone="light"
-          subtitle={`“${WELCOME_CONFIG.subtitleBanner}”`}
-        />
+        {/* Subtle Heritage Edition Badge */}
+        <div className="hf-fade-up mb-3.5 inline-flex items-center gap-2 rounded-full border border-[#f6d98c]/35 bg-[#122921]/55 px-4 py-1 text-[11px] font-semibold tracking-[0.14em] text-[#f7dca0] uppercase shadow-sm backdrop-blur-md">
+          <MapPin className="h-3.5 w-3.5 text-[#f2be54]" aria-hidden="true" />
+          <span>Hành trình Giáo dục Di sản Số • Việt Nam</span>
+        </div>
 
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <div className="hf-fade-up">
+          <BrandIdentity
+            variant="hero"
+            tone="light"
+            subtitle={`“${WELCOME_CONFIG.subtitleBanner}”`}
+          />
+        </div>
+
+        {/* Dual Tactile Hero CTAs */}
+        <div className="hf-fade-up-delay-1 mt-7 flex flex-wrap items-center justify-center gap-3.5">
           <button
             type="button"
             data-testid="welcome-start-cta"
             data-start="true"
             onClick={handleStartJourney}
-            className="group inline-flex items-center gap-2.5 rounded-2xl border border-[#f8df9c] bg-gradient-to-b from-[#efb447] via-[#e5a237] to-[#c98420] px-7 py-3.5 text-sm font-extrabold tracking-wide text-[#2d1806] shadow-[0_12px_28px_rgba(18,24,18,0.42)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0 cursor-pointer sm:px-9 sm:py-4 sm:text-base"
+            className="hf-gold-cta group inline-flex cursor-pointer items-center gap-2.5 rounded-2xl px-7 py-3.5 text-sm font-extrabold tracking-wide sm:px-9 sm:py-4 sm:text-base"
           >
             <span>{isAuthenticated ? 'Tiếp tục hành trình' : WELCOME_CONFIG.primaryCtaLabel}</span>
             <ArrowRight
-              className="h-4 w-4 transition-transform group-hover:translate-x-1 sm:h-5 sm:w-5"
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 sm:h-5 sm:w-5"
               aria-hidden="true"
             />
           </button>
+
+          <Link
+            to={ROUTES.ABOUT}
+            className="hf-glass-pill inline-flex items-center gap-2 rounded-2xl px-5 py-3.5 text-xs font-bold tracking-wide text-[#fff8e7] transition duration-200 hover:-translate-y-0.5 hover:border-[#f6d98c]/55 hover:bg-[#1c3c30]/75 sm:px-6 sm:py-4 sm:text-sm"
+          >
+            <BookOpen className="h-4 w-4 text-[#f2c46d]" aria-hidden="true" />
+            <span>{WELCOME_CONFIG.secondaryCtaLabel}</span>
+          </Link>
+        </div>
+
+        {/* Refined Heritage Highlights Strip */}
+        <div className="hf-fade-up-delay-2 mt-6 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+          {HERO_HIGHLIGHTS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <span
+                key={item.label}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#f8f1dd]/18 bg-[#12271f]/46 px-3.5 py-1.5 text-[11px] font-semibold text-[#f3e9d3] backdrop-blur-md sm:text-xs"
+              >
+                <Icon className="h-3.5 w-3.5 text-[#f2c46d]" aria-hidden="true" />
+                <span>{item.label}</span>
+              </span>
+            );
+          })}
         </div>
       </section>
 
@@ -189,35 +288,35 @@ export function WelcomeScene() {
         ) : (
           <div className="relative flex items-end">
             {/* Natural ground contact shadow */}
-            <div className="absolute right-8 bottom-2 left-8 h-7 rounded-[100%] bg-[#13221c]/45 blur-md" />
+            <div className="absolute right-8 bottom-2 left-8 h-8 rounded-[100%] bg-[#0e1c17]/55 blur-md" />
             <img
               src="/assets/welcome/explorer-duo.png"
               alt="Hai học sinh khám phá Dấu Chân Di Sản"
-              className={`relative h-[220px] w-auto object-contain drop-shadow-[0_14px_24px_rgba(16,28,22,0.42)] select-none sm:h-[290px] lg:h-[340px] ${
-                reducedMotion ? '' : 'transition-transform duration-700'
+              className={`relative h-[220px] w-auto object-contain drop-shadow-[0_16px_28px_rgba(12,24,18,0.48)] select-none sm:h-[295px] lg:h-[350px] ${
+                reducedMotion ? '' : 'welcome-character-idle'
               }`}
             />
           </div>
         )}
       </div>
 
-      {/* LAYER 04: Quiet Right-Aligned Footer (Zero Overlap With Bottom-Left Character) */}
-      <footer className="relative z-20 mx-auto flex w-full max-w-[1360px] items-center justify-end gap-2 px-4 py-3.5 text-xs sm:px-8 sm:py-4">
+      {/* LAYER 04: Quiet Right-Aligned Frosted Footer (Zero Overlap With Bottom-Left Character) */}
+      <footer className="relative z-20 mx-auto flex w-full max-w-[1360px] flex-wrap items-center justify-end gap-2 px-4 py-3.5 text-xs sm:px-8 sm:py-4">
         <Link
           to={ROUTES.CHARACTER_TEST}
           data-testid="welcome-character-test-link"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#f8f1dd]/20 bg-[#172c24]/82 px-3 py-1.5 text-[11px] font-semibold text-[#e8dec6] transition hover:border-[#e5a237]/50 hover:bg-[#223e33] hover:text-[#fffaf0]"
+          className="hf-glass-pill inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold text-[#efe6d2] transition hover:border-[#e5a237]/55 hover:bg-[#1e3c31]/80 hover:text-[#fffaf0]"
         >
-          <Box className="h-3.5 w-3.5 text-[#e5a237]" aria-hidden="true" />
+          <Box className="h-3.5 w-3.5 text-[#f2c46d]" aria-hidden="true" />
           <span>Kiểm thử 3D</span>
         </Link>
 
         <Link
           to={ROUTES.ADMIN_LOGIN}
           data-testid="welcome-admin-link"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#f8f1dd]/20 bg-[#172c24]/82 px-3 py-1.5 text-[11px] font-semibold text-[#e8dec6] transition hover:border-[#e5a237]/50 hover:bg-[#223e33] hover:text-[#fffaf0]"
+          className="hf-glass-pill inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold text-[#efe6d2] transition hover:border-[#e5a237]/55 hover:bg-[#1e3c31]/80 hover:text-[#fffaf0]"
         >
-          <ShieldCheck className="h-3.5 w-3.5 text-[#e5a237]" aria-hidden="true" />
+          <ShieldCheck className="h-3.5 w-3.5 text-[#f2c46d]" aria-hidden="true" />
           <span>Quản trị hệ thống</span>
         </Link>
 
@@ -225,9 +324,9 @@ export function WelcomeScene() {
           type="button"
           onClick={() => setReducedMotion(!reducedMotion)}
           aria-pressed={reducedMotion}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#f8f1dd]/20 bg-[#172c24]/82 px-3 py-1.5 text-[11px] font-semibold text-[#e8dec6] transition hover:bg-[#223e33]"
+          className="hf-glass-pill inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold text-[#efe6d2] transition hover:border-[#e5a237]/55 hover:bg-[#1e3c31]/80 hover:text-[#fffaf0]"
         >
-          <Sparkles className="h-3.5 w-3.5 text-[#e5a237]" aria-hidden="true" />
+          <Sparkles className="h-3.5 w-3.5 text-[#f2c46d]" aria-hidden="true" />
           <span>{reducedMotion ? 'Chuyển động: Tĩnh' : 'Chuyển động: Sống động'}</span>
         </button>
       </footer>

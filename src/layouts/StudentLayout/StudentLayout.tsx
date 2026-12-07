@@ -5,14 +5,13 @@ import {
   BookMarked,
   BookOpen,
   ClipboardList,
-  Compass,
   LogOut,
   Map,
   Settings,
   UserCircle2,
 } from 'lucide-react';
-import { APP_CONFIG } from '../../app/config/appConfig';
 import { ROUTES } from '../../constants/routes';
+import { BrandIdentity } from '../../components/brand/BrandIdentity';
 import { DevModeBar } from '../../components/navigation/DevModeBar';
 import { Badge } from '../../components/ui/Badge';
 import { useAuth } from '../../features/auth';
@@ -32,34 +31,30 @@ export function StudentLayout() {
   const { userId, displayName, signOut } = useAuth();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f5efe0] text-[#1f2924]">
+    <div className="hf-surface-paper min-h-screen flex flex-col text-[#1f2924]">
       <DevModeBar />
 
-      <header className="border-b border-[#d4c5a3] bg-heritage-green text-parchment-light">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-3.5">
-          <Link to={ROUTES.STUDENT_SCHOOL} className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-heritage-gold/25 border border-heritage-gold/50">
-              <Compass className="h-5 w-5 text-heritage-gold-light" aria-hidden="true" />
-            </span>
-            <div>
-              <span className="block font-serif text-base font-bold tracking-wide">
-                {APP_CONFIG.appName}
-              </span>
-              <span className="block text-[11px] text-parchment/80">
-                Không gian Nhà khám phá (Học sinh THCS)
-              </span>
-            </div>
+      <header className="sticky top-0 z-[50] border-b border-[#d4c5a3] bg-gradient-to-r from-[#1c392f] via-[#264e40] to-[#1d3b30] text-parchment-light shadow-[0_6px_22px_rgba(18,36,29,0.18)]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-3">
+          <Link to={ROUTES.STUDENT_SCHOOL} className="transition-opacity hover:opacity-95">
+            <BrandIdentity
+              variant="header"
+              tone="light"
+              subtitle="Không gian Nhà khám phá (Học sinh THCS)"
+            />
           </Link>
 
-          <div className="flex items-center gap-2">
-            {displayName || userId ? <Badge tone="neutral">{displayName ?? userId}</Badge> : null}
+          <div className="flex items-center gap-2.5">
+            {displayName || userId ? (
+              <Badge tone="neutral">{displayName ?? userId}</Badge>
+            ) : null}
             <button
               type="button"
               data-testid="logout-button"
               onClick={() => void signOut()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-parchment/30 bg-white/10 px-3 py-1.5 text-xs font-semibold text-parchment-light hover:bg-white/20 transition-colors cursor-pointer"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#f5d589]/35 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-parchment-light transition hover:bg-white/20"
             >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <LogOut className="h-3.5 w-3.5 text-[#f2c46d]" aria-hidden="true" />
               <span>Đăng xuất</span>
             </button>
           </div>
@@ -67,9 +62,9 @@ export function StudentLayout() {
 
         <nav
           aria-label="Điều hướng học sinh"
-          className="border-t border-white/10 bg-heritage-green-dark/70"
+          className="border-t border-[#f5d589]/15 bg-[#152d24]/75 backdrop-blur-sm"
         >
-          <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 sm:px-6 py-2">
+          <div className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 sm:px-6 py-2">
             {STUDENT_LINKS.map((item) => {
               const Icon = item.icon;
               return (
@@ -78,9 +73,9 @@ export function StudentLayout() {
                   to={item.to}
                   className={({ isActive }) =>
                     [
-                      'inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
+                      'inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all duration-150',
                       isActive
-                        ? 'bg-parchment text-heritage-green-dark font-semibold'
+                        ? 'bg-gradient-to-b from-[#fdf8ea] to-[#f2e5c6] text-heritage-green-dark shadow-xs ring-1 ring-[#e5a237]/45'
                         : 'text-parchment-light/85 hover:bg-white/10 hover:text-white',
                     ].join(' ')
                   }

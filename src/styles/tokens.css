@@ -70,7 +70,7 @@
    * 4. TYPOGRAPHY (Vietnamese-safe stacks; local font slots in /public/assets/fonts)
    * ========================================================================= */
   --font-sans: 'Be Vietnam Pro', 'Segoe UI', 'Roboto', 'Noto Sans', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Noto Serif', 'Merriweather', Georgia, 'Times New Roman', serif;
+  --font-serif: 'Lora', 'Noto Serif', 'Merriweather', Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --text-xs: 0.75rem;
@@ -113,7 +113,8 @@
   --shadow-sm: 0 2px 6px rgba(31, 41, 36, 0.08);
   --shadow-md: 0 8px 20px rgba(31, 41, 36, 0.1);
   --shadow-lg: 0 16px 36px rgba(31, 41, 36, 0.14);
-  --shadow-parchment: 0 4px 16px rgba(179, 139, 72, 0.14);
+  --shadow-parchment: 0 6px 22px rgba(179, 139, 72, 0.16);
+  --shadow-gold-glow: 0 10px 30px rgba(229, 162, 55, 0.28);
 
   /* =========================================================================
    * 8. Z-INDEX LAYERS

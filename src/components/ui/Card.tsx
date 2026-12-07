@@ -8,9 +8,12 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const SURFACE_CLASSES = {
-  parchment: 'bg-parchment-light border border-[#dcd2bc] shadow-xs',
-  paper: 'bg-[#fffdf8] border border-[#dcd2bc] shadow-xs',
-  teacher: 'bg-white border border-[#d6dde3] shadow-xs',
+  parchment:
+    'bg-gradient-to-b from-[#fdf9ee] to-[#f6eed9] border border-[#dcccb0] shadow-[0_6px_20px_rgba(120,92,46,0.08)]',
+  paper:
+    'bg-[#fffdf8] border border-[#dfd4bc] shadow-[0_4px_16px_rgba(31,41,36,0.06)]',
+  teacher:
+    'bg-white border border-[#d6dde3] shadow-[0_2px_10px_rgba(31,41,36,0.05)]',
 };
 
 const PADDING_CLASSES = {
@@ -32,7 +35,7 @@ export function Card({
   return (
     <div
       className={[
-        'rounded-xl overflow-hidden',
+        'rounded-2xl overflow-hidden transition-shadow duration-200',
         SURFACE_CLASSES[surface],
         className,
       ]
@@ -41,7 +44,7 @@ export function Card({
       {...rest}
     >
       {header ? (
-        <div className="px-6 py-4 border-b border-black/8">{header}</div>
+        <div className="px-6 py-4 border-b border-black/8 bg-black/[0.015]">{header}</div>
       ) : null}
       <div className={PADDING_CLASSES[padding]}>{children}</div>
       {footer ? (

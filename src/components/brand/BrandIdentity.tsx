@@ -24,10 +24,10 @@ export function BrandIdentity({
   const isGold = tone === 'gold';
 
   const emblemBg = isGold
-    ? 'bg-gradient-to-br from-[#5d1515] to-[#3b0c0c] border border-[#e3bb66]/70'
+    ? 'bg-gradient-to-br from-[#5d1515] to-[#3b0c0c] border border-[#e3bb66]/75'
     : isLight
-      ? 'bg-[#173b2e]/85 border border-[#e8cb7f]/65'
-      : 'bg-gradient-to-br from-[#195443] to-[#11392d] border border-[#d6b267]/55';
+      ? 'bg-gradient-to-br from-[#1f4c3c]/95 to-[#122e24]/95 border border-[#f2cf83]/70'
+      : 'bg-gradient-to-br from-[#235947] to-[#13382c] border border-[#d6b267]/60';
 
   const titleClass = isGold
     ? 'text-[#f3d48c]'
@@ -44,26 +44,46 @@ export function BrandIdentity({
   if (variant === 'hero') {
     return (
       <div className={`flex flex-col items-center text-center select-none ${className}`}>
-        <div className="mb-3 flex items-center gap-3">
-          <span className="h-[1.5px] w-10 bg-gradient-to-r from-transparent to-[#e4bc67]" aria-hidden="true" />
-          <div
-            className={`flex h-11 w-11 items-center justify-center rounded-2xl shadow-[0_8px_22px_rgba(17,37,29,0.28)] ${emblemBg}`}
-          >
-            <BrandEmblemSvg uid={uid} className="h-6 w-6" />
+        <div className="mb-3.5 flex items-center gap-3.5">
+          <span
+            className="h-[1.5px] w-12 bg-gradient-to-r from-transparent via-[#e8c373]/75 to-[#f5d88f] sm:w-16"
+            aria-hidden="true"
+          />
+          <span className="h-1.5 w-1.5 rotate-45 bg-[#f2cf83]/90" aria-hidden="true" />
+          <div className="relative">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-1.5 rounded-[20px] bg-[#e5a237]/22 blur-md"
+            />
+            <div
+              className={`relative flex h-12 w-12 items-center justify-center rounded-2xl shadow-[0_10px_28px_rgba(10,24,18,0.42)] ring-1 ring-[#fff6dc]/20 sm:h-13 sm:w-13 ${emblemBg}`}
+            >
+              <BrandEmblemSvg uid={uid} className="h-7 w-7" />
+            </div>
           </div>
-          <span className="h-[1.5px] w-10 bg-gradient-to-l from-transparent to-[#e4bc67]" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 rotate-45 bg-[#f2cf83]/90" aria-hidden="true" />
+          <span
+            className="h-[1.5px] w-12 bg-gradient-to-l from-transparent via-[#e8c373]/75 to-[#f5d88f] sm:w-16"
+            aria-hidden="true"
+          />
         </div>
 
         <h1
           data-testid="brand-hero-title"
-          className="font-serif text-[2.25rem] font-bold tracking-[0.06em] text-[#fffaf0] drop-shadow-[0_3px_14px_rgba(18,22,18,0.48)] sm:text-[3.1rem] md:text-[3.5rem]"
-          style={{ fontFamily: "'Lora', Georgia, serif" }}
+          className="font-serif text-[2.3rem] font-bold leading-[1.12] tracking-[0.07em] text-[#fffaf0] drop-shadow-[0_4px_18px_rgba(12,20,16,0.58)] sm:text-[3.25rem] md:text-[3.8rem]"
+          style={{
+            fontFamily: "'Lora', Georgia, serif",
+            textShadow: '0 2px 12px rgba(12, 24, 19, 0.55), 0 0 36px rgba(242, 196, 109, 0.22)',
+          }}
         >
           DẤU CHÂN DI SẢN
         </h1>
 
         {subtitle && (
-          <p className="mt-2.5 max-w-xl text-sm font-medium tracking-[0.02em] text-[#fdf3dc] drop-shadow-[0_2px_8px_rgba(16,20,16,0.52)] sm:text-base md:text-lg">
+          <p
+            className="mt-3 max-w-xl rounded-full border border-[#f8df9c]/22 bg-[#12271f]/38 px-5 py-1.5 text-sm font-medium italic tracking-[0.02em] text-[#fdf4df] shadow-[0_6px_20px_rgba(10,20,16,0.22)] backdrop-blur-sm sm:px-6 sm:py-2 sm:text-base md:text-lg"
+            style={{ fontFamily: "'Lora', Georgia, serif" }}
+          >
             {subtitle}
           </p>
         )}
@@ -75,7 +95,7 @@ export function BrandIdentity({
     return (
       <div className={`flex flex-col items-center text-center select-none ${className}`}>
         <div
-          className={`mb-2.5 flex h-12 w-12 items-center justify-center rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.28)] ${emblemBg}`}
+          className={`mb-2.5 flex h-12 w-12 items-center justify-center rounded-full shadow-[0_8px_22px_rgba(0,0,0,0.3)] ring-1 ring-[#fff6dc]/20 ${emblemBg}`}
         >
           <BrandEmblemSvg uid={uid} className="h-7 w-7" />
         </div>
@@ -99,7 +119,7 @@ export function BrandIdentity({
   return (
     <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       <span
-        className={`flex shrink-0 items-center justify-center rounded-xl shadow-xs ${
+        className={`flex shrink-0 items-center justify-center rounded-xl shadow-sm ring-1 ring-[#fff6dc]/15 ${
           isCompact ? 'h-8 w-8' : 'h-9 w-9'
         } ${emblemBg}`}
       >
@@ -107,7 +127,7 @@ export function BrandIdentity({
       </span>
       <div className="min-w-0 leading-tight">
         <p
-          className={`truncate font-bold tracking-[0.04em] ${
+          className={`truncate font-bold tracking-[0.05em] ${
             isCompact ? 'text-sm' : 'text-[15px]'
           } ${titleClass}`}
           style={{ fontFamily: "'Lora', Georgia, serif" }}
