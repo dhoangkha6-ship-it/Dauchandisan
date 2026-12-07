@@ -112,7 +112,7 @@ export function drawIsoBox(
   ctx.lineWidth = lw;
   ctx.strokeStyle = colors.stroke;
 
-  // 1. East Side Face (x + w, y..y+h) — visible because camera views from South-Southwest (yaw = -22°)
+  // 1. East Side Face (x + w, y..y+h)
   const s1 = w2s(x + w, y, baseZ);
   const s2 = w2s(x + w, y + h, baseZ);
   const s3 = w2s(x + w, y + h, zTop);
@@ -160,10 +160,6 @@ export function drawIsoBox(
   ctx.restore();
 }
 
-/**
- * Maps a rectangular crop of a hand-painted image onto ANY orthographic isometric parallelogram
- * defined by top-left (`pTL`), top-right (`pTR`), and bottom-left (`pBL`) screen points!
- */
 export function drawImageInParallelogram(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
@@ -218,25 +214,25 @@ export function drawPaintedTileGrid(
 }
 
 // ===========================================================================
-// EXTERIOR GROUND & ARCHITECTURAL SHELL (FPT SCHOOL HUE + LIBRARY V2)
+// EXTERIOR GROUND & ARCHITECTURAL SHELL (ALIGNED WITH OFFICIAL FPT SCHOOL HUẾ PHOTOS)
 // ===========================================================================
 
 export function drawExteriorCampusGround(
   ctx: CanvasRenderingContext2D,
   w2s: WorldToScreenFn,
 ): void {
-  // Soft exterior plinth shadow under the entire architectural dollhouse cutaway
+  // Soft exterior plinth shadow under the architectural dollhouse cutaway
   fillQuad(ctx, w2s, -3, 7, 103, 104, 0, 'rgba(72, 61, 43, 0.14)');
 
-  // Sunlit stone entrance courtyard plaza south of Main Entrance (Y ∈ [100..118])
-  fillQuad(ctx, w2s, 46, 100, 94, 118, 0, '#e8e0cf');
-  // Subtle lawn strips flanking courtyard
-  fillQuad(ctx, w2s, -2, 100, 46, 118, 0, '#c6dca8');
-  fillQuad(ctx, w2s, 94, 100, 106, 118, 0, '#c6dca8');
+  // Sunlit brick-and-stone entrance courtyard plaza south of Main Entrance (Y ∈ [100..118])
+  fillQuad(ctx, w2s, 46, 100, 94, 118, 0, '#e8dcc9');
+  // Subtle manicured lawn strips flanking courtyard (`FHU_toancanh.webp`)
+  fillQuad(ctx, w2s, -2, 100, 46, 118, 0, '#bdd69e');
+  fillQuad(ctx, w2s, 94, 100, 106, 118, 0, '#bdd69e');
 
-  // Paved stone tiles on courtyard walkway
+  // Paved courtyard walkway joints
   ctx.save();
-  ctx.strokeStyle = 'rgba(130, 118, 96, 0.24)';
+  ctx.strokeStyle = 'rgba(130, 112, 88, 0.24)';
   ctx.lineWidth = 1;
   for (let x = 50; x <= 90; x += 5) {
     const a = w2s(x, 100, 0);
@@ -256,12 +252,36 @@ export function drawExteriorCampusGround(
   }
   ctx.restore();
 
-  // Colorful iconic 5-Value entrance steps leading into Main Door (X ∈ [62..78], Y ∈ [100..104.5])
-  const stepColors = ['#ef5350', '#fb8c00', '#fdd835', '#43a047', '#1e88e5'];
-  for (let i = 0; i < stepColors.length; i++) {
-    const y0 = 100.2 + i * 0.82;
-    fillQuad(ctx, w2s, 62.6, y0, 77.4, y0 + 0.78, 0.08, stepColors[i]);
+  // Official FPT School Huế 3-Step Entrance Bands (`Sảnh vào FPT Schools hiện đại.png`):
+  // Orange (5 GIÁ TRỊ) · Green (1 THÔNG ĐIỆP) · Blue (3 KHÁC BIỆT)
+  const stepBands: ReadonlyArray<[number, number, string]> = [
+    [62.2, 67.4, '#f2741f'],
+    [67.4, 72.6, '#2ea44f'],
+    [72.6, 77.8, '#1d70c9'],
+  ];
+  for (let row = 0; row < 3; row++) {
+    const y0 = 100.3 + row * 1.15;
+    for (const [x0, x1, col] of stepBands) {
+      fillQuad(ctx, w2s, x0, y0, x1, y0 + 0.92, 0.08, col);
+    }
   }
+
+  // Iconic 3D Orange "FPT EDUCATION · HUE CAMPUS" lawn emblem (`FHU_toancanh.webp` & `HUE-1.webp`)
+  const signBase = w2s(24, 113.2, 0.5);
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 250, 240, 0.88)';
+  ctx.strokeStyle = '#d96918';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.roundRect(signBase.x - 58, signBase.y - 11, 116, 22, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#e06214';
+  ctx.font = "800 10px 'Be Vietnam Pro', system-ui, sans-serif";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('FPT EDUCATION · HUẾ', signBase.x, signBase.y + 0.5);
+  ctx.restore();
 }
 
 export function drawBackArchitecturalWalls(
@@ -278,8 +298,22 @@ export function drawBackArchitecturalWalls(
     side: '#e7dfd0',
     stroke: '#c8bca6',
   });
-  // Sky-blue wainscot stripe matching real FPT School Huế hallway walls
-  drawWallFaceQuad(ctx, w2s, 17.6, 9.85, 99.2, 9.85, 0.2, 3.2, '#53a6dc');
+  // Signature FPT sky-blue lower wainscot band (`Góc F-Star giữa dải ngân hà.png` & `Sảnh trường rực rỡ cùng góc 20_11.png`)
+  drawWallFaceQuad(ctx, w2s, 17.6, 9.85, 99.2, 9.85, 0.2, 3.3, '#4ea3db');
+
+  // Subtle exterior architectural white vertical louvers on upper North facade (`FHU_toancanh.webp`)
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.lineWidth = Math.max(1.5, unitPx * 0.14);
+  for (let lx = 20; lx <= 97; lx += 3.2) {
+    const a = w2s(lx, 8.2, wallH - 0.1);
+    const b = w2s(lx, 8.2, wallH - 2.6);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+  ctx.restore();
 
   // 2. West Wing Wall enclosing F-STAR CORNER left side (X = 17.5, Y ∈ [9.5..31])
   drawIsoBox(ctx, w2s, 16.0, 9.5, 1.6, 21.8, wallH, {
@@ -288,32 +322,66 @@ export function drawBackArchitecturalWalls(
     side: '#f8f4ec',
     stroke: '#c8bca6',
   });
-  // Framed student activity photo prints along F-STAR left wall
   for (const fy of [14.5, 22.5]) {
     drawWallFaceQuad(ctx, w2s, 17.68, fy, 17.68, fy + 5.2, 4.2, 8.4, '#262d38');
     drawWallFaceQuad(ctx, w2s, 17.72, fy + 0.4, 17.72, fy + 4.8, 4.6, 8.0, '#fff3dc');
     drawWallFaceQuad(ctx, w2s, 17.74, fy + 0.7, 17.74, fy + 4.5, 5.8, 7.6, '#70b4e8');
   }
 
-  // 3. West Library Wall with Sunlit Windows & Sky-Blue Roller Blinds (X = 0.6, Y ∈ [37.5..100])
+  // 3. West Library Wall with Sunlit Windows, Sky-Blue Roller Blinds & Iconic House-Shaped Reading Nooks
+  // (`Thư viện FPT Huế sống động.png`)
   drawIsoBox(ctx, w2s, -0.5, 37.5, 1.5, 62.5, 11.4, {
     top: '#f3ede0',
     front: '#e6ded0',
     side: '#faf5ea',
     stroke: '#c8bca6',
   });
-  // 4 tall sunlit windows paired with Tables 1–4 + iconic FPT sky-blue roller blinds!
+  // 4 tall sunlit windows paired with Tables 1–4 + iconic FPT sky-blue roller blinds
   for (const wy of [41.5, 56.5, 71.5, 86.0]) {
     drawWallFaceQuad(ctx, w2s, 1.08, wy, 1.08, wy + 10.2, 2.8, 10.0, '#d8f1ff');
-    // Soft green trees glimpsed outside sunlit window
     drawWallFaceQuad(ctx, w2s, 1.1, wy + 0.4, 1.1, wy + 9.8, 2.9, 5.5, '#b6dfa2');
-    // Sky-blue roller blind rolled partly down at top of window
     drawWallFaceQuad(ctx, w2s, 1.12, wy, 1.12, wy + 10.2, 7.8, 10.0, '#6bb1e0');
-    // Window sill
     drawWallFaceQuad(ctx, w2s, 1.12, wy - 0.2, 1.12, wy + 10.4, 2.4, 2.85, '#f2e8d8');
   }
 
-  // 4. East Lobby Cutaway Wall (X = 99.0, Y ∈ [9.5..100], lower cutaway so Piano & Lobby stay open)
+  // Iconic Wood-Framed House-Shaped Reading Nooks along Library North-West feature bay (`Thư viện FPT Huế sống động.png`)
+  const nookPositions = [42.0, 57.0, 72.0];
+  for (const ny of nookPositions) {
+    const pBL = w2s(1.16, ny, 0.2);
+    const pBR = w2s(1.16, ny + 4.2, 0.2);
+    const pMR = w2s(1.16, ny + 4.2, 5.6);
+    const pPeak = w2s(1.16, ny + 2.1, 7.6);
+    const pML = w2s(1.16, ny, 5.6);
+    ctx.save();
+    ctx.fillStyle = 'rgba(235, 224, 206, 0.62)';
+    ctx.strokeStyle = '#c49a6c';
+    ctx.lineWidth = Math.max(1.8, unitPx * 0.14);
+    ctx.beginPath();
+    ctx.moveTo(pBL.x, pBL.y);
+    ctx.lineTo(pBR.x, pBR.y);
+    ctx.lineTo(pMR.x, pMR.y);
+    ctx.lineTo(pPeak.x, pPeak.y);
+    ctx.lineTo(pML.x, pML.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Warm hanging pendant lamp inside each house nook
+    const lampCord = w2s(1.16, ny + 2.1, 6.2);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(pPeak.x, pPeak.y);
+    ctx.lineTo(lampCord.x, lampCord.y);
+    ctx.stroke();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.arc(lampCord.x, lampCord.y + 1.5, Math.max(2.2, unitPx * 0.16), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 4. East Lobby Cutaway Wall (X = 99.0, Y ∈ [9.5..100])
   drawIsoBox(ctx, w2s, 98.6, 9.5, 1.5, 90.5, 7.8, {
     top: '#f2ece0',
     front: '#e3dacb',
@@ -324,7 +392,6 @@ export function drawBackArchitecturalWalls(
   // Subtle interior wall contact ambient occlusion
   fillQuad(ctx, w2s, 17.5, 9.8, 98.8, 11.4, 0.01, 'rgba(62, 54, 42, 0.10)');
   fillQuad(ctx, w2s, 1.0, 38.0, 2.5, 99.4, 0.01, 'rgba(62, 54, 42, 0.09)');
-  void unitPx;
 }
 
 export function drawUpperGlassPartition(
@@ -337,7 +404,6 @@ export function drawUpperGlassPartition(
   const h = 9.4;
   const y = 34.8;
 
-  // Floor metallic track + subtle glass shadow
   fillQuad(ctx, w2s, 0.8, 33.8, 39.4, 36.2, 0.03, 'rgba(72, 92, 112, 0.16)');
   drawIsoBox(ctx, w2s, 0.8, y - 0.5, 38.6, 1.0, 0.65, {
     top: '#95a5b6',
@@ -346,13 +412,12 @@ export function drawUpperGlassPartition(
     stroke: '#526273',
   });
 
-  // Transparent glass panes with painterly reflections
+  // Transparent glass panes with official Red / Green / Blue FPT safety stripe (`Thư viện qua vách kính rực rỡ.png`)
   drawWallFaceQuad(ctx, w2s, 1.0, y, 39.2, y, 0.65, h, 'rgba(176, 224, 248, 0.28)');
-  // Decorative translucent blue/green/orange safety stripe along glass middle
-  drawWallFaceQuad(ctx, w2s, 1.0, y, 39.2, y, 3.6, 4.1, 'rgba(59, 150, 217, 0.42)');
-  drawWallFaceQuad(ctx, w2s, 1.0, y, 39.2, y, 4.1, 4.4, 'rgba(242, 111, 29, 0.42)');
+  drawWallFaceQuad(ctx, w2s, 1.0, y, 13.7, y, 3.6, 4.15, 'rgba(224, 62, 54, 0.68)');
+  drawWallFaceQuad(ctx, w2s, 13.7, y, 26.4, y, 3.6, 4.15, 'rgba(46, 164, 79, 0.68)');
+  drawWallFaceQuad(ctx, w2s, 26.4, y, 39.2, y, 3.6, 4.15, 'rgba(29, 112, 201, 0.68)');
 
-  // Anodized vertical mullions & top beam
   ctx.save();
   ctx.strokeStyle = '#6f8092';
   ctx.lineWidth = Math.max(1.5, unitPx * 0.11);
@@ -390,8 +455,11 @@ export function drawRightLibraryGlassSegment(
     stroke: '#526273',
   });
   drawWallFaceQuad(ctx, w2s, x, minY, x, maxY, 0.6, h, 'rgba(176, 224, 248, 0.28)');
-  drawWallFaceQuad(ctx, w2s, x, minY, x, maxY, 3.6, 4.05, 'rgba(59, 150, 217, 0.45)');
-  drawWallFaceQuad(ctx, w2s, x, minY, x, maxY, 4.05, 4.35, 'rgba(242, 111, 29, 0.45)');
+  // Official Red / Green / Blue FPT glass ribbon (`Sảnh thư viện đón nắng.png`)
+  const span = (maxY - minY) / 3;
+  drawWallFaceQuad(ctx, w2s, x, minY, x, minY + span, 3.6, 4.15, 'rgba(224, 62, 54, 0.7)');
+  drawWallFaceQuad(ctx, w2s, x, minY + span, x, minY + span * 2, 3.6, 4.15, 'rgba(46, 164, 79, 0.7)');
+  drawWallFaceQuad(ctx, w2s, x, minY + span * 2, x, maxY, 3.6, 4.15, 'rgba(29, 112, 201, 0.7)');
 
   ctx.save();
   ctx.strokeStyle = '#68798a';
@@ -447,39 +515,38 @@ export function drawLibrarySlidingGlassDoor(
   const h = 9.2;
   const slide = openAmount * 9.2;
 
-  // Overhead dark-teal aluminum doorway lintel + high-contrast emerald & gold "CỬA THƯ VIỆN" plaque
   drawWallFaceQuad(ctx, w2s, x, 55.2, x, 85.8, h - 0.9, h + 0.5, '#284e40');
   const signCenter = w2s(x, 70.5, h + 0.6);
   ctx.save();
-  const fontSize = Math.max(10, Math.round(unitPx * 0.68));
-  ctx.font = `800 ${fontSize}px 'Plus Jakarta Sans', sans-serif`;
-  const labelText = 'CỬA THƯ VIỆN';
+  const fontSize = Math.max(9.5, Math.round(unitPx * 0.64));
+  ctx.font = `800 ${fontSize}px 'Be Vietnam Pro', system-ui, sans-serif`;
+  const labelText = 'GAMMA 1.01 · THƯ VIỆN';
   const tw = ctx.measureText(labelText).width;
   const padX = Math.max(8, unitPx * 0.55);
   const boxH = fontSize + 9;
-  ctx.fillStyle = '#224438';
-  ctx.strokeStyle = '#f0cb75';
-  ctx.lineWidth = 1.8;
+  ctx.fillStyle = '#b91c1c';
+  ctx.strokeStyle = '#f8fafc';
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.roundRect(signCenter.x - tw / 2 - padX, signCenter.y - boxH / 2, tw + padX * 2, boxH, 7);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#fbf7ee';
+  ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(labelText, signCenter.x, signCenter.y + 0.5);
   ctx.restore();
 
-  // Top sliding door leaf (slides North toward Y = 55.5)
   const topLeafStart = 55.8;
   const topLeafEnd = Math.max(topLeafStart + 2.2, 70.2 - slide);
   drawWallFaceQuad(ctx, w2s, x, topLeafStart, x, topLeafEnd, 0.2, h - 0.9, 'rgba(194, 234, 252, 0.34)');
+  drawWallFaceQuad(ctx, w2s, x, topLeafStart, x, topLeafEnd, 3.6, 4.15, 'rgba(29, 112, 201, 0.68)');
   drawDoorHandle(ctx, w2s, x, topLeafEnd - 0.9, unitPx);
 
-  // Bottom sliding door leaf (slides South toward Y = 85.5)
   const botLeafEnd = 85.2;
   const botLeafStart = Math.min(botLeafEnd - 2.2, 70.8 + slide);
   drawWallFaceQuad(ctx, w2s, x, botLeafStart, x, botLeafEnd, 0.2, h - 0.9, 'rgba(194, 234, 252, 0.34)');
+  drawWallFaceQuad(ctx, w2s, x, botLeafStart, x, botLeafEnd, 3.6, 4.15, 'rgba(46, 164, 79, 0.68)');
   drawDoorHandle(ctx, w2s, x, botLeafStart + 0.9, unitPx);
 }
 
@@ -490,15 +557,13 @@ export function drawCutawaySouthWall(
   maxX: number,
   unitPx: number,
 ): void {
-  // Cutaway low architectural curb along South wall so Library interior & Lobby stay 100% readable!
   drawIsoBox(ctx, w2s, minX, 99.1, maxX - minX, 1.4, 2.35, {
     top: '#f4eee2',
-    front: '#e3d9c7',
-    side: '#d6cbb7',
-    stroke: '#b7a98f',
+    front: '#64748b',
+    side: '#475569',
+    stroke: '#334155',
   });
-  // Subtle translucent glass ribbon hint atop curb
-  drawWallFaceQuad(ctx, w2s, minX, 99.8, maxX, 99.8, 2.35, 3.8, 'rgba(182, 224, 246, 0.20)');
+  drawWallFaceQuad(ctx, w2s, minX, 99.8, maxX, 99.8, 2.35, 3.8, 'rgba(182, 224, 246, 0.22)');
   void unitPx;
 }
 
@@ -508,56 +573,59 @@ export function drawMainEntranceDoorAndWelcomeArch(
   openAmount: number,
   unitPx: number,
 ): void {
-  // Zone A: Main Glass Entrance (X ∈ [62.8..77.2], Y = 99.8) + "WELCOME TO FPT SCHOOLS" Overhead Arch
+  // Zone A: Main Glass Entrance (X ∈ [62.8..77.2], Y = 99.8)
+  // Authentic Vibrant FPT Blue "Welcome to FPT SCHOOLS" overhead banner (`Sảnh vào FPT Schools hiện đại.png`)
   const y = 99.8;
   const h = 9.0;
   const slide = openAmount * 4.8;
 
-  // Left & right steel entrance pillars
-  drawIsoBox(ctx, w2s, 62.2, 99.0, 1.1, 1.6, h + 0.6, {
-    top: '#52606d',
-    front: '#3e4c59',
-    side: '#323f4b',
-    stroke: '#27323d',
+  // Charcoal architectural columns with white louver accent (`FHU_toancanh.webp` & `Sảnh vào FPT Schools hiện đại.png`)
+  drawIsoBox(ctx, w2s, 62.0, 99.0, 1.3, 1.6, h + 0.8, {
+    top: '#ffffff',
+    front: '#566370',
+    side: '#3f4b57',
+    stroke: '#2d3742',
   });
-  drawIsoBox(ctx, w2s, 76.8, 99.0, 1.1, 1.6, h + 0.6, {
-    top: '#52606d',
-    front: '#3e4c59',
-    side: '#323f4b',
-    stroke: '#27323d',
+  drawIsoBox(ctx, w2s, 76.7, 99.0, 1.3, 1.6, h + 0.8, {
+    top: '#ffffff',
+    front: '#566370',
+    side: '#3f4b57',
+    stroke: '#2d3742',
   });
 
-  // Sliding glass leaves
   const leftEnd = Math.max(64.2, 69.8 - slide);
   const rightStart = Math.min(75.8, 70.2 + slide);
   drawWallFaceQuad(ctx, w2s, 63.3, y, leftEnd, y, 0.2, h - 1.2, 'rgba(186, 228, 250, 0.36)');
   drawWallFaceQuad(ctx, w2s, rightStart, y, 76.7, y, 0.2, h - 1.2, 'rgba(186, 228, 250, 0.36)');
 
-  // Signature Warm FPT Orange & Cream "WELCOME TO FPT SCHOOLS" Overhead Arch Header
+  // Official Vibrant FPT Blue Banner Box (`Sảnh vào FPT Schools hiện đại.png`)
   drawIsoBox(
     ctx,
     w2s,
-    62.0,
-    98.9,
-    16.0,
-    1.8,
-    1.8,
+    61.6,
+    98.8,
+    16.8,
+    1.9,
+    2.2,
     {
-      top: '#f26f1d',
-      front: '#fbf7ee',
-      side: '#e3c79b',
-      stroke: '#c45814',
+      top: '#ffffff',
+      front: '#1767c4',
+      side: '#104e98',
+      stroke: '#0d3f7d',
     },
     h - 1.2,
   );
 
-  const bannerCenter = w2s(70.0, 100.7, h - 0.2);
+  const bannerCenter = w2s(70.0, 100.7, h + 0.15);
   ctx.save();
-  ctx.fillStyle = '#c2410c';
-  ctx.font = `800 ${Math.max(9, Math.round(unitPx * 0.66))}px 'Plus Jakarta Sans', sans-serif`;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `800 ${Math.max(9.5, Math.round(unitPx * 0.68))}px 'Be Vietnam Pro', system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('WELCOME TO FPT SCHOOLS', bannerCenter.x, bannerCenter.y);
+  ctx.fillText('Welcome to FPT SCHOOLS', bannerCenter.x, bannerCenter.y - 2);
+  ctx.fillStyle = '#fde047';
+  ctx.font = `700 ${Math.max(7.5, Math.round(unitPx * 0.44))}px 'Be Vietnam Pro', system-ui, sans-serif`;
+  ctx.fillText('Trải nghiệm để trưởng thành', bannerCenter.x, bannerCenter.y + Math.max(8, unitPx * 0.56));
   ctx.restore();
 }
 
@@ -566,22 +634,41 @@ export function drawCutawayCeilingAccents(
   w2s: WorldToScreenFn,
   unitPx: number,
 ): void {
-  // Open-roof architectural signature hints at ceiling edge (NEVER obscures playable floor!)
+  // Open-roof architectural signature hints at upper cutaway frame (NEVER obscures playable floor!)
   ctx.save();
-  ctx.globalAlpha = 0.55;
+  ctx.globalAlpha = 0.64;
 
-  // Subtle FPT red/white/grey ceiling accent beams at the very top edge of Main Lobby (Y = 10..16)
-  const beamColors = ['#e04f43', '#ffffff', '#7b8794', '#f26f1d', '#ffffff', '#7b8794'];
+  // 1. Main Lobby Iconic Orange / White / Grey Ceiling Slats (`Sảnh trường rực rỡ cùng góc 20_11.png`)
+  const beamColors = ['#ea580c', '#ffffff', '#6b7280', '#ea580c', '#ffffff', '#6b7280', '#ea580c'];
   for (let i = 0; i < beamColors.length; i++) {
-    const bx = 46 + i * 8.4;
+    const bx = 45 + i * 7.6;
     const a = w2s(bx, 9.6, 12.6);
-    const b = w2s(bx, 17.5, 12.6);
+    const b = w2s(bx, 18.2, 12.6);
     ctx.strokeStyle = beamColors[i];
-    ctx.lineWidth = Math.max(2.5, unitPx * 0.24);
+    ctx.lineWidth = Math.max(2.6, unitPx * 0.25);
     ctx.beginPath();
     ctx.moveTo(a.x, a.y);
     ctx.lineTo(b.x, b.y);
     ctx.stroke();
   }
+
+  // 2. Library Iconic Colorful Hanging Ring Lights (`Thư viện FPT Huế sống động.png` & `Thư viện qua vách kính rực rỡ.png`)
+  const ringLights: ReadonlyArray<[number, number, string]> = [
+    [9.5, 42.5, '#e53935'],
+    [22.5, 41.5, '#fbc02d'],
+    [33.0, 44.0, '#1e88e5'],
+    [15.5, 53.5, '#ec6a9a'],
+    [28.5, 52.5, '#f8fafc'],
+  ];
+  ctx.globalAlpha = 0.58;
+  for (const [rx, ry, col] of ringLights) {
+    const p = w2s(rx, ry, 12.4);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = Math.max(2.2, unitPx * 0.22);
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, unitPx * 1.15, unitPx * 0.62, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
   ctx.restore();
 }
