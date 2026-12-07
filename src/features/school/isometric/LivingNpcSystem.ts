@@ -40,7 +40,7 @@ export interface LivingIsoNpc {
 }
 
 const SKIN_PALETTE = ['#f4cfb0', '#e9b88e', '#fbe2cb', '#e5b58b'] as const;
-const HAIR_PALETTE = ['#3b2416', '#56341f', '#261812', '#6a3f23'] as const;
+const HAIR_PALETTE = ['#261a14', '#3b2416', '#211611', '#4c2c1b'] as const;
 const IDLE_LOOK_DIRECTIONS: readonly Cardinal8[] = ['S', 'SW', 'SE', 'W', 'E'] as const;
 
 export function vectorToCardinal8(dx: number, dy: number, fallback: Cardinal8 = 'S'): Cardinal8 {
@@ -66,7 +66,7 @@ export function createLivingIsoNpcs(): LivingIsoNpc[] {
             ? 'TALK'
             : 'IDLE';
 
-    const studentOutfitId = idx % 3 === 0 ? 'outfit_white_shirt' : 'uniform_default';
+    const studentOutfitId = idx % 4 === 3 ? 'outfit_white_shirt' : 'uniform_default';
 
     return {
       id: raw.id,
@@ -77,20 +77,17 @@ export function createLivingIsoNpcs(): LivingIsoNpc[] {
       gender,
       skinColor: SKIN_PALETTE[idx % SKIN_PALETTE.length],
       hairColor: HAIR_PALETTE[idx % HAIR_PALETTE.length],
+      // Official FPT School Huế student uniform: crisp white polo with orange collar/cuffs + navy trousers/skirt
       shirtColor:
         role === 'TEACHER'
           ? '#faf0db'
           : role === 'LIBRARIAN'
             ? '#eb6c24'
-            : studentOutfitId === 'outfit_white_shirt'
-              ? '#f7f9fc'
-              : '#f06e1e',
+            : '#f5f4f8',
       pantsColor:
         role === 'TEACHER'
           ? '#287766'
-          : role === 'STUDENT' && gender === 'FEMALE' && studentOutfitId === 'uniform_default'
-            ? '#c8ad8a'
-            : '#283140',
+          : '#2a3245',
       outfitId:
         role === 'TEACHER'
           ? 'teacher_ao_dai'
@@ -101,7 +98,6 @@ export function createLivingIsoNpcs(): LivingIsoNpc[] {
       pos: { x: raw.pos.x, y: raw.pos.y },
       facing: ((raw as { facing?: Cardinal8 }).facing ?? 'S') as Cardinal8,
       animState: initialAnim,
-      // Staggered starting phases prevent synchronized robotic motion across NPCs
       animPhase: idx * 1.73 + 0.41,
       blinkTimer: 1.1 + ((idx * 1.37) % 3.6),
       isBlinking: false,
@@ -134,7 +130,6 @@ export function updateLivingIsoNpcs(
   for (let i = 0; i < npcs.length; i++) {
     const npc = npcs[i];
 
-    // Asynchronous natural blink timer per NPC
     npc.blinkTimer -= safeDt;
     if (npc.blinkTimer <= 0) {
       if (npc.isBlinking) {
@@ -190,7 +185,6 @@ export function updateLivingIsoNpcs(
       if (npc.pauseTimer > 0) {
         npc.pauseTimer -= safeDt;
         npc.animState = 'IDLE';
-        // Subtle idle look-around while paused
         npc.lookTimer -= safeDt;
         if (npc.lookTimer <= 0) {
           npc.lookTimer = 2.6 + ((i * 0.83) % 2.2);
@@ -205,7 +199,6 @@ export function updateLivingIsoNpcs(
       const dy = target.y - npc.pos.y;
       const dist = Math.hypot(dx, dy);
 
-      // Courtesy pause & look when player is directly in front
       const playerDist = Math.hypot(playerPos.x - npc.pos.x, playerPos.y - npc.pos.y);
       if (playerDist < 3.8) {
         npc.animState = 'IDLE';
@@ -213,7 +206,6 @@ export function updateLivingIsoNpcs(
         continue;
       }
 
-      // Soft NPC-to-NPC spacing yield
       let crowded = false;
       for (let j = 0; j < npcs.length; j++) {
         if (i === j) continue;

@@ -3,15 +3,15 @@ import type { CharacterAssetOption, CharacterConfigModel } from '../types/charac
 
 /**
  * Shared Character Asset Registry, Outfit Catalog, Accessory Catalog & Ownership Policy.
- * Reused across PHASE 04 Character Creation, PHASE 05+ Scenes, PHASE 12 Inventory, and Admin Portal.
- * Every selectable option maps to an actual visual asset or calibrated visual layer; locked future
- * rewards are strictly enforced as non-selectable until unlocked by real learning progress.
+ * Aligned with official Character Master Reference (`turnaround.png` & `additional-views.png`):
+ * white polo with orange collar & sleeve cuffs (no logo), navy trousers/pleated skirt,
+ * white sneakers, and orange-navy explorer backpack.
  */
 export const BASE_CHARACTER_CATALOG: readonly CharacterAssetOption[] = [
   {
     id: 'student_boy_default',
     label: 'Nam sinh khám phá',
-    description: 'Nhân vật nam học sinh THCS với đồng phục áo cam không logo.',
+    description: 'Nhân vật nam học sinh THCS với áo polo trắng viền cổ/tay cam không logo, quần xanh navy.',
     layerSlot: 'BASE_BODY',
     available: true,
     unlockedByDefault: true,
@@ -20,7 +20,7 @@ export const BASE_CHARACTER_CATALOG: readonly CharacterAssetOption[] = [
   {
     id: 'student_girl_default',
     label: 'Nữ sinh khám phá',
-    description: 'Nhân vật nữ học sinh THCS với đồng phục áo cam không logo.',
+    description: 'Nhân vật nữ học sinh THCS với áo polo trắng viền cổ/tay cam không logo, váy xếp ly xanh navy.',
     layerSlot: 'BASE_BODY',
     available: true,
     unlockedByDefault: true,
@@ -65,7 +65,7 @@ export const HAIR_COLOR_CATALOG: readonly CharacterAssetOption[] = [
   {
     id: 'hair_chestnut',
     label: 'Nâu hạt dẻ',
-    description: 'Màu tóc gốc tự nhiên của nhân vật.',
+    description: 'Tông nâu ấm áp, tự nhiên dưới nắng.',
     layerSlot: 'FRONT_HAIR',
     available: true,
     unlockedByDefault: true,
@@ -73,12 +73,12 @@ export const HAIR_COLOR_CATALOG: readonly CharacterAssetOption[] = [
   },
   {
     id: 'hair_dark_espresso',
-    label: 'Nâu trầm',
-    description: 'Sắc trầm sâu cổ điển, sắc nét.',
+    label: 'Đen trầm',
+    description: 'Màu tóc đen dày tự nhiên chuẩn mẫu nhân vật gốc.',
     layerSlot: 'FRONT_HAIR',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#3a2216',
+    swatchColor: '#261a14',
   },
   {
     id: 'hair_warm_amber',
@@ -125,11 +125,11 @@ export const OUTFIT_CATALOG: readonly CharacterAssetOption[] = [
   {
     id: 'uniform_default',
     label: 'Đồng phục học sinh',
-    description: 'Áo polo cam gọn gàng (không gắn logo), quần dài tối màu và giày thể thao.',
+    description: 'Áo polo trắng cổ cam viền tay cam (không logo), quần/váy xanh navy và giày thể thao trắng.',
     layerSlot: 'OUTFIT',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#f26f1d',
+    swatchColor: '#f4f2f6',
   },
   {
     id: 'outfit_white_shirt',
@@ -191,11 +191,11 @@ export const ACCESSORY_CATALOG: readonly CharacterAssetOption[] = [
   {
     id: 'acc_backpack',
     label: 'Ba lô hành trình',
-    description: 'Ba lô vải canvas gắn khớp lưng cùng hai dây đeo ôm vai tự nhiên.',
+    description: 'Ba lô cam phối xanh navy gắn khớp lưng cùng hai quai đeo ôm vai tự nhiên.',
     layerSlot: 'REAR_ACCESSORIES',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#8f6a3c',
+    swatchColor: '#e86f1c',
   },
   {
     id: 'acc_crossbody_bag',
@@ -256,10 +256,10 @@ export function createDefaultCharacterDraft(
     gender: CharacterGender.MALE,
     skinToneId: 'skin_natural',
     hairStyleId: 'hair_default',
-    hairColorId: 'hair_chestnut',
+    hairColorId: 'hair_dark_espresso',
     faceId: 'face_cheerful',
     outfitId: 'uniform_default',
-    accessoryIds: ['acc_backpack', 'acc_camera'],
+    accessoryIds: ['acc_backpack'],
     animationProfileId: 'student_idle_v1',
     createdAt: null,
     updatedAt: null,

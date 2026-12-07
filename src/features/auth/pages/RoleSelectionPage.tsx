@@ -24,10 +24,10 @@ interface RouteLocationState {
 const PORTAL_BOY = {
   gender: CharacterGender.MALE,
   skinToneId: 'skin_natural' as const,
-  hairColorId: 'hair_chestnut' as const,
+  hairColorId: 'hair_dark_espresso' as const,
   faceId: 'face_cheerful' as const,
   outfitId: 'uniform_default' as const,
-  accessoryIds: ['acc_backpack', 'acc_camera'],
+  accessoryIds: ['acc_backpack'],
   displayName: 'Nam sinh',
 };
 
@@ -52,10 +52,10 @@ const PORTAL_TEACHER = {
 };
 
 /**
- * SC-02A — Dedicated Dual Environmental Role Selection Portals (Visual Upgrade V2.0 §X Map 02).
+ * SC-02A — Dedicated Dual Environmental Role Selection Portals (V3.0 Recovery · Phase 03 Compliance).
  * - ZERO email/password inputs at this step.
  * - Two spatial role portals (Student Courtyard vs. Teacher Heritage Study) with full-body articulated characters
- *   that look toward the user and wave warmly on hover/focus with subtle lighting transitions.
+ *   matching official Character Master (`turnaround.png`).
  */
 export function RoleSelectionPage() {
   const navigate = useNavigate();
@@ -158,7 +158,6 @@ export function RoleSelectionPage() {
             onBlur={() => setHoveredPortal((curr) => (curr === 'student' ? null : curr))}
             className="group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[28px] border border-[#e5a237]/65 bg-gradient-to-b from-[#edf6f8] via-[#f8f1df] to-[#e5d2a7] p-6 text-left text-[#2b1f10] shadow-[0_24px_54px_rgba(8,18,14,0.42)] ring-1 ring-inset ring-white/75 transition duration-300 hover:-translate-y-1.5 hover:border-[#f0b952] hover:shadow-[0_30px_60px_rgba(8,18,14,0.52)] sm:p-7"
           >
-            {/* Environmental Horizon & Courtyard Daylight Arch */}
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-x-0 top-0 h-[66%] bg-gradient-to-b from-[#d8eef7]/75 via-[#f9f3e2]/45 to-transparent transition-opacity duration-300 ${
@@ -180,7 +179,6 @@ export function RoleSelectionPage() {
               </span>
             </div>
 
-            {/* Live Full-Body Articulated Student Duo (waves warmly on hover/focus) */}
             <div className="relative z-10 my-2 flex h-[250px] w-full items-end justify-center sm:h-[280px]">
               <div className="relative -mr-10 h-[242px] w-[158px] transition-transform duration-300 group-hover:-translate-y-1 sm:-mr-12 sm:h-[268px] sm:w-[176px]">
                 <CharacterRenderer
@@ -239,7 +237,6 @@ export function RoleSelectionPage() {
             onBlur={() => setHoveredPortal((curr) => (curr === 'teacher' ? null : curr))}
             className="group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[28px] border border-[#8fb3b9]/65 bg-gradient-to-b from-[#eef7f4] via-[#e4f0eb] to-[#cde0d8] p-6 text-left text-[#152d24] shadow-[0_24px_54px_rgba(8,18,14,0.42)] ring-1 ring-inset ring-white/80 transition duration-300 hover:-translate-y-1.5 hover:border-[#4b9a7f] hover:shadow-[0_30px_60px_rgba(8,18,14,0.52)] sm:p-7"
           >
-            {/* Environmental Study Daylight Halo */}
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-x-0 top-0 h-[66%] bg-gradient-to-b from-[#ffffff]/80 via-[#e8f5ef]/45 to-transparent transition-opacity duration-300 ${
@@ -261,7 +258,6 @@ export function RoleSelectionPage() {
               </span>
             </div>
 
-            {/* Live Full-Body Articulated Teacher in Traditional Áo Dài (waves warmly on hover/focus) */}
             <div className="relative z-10 my-2 flex h-[250px] w-full items-end justify-center sm:h-[280px]">
               <div className="relative h-[246px] w-[166px] transition-transform duration-300 group-hover:-translate-y-1 sm:h-[274px] sm:w-[184px]">
                 <CharacterRenderer

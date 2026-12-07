@@ -28,10 +28,10 @@ import { resolveExploreDestination } from '../utils/welcomeNavigation';
 const WELCOME_BOY_CONFIG = {
   gender: CharacterGender.MALE,
   skinToneId: 'skin_natural' as const,
-  hairColorId: 'hair_chestnut' as const,
+  hairColorId: 'hair_dark_espresso' as const,
   faceId: 'face_cheerful' as const,
   outfitId: 'uniform_default' as const,
-  accessoryIds: ['acc_backpack', 'acc_camera'],
+  accessoryIds: ['acc_backpack'],
   displayName: 'Nam sinh',
 };
 
@@ -46,11 +46,11 @@ const WELCOME_GIRL_CONFIG = {
 };
 
 /**
- * SC-01 — Cinematic Heritage Adventure Welcome Screen (Visual Upgrade V2.0 §X Map 01).
+ * SC-01 — Cinematic Heritage Adventure Welcome Screen (V3.0 Recovery · Phase 02 Compliance).
  * - Generalized sunlit Vietnamese landscape with drifting clouds & subtle foliage sway (ZERO Đại Nội/Ngọ Môn).
- * - Full-body articulated explorer duo with real natural blinking, look-around gaze, and greeting wave on CTA hover
- *   (or live Three.js GLB model when canonical GLB assets are installed) — ZERO whole-body scaleY breathing.
- * - Clean uncluttered sky composition: no promotional badge/card clutter over the scenery.
+ * - Full-body articulated explorer duo faithfully aligned with official Character Master (`turnaround.png`):
+ *   white polo with orange collar & sleeve cuffs, navy trousers/pleated skirt, white sneakers, orange-navy backpack.
+ * - Auto-upgrades to real Three.js GLB model when canonical GLB assets are installed.
  */
 export function WelcomeScene() {
   const navigate = useNavigate();
