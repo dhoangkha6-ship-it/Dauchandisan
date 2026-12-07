@@ -1,4 +1,10 @@
 import type { CharacterConfigModel } from '../../../../features/character';
+import { getHairPalette, getSkinPalette } from '../../../../features/character/utils/characterKinematics';
+import {
+  drawIsometricActor,
+  drawPainterlyHeritageTree,
+} from '../../../../features/character/utils/isometricActorPainter';
+import { vectorToCardinal8 } from '../../../../features/school/isometric/LivingNpcSystem';
 import { getCachedHue01Image, HUE01_ASSETS } from '../station.assets';
 import {
   evaluateNpcPositionAtTime,
@@ -10,14 +16,13 @@ import {
 } from '../station.navigation';
 
 /**
- * Phase 10 §07–§13: 2.5D Hand-Painted Orthographic Isometric Renderer for Station 01 (`HUE-01`).
+ * Visual Upgrade V2.0 — 2.5D Hand-Painted Orthographic Isometric Renderer for Station 01 (`HUE-01`).
  *
  * - True orthographic isometric projection + inverse click unprojection.
- * - Multi-layer architecture (Ground, Footpaths, Shadows, Depth-Sorted Monument/Workstations/
- *   Vegetation/Player/Archaeologist/Living NPCs, Interaction Prompts, Ambient Sunbeams).
- * - Pre-feathers `phu_dien_tower_iso.jpg` onto an offscreen canvas once so the tower merges
- *   organically into the warm coastal sand mound with ZERO rectangular box borders.
- * - Zero `backdrop-blur` or full-res per-frame tiling loops for silky-smooth rendering.
+ * - Integrates unified 5.6–6.3 head articulated isometric characters (`drawIsometricActor`) with full
+ *   player outfit/skin/hair/accessory persistence (fixes previous uppercase ID mismatch bug!).
+ * - Replaces flat-circle trees & stick-line palm fronds with multi-cluster painterly vegetation.
+ * - Pre-feathers `phu_dien_tower_iso.jpg` onto an offscreen canvas once for seamless ground blending.
  */
 
 export interface Hue01RenderState {
@@ -81,7 +86,7 @@ export function unprojectHue01Iso(
   };
 }
 
-// Pre-masked offscreen tower sprite cache (avoids per-frame pixel masking & hard rectangular edges)
+// Pre-masked offscreen tower sprite cache
 let featheredTowerCanvas: HTMLCanvasElement | null = null;
 let featheredTowerSource: HTMLImageElement | null = null;
 
@@ -101,7 +106,6 @@ function getFeatheredPhuDienTowerSprite(): HTMLCanvasElement | null {
 
   octx.drawImage(img, 0, 0, w, h);
 
-  // Tight soft elliptical vignette so pale edges vanish cleanly into warm coastal sand
   octx.globalCompositeOperation = 'destination-in';
   const grad = octx.createRadialGradient(w * 0.5, h * 0.54, w * 0.14, w * 0.5, h * 0.52, w * 0.43);
   grad.addColorStop(0, 'rgba(0,0,0,1)');
@@ -116,49 +120,11 @@ function getFeatheredPhuDienTowerSprite(): HTMLCanvasElement | null {
   return off;
 }
 
-function getSkinColor(skinToneId: string): string {
-  switch (skinToneId) {
-    case 'SKIN_FAIR':
-      return '#f6d6be';
-    case 'SKIN_WARM_TAN':
-      return '#dba67c';
-    case 'SKIN_DEEP':
-      return '#c18960';
-    default:
-      return '#ecc19f';
-  }
-}
-
-function getHairColor(hairColorId: string): string {
-  switch (hairColorId) {
-    case 'HAIR_BROWN':
-      return '#5c3c28';
-    case 'HAIR_CHESTNUT':
-      return '#7a452b';
-    default:
-      return '#221c18';
-  }
-}
-
-function getOutfitPalette(outfitId: string): { top: string; trim: string; bottom: string } {
-  if (outfitId.includes('AO_DAI') || outfitId.includes('HERITAGE')) {
-    return { top: '#205d4e', trim: '#e0b354', bottom: '#f5efe0' };
-  }
-  if (outfitId.includes('EXPLORER') || outfitId.includes('KHAKI')) {
-    return { top: '#c98a4a', trim: '#f5e4c2', bottom: '#4d463a' };
-  }
-  // Default FPT School Huế uniform palette (white polo with orange collar/cuffs + navy trousers)
-  return { top: '#f4f4f6', trim: '#e66c24', bottom: '#273552' };
-}
-
 interface DepthSortableItem {
   depth: number;
   draw: (ctx: CanvasRenderingContext2D) => void;
 }
 
-/**
- * Draws a closed isometric polygon from world-space `(x, y)` coordinates.
- */
 function traceIsoPolygon(
   ctx: CanvasRenderingContext2D,
   pts: readonly [number, number][],
@@ -174,9 +140,6 @@ function traceIsoPolygon(
   ctx.closePath();
 }
 
-/**
- * Draws an isometric 3D extruded prism (tables, pit frames, stone pedestals, signboards).
- */
 function drawIsoBox(
   ctx: CanvasRenderingContext2D,
   minX: number,
@@ -199,7 +162,6 @@ function drawIsoBox(
   const bSE = p(maxX, maxY, baseZ);
   const bSW = p(minX, maxY, baseZ);
 
-  // Left-facing front wall (South side: SW -> SE)
   ctx.fillStyle = colors.left;
   ctx.beginPath();
   ctx.moveTo(tSW.sx, tSW.sy);
@@ -209,7 +171,6 @@ function drawIsoBox(
   ctx.closePath();
   ctx.fill();
 
-  // Right-facing front wall (East side: NE -> SE)
   ctx.fillStyle = colors.right;
   ctx.beginPath();
   ctx.moveTo(tNE.sx, tNE.sy);
@@ -219,7 +180,6 @@ function drawIsoBox(
   ctx.closePath();
   ctx.fill();
 
-  // Top face
   ctx.fillStyle = colors.top;
   ctx.beginPath();
   ctx.moveTo(tNW.sx, tNW.sy);
@@ -234,319 +194,6 @@ function drawIsoBox(
     ctx.lineWidth = Math.max(0.8, 1.1 * state.camera.zoom);
     ctx.stroke();
   }
-}
-
-/**
- * Draws an articulated hand-painted isometric character anchored accurately at their feet.
- * Keeps character height around 10–13% of viewport height (§11).
- */
-function drawArticulatedCharacter(
-  ctx: CanvasRenderingContext2D,
-  params: {
-    wx: number;
-    wy: number;
-    facingX: number;
-    facingY: number;
-    isWalking: boolean;
-    label: string;
-    sublabel?: string;
-    isPlayer?: boolean;
-    isGuide?: boolean;
-    skinColor: string;
-    hairColor: string;
-    shirtColor: string;
-    trimColor: string;
-    pantsColor: string;
-    hasHat?: boolean;
-    hasBackpack?: boolean;
-    hasNotebook?: boolean;
-    gender?: 'MALE' | 'FEMALE';
-  },
-  state: Hue01RenderState,
-): void {
-  const foot = projectHue01Iso(params.wx, params.wy, 0, state.camera, state.width, state.height);
-  const s = state.camera.zoom * 1.12;
-  const t = state.elapsedSec;
-  const stride = params.isWalking && !state.reducedMotion ? Math.sin(t * 10.5) : 0;
-  const bob = params.isWalking && !state.reducedMotion ? Math.abs(Math.sin(t * 10.5)) * 2.5 * s : Math.sin(t * 2.2 + params.wx) * 0.7 * s;
-  const flip = params.facingX - params.facingY < -0.15 ? -1 : 1;
-
-  ctx.save();
-  ctx.translate(foot.sx, foot.sy);
-
-  // Grounded elliptical contact shadow
-  ctx.fillStyle = 'rgba(62, 42, 24, 0.28)';
-  ctx.beginPath();
-  ctx.ellipse(0, 1.5 * s, 14 * s, 6.2 * s, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Subtle player / guide ground ring
-  if (params.isPlayer) {
-    ctx.strokeStyle = 'rgba(230, 118, 44, 0.75)';
-    ctx.lineWidth = 1.8 * s;
-    ctx.beginPath();
-    ctx.ellipse(0, 1.5 * s, 18 * s, 8.2 * s, 0, 0, Math.PI * 2);
-    ctx.stroke();
-  } else if (params.isGuide) {
-    ctx.strokeStyle = 'rgba(212, 164, 70, 0.85)';
-    ctx.lineWidth = 2 * s;
-    ctx.beginPath();
-    ctx.ellipse(0, 1.5 * s, 19 * s, 8.6 * s, 0, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  ctx.translate(0, -bob);
-  ctx.scale(flip, 1);
-
-  // Legs with natural stride articulation
-  const leftLegSwing = stride * 5 * s;
-  const rightLegSwing = -stride * 5 * s;
-
-  // Back leg
-  ctx.strokeStyle = params.pantsColor;
-  ctx.lineWidth = 5.4 * s;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-3.2 * s, -22 * s);
-  ctx.lineTo(-4 * s + rightLegSwing * 0.6, -4 * s);
-  ctx.stroke();
-
-  // Front leg
-  ctx.beginPath();
-  ctx.moveTo(3.2 * s, -22 * s);
-  ctx.lineTo(4 * s + leftLegSwing * 0.6, -4 * s);
-  ctx.stroke();
-
-  // Shoes
-  ctx.fillStyle = params.isPlayer ? '#f3f1ec' : '#5e432c';
-  ctx.beginPath();
-  ctx.ellipse(-3.5 * s + rightLegSwing * 0.6, -2.5 * s, 4.4 * s, 2.5 * s, 0, 0, Math.PI * 2);
-  ctx.ellipse(4.4 * s + leftLegSwing * 0.6, -2.5 * s, 4.4 * s, 2.5 * s, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Optional Backpack (player orange explorer pack)
-  if (params.hasBackpack) {
-    ctx.fillStyle = '#df6a26';
-    ctx.strokeStyle = '#6c3416';
-    ctx.lineWidth = 1.2 * s;
-    ctx.beginPath();
-    ctx.roundRect(-12.5 * s, -44 * s, 9 * s, 18 * s, 4 * s);
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  // Torso (tapered shirt/vest)
-  ctx.fillStyle = params.shirtColor;
-  ctx.strokeStyle = '#473628';
-  ctx.lineWidth = 1.15 * s;
-  ctx.beginPath();
-  ctx.roundRect(-8.8 * s, -46 * s, 17.6 * s, 24.5 * s, 6 * s);
-  ctx.fill();
-  ctx.stroke();
-
-  // Collar / trim detail
-  ctx.fillStyle = params.trimColor;
-  ctx.beginPath();
-  ctx.roundRect(-6.5 * s, -46 * s, 13 * s, 4.5 * s, 2 * s);
-  ctx.fill();
-
-  // Archaeologist crossbody field strap / satchel
-  if (params.isGuide) {
-    ctx.strokeStyle = '#6d4727';
-    ctx.lineWidth = 2.4 * s;
-    ctx.beginPath();
-    ctx.moveTo(-7 * s, -44 * s);
-    ctx.lineTo(7 * s, -25 * s);
-    ctx.stroke();
-  }
-
-  // Arms
-  const armSwing = -stride * 5.5 * s;
-  ctx.strokeStyle = params.skinColor;
-  ctx.lineWidth = 4.4 * s;
-  ctx.beginPath();
-  ctx.moveTo(7.5 * s, -41 * s);
-  ctx.lineTo(10.5 * s + armSwing * 0.5, -26 * s);
-  ctx.stroke();
-
-  // Optional field notebook held in hand
-  if (params.hasNotebook) {
-    ctx.fillStyle = '#8b4a26';
-    ctx.strokeStyle = '#f3e5c7';
-    ctx.lineWidth = 1 * s;
-    ctx.fillRect(8 * s, -30 * s, 7.5 * s, 9 * s);
-    ctx.strokeRect(8 * s, -30 * s, 7.5 * s, 9 * s);
-  }
-
-  // Head
-  ctx.fillStyle = params.skinColor;
-  ctx.strokeStyle = '#5c4130';
-  ctx.lineWidth = 1.1 * s;
-  ctx.beginPath();
-  ctx.arc(0, -56 * s, 11 * s, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Hair
-  ctx.fillStyle = params.hairColor;
-  ctx.beginPath();
-  ctx.arc(0, -58.5 * s, 11.4 * s, Math.PI * 0.92, Math.PI * 2.08);
-  ctx.closePath();
-  ctx.fill();
-  if (params.gender === 'FEMALE') {
-    ctx.beginPath();
-    ctx.ellipse(-9 * s, -54 * s, 4 * s, 8.5 * s, 0.15, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Blinking expressive eyes
-  const blinkPhase = (t + params.wx * 0.3) % 4.6;
-  const isBlinking = blinkPhase > 4.45;
-  ctx.fillStyle = '#241a14';
-  if (isBlinking) {
-    ctx.fillRect(2 * s, -56 * s, 3 * s, 1 * s);
-    ctx.fillRect(6.5 * s, -56 * s, 2.5 * s, 1 * s);
-  } else {
-    ctx.beginPath();
-    ctx.arc(3.5 * s, -56 * s, 1.5 * s, 0, Math.PI * 2);
-    ctx.arc(7.6 * s, -56 * s, 1.35 * s, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  // Gentle smile
-  ctx.strokeStyle = '#7b4938';
-  ctx.lineWidth = 1.1 * s;
-  ctx.beginPath();
-  ctx.arc(5 * s, -52.5 * s, 2.8 * s, 0.15 * Math.PI, 0.85 * Math.PI);
-  ctx.stroke();
-
-  // Optional wide-brim archaeologist sun hat
-  if (params.hasHat) {
-    ctx.fillStyle = '#c9a672';
-    ctx.strokeStyle = '#6f502a';
-    ctx.lineWidth = 1.2 * s;
-    ctx.beginPath();
-    ctx.ellipse(0, -64.5 * s, 17.5 * s, 5.2 * s, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, -65.5 * s, 10 * s, Math.PI, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    // Terracotta hat band
-    ctx.strokeStyle = '#9c3424';
-    ctx.lineWidth = 2.2 * s;
-    ctx.beginPath();
-    ctx.moveTo(-9.5 * s, -65 * s);
-    ctx.lineTo(9.5 * s, -65 * s);
-    ctx.stroke();
-  }
-
-  ctx.restore();
-
-  // Crisp readable Vietnamese nameplate (unflipped)
-  if (params.isPlayer || params.isGuide) {
-    ctx.save();
-    ctx.font = `800 ${Math.max(10, Math.round(11 * Math.min(1.15, state.camera.zoom)))}px "Be Vietnam Pro", system-ui, sans-serif`;
-    const textW = ctx.measureText(params.label).width;
-    const padX = 8;
-    const boxW = textW + padX * 2;
-    const boxH = 20;
-    const labelY = foot.sy - (params.hasHat ? 88 : 78) * s;
-
-    ctx.fillStyle = params.isGuide ? 'rgba(139, 44, 30, 0.92)' : 'rgba(22, 66, 54, 0.92)';
-    ctx.strokeStyle = '#e5be67';
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.roundRect(foot.sx - boxW * 0.5, labelY, boxW, boxH, 8);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#fff9eb';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(params.label, foot.sx, labelY + boxH * 0.5 + 0.5);
-    ctx.restore();
-  }
-}
-
-function drawHandPaintedTree(
-  ctx: CanvasRenderingContext2D,
-  wx: number,
-  wy: number,
-  scale: number,
-  variant: 'PALM' | 'BANYAN' | 'SHRUB',
-  state: Hue01RenderState,
-): void {
-  const base = projectHue01Iso(wx, wy, 0, state.camera, state.width, state.height);
-  const s = state.camera.zoom * scale;
-  const sway = state.reducedMotion ? 0 : Math.sin(state.elapsedSec * 1.4 + wx * 0.25) * 2.2 * s;
-
-  ctx.save();
-  ctx.translate(base.sx, base.sy);
-
-  // Soft ground shadow
-  ctx.fillStyle = 'rgba(65, 48, 28, 0.22)';
-  ctx.beginPath();
-  ctx.ellipse(4 * s, 2 * s, 22 * s, 10 * s, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  if (variant === 'SHRUB') {
-    const blobs = [
-      { x: -9, y: -9, r: 10, c: '#5c844a' },
-      { x: 7, y: -8, r: 9, c: '#6e9a54' },
-      { x: 0, y: -14, r: 10.5, c: '#7fb061' },
-    ];
-    for (const b of blobs) {
-      ctx.fillStyle = b.c;
-      ctx.beginPath();
-      ctx.arc(b.x * s, b.y * s, b.r * s, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-    return;
-  }
-
-  // Curved painterly trunk
-  ctx.strokeStyle = '#7c5a3c';
-  ctx.lineWidth = (variant === 'PALM' ? 5.5 : 8) * s;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.quadraticCurveTo(3 * s, -26 * s, sway, -(variant === 'PALM' ? 58 : 44) * s);
-  ctx.stroke();
-
-  if (variant === 'PALM') {
-    const topY = -58 * s;
-    const fronds = [-2.5, -1.7, -0.8, 0.1, 0.9, 1.9, 2.7];
-    for (const angle of fronds) {
-      ctx.strokeStyle = angle > 0 ? '#5c8b47' : '#74a857';
-      ctx.lineWidth = 4.2 * s;
-      ctx.beginPath();
-      ctx.moveTo(sway, topY);
-      ctx.quadraticCurveTo(
-        sway + Math.cos(angle) * 20 * s,
-        topY + Math.sin(angle) * 8 * s - 8 * s,
-        sway + Math.cos(angle) * 34 * s,
-        topY + Math.sin(angle) * 14 * s + 9 * s,
-      );
-      ctx.stroke();
-    }
-  } else {
-    const crown = [
-      { x: -16, y: -44, r: 18, c: '#4c753f' },
-      { x: 15, y: -42, r: 17, c: '#5a8849' },
-      { x: -6, y: -58, r: 19, c: '#6e9f54' },
-      { x: 9, y: -55, r: 16, c: '#86b565' },
-    ];
-    for (const c of crown) {
-      ctx.fillStyle = c.c;
-      ctx.beginPath();
-      ctx.arc(sway + c.x * s, c.y * s, c.r * s, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  ctx.restore();
 }
 
 function drawZoneLabelPill(
@@ -595,7 +242,6 @@ function drawZoneLabelPill(
   ctx.textBaseline = 'middle';
   ctx.fillText(label, anchor.sx, anchor.sy + 0.5);
 
-  // Subtle subtitle classification tag for active/hovered zone
   if (isNear || isHovered) {
     ctx.font = `700 10px "Be Vietnam Pro", system-ui, sans-serif`;
     const sub = zone.classificationLabel;
@@ -618,24 +264,38 @@ export function renderHue01IsometricScene(
 
   // 1. Warm Sunlit Coastal Hue Sky & Atmospheric Backdrop
   const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-  bgGrad.addColorStop(0, '#d9ecdf');
+  bgGrad.addColorStop(0, '#d5eae0');
   bgGrad.addColorStop(0.28, '#f4ebd4');
-  bgGrad.addColorStop(1, '#e4cfa5');
+  bgGrad.addColorStop(1, '#e1caa0');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Distant coastal sea strip beyond the northern edge of the isometric plateau
+  // Distant coastal sea strip with subtle wave shimmer beyond northern plateau edge
   const northCorner = projectHue01Iso(4, 4, 0, camera, width, height);
   const seaBandY = Math.max(0, northCorner.sy - 40);
   const seaGrad = ctx.createLinearGradient(0, Math.max(0, seaBandY - 90), 0, seaBandY + 45);
-  seaGrad.addColorStop(0, 'rgba(130, 184, 204, 0.52)');
-  seaGrad.addColorStop(0.7, 'rgba(167, 208, 214, 0.35)');
+  seaGrad.addColorStop(0, 'rgba(116, 174, 198, 0.58)');
+  seaGrad.addColorStop(0.65, 'rgba(154, 202, 210, 0.36)');
   seaGrad.addColorStop(1, 'rgba(244, 235, 212, 0)');
   ctx.fillStyle = seaGrad;
   ctx.fillRect(0, Math.max(0, seaBandY - 90), width, 145);
 
-  // 2. Isometric Island Plateau (Ground Layer + Layered Earth Cliff Edge)
-  // Earth cutaway thickness along South & East edges
+  if (!state.reducedMotion) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 251, 236, 0.42)';
+    ctx.lineWidth = 1.3;
+    for (let i = 0; i < 6; i++) {
+      const wx = ((i * 230 + state.elapsedSec * 14) % (width + 120)) - 60;
+      const wy = Math.max(12, seaBandY - 46 + (i % 3) * 18);
+      ctx.beginPath();
+      ctx.moveTo(wx, wy);
+      ctx.quadraticCurveTo(wx + 22, wy - 2.5, wx + 44, wy);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 2. Isometric Island Plateau (Ground Layer + Layered Earth Cutaway)
   drawIsoBox(
     ctx,
     4,
@@ -653,7 +313,6 @@ export function renderHue01IsometricScene(
     state,
   );
 
-  // Soft painterly grassy meadow margins & coastal sandy dunes
   traceIsoPolygon(
     ctx,
     [
@@ -668,11 +327,11 @@ export function renderHue01IsometricScene(
   const groundGrad = ctx.createLinearGradient(0, height * 0.15, width, height * 0.85);
   groundGrad.addColorStop(0, '#ecdab0');
   groundGrad.addColorStop(0.45, '#e7d2a3');
-  groundGrad.addColorStop(1, '#d8c594');
+  groundGrad.addColorStop(1, '#d6c28f');
   ctx.fillStyle = groundGrad;
   ctx.fill();
 
-  // Lush mossy grass patches along West, South, and East edges
+  // Layered meadow grass patches with natural multi-tone variation
   const grassPatches: ReadonlyArray<readonly [number, number][]> = [
     [
       [6, 6],
@@ -702,13 +361,12 @@ export function renderHue01IsometricScene(
   ];
   for (const patch of grassPatches) {
     traceIsoPolygon(ctx, patch, 0.08, state);
-    ctx.fillStyle = 'rgba(131, 166, 97, 0.42)';
+    ctx.fillStyle = 'rgba(122, 160, 88, 0.44)';
     ctx.fill();
   }
 
   // 3. Organic Flagstone & Sandy Footpaths connecting all 6 Zones (A ↔ B ↔ C ↔ D ↔ E ↔ F)
   const paths: ReadonlyArray<readonly [number, number][]> = [
-    // Arrival A → Central Plaza C → Monument Observatory F
     [
       [24, 82],
       [34, 78],
@@ -718,7 +376,6 @@ export function renderHue01IsometricScene(
       [46, 68],
       [28, 72],
     ],
-    // Central Plaza → Zone B Excavation Pit
     [
       [47, 54],
       [28, 54],
@@ -726,7 +383,6 @@ export function renderHue01IsometricScene(
       [29, 46],
       [48, 49],
     ],
-    // Central Plaza → Zone D Restoration → Zone E Timeline
     [
       [52, 70],
       [69, 73],
@@ -739,11 +395,28 @@ export function renderHue01IsometricScene(
   ];
   for (const path of paths) {
     traceIsoPolygon(ctx, path, 0.1, state);
-    ctx.fillStyle = 'rgba(247, 236, 206, 0.72)';
+    ctx.fillStyle = 'rgba(247, 236, 206, 0.74)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(181, 146, 95, 0.36)';
+    ctx.strokeStyle = 'rgba(176, 140, 88, 0.4)';
     ctx.lineWidth = 1.2;
     ctx.stroke();
+  }
+
+  // Subtle flagstone stepping tiles along central heritage walkway
+  for (let sy = 44; sy <= 68; sy += 4.5) {
+    traceIsoPolygon(
+      ctx,
+      [
+        [48.2, sy],
+        [51.4, sy],
+        [51.4, sy + 2.4],
+        [48.2, sy + 2.4],
+      ],
+      0.12,
+      state,
+    );
+    ctx.fillStyle = 'rgba(218, 194, 152, 0.45)';
+    ctx.fill();
   }
 
   // Click-to-move A* path breadcrumbs & ripple feedback
@@ -783,14 +456,13 @@ export function renderHue01IsometricScene(
     }
   }
 
-  // 4. Build Depth-Sorted 2.5D World Entities (Painter's Algorithm by `wx + wy`)
+  // 4. Depth-Sorted 2.5D World Entities (Painter's Algorithm by `wx + wy`)
   const sortList: DepthSortableItem[] = [];
 
   // ---- ZONE F: THÁP PHÚ DIÊN REPRESENTATIVE MONUMENT SANCTUARY ----
   sortList.push({
     depth: 50 + 24,
     draw: (c) => {
-      // Protective stone terrace under Tháp Phú Diên
       traceIsoPolygon(
         c,
         [
@@ -808,12 +480,10 @@ export function renderHue01IsometricScene(
       c.lineWidth = 1.6;
       c.stroke();
 
-      // Hand-painted feathered 2.5D Isometric Tháp Phú Diên illustration
       const towerCenter = projectHue01Iso(50, 22, 0.3, camera, width, height);
       const sprite = getFeatheredPhuDienTowerSprite();
       const drawW = 310 * camera.zoom;
       const drawH = 232 * camera.zoom;
-      // Soft warm coastal sand ground halo blending terrace & monument base
       const baseGlow = c.createRadialGradient(
         towerCenter.sx,
         towerCenter.sy - 10 * camera.zoom,
@@ -832,7 +502,6 @@ export function renderHue01IsometricScene(
       if (sprite) {
         c.drawImage(sprite, towerCenter.sx - drawW * 0.5, towerCenter.sy - drawH * 0.74, drawW, drawH);
       } else {
-        // Brief progressive fallback before image finishes loading
         drawIsoBox(
           c,
           44,
@@ -846,7 +515,6 @@ export function renderHue01IsometricScene(
         );
       }
 
-      // Respectful visitor wooden posts & preservation rope barrier along front of Zone F
       const posts: readonly [number, number][] = [
         [38, 34.5],
         [44, 34.5],
@@ -874,7 +542,6 @@ export function renderHue01IsometricScene(
         c.stroke();
       }
 
-      // Documentary Cham Album Display Board beside observatory front
       drawIsoBox(
         c,
         58,
@@ -893,7 +560,6 @@ export function renderHue01IsometricScene(
   sortList.push({
     depth: 23 + 38,
     draw: (c) => {
-      // Outer wooden safety frame
       drawIsoBox(
         c,
         13.5,
@@ -905,7 +571,6 @@ export function renderHue01IsometricScene(
         { top: '#8f643c', left: '#6d4a2b', right: '#593b21', stroke: '#4a311a' },
         state,
       );
-      // 4 gridded layered soil excavation squares
       const cells: readonly [number, number, number, number, string][] = [
         [15, 22.5, 31, 36.5, '#c49058'],
         [23.5, 31, 31, 36.5, '#b8824c'],
@@ -930,7 +595,6 @@ export function renderHue01IsometricScene(
         c.lineWidth = 1.2;
         c.stroke();
       }
-      // Small wooden tool table beside pit
       drawIsoBox(
         c,
         14,
@@ -949,7 +613,6 @@ export function renderHue01IsometricScene(
   sortList.push({
     depth: 50 + 62,
     draw: (c) => {
-      // Wooden research table
       drawIsoBox(
         c,
         43.5,
@@ -961,7 +624,6 @@ export function renderHue01IsometricScene(
         { top: '#b98852', left: '#7e5632', right: '#664324', stroke: '#4d321a' },
         state,
       );
-      // 3 miniature museum classification trays on tabletop
       const trayColors = ['#6b7e53', '#b86238', '#9e3b2e'];
       trayColors.forEach((tc, idx) => {
         const x1 = 44.8 + idx * 3.8;
@@ -977,7 +639,6 @@ export function renderHue01IsometricScene(
           state,
         );
       });
-      // Sunlit cream canvas field canopy overhead on 4 wooden poles
       const poleCoords: readonly [number, number][] = [
         [43, 57],
         [57, 57],
@@ -1005,7 +666,7 @@ export function renderHue01IsometricScene(
         8.3,
         state,
       );
-      c.fillStyle = 'rgba(247, 238, 214, 0.86)';
+      c.fillStyle = 'rgba(247, 238, 214, 0.88)';
       c.fill();
       c.strokeStyle = '#c49752';
       c.lineWidth = 1.8;
@@ -1028,7 +689,6 @@ export function renderHue01IsometricScene(
         { top: '#f3ead6', left: '#8a603a', right: '#6e4a2b', stroke: '#593b21' },
         state,
       );
-      // Stylized jar-burial model centerpiece on restoration cloth
       const jarPos = projectHue01Iso(77, 65, 3.6, camera, width, height);
       c.fillStyle = '#b45c34';
       c.strokeStyle = '#6c3219';
@@ -1060,7 +720,6 @@ export function renderHue01IsometricScene(
         { top: '#fbf2dc', left: '#7b5332', right: '#5e3e23', stroke: '#4a311a' },
         state,
       );
-      // Decorative vermilion scroll rollers on ends of timeline desk
       drawIsoBox(
         c,
         72.3,
@@ -1083,7 +742,6 @@ export function renderHue01IsometricScene(
         { top: '#a83424', left: '#842619', right: '#6e1e13' },
         state,
       );
-      // 3 era medallions painted along scroll
       const eraCols = ['#6c7e52', '#b96537', '#9b3428'];
       eraCols.forEach((col, i) => {
         const mp = projectHue01Iso(75 + i * 3, 37, 3.1, camera, width, height);
@@ -1126,7 +784,7 @@ export function renderHue01IsometricScene(
     },
   });
 
-  // ---- HAND-PAINTED VEGETATION (DEPTH-SORTED) ----
+  // ---- MULTI-CLUSTER PAINTERLY VEGETATION (ZERO FLAT CIRCLES!) ----
   const trees: readonly [number, number, number, 'PALM' | 'BANYAN' | 'SHRUB'][] = [
     [10, 14, 1.08, 'PALM'],
     [18, 12, 0.95, 'BANYAN'],
@@ -1144,65 +802,88 @@ export function renderHue01IsometricScene(
   for (const [tx, ty, sc, kind] of trees) {
     sortList.push({
       depth: tx + ty,
-      draw: (c) => drawHandPaintedTree(c, tx, ty, sc, kind, state),
+      draw: (c) => {
+        const base = projectHue01Iso(tx, ty, 0, camera, width, height);
+        drawPainterlyHeritageTree(
+          c,
+          base.sx,
+          base.sy,
+          camera.zoom * sc,
+          kind,
+          state.elapsedSec,
+          state.reducedMotion,
+        );
+      },
     });
   }
 
   // ---- MAIN GUIDE (NHÀ KHẢO CỔ HỌC) + 5 INDEPENDENT LIVING HERITAGE NPCS ----
-  for (const npc of HUE01_LIVING_NPCS) {
+  for (let idx = 0; idx < HUE01_LIVING_NPCS.length; idx++) {
+    const npc = HUE01_LIVING_NPCS[idx];
     const dyn = evaluateNpcPositionAtTime(npc, state.reducedMotion ? 0 : state.elapsedSec);
+    const isGuide = npc.roleKind === 'ARCHAEOLOGIST_GUIDE';
+    const isFemaleNpc = npc.name.startsWith('Cô') || npc.name.startsWith('Chị');
+    const blinkCycle = (state.elapsedSec + idx * 1.47) % 4.4;
+    const isBlinking = !state.reducedMotion && blinkCycle > 4.26;
+    const distToPlayer = Math.hypot(state.player.x - dyn.x, state.player.y - dyn.y);
+
     sortList.push({
       depth: dyn.x + dyn.y,
-      draw: (c) =>
-        drawArticulatedCharacter(
-          c,
-          {
-            wx: dyn.x,
-            wy: dyn.y,
-            facingX: dyn.facingX,
-            facingY: dyn.facingY,
-            isWalking: dyn.isWalking,
-            label: npc.name,
-            isGuide: npc.roleKind === 'ARCHAEOLOGIST_GUIDE',
-            skinColor: '#e7ba95',
-            hairColor: '#251e19',
-            shirtColor: npc.shirtColor,
-            trimColor: npc.accentColor,
-            pantsColor: npc.pantsColor,
-            hasHat: npc.hasHat,
-            hasNotebook: npc.hasNotebook,
-            gender: npc.name.startsWith('Cô') || npc.name.startsWith('Chị') ? 'FEMALE' : 'MALE',
-          },
-          state,
-        ),
+      draw: (c) => {
+        const foot = projectHue01Iso(dyn.x, dyn.y, 0, camera, width, height);
+        drawIsometricActor(c, {
+          footX: foot.sx,
+          footY: foot.sy,
+          scale: camera.zoom * 0.92,
+          facing: vectorToCardinal8(dyn.facingX, dyn.facingY, 'S'),
+          animState: dyn.isWalking ? 'WALK' : isGuide && distToPlayer < 13 ? 'WAVE' : 'IDLE',
+          animPhase: state.elapsedSec + idx * 1.31,
+          isBlinking,
+          displayName: isGuide ? npc.name : undefined,
+          gender: isFemaleNpc ? 'FEMALE' : 'MALE',
+          roleArchetype: isGuide ? 'ARCHAEOLOGIST' : 'STUDENT',
+          isAdult: isGuide || npc.roleKind !== 'STUDENT_VISITOR',
+          isGuide,
+          skinColor: '#eab990',
+          hairColor: '#2a1d16',
+          shirtColor: npc.shirtColor,
+          trimColor: npc.accentColor,
+          pantsColor: npc.pantsColor,
+          hasHat: npc.hasHat,
+          hasNotebook: npc.hasNotebook,
+          reducedMotion: state.reducedMotion,
+        });
+      },
     });
   }
 
-  // ---- PLAYER CHARACTER (REUSING SQLITE PROFILE & UNIFORM) ----
-  const outfit = getOutfitPalette(state.player.config.outfitId);
+  // ---- PLAYER CHARACTER (TRUE OUTFIT, SKIN, HAIR & ACCESSORY PERSISTENCE) ----
+  const playerSkin = getSkinPalette(state.player.config.skinToneId).base;
+  const playerHair = getHairPalette(state.player.config.hairColorId).base;
+  const playerBlink = !state.reducedMotion && (state.elapsedSec % 4.1) > 3.96;
+
   sortList.push({
     depth: state.player.x + state.player.y,
     draw: (c) => {
-      drawArticulatedCharacter(
-        c,
-        {
-          wx: state.player.x,
-          wy: state.player.y,
-          facingX: state.player.facingX,
-          facingY: state.player.facingY,
-          isWalking: state.player.isWalking,
-          label: state.player.config.displayName || 'Nhà thám hiểm',
-          isPlayer: true,
-          skinColor: getSkinColor(state.player.config.skinToneId),
-          hairColor: getHairColor(state.player.config.hairColorId),
-          shirtColor: outfit.top,
-          trimColor: outfit.trim,
-          pantsColor: outfit.bottom,
-          hasBackpack: true,
-          gender: state.player.config.gender === 'FEMALE' ? 'FEMALE' : 'MALE',
-        },
-        state,
-      );
+      const foot = projectHue01Iso(state.player.x, state.player.y, 0, camera, width, height);
+      drawIsometricActor(c, {
+        footX: foot.sx,
+        footY: foot.sy,
+        scale: camera.zoom * 0.94,
+        facing: vectorToCardinal8(state.player.facingX, state.player.facingY, 'S'),
+        animState: state.player.isWalking ? 'WALK' : 'IDLE',
+        animPhase: state.elapsedSec * 1.15,
+        isBlinking: playerBlink,
+        displayName: state.player.config.displayName || 'Nhà thám hiểm',
+        gender: state.player.config.gender === 'FEMALE' ? 'FEMALE' : 'MALE',
+        roleArchetype: 'STUDENT',
+        isPlayer: true,
+        skinColor: playerSkin,
+        hairColor: playerHair,
+        outfitId: state.player.config.outfitId,
+        accessoryIds: state.player.config.accessoryIds,
+        reducedMotion: state.reducedMotion,
+      });
 
       // Gentle hovering Robot AI DẤU beside the player
       const dauHover = state.reducedMotion ? 0 : Math.sin(state.elapsedSec * 3.1) * 4;
@@ -1251,18 +932,22 @@ export function renderHue01IsometricScene(
     );
   }
 
-  // 6. Soft Morning Sunlight Rays (Atmospheric Warmth — Non-Obstructive)
-  const sunGrad = ctx.createRadialGradient(width * 0.86, height * 0.08, 10, width * 0.86, height * 0.08, width * 0.52);
-  sunGrad.addColorStop(0, 'rgba(255, 245, 206, 0.28)');
-  sunGrad.addColorStop(0.55, 'rgba(255, 236, 180, 0.08)');
-  sunGrad.addColorStop(1, 'rgba(255, 236, 180, 0)');
+  // 6. Soft Warm Daylight Atmosphere (Subtle, Non-Obstructive)
+  const sunGrad = ctx.createRadialGradient(
+    width * 0.86,
+    height * 0.08,
+    10,
+    width * 0.86,
+    height * 0.08,
+    width * 0.48,
+  );
+  sunGrad.addColorStop(0, 'rgba(255, 245, 210, 0.22)');
+  sunGrad.addColorStop(0.55, 'rgba(255, 236, 184, 0.06)');
+  sunGrad.addColorStop(1, 'rgba(255, 236, 184, 0)');
   ctx.fillStyle = sunGrad;
   ctx.fillRect(0, 0, width, height);
 }
 
-/**
- * Hit-tests whether a screen pointer position falls near one of the 6 zone anchors.
- */
 export function hitTestHue01Zone(
   sx: number,
   sy: number,

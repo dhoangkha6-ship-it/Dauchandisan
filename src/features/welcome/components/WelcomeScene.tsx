@@ -4,12 +4,8 @@ import {
   ArrowRight,
   BookOpen,
   Box,
-  Compass,
-  GraduationCap,
   LogIn,
   LogOut,
-  MapPin,
-  ScrollText,
   ShieldCheck,
   Sparkles,
   UserCheck,
@@ -17,9 +13,10 @@ import {
 import { BrandIdentity } from '../../../components/brand/BrandIdentity';
 import { CharacterViewer } from '../../../components/character';
 import { ROUTES } from '../../../constants/routes';
-import { PassportStatus } from '../../../domain/types/enums';
+import { CharacterGender, PassportStatus } from '../../../domain/types/enums';
 import scenicVietnamBackdrop from '../../../assets/images/welcome_vietnam_scenic_1796363505914.jpg';
 import { useAuth } from '../../auth';
+import { CharacterRenderer } from '../../character/components/CharacterRenderer';
 import { useCharacterStore } from '../../../stores/characterStore';
 import { useJourneyStore } from '../../../stores/journeyStore';
 import { usePassportStore } from '../../../stores/passportStore';
@@ -28,26 +25,32 @@ import { characterLoader } from '../../../systems/character';
 import { WELCOME_CONFIG } from '../config/welcome.config';
 import { resolveExploreDestination } from '../utils/welcomeNavigation';
 
-const HERO_HIGHLIGHTS = [
-  { icon: Compass, label: 'Phiêu lưu 2.5D trực quan' },
-  { icon: ScrollText, label: 'Hộ chiếu Di sản số' },
-  { icon: GraduationCap, label: 'Lớp học & Học liệu 5K' },
-] as const;
+const WELCOME_BOY_CONFIG = {
+  gender: CharacterGender.MALE,
+  skinToneId: 'skin_natural' as const,
+  hairColorId: 'hair_chestnut' as const,
+  faceId: 'face_cheerful' as const,
+  outfitId: 'uniform_default' as const,
+  accessoryIds: ['acc_backpack', 'acc_camera'],
+  displayName: 'Nam sinh',
+};
 
-const AMBIENT_MOTES = [
-  { top: '18%', left: '16%', size: 8, delay: '0s', duration: '9s' },
-  { top: '26%', left: '78%', size: 6, delay: '1.8s', duration: '11s' },
-  { top: '42%', left: '28%', size: 5, delay: '3.2s', duration: '10s' },
-  { top: '34%', left: '66%', size: 7, delay: '0.9s', duration: '12s' },
-  { top: '54%', left: '84%', size: 6, delay: '2.4s', duration: '9.5s' },
-] as const;
+const WELCOME_GIRL_CONFIG = {
+  gender: CharacterGender.FEMALE,
+  skinToneId: 'skin_bright' as const,
+  hairColorId: 'hair_dark_espresso' as const,
+  faceId: 'face_curious' as const,
+  outfitId: 'uniform_default' as const,
+  accessoryIds: ['acc_crossbody_bag'],
+  displayName: 'Nữ sinh',
+};
 
 /**
- * SC-01 — Restored Cinematic Stylized Realistic Welcome Screen (Total Visual Recovery 2.0 §09).
- * - Uses generalized sunlit Vietnamese natural scenery (STRICTLY NO Đại Nội / Ngọ Môn on Homepage).
- * - Zero heavy WebGL / Three.js engine loaded on Homepage; crisp 2.5D layered composition.
- * - Exact required branding & copy: DẤU CHÂN DI SẢN, “Mỗi bước chân, một câu chuyện lịch sử.”,
- *   CTA "Bắt đầu hành trình" -> /auth Role Selection, subtle footer link to /admin/login.
+ * SC-01 — Cinematic Heritage Adventure Welcome Screen (Visual Upgrade V2.0 §X Map 01).
+ * - Generalized sunlit Vietnamese landscape with drifting clouds & subtle foliage sway (ZERO Đại Nội/Ngọ Môn).
+ * - Full-body articulated explorer duo with real natural blinking, look-around gaze, and greeting wave on CTA hover
+ *   (or live Three.js GLB model when canonical GLB assets are installed) — ZERO whole-body scaleY breathing.
+ * - Clean uncluttered sky composition: no promotional badge/card clutter over the scenery.
  */
 export function WelcomeScene() {
   const navigate = useNavigate();
@@ -59,6 +62,8 @@ export function WelcomeScene() {
   const lastVisitedRoute = useJourneyStore((s) => s.lastVisitedRoute);
   const reducedMotion = useUIStore((s) => s.reducedMotion);
   const setReducedMotion = useUIStore((s) => s.setReducedMotion);
+
+  const [ctaHovered, setCtaHovered] = useState(false);
 
   const resolveUserNextDestination = useCallback(() => {
     return resolveExploreDestination({
@@ -107,56 +112,46 @@ export function WelcomeScene() {
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
       className="relative flex min-h-dvh w-full flex-col justify-between overflow-hidden bg-[#19332a] text-[#f8f1dd]"
     >
-      {/* LAYER 00: Generalized Vietnamese Scenic Nature Backdrop (Zero Đại Nội / Zero Ngọ Môn) */}
+      {/* LAYER 00: Sunlit Vietnamese Scenic Nature World + Drifting Clouds & Gentle Foreground Foliage */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <img
           src={scenicVietnamBackdrop}
           alt="Cảnh quan thiên nhiên Việt Nam mở ra hành trình khám phá"
-          className="h-full w-full scale-[1.01] object-cover object-center"
+          className="h-full w-full object-cover object-center"
         />
 
-        {/* Cinematic atmospheric depth & readability scrims */}
-        <div
-          className={`absolute inset-x-0 top-0 h-[54%] bg-gradient-to-b from-[#0f261e]/74 via-[#18372c]/34 to-transparent ${
-            reducedMotion ? '' : 'animate-[pulse_10s_ease-in-out_infinite]'
-          }`}
-        />
-        <div className="absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-[#0f221b]/84 via-[#172e25]/30 to-transparent" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_26%,rgba(252,235,186,0.16)_0%,transparent_54%),radial-gradient(circle_at_50%_50%,transparent_58%,rgba(11,24,19,0.36)_100%)]" />
+        {/* Calm readability scrims preserving natural daylight colors */}
+        <div className="absolute inset-x-0 top-0 h-[44%] bg-gradient-to-b from-[#0f261e]/68 via-[#18372c]/26 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-[#0f221b]/82 via-[#172e25]/24 to-transparent" />
 
-        {/* Subtle warm morning sunbeam & ambient golden dust motes */}
+        {/* Subtle drifting sky clouds & soft morning light */}
         {!reducedMotion && (
           <>
-            <div className="welcome-sunbeams opacity-70" />
-            {AMBIENT_MOTES.map((mote, index) => (
-              <span
-                key={index}
-                className="welcome-mote"
-                style={{
-                  top: mote.top,
-                  left: mote.left,
-                  width: `${mote.size}px`,
-                  height: `${mote.size}px`,
-                  animationDelay: mote.delay,
-                  animationDuration: mote.duration,
-                }}
-              />
-            ))}
+            <div className="welcome-cloud welcome-cloud--one" />
+            <div className="welcome-cloud welcome-cloud--two" />
+            <div className="welcome-cloud welcome-cloud--three" />
+            <div className="welcome-sunbeams opacity-65" />
           </>
         )}
+
+        {/* Gently swaying foreground leaves (top-left) for environmental depth */}
+        <img
+          src="/assets/welcome/leaves-top-left.png"
+          alt=""
+          className={`absolute -top-2 -left-2 w-[clamp(110px,15vw,220px)] opacity-85 select-none ${
+            reducedMotion ? '' : 'welcome-leaves-sway'
+          }`}
+        />
       </div>
 
-      {/* LAYER 01: Frosted Glass Top Navigation Bar */}
+      {/* LAYER 01: Refined Minimal Top Navigation Bar */}
       <header className="relative z-20 mx-auto w-full max-w-[1360px] px-4 pt-3.5 sm:px-8 sm:pt-5">
         <div className="hf-glass-dark flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3">
           <Link to={ROUTES.HOME} className="min-w-0 shrink transition-opacity hover:opacity-95">
             <BrandIdentity variant="compact" tone="light" className="min-w-0 shrink" />
           </Link>
 
-          <nav
-            aria-label="Điều hướng nhanh"
-            className="hidden items-center gap-1 md:flex"
-          >
+          <nav aria-label="Điều hướng nhanh" className="hidden items-center gap-1 md:flex">
             <Link
               to={ROUTES.ABOUT}
               className="rounded-xl px-3.5 py-1.5 text-xs font-semibold text-[#f3e8d0]/90 transition hover:bg-[#fffaf0]/12 hover:text-[#fffaf0]"
@@ -209,17 +204,11 @@ export function WelcomeScene() {
         </div>
       </header>
 
-      {/* LAYER 02: Center-Upper Cinematic Hero Lockup (Sitting in Calm Sky Negative Space) */}
+      {/* LAYER 02: Clean Uncluttered Center-Upper Hero Title & Primary Action */}
       <section
         aria-label="Giới thiệu Dấu Chân Di Sản"
-        className="relative z-20 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-start px-5 pt-6 pb-52 text-center sm:pt-10 sm:pb-60"
+        className="relative z-20 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-start px-5 pt-7 pb-56 text-center sm:pt-11 sm:pb-64"
       >
-        {/* Subtle Heritage Edition Badge */}
-        <div className="hf-fade-up mb-3.5 inline-flex items-center gap-2 rounded-full border border-[#f6d98c]/35 bg-[#122921]/55 px-4 py-1 text-[11px] font-semibold tracking-[0.14em] text-[#f7dca0] uppercase shadow-sm backdrop-blur-md">
-          <MapPin className="h-3.5 w-3.5 text-[#f2be54]" aria-hidden="true" />
-          <span>Hành trình Giáo dục Di sản Số • Việt Nam</span>
-        </div>
-
         <div className="hf-fade-up">
           <BrandIdentity
             variant="hero"
@@ -228,13 +217,16 @@ export function WelcomeScene() {
           />
         </div>
 
-        {/* Dual Tactile Hero CTAs */}
         <div className="hf-fade-up-delay-1 mt-7 flex flex-wrap items-center justify-center gap-3.5">
           <button
             type="button"
             data-testid="welcome-start-cta"
             data-start="true"
             onClick={handleStartJourney}
+            onMouseEnter={() => setCtaHovered(true)}
+            onMouseLeave={() => setCtaHovered(false)}
+            onFocus={() => setCtaHovered(true)}
+            onBlur={() => setCtaHovered(false)}
             className="hf-gold-cta group inline-flex cursor-pointer items-center gap-2.5 rounded-2xl px-7 py-3.5 text-sm font-extrabold tracking-wide sm:px-9 sm:py-4 sm:text-base"
           >
             <span>{isAuthenticated ? 'Tiếp tục hành trình' : WELCOME_CONFIG.primaryCtaLabel}</span>
@@ -252,33 +244,17 @@ export function WelcomeScene() {
             <span>{WELCOME_CONFIG.secondaryCtaLabel}</span>
           </Link>
         </div>
-
-        {/* Refined Heritage Highlights Strip */}
-        <div className="hf-fade-up-delay-2 mt-6 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
-          {HERO_HIGHLIGHTS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <span
-                key={item.label}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#f8f1dd]/18 bg-[#12271f]/46 px-3.5 py-1.5 text-[11px] font-semibold text-[#f3e9d3] backdrop-blur-md sm:text-xs"
-              >
-                <Icon className="h-3.5 w-3.5 text-[#f2c46d]" aria-hidden="true" />
-                <span>{item.label}</span>
-              </span>
-            );
-          })}
-        </div>
       </section>
 
-      {/* LAYER 03: Live 3D Male Student GLB (when binary GLB exists) OR Clean Illustrated Explorer Duo */}
+      {/* LAYER 03: Live 3D Male Student GLB (when installed) OR Articulated Full-Body THCS Explorer Duo */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute bottom-0 left-0 z-10 flex w-full justify-center sm:justify-start sm:pl-6 lg:pl-14"
       >
         {hasCanonical3DGlb ? (
-          <div className="relative h-[260px] w-[260px] sm:h-[340px] sm:w-[320px] lg:h-[400px] lg:w-[360px]">
+          <div className="relative h-[270px] w-[270px] sm:h-[350px] sm:w-[330px] lg:h-[410px] lg:w-[370px]">
             <CharacterViewer
-              activeState="idle"
+              activeState={ctaHovered ? 'wave' : 'idle'}
               cameraPresetId="front_45"
               transparentBackground
               enableOrbit={false}
@@ -286,21 +262,36 @@ export function WelcomeScene() {
             />
           </div>
         ) : (
-          <div className="relative flex items-end">
-            {/* Natural ground contact shadow */}
-            <div className="absolute right-8 bottom-2 left-8 h-8 rounded-[100%] bg-[#0e1c17]/55 blur-md" />
-            <img
-              src="/assets/welcome/explorer-duo.png"
-              alt="Hai học sinh khám phá Dấu Chân Di Sản"
-              className={`relative h-[220px] w-auto object-contain drop-shadow-[0_16px_28px_rgba(12,24,18,0.48)] select-none sm:h-[295px] lg:h-[350px] ${
-                reducedMotion ? '' : 'welcome-character-idle'
-              }`}
-            />
+          <div className="relative flex items-end pb-1">
+            {/* Natural grounded contact shadow */}
+            <div className="absolute right-6 bottom-2 left-6 h-8 rounded-[100%] bg-[#0c1a15]/55 blur-md" />
+            <div className="relative -mr-10 h-[230px] w-[150px] drop-shadow-[0_14px_24px_rgba(12,24,18,0.45)] sm:-mr-12 sm:h-[300px] sm:w-[195px] lg:h-[350px] lg:w-[228px]">
+              <CharacterRenderer
+                config={WELCOME_BOY_CONFIG}
+                rigOverride="boy"
+                animationState={ctaHovered ? 'WAVE' : 'IDLE'}
+                reducedMotion={reducedMotion}
+                showShadow={false}
+                size="fill"
+                className="h-full w-full"
+              />
+            </div>
+            <div className="relative z-10 h-[222px] w-[144px] drop-shadow-[0_14px_24px_rgba(12,24,18,0.45)] sm:h-[288px] sm:w-[186px] lg:h-[336px] lg:w-[218px]">
+              <CharacterRenderer
+                config={WELCOME_GIRL_CONFIG}
+                rigOverride="girl"
+                animationState={ctaHovered ? 'WAVE' : 'IDLE'}
+                reducedMotion={reducedMotion}
+                showShadow={false}
+                size="fill"
+                className="h-full w-full"
+              />
+            </div>
           </div>
         )}
       </div>
 
-      {/* LAYER 04: Quiet Right-Aligned Frosted Footer (Zero Overlap With Bottom-Left Character) */}
+      {/* LAYER 04: Quiet Right-Aligned Footer (Zero Overlap With Bottom-Left Characters) */}
       <footer className="relative z-20 mx-auto flex w-full max-w-[1360px] flex-wrap items-center justify-end gap-2 px-4 py-3.5 text-xs sm:px-8 sm:py-4">
         <Link
           to={ROUTES.CHARACTER_TEST}
