@@ -1,6 +1,11 @@
 import { resolveCompatibleAccessories } from './characterKinematics';
 import type { Cardinal8, IsoActorAnimState } from '../../school/isometric/LivingNpcSystem';
 
+export {
+  drawPainterlyHeritageTree,
+  drawPainterlyIndoorPlant,
+} from './isometricFoliagePainter';
+
 export interface IsometricActorDrawOptions {
   /** Projected ground-contact foot position in canvas pixels */
   footX: number;
@@ -37,6 +42,7 @@ interface ResolvedIsoOutfit {
   topMain: string;
   topShadow: string;
   collar: string;
+  sleeveTrim: string | null;
   sleeveLong: boolean;
   bottomMain: string;
   bottomShadow: string;
@@ -66,6 +72,7 @@ function resolveIsoOutfit(opts: IsometricActorDrawOptions): ResolvedIsoOutfit {
       topMain: '#f9edd6',
       topShadow: '#dec9a0',
       collar: '#f4e2bf',
+      sleeveTrim: null,
       sleeveLong: true,
       bottomMain: '#297665',
       bottomShadow: '#1b5347',
@@ -84,9 +91,10 @@ function resolveIsoOutfit(opts: IsometricActorDrawOptions): ResolvedIsoOutfit {
       topMain: '#eb6c24',
       topShadow: '#c14d0e',
       collar: '#f68a46',
+      sleeveTrim: '#c14d0e',
       sleeveLong: false,
-      bottomMain: '#343b46',
-      bottomShadow: '#20252d',
+      bottomMain: '#2b3240',
+      bottomShadow: '#1b2029',
       shoeMain: '#4d382b',
       shoeSole: '#2d2018',
       isAoDai: false,
@@ -104,6 +112,7 @@ function resolveIsoOutfit(opts: IsometricActorDrawOptions): ResolvedIsoOutfit {
       topMain: top,
       topShadow: shadeHex(top, 0.84),
       collar: shadeHex(top, 1.06),
+      sleeveTrim: null,
       sleeveLong: false,
       bottomMain: bottom,
       bottomShadow: shadeHex(bottom, 0.8),
@@ -123,6 +132,7 @@ function resolveIsoOutfit(opts: IsometricActorDrawOptions): ResolvedIsoOutfit {
         topMain: '#f7f9fc',
         topShadow: '#d8e1ec',
         collar: '#ffffff',
+        sleeveTrim: null,
         sleeveLong: false,
         bottomMain: '#242b36',
         bottomShadow: '#151a22',
@@ -139,6 +149,7 @@ function resolveIsoOutfit(opts: IsometricActorDrawOptions): ResolvedIsoOutfit {
         topMain: '#fcfaf3',
         topShadow: '#e4dccb',
         collar: '#ffffff',
+        sleeveTrim: null,
         sleeveLong: true,
         bottomMain: '#f5f0e4',
         bottomShadow: '#dad1bc',
@@ -156,6 +167,7 @@ function resolveIsoOutfit(opts: IsometricActorDrawOptions): ResolvedIsoOutfit {
             topMain: '#743c8a',
             topShadow: '#512364',
             collar: '#8c4fa4',
+            sleeveTrim: null,
             sleeveLong: true,
             bottomMain: '#f6f0e0',
             bottomShadow: '#dad0b7',
@@ -171,6 +183,7 @@ function resolveIsoOutfit(opts: IsometricActorDrawOptions): ResolvedIsoOutfit {
             topMain: '#294960',
             topShadow: '#1a3142',
             collar: '#365e7a',
+            sleeveTrim: null,
             sleeveLong: true,
             bottomMain: '#f4eee0',
             bottomShadow: '#d8ceb7',
@@ -187,6 +200,7 @@ function resolveIsoOutfit(opts: IsometricActorDrawOptions): ResolvedIsoOutfit {
         topMain: '#ede2ca',
         topShadow: '#d2c19c',
         collar: '#f6eedc',
+        sleeveTrim: null,
         sleeveLong: false,
         bottomMain: '#77583a',
         bottomShadow: '#573e27',
@@ -200,32 +214,36 @@ function resolveIsoOutfit(opts: IsometricActorDrawOptions): ResolvedIsoOutfit {
       };
     case 'uniform_default':
     default: {
-      const top = opts.shirtColor || '#f2701f';
-      const bottom =
-        opts.pantsColor || (isFemale ? '#c7ab88' : '#353e4b');
+      // Official turnaround.png & FPT School Huế student uniform:
+      // crisp soft-white polo + vibrant orange collar & sleeve cuffs + deep navy trousers/pleated skirt + white sneakers
+      const isCustomNpcColor = Boolean(
+        !opts.outfitId &&
+          opts.shirtColor &&
+          opts.shirtColor.toLowerCase() !== '#f26f1d' &&
+          opts.shirtColor.toLowerCase() !== '#f06e1e',
+      );
+      const top = isCustomNpcColor ? opts.shirtColor! : '#f4f3f8';
+      const bottom = isCustomNpcColor && opts.pantsColor ? opts.pantsColor : '#2a3245';
       return {
         topMain: top,
-        topShadow: shadeHex(top, 0.82),
-        collar: top.toLowerCase() === '#f7f8fb' ? '#f2701f' : '#fa8c44',
+        topShadow: shadeHex(top, 0.87),
+        collar: isCustomNpcColor ? shadeHex(top, 1.04) : '#eb6e1f',
+        sleeveTrim: isCustomNpcColor ? null : '#eb6e1f',
         sleeveLong: false,
         bottomMain: bottom,
-        bottomShadow: shadeHex(bottom, 0.78),
-        shoeMain: '#f7f5f0',
-        shoeSole: '#cbd5e1',
+        bottomShadow: shadeHex(bottom, 0.72),
+        shoeMain: '#f7f7fa',
+        shoeSole: '#d4d8e2',
         isAoDai: false,
-        aoDaiTrim: opts.trimColor || '#f2701f',
+        aoDaiTrim: opts.trimColor || '#eb6e1f',
         hasLotus: false,
-        isPleatedSkirt: Boolean(opts.outfitId === 'uniform_default' && isFemale),
+        isPleatedSkirt: Boolean((opts.outfitId === 'uniform_default' || !isCustomNpcColor) && isFemale),
         hasFieldVest: false,
       };
     }
   }
 }
 
-/**
- * Draws a tapered, shaded anatomical limb segment (upper/lower leg or arm)
- * instead of flat stick-figure lines.
- */
 function drawTaperedLimb(
   ctx: CanvasRenderingContext2D,
   x1: number,
@@ -260,11 +278,8 @@ function drawTaperedLimb(
 }
 
 /**
- * Shared High-Fidelity 2.5D Stylized Semi-Realistic Isometric Character Painter (Visual Upgrade V2.0).
- * - True THCS Student (~5.6 heads tall) & Adult (~6.3 heads tall) proportions (zero big-head chibi or stick limbs).
- * - Full outfit & bone-anchored accessory persistence across School, Library, and Heritage Stations.
- * - Articulated 2-segment legs & arms, grounded contact + cast shadow, directional daylight shading,
- *   8-directional facing, asynchronous blinking, subtle idle look-around, and ribcage-lift breathing (zero Y-scale).
+ * Shared High-Fidelity 2.5D Stylized Semi-Realistic Isometric Character Painter (V3.0 Master Reference Aligned).
+ * Matches official `turnaround.png` & `Sảnh vào FPT Schools hiện đại.png` proportions, uniform, and backpack.
  */
 export function drawIsometricActor(
   ctx: CanvasRenderingContext2D,
@@ -277,9 +292,8 @@ export function drawIsometricActor(
       opts.roleArchetype === 'ARCHAEOLOGIST',
   );
 
-  // Calibrated height unit: ~76-84px tall student at 1.0x zoom; ~86-94px adult (5.6–6.3 heads tall!)
   const H = (isAdult ? 88 : 78) * opts.scale;
-  const headR = isAdult ? H * 0.082 : H * 0.091; // ~6.1–5.5 heads tall!
+  const headR = isAdult ? H * 0.082 : H * 0.091;
   const strokeW = Math.max(0.85, 1.05 * opts.scale);
   const inkStroke = 'rgba(42, 29, 20, 0.68)';
 
@@ -289,7 +303,6 @@ export function drawIsometricActor(
   const hairDark = shadeHex(opts.hairColor, 0.72);
   const hairLight = shadeHex(opts.hairColor, 1.32);
 
-  // Resolve active accessories respecting outfit compatibility
   const rawAccs = new Set<string>(opts.accessoryIds ?? []);
   if (opts.hasBackpack) rawAccs.add('acc_backpack');
   if (opts.hasCamera) rawAccs.add('acc_camera');
@@ -310,9 +323,7 @@ export function drawIsometricActor(
   const liftL = isWalking ? Math.max(0, Math.cos(phase * 8.6)) : 0;
   const liftR = isWalking ? Math.max(0, -Math.cos(phase * 8.6)) : 0;
   const walkBob = isWalking ? Math.abs(stride) * H * 0.024 : 0;
-  // Anatomical breathing: subtle ribcage/shoulder lift (ZERO full-body scaleY!)
   const breatheLift = opts.reducedMotion ? 0 : Math.sin(phase * 2.1) * H * 0.008;
-  // Subtle autonomous idle look-around
   const idleLook =
     !isWalking && !opts.reducedMotion
       ? Math.max(-1, Math.min(1, Math.sin(phase * 0.55) * 1.4)) * 0.45
@@ -342,7 +353,6 @@ export function drawIsometricActor(
   ctx.ellipse(fx + H * 0.03, fy + H * 0.015, H * 0.22, H * 0.095, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Subtle highlight ring ONLY for Player & Guide
   if (opts.isPlayer || opts.isGuide) {
     ctx.strokeStyle = opts.isGuide ? 'rgba(218, 168, 66, 0.78)' : 'rgba(229, 162, 55, 0.72)';
     ctx.lineWidth = Math.max(1.4, 1.65 * opts.scale);
@@ -351,7 +361,6 @@ export function drawIsometricActor(
     ctx.stroke();
   }
 
-  // Key anatomical landmarks (true 5.6–6.3 head ratio!)
   const pelvisY = fy - (isSitting ? H * 0.34 : H * 0.48) - walkBob;
   const torsoH = H * 0.285;
   const shoulderY = pelvisY - torsoH - breatheLift;
@@ -361,21 +370,25 @@ export function drawIsometricActor(
   const neckTopY = shoulderY - H * 0.038;
   const headY = neckTopY - headR * 0.96;
 
-  // 2. Rear Backpack (visible behind torso in front/side views)
+  // 2. Rear Backpack (Official Orange & Navy Explorer Backpack from turnaround.png)
   if (hasAcc('acc_backpack') && !facingBack) {
     const bpX = fx - dirX * shoulderHalfW * 0.55;
-    const bpW = shoulderHalfW * (isSideProfile ? 1.05 : 1.78);
+    const bpW = shoulderHalfW * (isSideProfile ? 1.08 : 1.78);
     const bpH = torsoH * 0.84;
-    ctx.fillStyle = '#8b5f34';
+    ctx.fillStyle = '#e86f1c';
     ctx.strokeStyle = inkStroke;
     ctx.lineWidth = strokeW;
     ctx.beginPath();
     ctx.roundRect(bpX - bpW * 0.5, shoulderY + torsoH * 0.04, bpW, bpH, H * 0.045);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = '#232c3d';
+    ctx.beginPath();
+    ctx.roundRect(bpX - bpW * 0.5, shoulderY + torsoH * 0.62, bpW, bpH * 0.3, H * 0.03);
+    ctx.fill();
   }
 
-  // 3. Back Hair Layer (for female students / teacher when facing front)
+  // 3. Back Hair Layer
   if (opts.gender === 'FEMALE' && opts.roleArchetype !== 'LIBRARIAN' && !facingBack) {
     ctx.fillStyle = hairDark;
     ctx.strokeStyle = inkStroke;
@@ -406,7 +419,7 @@ export function drawIsometricActor(
     ctx.stroke();
   }
 
-  // 5. Articulated 2-Segment Legs (Thigh -> Knee -> Calf -> Structured Shoe)
+  // 5. Articulated 2-Segment Legs
   const legFill = outfit.isPleatedSkirt ? opts.skinColor : outfit.bottomMain;
   const legShadow = outfit.isPleatedSkirt ? skinDark : outfit.bottomShadow;
   const thighR = H * 0.042;
@@ -414,7 +427,6 @@ export function drawIsometricActor(
   const ankleR = H * 0.025;
 
   if (isSitting) {
-    // Seated thighs forward + calves grounded to sneakers
     const hipL = fx - hipHalfW * 0.45;
     const hipR = fx + hipHalfW * 0.45;
     const kneeY = pelvisY + H * 0.11;
@@ -441,12 +453,10 @@ export function drawIsometricActor(
     const rKneeX = (rHipX + rFootX) * 0.5 + (dirX || 0.25) * liftR * H * 0.032;
     const rKneeY = (pelvisY + rFootY) * 0.5 - liftR * H * 0.02;
 
-    // Back leg first for natural stride overlap
     const drawLeg = (hx: number, kx: number, ky: number, ax: number, ay: number, col: string) => {
       drawTaperedLimb(ctx, hx, pelvisY + H * 0.01, kx, ky, thighR, kneeR, col, inkStroke, strokeW);
       drawTaperedLimb(ctx, kx, ky, ax, ay, kneeR, ankleR, col, inkStroke, strokeW);
       if (outfit.isPleatedSkirt) {
-        // Crisp white school sock cuff
         drawTaperedLimb(ctx, ax, ay - H * 0.06, ax, ay, ankleR * 1.08, ankleR * 1.02, '#ffffff', inkStroke, strokeW * 0.8);
       }
       drawSculptedShoe(ctx, ax, ay, H, dirX, outfit.shoeMain, outfit.shoeSole, inkStroke, strokeW);
@@ -461,7 +471,7 @@ export function drawIsometricActor(
     }
   }
 
-  // 6. Pleated Skirt (Female default uniform)
+  // 6. Navy Pleated Skirt (Female default uniform)
   if (outfit.isPleatedSkirt) {
     const skirtBottomY = pelvisY + H * (isSitting ? 0.14 : 0.18);
     const sway = -stride * H * 0.025;
@@ -477,7 +487,6 @@ export function drawIsometricActor(
     ctx.fill();
     ctx.stroke();
 
-    // Subtle pleat folds
     ctx.strokeStyle = outfit.bottomShadow;
     ctx.lineWidth = Math.max(0.8, 0.9 * opts.scale);
     for (const p of [-0.55, -0.18, 0.18, 0.55]) {
@@ -488,7 +497,7 @@ export function drawIsometricActor(
     }
   }
 
-  // 7. Far Arm (behind torso when in side profile)
+  // 7. Articulated 2-Segment Arms + Short Sleeve with Signature Orange Cuff Trim
   const armUpperR = H * 0.032;
   const armWristR = H * 0.022;
   const upperArmLen = H * 0.145;
@@ -532,26 +541,40 @@ export function drawIsometricActor(
 
     const col = side === -1 ? sleeveShadow : sleeveColor;
     drawTaperedLimb(ctx, sx, sy, elbowX, elbowY, armUpperR, armUpperR * 0.86, col, inkStroke, strokeW);
-    // Short sleeve cap
     if (!outfit.sleeveLong) {
-      const midX = sx + (elbowX - sx) * 0.46;
-      const midY = sy + (elbowY - sy) * 0.46;
+      const midX = sx + (elbowX - sx) * 0.48;
+      const midY = sy + (elbowY - sy) * 0.48;
       drawTaperedLimb(
         ctx,
         sx,
         sy,
         midX,
         midY,
-        armUpperR * 1.18,
-        armUpperR * 1.12,
+        armUpperR * 1.2,
+        armUpperR * 1.14,
         side === -1 ? outfit.topShadow : outfit.topMain,
         inkStroke,
         strokeW,
       );
+      if (outfit.sleeveTrim) {
+        const cuffStartX = sx + (elbowX - sx) * 0.36;
+        const cuffStartY = sy + (elbowY - sy) * 0.36;
+        drawTaperedLimb(
+          ctx,
+          cuffStartX,
+          cuffStartY,
+          midX,
+          midY,
+          armUpperR * 1.18,
+          armUpperR * 1.15,
+          outfit.sleeveTrim,
+          inkStroke,
+          strokeW * 0.75,
+        );
+      }
     }
     drawTaperedLimb(ctx, elbowX, elbowY, handX, handY, armUpperR * 0.82, armWristR, col, inkStroke, strokeW);
 
-    // Sculpted palm/hand
     ctx.fillStyle = side === -1 ? skinDark : opts.skinColor;
     ctx.strokeStyle = inkStroke;
     ctx.lineWidth = strokeW * 0.85;
@@ -560,7 +583,6 @@ export function drawIsometricActor(
     ctx.fill();
     ctx.stroke();
 
-    // Optional field notebook in right hand
     if (opts.hasNotebook && side === 1 && !facingBack) {
       ctx.fillStyle = '#7c4524';
       ctx.strokeStyle = '#f5e8cc';
@@ -572,7 +594,6 @@ export function drawIsometricActor(
     }
   };
 
-  // Draw arms behind torso first if needed
   drawArticulatedArm(-1, isWaving && dirX <= 0);
   drawArticulatedArm(1, isWaving && dirX > 0);
 
@@ -594,10 +615,8 @@ export function drawIsometricActor(
   ctx.fill();
   ctx.stroke();
 
-  // Collar / tailoring details on front
   if (!facingBack) {
     if (outfit.isAoDai) {
-      // Mandarin stand collar
       ctx.fillStyle = outfit.collar;
       ctx.strokeStyle = inkStroke;
       ctx.lineWidth = strokeW * 0.85;
@@ -606,23 +625,21 @@ export function drawIsometricActor(
       ctx.fill();
       ctx.stroke();
     } else {
-      // Crisp shirt / polo collar & placket
       ctx.fillStyle = outfit.collar;
       ctx.strokeStyle = inkStroke;
       ctx.lineWidth = strokeW * 0.8;
       ctx.beginPath();
-      ctx.moveTo(fx - H * 0.052, shoulderY + H * 0.005);
-      ctx.lineTo(fx, shoulderY + H * 0.055);
-      ctx.lineTo(fx - H * 0.045, shoulderY + H * 0.058);
+      ctx.moveTo(fx - H * 0.056, shoulderY + H * 0.005);
+      ctx.lineTo(fx, shoulderY + H * 0.056);
+      ctx.lineTo(fx - H * 0.048, shoulderY + H * 0.062);
       ctx.closePath();
-      ctx.moveTo(fx + H * 0.052, shoulderY + H * 0.005);
-      ctx.lineTo(fx, shoulderY + H * 0.055);
-      ctx.lineTo(fx + H * 0.045, shoulderY + H * 0.058);
+      ctx.moveTo(fx + H * 0.056, shoulderY + H * 0.005);
+      ctx.lineTo(fx, shoulderY + H * 0.056);
+      ctx.lineTo(fx + H * 0.048, shoulderY + H * 0.062);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Field expedition pockets / strap
       if (outfit.hasFieldVest) {
         ctx.fillStyle = outfit.topShadow;
         ctx.fillRect(fx - shoulderHalfW * 0.65, shoulderY + torsoH * 0.36, shoulderHalfW * 0.48, torsoH * 0.24);
@@ -635,6 +652,12 @@ export function drawIsometricActor(
         ctx.stroke();
       }
     }
+  } else if (!outfit.isAoDai) {
+    // Back collar accent visible when walking North
+    ctx.fillStyle = outfit.collar;
+    ctx.beginPath();
+    ctx.roundRect(fx - H * 0.05, shoulderY - H * 0.008, H * 0.1, H * 0.03, H * 0.01);
+    ctx.fill();
   }
 
   // Front Áo Dài flowing skirt flap
@@ -655,7 +678,6 @@ export function drawIsometricActor(
     ctx.fill();
     ctx.stroke();
 
-    // Gold/pink hem trim
     ctx.strokeStyle = outfit.aoDaiTrim;
     ctx.lineWidth = Math.max(1.2, 1.5 * opts.scale);
     ctx.beginPath();
@@ -663,7 +685,6 @@ export function drawIsometricActor(
     ctx.quadraticCurveTo(fx + swayX, fy - H * 0.085, fx + hipHalfW * 1.05 + swayX, fy - H * 0.118);
     ctx.stroke();
 
-    // Subtle lotus accent on Teacher / Hue Ao Dai
     if (outfit.hasLotus && !facingBack) {
       ctx.fillStyle = '#e8829a';
       ctx.beginPath();
@@ -672,18 +693,26 @@ export function drawIsometricActor(
     }
   }
 
-  // Belt for trousers
   if (!outfit.isAoDai && !outfit.isPleatedSkirt) {
-    ctx.fillStyle = '#473121';
+    ctx.fillStyle = '#232a38';
     ctx.fillRect(fx - waistHalfW * 0.95, pelvisY - H * 0.025, waistHalfW * 1.9, H * 0.028);
-    ctx.fillStyle = '#dcb568';
+    ctx.fillStyle = '#cbd5e1';
     ctx.fillRect(fx - H * 0.018, pelvisY - H * 0.024, H * 0.036, H * 0.024);
   }
 
-  // 9. Torso-Anchored Accessories
+  // 9. Torso-Anchored Accessories (Official Orange & Navy Backpack from turnaround.png)
   if (hasAcc('acc_backpack') && !facingBack) {
-    ctx.strokeStyle = '#6c4622';
-    ctx.lineWidth = Math.max(1.6, 2.2 * opts.scale);
+    ctx.strokeStyle = '#232c3d';
+    ctx.lineWidth = Math.max(2.4, 3.0 * opts.scale);
+    ctx.beginPath();
+    ctx.moveTo(fx - shoulderHalfW * 0.72, shoulderY + H * 0.02);
+    ctx.lineTo(fx - waistHalfW * 0.82, pelvisY - H * 0.04);
+    ctx.moveTo(fx + shoulderHalfW * 0.72, shoulderY + H * 0.02);
+    ctx.lineTo(fx + waistHalfW * 0.82, pelvisY - H * 0.04);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#e86f1c';
+    ctx.lineWidth = Math.max(1.4, 1.8 * opts.scale);
     ctx.beginPath();
     ctx.moveTo(fx - shoulderHalfW * 0.72, shoulderY + H * 0.02);
     ctx.lineTo(fx - waistHalfW * 0.82, pelvisY - H * 0.04);
@@ -692,25 +721,31 @@ export function drawIsometricActor(
     ctx.stroke();
   }
   if (hasAcc('acc_backpack') && facingBack) {
-    const bpW = shoulderHalfW * 1.56;
-    const bpH = torsoH * 0.82;
-    ctx.fillStyle = '#8b5f34';
+    const bpW = shoulderHalfW * 1.58;
+    const bpH = torsoH * 0.84;
+    ctx.fillStyle = '#e86f1c';
     ctx.strokeStyle = inkStroke;
     ctx.lineWidth = strokeW;
     ctx.beginPath();
     ctx.roundRect(fx - bpW * 0.5, shoulderY + torsoH * 0.08, bpW, bpH, H * 0.045);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#a87846';
+    // Deep navy lower base & side accents
+    ctx.fillStyle = '#232c3d';
     ctx.beginPath();
-    ctx.roundRect(fx - bpW * 0.38, shoulderY + torsoH * 0.44, bpW * 0.76, bpH * 0.42, H * 0.025);
+    ctx.roundRect(fx - bpW * 0.5, shoulderY + torsoH * 0.66, bpW, bpH * 0.28, H * 0.03);
+    ctx.fill();
+    // Front orange zip pocket
+    ctx.fillStyle = '#f28232';
+    ctx.beginPath();
+    ctx.roundRect(fx - bpW * 0.36, shoulderY + torsoH * 0.44, bpW * 0.72, bpH * 0.38, H * 0.025);
     ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = '#e5a237';
+    ctx.strokeStyle = '#232c3d';
     ctx.lineWidth = Math.max(1.1, 1.4 * opts.scale);
     ctx.beginPath();
-    ctx.moveTo(fx - bpW * 0.35, shoulderY + torsoH * 0.22);
-    ctx.lineTo(fx + bpW * 0.35, shoulderY + torsoH * 0.22);
+    ctx.moveTo(fx - bpW * 0.34, shoulderY + torsoH * 0.24);
+    ctx.lineTo(fx + bpW * 0.34, shoulderY + torsoH * 0.24);
     ctx.stroke();
   }
 
@@ -777,7 +812,6 @@ export function drawIsometricActor(
     ctx.stroke();
   }
 
-  // Held open book or crimson Heritage Passport
   if (isHoldingBook && !facingBack) {
     const flutter = opts.reducedMotion ? 0 : Math.sin(phase * 2.4) * H * 0.006;
     ctx.fillStyle = '#244e40';
@@ -800,7 +834,6 @@ export function drawIsometricActor(
   }
 
   // 10. Neck + Anatomically Proportioned Sculpted Head & Hair
-  // Neck
   ctx.fillStyle = skinDark;
   ctx.strokeStyle = inkStroke;
   ctx.lineWidth = strokeW * 0.85;
@@ -809,7 +842,6 @@ export function drawIsometricActor(
   ctx.fill();
   ctx.stroke();
 
-  // Ears
   ctx.fillStyle = opts.skinColor;
   ctx.beginPath();
   ctx.ellipse(fx - headR * 0.94, headY + headR * 0.1, headR * 0.18, headR * 0.26, 0, 0, Math.PI * 2);
@@ -817,7 +849,6 @@ export function drawIsometricActor(
   ctx.fill();
   ctx.stroke();
 
-  // Librarian hair bun
   if (opts.roleArchetype === 'LIBRARIAN') {
     ctx.fillStyle = hairDark;
     ctx.beginPath();
@@ -826,7 +857,6 @@ export function drawIsometricActor(
     ctx.stroke();
   }
 
-  // Sculpted Oval Face Silhouette (softer jawline, not a flat circle)
   const faceGrad = ctx.createRadialGradient(
     fx - headR * 0.3,
     headY - headR * 0.25,
@@ -851,20 +881,17 @@ export function drawIsometricActor(
   ctx.fill();
   ctx.stroke();
 
-  // Expressive Facial Features (Front & 3/4 Views)
   if (!facingBack) {
     const gazeShift = (dirX * 0.22 + idleLook * 0.14) * headR;
     const eyeY = headY + headR * 0.1;
     const eyeSpan = headR * (isSideProfile ? 0.24 : 0.38);
 
-    // Subtle cheek warmth
     ctx.fillStyle = 'rgba(232, 134, 122, 0.26)';
     ctx.beginPath();
     ctx.ellipse(fx + gazeShift - eyeSpan * 1.08, eyeY + headR * 0.26, headR * 0.18, headR * 0.1, 0, 0, Math.PI * 2);
     ctx.ellipse(fx + gazeShift + eyeSpan * 1.08, eyeY + headR * 0.26, headR * 0.18, headR * 0.1, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Eyes with sclera, iris & catchlight + blink
     if (opts.isBlinking) {
       ctx.strokeStyle = '#2d1c12';
       ctx.lineWidth = Math.max(1.1, 1.3 * opts.scale);
@@ -892,7 +919,6 @@ export function drawIsometricActor(
         ctx.arc(ex + headR * 0.04, eyeY - headR * 0.04, headR * 0.038, 0, Math.PI * 2);
         ctx.fill();
 
-        // Upper lash lid line
         ctx.strokeStyle = '#2d1c12';
         ctx.lineWidth = Math.max(1.0, 1.15 * opts.scale);
         ctx.beginPath();
@@ -901,7 +927,6 @@ export function drawIsometricActor(
       }
     }
 
-    // Subtle nose shadow
     ctx.strokeStyle = skinDark;
     ctx.lineWidth = Math.max(0.9, 1.0 * opts.scale);
     ctx.beginPath();
@@ -909,7 +934,6 @@ export function drawIsometricActor(
     ctx.quadraticCurveTo(fx + gazeShift + (dirX || 0.3) * headR * 0.08, eyeY + headR * 0.28, fx + gazeShift, eyeY + headR * 0.34);
     ctx.stroke();
 
-    // Smile / speaking mouth
     const mouthY = headY + headR * 0.62;
     if (isTalking && !opts.reducedMotion && Math.sin(phase * 12) > 0.15) {
       ctx.fillStyle = '#b44c44';
@@ -925,7 +949,6 @@ export function drawIsometricActor(
       ctx.stroke();
     }
 
-    // Glasses
     if (hasAcc('acc_glasses')) {
       ctx.strokeStyle = '#47311e';
       ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
@@ -943,7 +966,6 @@ export function drawIsometricActor(
     }
   }
 
-  // Sculpted Volumetric Hair Crown & Bangs
   const hairGrad = ctx.createLinearGradient(fx - headR, headY - headR, fx + headR, headY + headR * 0.5);
   hairGrad.addColorStop(0, hairLight);
   hairGrad.addColorStop(0.45, opts.hairColor);
@@ -969,7 +991,6 @@ export function drawIsometricActor(
   ctx.fill();
   ctx.stroke();
 
-  // Soft sunlit hair specular band
   ctx.strokeStyle = 'rgba(255, 246, 224, 0.26)';
   ctx.lineWidth = Math.max(1.2, 1.8 * opts.scale);
   ctx.lineCap = 'round';
@@ -977,7 +998,6 @@ export function drawIsometricActor(
   ctx.arc(fx - headR * 0.1, headY - headR * 0.12, headR * 0.72, Math.PI * 1.15, Math.PI * 1.62);
   ctx.stroke();
 
-  // Hair Ribbon (auto-suppressed when wearing Hat)
   if (hasAcc('acc_hair_ribbon')) {
     const rx = fx + headR * 0.72;
     const ry = headY - headR * 0.65;
@@ -997,7 +1017,6 @@ export function drawIsometricActor(
     ctx.stroke();
   }
 
-  // Sculpted Explorer / Archaeologist Wide-Brim Hat
   if (hasAcc('acc_pith_hat')) {
     const hatY = headY - headR * 0.72;
     ctx.fillStyle = '#d4b06a';
@@ -1023,7 +1042,6 @@ export function drawIsometricActor(
     ctx.stroke();
   }
 
-  // 11. Subtle Nameplate ONLY for Player, Guide, Teacher, Librarian
   if (opts.displayName) {
     const tagY = headY - headR * (hasAcc('acc_pith_hat') ? 2.1 : 1.55) - 6 * opts.scale;
     ctx.font = `700 ${Math.max(10, Math.round(10.8 * Math.min(1.18, opts.scale)))}px "Be Vietnam Pro", system-ui, sans-serif`;
@@ -1073,221 +1091,9 @@ function drawSculptedShoe(
   ctx.fill();
   ctx.stroke();
 
-  // Midsole highlight strip
   ctx.strokeStyle = shoeSole;
   ctx.lineWidth = Math.max(1.1, H * 0.014);
   ctx.beginPath();
   ctx.arc(x + toeShift, y + ry * 0.25, rx * 0.88, 0.15 * Math.PI, 0.85 * Math.PI);
   ctx.stroke();
-}
-
-/**
- * High-Fidelity Multi-Cluster Painterly Indoor Plant (Zero flat green circles!).
- */
-export function drawPainterlyIndoorPlant(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  radius: number,
-  elapsedSec: number,
-  hasFloorShadow = true,
-): void {
-  const sway = Math.sin(elapsedSec * 1.5 + x * 0.05) * radius * 0.08;
-  ctx.save();
-
-  if (hasFloorShadow) {
-    const sh = ctx.createRadialGradient(x, y + radius * 0.1, radius * 0.1, x, y + radius * 0.1, radius * 1.35);
-    sh.addColorStop(0, 'rgba(34, 30, 22, 0.24)');
-    sh.addColorStop(1, 'rgba(34, 30, 22, 0)');
-    ctx.fillStyle = sh;
-    ctx.beginPath();
-    ctx.ellipse(x + radius * 0.12, y + radius * 0.12, radius * 1.25, radius * 0.62, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Tapered glazed ceramic planter with directional shading
-  const potGrad = ctx.createLinearGradient(x - radius * 0.6, y - radius, x + radius * 0.6, y);
-  potGrad.addColorStop(0, '#f8f1e3');
-  potGrad.addColorStop(0.6, '#e7dbc6');
-  potGrad.addColorStop(1, '#c7b59a');
-  ctx.fillStyle = potGrad;
-  ctx.strokeStyle = '#9c8669';
-  ctx.lineWidth = 1.25;
-  ctx.beginPath();
-  ctx.moveTo(x - radius * 0.64, y - radius * 0.98);
-  ctx.lineTo(x + radius * 0.64, y - radius * 0.98);
-  ctx.lineTo(x + radius * 0.46, y);
-  ctx.quadraticCurveTo(x, y + radius * 0.14, x - radius * 0.46, y);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Soil ellipse rim
-  ctx.fillStyle = '#5c432b';
-  ctx.beginPath();
-  ctx.ellipse(x, y - radius * 0.96, radius * 0.56, radius * 0.2, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Tapered woody stems + painterly pointed broadleaf fronds (back dark -> front sunlit)
-  const fronds: ReadonlyArray<{ angle: number; len: number; width: number; color: string }> = [
-    { angle: -2.25, len: 1.55, width: 0.42, color: '#275c34' },
-    { angle: -1.9, len: 1.85, width: 0.44, color: '#2f6e3c' },
-    { angle: -1.15, len: 1.8, width: 0.44, color: '#2f6e3c' },
-    { angle: -0.82, len: 1.48, width: 0.4, color: '#265831' },
-    { angle: -1.62, len: 2.1, width: 0.48, color: '#428c4b' },
-    { angle: -1.38, len: 1.92, width: 0.45, color: '#58a85c' },
-    { angle: -2.05, len: 1.45, width: 0.36, color: '#4d9852' },
-    { angle: -1.0, len: 1.42, width: 0.36, color: '#64b565' },
-  ];
-
-  for (const f of fronds) {
-    const tipX = x + Math.cos(f.angle) * radius * f.len + sway;
-    const tipY = y - radius * 0.92 + Math.sin(f.angle) * radius * f.len;
-    const midX = (x + tipX) * 0.5;
-    const midY = (y - radius * 0.92 + tipY) * 0.5;
-    const perpX = -(tipY - (y - radius * 0.92)) * f.width * 0.28;
-    const perpY = (tipX - x) * f.width * 0.28;
-
-    ctx.fillStyle = f.color;
-    ctx.strokeStyle = 'rgba(26, 58, 32, 0.45)';
-    ctx.lineWidth = 0.85;
-    ctx.beginPath();
-    ctx.moveTo(x, y - radius * 0.94);
-    ctx.quadraticCurveTo(midX + perpX, midY + perpY, tipX, tipY);
-    ctx.quadraticCurveTo(midX - perpX, midY - perpY, x, y - radius * 0.94);
-    ctx.fill();
-    ctx.stroke();
-
-    // Central leaf vein highlight
-    ctx.strokeStyle = 'rgba(210, 242, 188, 0.35)';
-    ctx.lineWidth = 0.7;
-    ctx.beginPath();
-    ctx.moveTo(x, y - radius * 0.94);
-    ctx.lineTo(midX * 0.4 + tipX * 0.6, midY * 0.4 + tipY * 0.6);
-    ctx.stroke();
-  }
-
-  ctx.restore();
-}
-
-/**
- * High-Fidelity Multi-Cluster Painterly Tropical / Heritage Tree (Banyan, Coastal Palm, or Shrub)
- * with tapered shaded bark trunk, branches, layered irregular leaf tufts, wind sway, and dappled ground shadow.
- */
-export function drawPainterlyHeritageTree(
-  ctx: CanvasRenderingContext2D,
-  baseX: number,
-  baseY: number,
-  scale: number,
-  variant: 'PALM' | 'BANYAN' | 'SHRUB',
-  elapsedSec: number,
-  reducedMotion = false,
-): void {
-  const s = scale;
-  const sway = reducedMotion ? 0 : Math.sin(elapsedSec * 1.35 + baseX * 0.04) * 2.4 * s;
-
-  ctx.save();
-  ctx.translate(baseX, baseY);
-
-  // Soft directional dappled ground shadow
-  const shGrad = ctx.createRadialGradient(5 * s, 2 * s, 3 * s, 5 * s, 2 * s, 28 * s);
-  shGrad.addColorStop(0, 'rgba(54, 42, 24, 0.28)');
-  shGrad.addColorStop(0.65, 'rgba(54, 42, 24, 0.12)');
-  shGrad.addColorStop(1, 'rgba(54, 42, 24, 0)');
-  ctx.fillStyle = shGrad;
-  ctx.beginPath();
-  ctx.ellipse(5 * s, 2 * s, 26 * s, 11 * s, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  if (variant === 'SHRUB') {
-    const tufts: ReadonlyArray<[number, number, number, number, string]> = [
-      [-10, -8, 10, 7.5, '#3b6434'],
-      [8, -7, 9.5, 7, '#437039'],
-      [0, -13, 11.5, 8.5, '#558746'],
-      [-5, -14, 7.5, 5.5, '#72a858'],
-      [5, -12, 6.5, 5, '#86bd68'],
-    ];
-    for (const [tx, ty, rx, ry, col] of tufts) {
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      ctx.ellipse(tx * s + sway * 0.3, ty * s, rx * s, ry * s, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-    return;
-  }
-
-  // Tapered textured bark trunk with root flare
-  const topY = -(variant === 'PALM' ? 58 : 44) * s;
-  const baseW = (variant === 'PALM' ? 4.4 : 7.2) * s;
-  const topW = (variant === 'PALM' ? 2.1 : 3.6) * s;
-
-  const trunkGrad = ctx.createLinearGradient(-baseW, 0, baseW, topY);
-  trunkGrad.addColorStop(0, '#8d6644');
-  trunkGrad.addColorStop(0.55, '#6e4c30');
-  trunkGrad.addColorStop(1, '#4c331e');
-  ctx.fillStyle = trunkGrad;
-  ctx.strokeStyle = '#3e2918';
-  ctx.lineWidth = Math.max(0.9, 1.1 * s);
-  ctx.beginPath();
-  ctx.moveTo(-baseW, 1.5 * s);
-  ctx.quadraticCurveTo(2 * s - baseW * 0.4, topY * 0.5, sway - topW, topY);
-  ctx.lineTo(sway + topW, topY);
-  ctx.quadraticCurveTo(3 * s + baseW * 0.4, topY * 0.5, baseW, 1.5 * s);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  if (variant === 'PALM') {
-    // Sculpted palm fronds with serrated tapered blades (not stick lines!)
-    const fronds = [-2.65, -2.05, -1.35, -0.65, 0.05, 0.72, 1.55, 2.35];
-    for (let i = 0; i < fronds.length; i++) {
-      const a = fronds[i];
-      const len = (29 + (i % 2) * 6) * s;
-      const ctrlX = sway + Math.cos(a) * len * 0.58;
-      const ctrlY = topY + Math.sin(a) * len * 0.25 - 9 * s;
-      const tipX = sway + Math.cos(a) * len;
-      const tipY = topY + Math.sin(a) * len * 0.42 + 8 * s;
-
-      ctx.fillStyle = i % 2 === 0 ? '#4d7f3e' : '#689e4e';
-      ctx.strokeStyle = '#335929';
-      ctx.lineWidth = 0.85 * s;
-      ctx.beginPath();
-      ctx.moveTo(sway, topY);
-      ctx.quadraticCurveTo(ctrlX - Math.sin(a) * 4.5 * s, ctrlY - 3.5 * s, tipX, tipY);
-      ctx.quadraticCurveTo(ctrlX + Math.sin(a) * 4.5 * s, ctrlY + 3.5 * s, sway, topY);
-      ctx.fill();
-      ctx.stroke();
-    }
-  } else {
-    // Forked banyan branches + rich multi-layered foliage clusters (shadow -> mid -> sunlit crown)
-    ctx.strokeStyle = '#5c3f26';
-    ctx.lineWidth = 3.2 * s;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(sway, topY + 6 * s);
-    ctx.lineTo(sway - 12 * s, topY - 8 * s);
-    ctx.moveTo(sway, topY + 5 * s);
-    ctx.lineTo(sway + 12 * s, topY - 7 * s);
-    ctx.stroke();
-
-    const clusters: ReadonlyArray<[number, number, number, number, string]> = [
-      [-17, -41, 16, 12, '#355c2e'],
-      [16, -39, 15, 11.5, '#3b6633'],
-      [0, -44, 20, 14, '#45763b'],
-      [-13, -52, 15.5, 12, '#548945'],
-      [12, -50, 15, 11.5, '#5d934c'],
-      [-2, -60, 17, 13, '#6ea655'],
-      [-9, -59, 10.5, 8, '#87be68'],
-      [6, -57, 9.5, 7.2, '#92c872'],
-    ];
-    for (const [cx, cy, rx, ry, col] of clusters) {
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      ctx.ellipse(sway + cx * s, cy * s, rx * s, ry * s, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  ctx.restore();
 }
