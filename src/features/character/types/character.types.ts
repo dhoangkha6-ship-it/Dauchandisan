@@ -14,7 +14,9 @@ export type CharacterAnimationState =
   | 'HOLD_BOOK'
   | 'JUMP'
   | 'THINK'
-  | 'CELEBRATE';
+  | 'CELEBRATE'
+  | 'SIT'
+  | 'READ';
 
 export type CharacterOutfitId =
   | 'uniform_default'

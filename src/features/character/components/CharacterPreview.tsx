@@ -4,6 +4,7 @@ import {
   Backpack,
   BookOpen,
   Box,
+  Camera,
   Footprints,
   Gift,
   Hand,
@@ -27,6 +28,7 @@ import {
 import type { CharacterAnimationState, CharacterConfigModel } from '../types/character.types';
 import { CharacterRenderer } from './CharacterRenderer';
 import { getPhase04PlayableAnimations } from './AnimationController';
+import type { CharacterFramingMode } from './StylizedCharacter25D';
 
 interface CharacterPreviewProps {
   draft: CharacterConfigModel;
@@ -44,13 +46,20 @@ const ANIMATION_ICONS: Record<string, typeof Smile> = {
   CELEBRATE: Sparkles,
 };
 
+const STUDIO_CAMERA_PRESETS: ReadonlyArray<{ id: CharacterFramingMode; label: string }> = [
+  { id: 'full', label: 'Toàn thân' },
+  { id: 'face', label: 'Cận mặt' },
+  { id: 'outfit', label: 'Trang phục' },
+];
+
 export function CharacterPreview({
   draft,
   animationState,
   onSelectAnimation,
   reducedMotion,
 }: CharacterPreviewProps) {
-  const [yaw, setYaw] = useState<number>(0.26);
+  const [yaw, setYaw] = useState<number>(0.22);
+  const [cameraFraming, setCameraFraming] = useState<CharacterFramingMode>('full');
   const [hasCanonicalGlb, setHasCanonicalGlb] = useState(false);
   const [viewMode, setViewMode] = useState<'studio25d' | 'glb3d'>('studio25d');
   const previewAnimations = getPhase04PlayableAnimations();
@@ -88,8 +97,18 @@ export function CharacterPreview({
   return (
     <section
       aria-label="Phòng thử trang phục nhân vật"
-      className="relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#dec89c] bg-gradient-to-b from-[#eff6f3] via-[#f8f1dd] to-[#ede0be] p-4 shadow-[0_18px_40px_rgba(32,24,12,0.12)] sm:p-5"
+      className="relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#dec89c] bg-gradient-to-b from-[#eaf3ef] via-[#f7f1df] to-[#eadbb8] p-4 shadow-[0_18px_40px_rgba(32,24,12,0.12)] sm:p-5"
     >
+      {/* Subtle Studio Architectural Backdrop & Daylight Halo */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_at_50%_18%,rgba(255,253,245,0.85)_0%,transparent_72%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-8 bottom-16 h-24 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(198,166,112,0.22)_0%,transparent_72%)]"
+      />
+
       {/* Top Info Bar */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2 rounded-xl border border-[#dfd0b1] bg-[#fffcf4] px-3 py-1.5 shadow-xs">
@@ -121,7 +140,7 @@ export function CharacterPreview({
               }`}
             >
               <Box className="h-3.5 w-3.5 text-[#e5a237]" aria-hidden="true" />
-              <span>{showing3DGlb ? 'Chế độ 2.5D' : hasCanonicalGlb ? 'Xem 3D GLB' : 'Trình xem 3D'}</span>
+              <span>{showing3DGlb ? 'Chế độ Studio' : hasCanonicalGlb ? 'Xem 3D GLB' : 'Trình xem 3D'}</span>
             </button>
           )}
 
@@ -140,27 +159,53 @@ export function CharacterPreview({
         </div>
       </div>
 
-      {/* Central Interactive Character Viewport (Real Three.js GLB when enabled/present, 2.5D Studio fallback) */}
+      {/* Central Interactive Character Studio Stage */}
       <div className="relative z-10 my-2 flex flex-1 flex-col items-center justify-center">
         {showing3DGlb ? (
-          <div className="h-[360px] w-full sm:h-[420px]">
+          <div className="h-[380px] w-full sm:h-[440px]">
             <CharacterCustomization draft={draft} animationState={animationState} />
           </div>
         ) : (
-          <div className="relative flex h-[340px] w-full max-w-[440px] items-center justify-center sm:h-[400px]">
+          <div className="relative flex h-[360px] w-full max-w-[460px] items-center justify-center sm:h-[420px]">
             <CharacterRenderer
               config={draft}
               animationState={animationState}
               reducedMotion={reducedMotion}
               interactiveRotate
-              showPedestal
+              showPedestal={cameraFraming === 'full'}
+              framing={cameraFraming}
               yaw={yaw}
               onYawChange={setYaw}
               size="fill"
               className="h-full w-full"
             />
 
-            {/* 360° Turntable Quick Controls */}
+            {/* Left Camera Framing Presets: Toàn thân / Cận mặt / Trang phục */}
+            <div
+              role="group"
+              aria-label="Góc quan sát nhân vật"
+              className="absolute bottom-2 left-1 flex items-center gap-1 rounded-xl border border-[#dfd0b1] bg-[#fffcf5]/95 p-1 shadow-xs"
+            >
+              <Camera className="mx-1 h-3.5 w-3.5 text-[#8a6530]" aria-hidden="true" />
+              {STUDIO_CAMERA_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  data-testid={`camera-preset-${preset.id}`}
+                  aria-pressed={cameraFraming === preset.id}
+                  onClick={() => setCameraFraming(preset.id)}
+                  className={`cursor-pointer rounded-lg px-2 py-1 text-[11px] font-bold transition ${
+                    cameraFraming === preset.id
+                      ? 'bg-[#284e40] text-[#fffaf0]'
+                      : 'text-[#4b381e] hover:bg-[#f2e6cc]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Right 360° Turntable Quick Controls */}
             <div className="absolute right-1 bottom-2 flex items-center gap-1 rounded-xl border border-[#dfd0b1] bg-[#fffcf5]/95 p-1 shadow-xs">
               <button
                 type="button"
@@ -208,7 +253,7 @@ export function CharacterPreview({
           <p className="mt-1 text-[11px] font-medium text-[#645032]">
             {showing3DGlb
               ? 'Trình xem Three.js PBR 3D (GLB) · Kéo xoay 360° hoặc nạp tệp .glb trực tiếp'
-              : 'Kéo ngang hoặc bấm xoay để kiểm tra góc trước · nghiêng · sau (Khung xương 2.5D)'}
+              : 'Kéo ngang để xoay góc trước · nghiêng · sau · Chọn Toàn thân / Cận mặt / Trang phục'}
           </p>
         </div>
 
@@ -241,7 +286,7 @@ export function CharacterPreview({
                 data-testid={`anim-btn-${anim.state.toLowerCase()}`}
                 aria-pressed={isActive}
                 onClick={() => onSelectAnimation(anim.state)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                   isActive
                     ? 'bg-[#186651] text-white shadow-xs'
                     : 'text-[#4d371a] hover:bg-[#f2e4c7]'

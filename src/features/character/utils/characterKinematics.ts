@@ -20,11 +20,18 @@ export const REQUIRED_ANIMATION_STATES: readonly CharacterAnimationState[] = [
 export interface CharacterKinematicsPose {
   /** Vertical pelvis bob in SVG units (positive = down) */
   pelvisY: number;
+  /** Subtle horizontal weight-shift sway (natural standing balance) */
+  pelvisShiftX: number;
   pelvisTiltDeg: number;
+  /** Always 1 — zero full-body Y-scaling for breathing; use shoulderLiftY instead */
   chestScaleY: number;
+  /** Subtle anatomical ribcage & shoulder breathing lift in SVG units */
+  shoulderLiftY: number;
   chestTiltDeg: number;
   headTiltDeg: number;
   headNodY: number;
+  /** Subtle horizontal eye/head look-around offset during idle */
+  eyeGazeX: number;
   leftShoulderDeg: number;
   leftElbowDeg: number;
   rightShoulderDeg: number;
@@ -99,7 +106,6 @@ export function resolveViewAngleFromYaw(
   if (yaw === undefined) {
     return { view: 'front', flipX: facing === 'left' };
   }
-  // Normalize into [-PI, PI]
   const norm = Math.atan2(Math.sin(yaw), Math.cos(yaw));
   const abs = Math.abs(norm);
   if (abs > 2.15) {
@@ -112,114 +118,133 @@ export function resolveViewAngleFromYaw(
 }
 
 /**
- * Pure bone kinematics evaluator for all 11 animation states (§11.3).
- * Guarantees continuous anatomical pivots with zero limb detachment.
+ * Pure bone kinematics evaluator for all character animation states (Visual Upgrade V2.0 §VI).
+ * - Guarantees continuous anatomical pivots with zero limb detachment.
+ * - Replaces whole-body scale breathing with ribcage/shoulder micro-lift, subtle weight shift,
+ *   and gentle idle look-around eye gaze.
  */
 export function evaluateCharacterPose(
   state: CharacterAnimationState,
   timeSec: number,
   isTalking = false,
 ): CharacterKinematicsPose {
-  const breathe = Math.sin(timeSec * 2.1);
-  const talkPulse = isTalking || state === 'TALK' ? Math.max(0, Math.sin(timeSec * 12.5)) : 0;
+  const breathe = Math.sin(timeSec * 1.9);
+  const weightShift = Math.sin(timeSec * 0.62);
+  const lookWave = Math.sin(timeSec * 0.48);
+  const lookHold = Math.abs(lookWave) > 0.68 ? Math.sign(lookWave) * ((Math.abs(lookWave) - 0.68) / 0.32) : 0;
+  const talkPulse = isTalking || state === 'TALK' ? Math.max(0, Math.sin(timeSec * 12.2)) : 0;
 
   const base: CharacterKinematicsPose = {
     pelvisY: 0,
-    pelvisTiltDeg: 0,
-    chestScaleY: 1 + breathe * 0.011,
-    chestTiltDeg: Math.sin(timeSec * 1.1) * 0.8,
-    headTiltDeg: Math.sin(timeSec * 1.35) * 1.6,
-    headNodY: breathe * -0.5,
-    leftShoulderDeg: 6 + breathe * 1.8,
-    leftElbowDeg: -8,
-    rightShoulderDeg: -6 - breathe * 1.8,
-    rightElbowDeg: 8,
-    leftHipDeg: 0,
+    pelvisShiftX: weightShift * 1.15,
+    pelvisTiltDeg: weightShift * 0.65,
+    chestScaleY: 1,
+    shoulderLiftY: -breathe * 0.9,
+    chestTiltDeg: -weightShift * 0.85,
+    headTiltDeg: lookHold * 2.4 + Math.sin(timeSec * 1.1) * 0.8,
+    headNodY: -breathe * 0.45,
+    eyeGazeX: lookHold * 1.35,
+    leftShoulderDeg: 5 + breathe * 1.4,
+    leftElbowDeg: -7 - breathe * 0.8,
+    rightShoulderDeg: -5 - breathe * 1.4,
+    rightElbowDeg: 7 + breathe * 0.8,
+    leftHipDeg: -weightShift * 0.6,
     leftKneeDeg: 0,
-    rightHipDeg: 0,
+    rightHipDeg: -weightShift * 0.6,
     rightKneeDeg: 0,
-    skirtSwayDeg: Math.sin(timeSec * 1.4) * 1.1,
+    skirtSwayDeg: weightShift * 0.9,
     shadowScaleX: 1,
-    mouthOpen: talkPulse * 0.8,
+    mouthOpen: talkPulse * 0.78,
     holdItem: 'none',
   };
 
   switch (state) {
     case 'WALK':
     case 'RUN': {
-      const freq = state === 'RUN' ? 9.5 : 6.8;
+      const freq = state === 'RUN' ? 9.4 : 6.4;
       const stride = Math.sin(timeSec * freq);
       const liftL = Math.max(0, Math.cos(timeSec * freq));
       const liftR = Math.max(0, -Math.cos(timeSec * freq));
+      const amp = state === 'RUN' ? 1.25 : 1.0;
       return {
         ...base,
-        pelvisY: -Math.abs(stride) * 2.6,
-        pelvisTiltDeg: stride * 1.8,
-        chestTiltDeg: -stride * 2.1,
-        headTiltDeg: stride * 1.4,
-        headNodY: Math.abs(stride) * 0.8,
-        leftShoulderDeg: -stride * 22,
-        leftElbowDeg: -10 - Math.max(0, -stride) * 14,
-        rightShoulderDeg: stride * 22,
-        rightElbowDeg: 10 + Math.max(0, stride) * 14,
-        leftHipDeg: stride * 19,
-        leftKneeDeg: -liftL * 18,
-        rightHipDeg: -stride * 19,
-        rightKneeDeg: -liftR * 18,
-        skirtSwayDeg: -stride * 5.2,
-        shadowScaleX: 0.94 + Math.abs(stride) * 0.12,
+        pelvisY: -Math.abs(stride) * 2.4 * amp,
+        pelvisShiftX: stride * 0.9,
+        pelvisTiltDeg: stride * 1.6,
+        shoulderLiftY: -Math.abs(stride) * 0.6,
+        chestTiltDeg: -stride * 2.0,
+        headTiltDeg: stride * 1.1,
+        headNodY: Math.abs(stride) * 0.75,
+        eyeGazeX: 0,
+        leftShoulderDeg: -stride * 21 * amp,
+        leftElbowDeg: -10 - Math.max(0, -stride) * 16 * amp,
+        rightShoulderDeg: stride * 21 * amp,
+        rightElbowDeg: 10 + Math.max(0, stride) * 16 * amp,
+        leftHipDeg: stride * 18 * amp,
+        leftKneeDeg: -liftL * 20 * amp,
+        rightHipDeg: -stride * 18 * amp,
+        rightKneeDeg: -liftR * 20 * amp,
+        skirtSwayDeg: -stride * 4.8 * amp,
+        shadowScaleX: 0.95 + Math.abs(stride) * 0.11,
       };
     }
 
     case 'TURN': {
-      const sway = Math.sin(timeSec * 4.5);
+      const sway = Math.sin(timeSec * 4.2);
       return {
         ...base,
-        pelvisTiltDeg: sway * 2.4,
-        chestTiltDeg: sway * 3.2,
-        headTiltDeg: sway * 4.0,
-        leftShoulderDeg: 10 + sway * 8,
-        rightShoulderDeg: -10 + sway * 8,
-        leftHipDeg: sway * 6,
-        rightHipDeg: -sway * 6,
+        pelvisShiftX: sway * 1.6,
+        pelvisTiltDeg: sway * 2.2,
+        chestTiltDeg: sway * 2.8,
+        headTiltDeg: sway * 3.8,
+        eyeGazeX: sway * 1.5,
+        leftShoulderDeg: 9 + sway * 7,
+        rightShoulderDeg: -9 + sway * 7,
+        leftHipDeg: sway * 5,
+        rightHipDeg: -sway * 5,
       };
     }
 
     case 'STOP': {
       return {
         ...base,
-        pelvisY: 0.8,
-        chestTiltDeg: 1.4,
-        leftShoulderDeg: 8,
-        rightShoulderDeg: -8,
+        pelvisY: 0.6,
+        pelvisShiftX: 0,
+        chestTiltDeg: 1.1,
+        eyeGazeX: 0,
+        leftShoulderDeg: 7,
+        rightShoulderDeg: -7,
       };
     }
 
     case 'WAVE': {
-      const waveOsc = Math.sin(timeSec * 7.2);
+      const waveOsc = Math.sin(timeSec * 6.8);
       return {
         ...base,
-        chestTiltDeg: -2.5,
-        headTiltDeg: -4.5 + waveOsc * 1.5,
-        leftShoulderDeg: 8,
-        leftElbowDeg: -10,
-        // Right upper arm raised smoothly from shoulder, elbow bent upward & waving
-        rightShoulderDeg: -116 + waveOsc * 8,
-        rightElbowDeg: -38 + waveOsc * 22,
+        pelvisShiftX: -0.9,
+        chestTiltDeg: -2.2,
+        headTiltDeg: -3.6 + waveOsc * 1.2,
+        eyeGazeX: 0.3,
+        leftShoulderDeg: 7,
+        leftElbowDeg: -9,
+        // Right upper arm raised smoothly from shoulder socket, elbow bent & waving cleanly
+        rightShoulderDeg: -112 + waveOsc * 7,
+        rightElbowDeg: -36 + waveOsc * 20,
       };
     }
 
     case 'TALK': {
-      const gest = Math.sin(timeSec * 4.2);
+      const gest = Math.sin(timeSec * 4.0);
       return {
         ...base,
-        headTiltDeg: Math.sin(timeSec * 2.8) * 3.8,
-        headNodY: Math.sin(timeSec * 5.6) * 0.9,
-        leftShoulderDeg: 16 + gest * 7,
-        leftElbowDeg: -28 - gest * 8,
-        rightShoulderDeg: -24 - gest * 10,
-        rightElbowDeg: 32 + gest * 10,
-        mouthOpen: 0.25 + Math.max(0, Math.sin(timeSec * 12.5)) * 0.75,
+        headTiltDeg: Math.sin(timeSec * 2.6) * 3.4,
+        headNodY: Math.sin(timeSec * 5.2) * 0.85,
+        eyeGazeX: Math.sin(timeSec * 1.8) * 0.6,
+        leftShoulderDeg: 15 + gest * 6.5,
+        leftElbowDeg: -26 - gest * 7,
+        rightShoulderDeg: -22 - gest * 9,
+        rightElbowDeg: 30 + gest * 9,
+        mouthOpen: 0.24 + Math.max(0, Math.sin(timeSec * 12.2)) * 0.72,
       };
     }
 
@@ -227,61 +252,84 @@ export function evaluateCharacterPose(
     case 'THINK': {
       return {
         ...base,
-        headTiltDeg: 5.5 + Math.sin(timeSec * 1.8) * 1.8,
-        headNodY: Math.sin(timeSec * 2.4) * 1.1,
-        rightShoulderDeg: -26,
-        rightElbowDeg: 46,
+        headTiltDeg: 4.8 + Math.sin(timeSec * 1.7) * 1.4,
+        headNodY: Math.sin(timeSec * 2.2) * 0.9,
+        eyeGazeX: 0.4,
+        rightShoulderDeg: -24,
+        rightElbowDeg: 44,
       };
     }
 
     case 'POINT': {
       return {
         ...base,
-        chestTiltDeg: 2.5,
-        headTiltDeg: 2.8,
-        leftShoulderDeg: 10,
-        rightShoulderDeg: -78 + Math.sin(timeSec * 3.0) * 3,
-        rightElbowDeg: 8,
+        chestTiltDeg: 2.2,
+        headTiltDeg: 2.4,
+        eyeGazeX: 1.2,
+        leftShoulderDeg: 9,
+        rightShoulderDeg: -74 + Math.sin(timeSec * 2.8) * 2.6,
+        rightElbowDeg: 7,
       };
     }
 
-    case 'HOLD_BOOK': {
+    case 'HOLD_BOOK':
+    case 'READ': {
       return {
         ...base,
-        headTiltDeg: 2.5,
-        leftShoulderDeg: 24,
-        leftElbowDeg: -46,
-        rightShoulderDeg: -24,
-        rightElbowDeg: 46,
+        headTiltDeg: state === 'READ' ? 4.5 : 2.2,
+        headNodY: state === 'READ' ? 1.8 : 0.4,
+        eyeGazeX: 0,
+        leftShoulderDeg: 22,
+        leftElbowDeg: -44,
+        rightShoulderDeg: -22,
+        rightElbowDeg: 44,
         holdItem: 'book',
+      };
+    }
+
+    case 'SIT': {
+      return {
+        ...base,
+        pelvisY: 16,
+        leftHipDeg: -28,
+        leftKneeDeg: 34,
+        rightHipDeg: 28,
+        rightKneeDeg: -34,
+        leftShoulderDeg: 14,
+        leftElbowDeg: -24,
+        rightShoulderDeg: -14,
+        rightElbowDeg: 24,
       };
     }
 
     case 'RECEIVE': {
       return {
         ...base,
-        chestTiltDeg: -1.5,
-        headTiltDeg: -2.0,
-        leftShoulderDeg: 32,
-        leftElbowDeg: -52,
-        rightShoulderDeg: -32,
-        rightElbowDeg: 52,
+        chestTiltDeg: -1.4,
+        headTiltDeg: -1.8,
+        eyeGazeX: 0,
+        leftShoulderDeg: 30,
+        leftElbowDeg: -50,
+        rightShoulderDeg: -30,
+        rightElbowDeg: 50,
         holdItem: 'passport',
       };
     }
 
     case 'CELEBRATE': {
-      const hop = Math.abs(Math.sin(timeSec * 5.4));
+      const hop = Math.abs(Math.sin(timeSec * 5.2));
       return {
         ...base,
-        pelvisY: -hop * 6.5,
-        headTiltDeg: Math.sin(timeSec * 5.4) * 4.5,
-        leftShoulderDeg: 122 + Math.sin(timeSec * 10.8) * 8,
-        leftElbowDeg: -18,
-        rightShoulderDeg: -122 - Math.sin(timeSec * 10.8) * 8,
-        rightElbowDeg: 18,
+        pelvisY: -hop * 6.0,
+        pelvisShiftX: 0,
+        headTiltDeg: Math.sin(timeSec * 5.2) * 4.0,
+        eyeGazeX: 0,
+        leftShoulderDeg: 118 + Math.sin(timeSec * 10.4) * 7,
+        leftElbowDeg: -16,
+        rightShoulderDeg: -118 - Math.sin(timeSec * 10.4) * 7,
+        rightElbowDeg: 16,
         shadowScaleX: 1 - hop * 0.14,
-        mouthOpen: 0.65,
+        mouthOpen: 0.62,
       };
     }
 
@@ -293,17 +341,18 @@ export function evaluateCharacterPose(
 
 export function getSkinPalette(skinToneId?: string): {
   base: string;
+  highlight: string;
   shadow: string;
   blush: string;
 } {
   switch (skinToneId) {
     case 'skin_warm':
-      return { base: '#ebb88e', shadow: '#d1986c', blush: '#e08976' };
+      return { base: '#e9b88e', highlight: '#f6d2b2', shadow: '#c98e62', blush: '#de836f' };
     case 'skin_bright':
-      return { base: '#fde4ce', shadow: '#e7c2a5', blush: '#f29e96' };
+      return { base: '#fbe2cb', highlight: '#fff1e4', shadow: '#dfba9b', blush: '#f09a90' };
     case 'skin_natural':
     default:
-      return { base: '#f7d2b4', shadow: '#dfaf8a', blush: '#ec9288' };
+      return { base: '#f4cfb0', highlight: '#fde4cd', shadow: '#d4a17c', blush: '#e98d82' };
   }
 }
 
@@ -314,11 +363,11 @@ export function getHairPalette(hairColorId?: string): {
 } {
   switch (hairColorId) {
     case 'hair_dark_espresso':
-      return { base: '#2b1d15', dark: '#18100c', highlight: '#4c3629' };
+      return { base: '#2a1d16', dark: '#160f0b', highlight: '#523b2d' };
     case 'hair_warm_amber':
-      return { base: '#8e5124', dark: '#5e3214', highlight: '#ba7641' };
+      return { base: '#8d5024', dark: '#5a3013', highlight: '#c27f48' };
     case 'hair_chestnut':
     default:
-      return { base: '#593420', dark: '#391f12', highlight: '#825236' };
+      return { base: '#57331f', dark: '#361d10', highlight: '#8a583b' };
   }
 }

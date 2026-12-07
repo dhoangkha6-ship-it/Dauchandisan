@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import type { ToastItem } from '../components/ui/Toast';
 
+export type GraphicsQuality = 'low' | 'balanced' | 'high';
+
 export interface ActiveDialogue {
   speakerName: string;
   speakerRole?: string;
@@ -21,6 +23,7 @@ export interface UIState {
   notifications: ToastItem[];
   audioSettings: AudioSettings;
   reducedMotion: boolean;
+  graphicsQuality: GraphicsQuality;
   isTransitioningScene: boolean;
 
   openModal: (modalId: string) => void;
@@ -31,6 +34,7 @@ export interface UIState {
   dismissNotification: (id: string) => void;
   updateAudioSettings: (patch: Partial<AudioSettings>) => void;
   setReducedMotion: (reduced: boolean) => void;
+  setGraphicsQuality: (quality: GraphicsQuality) => void;
   setSceneTransitioning: (transitioning: boolean) => void;
 }
 
@@ -46,6 +50,7 @@ export const useUIStore = create<UIState>()((set) => ({
     sfxVolume: 0.8,
   },
   reducedMotion: false,
+  graphicsQuality: 'balanced',
   isTransitioningScene: false,
 
   openModal: (modalId) => set({ activeModalId: modalId }),
@@ -66,5 +71,6 @@ export const useUIStore = create<UIState>()((set) => ({
   updateAudioSettings: (patch) =>
     set((state) => ({ audioSettings: { ...state.audioSettings, ...patch } })),
   setReducedMotion: (reducedMotion) => set({ reducedMotion }),
+  setGraphicsQuality: (graphicsQuality) => set({ graphicsQuality }),
   setSceneTransitioning: (isTransitioningScene) => set({ isTransitioningScene }),
 }));

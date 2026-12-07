@@ -4,7 +4,10 @@ import {
   resolveCompatibleAccessories,
   type CharacterRoleArchetype,
 } from '../utils/characterKinematics';
-import { StylizedCharacter25D } from './StylizedCharacter25D';
+import {
+  StylizedCharacter25D,
+  type CharacterFramingMode,
+} from './StylizedCharacter25D';
 
 export interface CharacterRendererProps {
   config: Pick<
@@ -26,16 +29,15 @@ export interface CharacterRendererProps {
   showPedestal?: boolean;
   yaw?: number;
   onYawChange?: (yaw: number) => void;
-  framing?: 'full' | 'bust';
+  framing?: CharacterFramingMode;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'fill';
   className?: string;
 }
 
 /**
- * Unified Total Visual Recovery 2.0 Character Renderer (§11 & §12).
- * Uses the high-craft 2.5D articulated StylizedCharacter25D skeletal rig everywhere:
- * Character Creation Studio, FPT School Huế Campus/Lobby, Library, Passport Page 01, and Admin tables.
- * Zero Three.js sphere/capsule primitives and zero WebGL context limits.
+ * Unified Visual Upgrade V2.0 Character Renderer.
+ * Uses the calibrated 5.6–6.3 head StylizedCharacter25D articulated rig everywhere:
+ * Character Studio, Role Selection Portals, Passport, and Admin tables.
  */
 export function CharacterRenderer({
   config,
@@ -87,7 +89,7 @@ export function CharacterRenderer({
             ? 'w-44 h-60'
             : 'w-[280px] h-[360px] sm:w-[340px] sm:h-[420px] lg:w-[380px] lg:h-[460px]';
 
-  const effectiveFraming = size === 'xs' || size === 'sm' ? 'bust' : framing;
+  const effectiveFraming: CharacterFramingMode = size === 'xs' || size === 'sm' ? 'bust' : framing;
 
   return (
     <div
