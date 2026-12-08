@@ -1,0 +1,291 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-08T06:58:19.373Z",
+  "securityPolicy": "answerKey chỉ dùng cho máy chủ chấm điểm và giáo viên kiểm duyệt; TUYỆT ĐỐI loại bỏ answerKey trước khi gửi đề bài xuống client học sinh.",
+  "questions": [
+    {
+      "questionId": "Q_H01_01",
+      "stationId": "HUE-01",
+      "missionId": "H01_M01",
+      "knowledgeId": "K6_C2_B1",
+      "sourceId": "GDDP_HUE_06",
+      "printedPage": "15",
+      "pdfPage": "16",
+      "gradeLevels": [
+        "GRADE_6"
+      ],
+      "questionType": "CLOSED_SINGLE_CHOICE",
+      "prompt": "Theo Tài liệu GDĐP Lớp 6, dấu tích con người sinh sống sớm nhất trên địa bàn Thừa Thiên Huế cách ngày nay khoảng bao nhiêu năm?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Khoảng từ 3.500 năm đến 5.000 năm"
+        },
+        {
+          "id": "B",
+          "label": "Khoảng 500 năm đến 700 năm"
+        },
+        {
+          "id": "C",
+          "label": "Khoảng 1.000 năm đến 1.200 năm"
+        }
+      ],
+      "answerKey": "A",
+      "explanation": "Sách GDĐP Lớp 6 (tr. 15) ghi nhận cách ngày nay khoảng 3.500 đến 5.000 năm trên địa bàn Thừa Thiên Huế đã có con người sinh sống.",
+      "reviewStatus": "extracted",
+      "teacherApproved": false
+    },
+    {
+      "questionId": "Q_H01_02",
+      "stationId": "HUE-01",
+      "missionId": "H01_M03",
+      "knowledgeId": "K6_C2_B2",
+      "sourceId": "GDDP_HUE_06",
+      "printedPage": "18",
+      "pdfPage": "19",
+      "gradeLevels": [
+        "GRADE_6"
+      ],
+      "questionType": "CLOSED_SINGLE_CHOICE",
+      "prompt": "Hai di chỉ khảo cổ tiêu biểu thuộc giai đoạn muộn của nền văn hóa Sa Huỳnh ở Thừa Thiên Huế là những di chỉ nào?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Cồn Ràng và Cửa Thiềng"
+        },
+        {
+          "id": "B",
+          "label": "Phú Diên và Liễu Cốc"
+        },
+        {
+          "id": "C",
+          "label": "Kim Long và Phú Xuân"
+        }
+      ],
+      "answerKey": "A",
+      "explanation": "Di chỉ Cồn Ràng và Cửa Thiềng thuộc giai đoạn muộn của văn hóa Sa Huỳnh (GDĐP Lớp 6, tr. 18).",
+      "reviewStatus": "extracted",
+      "teacherApproved": false
+    },
+    {
+      "questionId": "Q_H02_01",
+      "stationId": "HUE-02",
+      "missionId": "H02_M01",
+      "knowledgeId": "K7_C1_B1",
+      "sourceId": "GDDP_HUE_07",
+      "printedPage": "7",
+      "pdfPage": "9",
+      "gradeLevels": [
+        "GRADE_7"
+      ],
+      "questionType": "CLOSED_SINGLE_CHOICE",
+      "prompt": "Sự kiện lịch sử năm 1306 gắn với cuộc hôn nhân Công chúa Huyền Trân – vua Chế Mân mang lại kết quả quan trọng nào cho vùng đất Huế?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Hai châu Ô, Lý được chuyển giao sang lãnh thổ Đại Việt"
+        },
+        {
+          "id": "B",
+          "label": "Khởi công xây dựng Kinh thành Huế"
+        },
+        {
+          "id": "C",
+          "label": "Dời phủ chúa Nguyễn về làng Phú Xuân"
+        }
+      ],
+      "answerKey": "A",
+      "explanation": "Năm 1306 là dấu mốc sáp nhập hai châu Ô, Lý vào Đại Việt, đến năm 1307 đổi thành châu Thuận và châu Hóa (GDĐP Lớp 7, tr. 7).",
+      "reviewStatus": "extracted",
+      "teacherApproved": false
+    },
+    {
+      "questionId": "Q_H03_01",
+      "stationId": "HUE-03",
+      "missionId": "H03_M04",
+      "knowledgeId": "K8_C1_B1B",
+      "sourceId": "GDDP_HUE_08",
+      "printedPage": "11–13",
+      "pdfPage": "14–16",
+      "gradeLevels": [
+        "GRADE_8"
+      ],
+      "questionType": "CLOSED_SINGLE_CHOICE",
+      "prompt": "Kinh thành Huế được triều Nguyễn khởi công xây dựng và hoàn tất vào những mốc năm nào theo Tài liệu GDĐP Lớp 8?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Khởi công năm 1805 và hoàn tất năm 1832"
+        },
+        {
+          "id": "B",
+          "label": "Khởi công năm 1687 và hoàn tất năm 1744"
+        },
+        {
+          "id": "C",
+          "label": "Khởi công năm 1885 và hoàn tất năm 1908"
+        }
+      ],
+      "answerKey": "A",
+      "explanation": "Sách GDĐP Lớp 8 (tr. 11) ghi: Năm 1805 triều Nguyễn khởi công xây dựng Kinh thành Huế và đến năm 1832 thì hoàn tất.",
+      "reviewStatus": "extracted",
+      "teacherApproved": false
+    },
+    {
+      "questionId": "Q_H04_01",
+      "stationId": "HUE-04",
+      "missionId": "H04_M03",
+      "knowledgeId": "K8_C1_B2",
+      "sourceId": "GDDP_HUE_08",
+      "printedPage": "20",
+      "pdfPage": "23",
+      "gradeLevels": [
+        "GRADE_8"
+      ],
+      "questionType": "CLOSED_SINGLE_CHOICE",
+      "prompt": "Trong phong trào chống sưu thuế tháng 4/1908 trước Tòa Khâm sứ Trung Kì tại Huế, Nguyễn Tất Thành đã tham gia với vai trò nào?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Thông ngôn (phiên dịch) cho nông dân Thừa Thiên Huế"
+        },
+        {
+          "id": "B",
+          "label": "Chỉ huy quân đội triều đình"
+        },
+        {
+          "id": "C",
+          "label": "Biên tập viên báo chí quốc tế"
+        }
+      ],
+      "answerKey": "A",
+      "explanation": "Sách GDĐP Lớp 8 (tr. 20) ghi nhận tháng 4/1908, Nguyễn Tất Thành tham gia phong trào chống sưu thuế với vai trò thông ngôn cho người dân.",
+      "reviewStatus": "draft",
+      "teacherApproved": false
+    },
+    {
+      "questionId": "Q_H05_01",
+      "stationId": "HUE-05",
+      "missionId": "H05_M01",
+      "knowledgeId": "K7_C3_B1",
+      "sourceId": "GDDP_HUE_07",
+      "printedPage": "39–41",
+      "pdfPage": "41–43",
+      "gradeLevels": [
+        "GRADE_7"
+      ],
+      "questionType": "CLOSED_SINGLE_CHOICE",
+      "prompt": "Trình tự 4 bước làm tranh dân gian Làng Sình theo Tài liệu GDĐP Lớp 7 là gì?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Đục ván in → In bản nét (đen trắng) → Tô màu → Phơi tranh"
+        },
+        {
+          "id": "B",
+          "label": "Phơi tranh → Tô màu → Đục ván in → In bản nét"
+        },
+        {
+          "id": "C",
+          "label": "In bản nét → Đục ván in → Phơi tranh → Tô màu"
+        }
+      ],
+      "answerKey": "A",
+      "explanation": "GDĐP Lớp 7 (tr. 39–41) trình bày quy trình 4 bước: 3.1 Đục ván in → 3.2 In bản nét → 3.3 Tô màu → 3.4 Phơi tranh.",
+      "reviewStatus": "draft",
+      "teacherApproved": false
+    },
+    {
+      "questionId": "Q_H06_01",
+      "stationId": "HUE-06",
+      "missionId": "H06_M02",
+      "knowledgeId": "K6_C5_B2",
+      "sourceId": "GDDP_HUE_06",
+      "printedPage": "58",
+      "pdfPage": "59",
+      "gradeLevels": [
+        "GRADE_6"
+      ],
+      "questionType": "CLOSED_SINGLE_CHOICE",
+      "prompt": "Nhã nhạc cung đình Huế được UNESCO công nhận vào ngày tháng năm nào?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Ngày 07/11/2003"
+        },
+        {
+          "id": "B",
+          "label": "Ngày 11/12/1993"
+        },
+        {
+          "id": "C",
+          "label": "Ngày 01/07/2021"
+        }
+      ],
+      "answerKey": "A",
+      "explanation": "Khung lưu ý sách GDĐP Lớp 6 (tr. 58): Ngày 07/11/2003, Nhã nhạc cung đình Huế được UNESCO công nhận.",
+      "reviewStatus": "draft",
+      "teacherApproved": false
+    },
+    {
+      "questionId": "Q_H07_01",
+      "stationId": "HUE-07",
+      "missionId": "H07_M02",
+      "knowledgeId": "K7_C4_B2",
+      "sourceId": "GDDP_HUE_07",
+      "printedPage": "60–64",
+      "pdfPage": "62–66",
+      "gradeLevels": [
+        "GRADE_7"
+      ],
+      "questionType": "OPEN_RUBRIC",
+      "prompt": "Dựa vào kiến thức về sông Hương và hệ đầm phá Tam Giang – Cầu Hai (GDĐP Lớp 7, tr. 60–64), em hãy đề xuất 2 việc làm thiết thực học sinh có thể thực hiện để bảo vệ nguồn nước và hệ sinh thái đầm phá quê hương.",
+      "rubric": [
+        {
+          "score": 0,
+          "descriptor": "Chưa nêu được hành động cụ thể hoặc không liên quan đến bảo vệ nguồn nước/đầm phá."
+        },
+        {
+          "score": 1,
+          "descriptor": "Nêu được 1 hành động phù hợp nhưng chưa giải thích rõ tác động tới sông Hương hoặc đầm phá."
+        },
+        {
+          "score": 2,
+          "descriptor": "Nêu được ít nhất 2 hành động cụ thể, khả thi với học sinh THCS và giải thích rõ ý nghĩa bảo vệ môi trường nước Huế."
+        }
+      ],
+      "reviewStatus": "draft",
+      "teacherApproved": false
+    },
+    {
+      "questionId": "Q_H08_01",
+      "stationId": "HUE-08",
+      "missionId": "H08_M03",
+      "knowledgeId": "K8_C5_B1",
+      "sourceId": "GDDP_HUE_08",
+      "printedPage": "72–73",
+      "pdfPage": "75–76",
+      "gradeLevels": [
+        "GRADE_8"
+      ],
+      "questionType": "OPEN_RUBRIC",
+      "prompt": "Từ câu chuyện chương trình di dân khỏi Thượng thành – Eo Bầu (2023) và phong trào \"Ngày Chủ nhật xanh\" tại Huế (GDĐP Lớp 8, tr. 72–73), em hãy nêu suy nghĩ về trách nhiệm của công dân trẻ trong việc xây dựng đô thị di sản xanh – sạch – sáng.",
+      "rubric": [
+        {
+          "score": 0,
+          "descriptor": "Chưa liên hệ được với thực tiễn bảo tồn Kinh thành Huế hoặc phong trào cộng đồng."
+        },
+        {
+          "score": 1,
+          "descriptor": "Có nêu cảm nhận đúng hướng nhưng còn chung chung, thiếu hành động cá nhân cụ thể."
+        },
+        {
+          "score": 2,
+          "descriptor": "Liên hệ chặt chẽ với tư liệu di dân Thượng thành hoặc Ngày Chủ nhật xanh và đề xuất hành động cụ thể của bản thân."
+        }
+      ],
+      "reviewStatus": "draft",
+      "teacherApproved": false
+    }
+  ]
+}

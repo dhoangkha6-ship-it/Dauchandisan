@@ -1,0 +1,960 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-08T06:58:19.373Z",
+  "version": "1.0.0",
+  "startingPoint": {
+    "id": "FPT_SCHOOL_HUE",
+    "title": "FPT School Huế",
+    "role": "STARTING_POINT",
+    "isHeritageStation": false,
+    "note": "Điểm khởi hành nhận nhiệm vụ ban đầu và Hộ chiếu Di sản tại Thư viện; không tính là trạm di sản thứ 9."
+  },
+  "stations": [
+    {
+      "stationId": "HUE-01",
+      "stationNumber": 1,
+      "title": "Mật mã vùng đất cổ",
+      "primaryGrades": [
+        "GRADE_6"
+      ],
+      "optionalGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "status": "PUBLISHED_GAMEPLAY"
+    },
+    {
+      "stationId": "HUE-02",
+      "stationNumber": 2,
+      "title": "Theo dòng lịch sử",
+      "primaryGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_6"
+      ],
+      "status": "PUBLISHED_GAMEPLAY"
+    },
+    {
+      "stationId": "HUE-03",
+      "stationNumber": 3,
+      "title": "Giải mã Hoàng thành",
+      "primaryGrades": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "optionalGrades": [],
+      "status": "PUBLISHED_GAMEPLAY"
+    },
+    {
+      "stationId": "HUE-04",
+      "stationNumber": 4,
+      "title": "Dấu chân người đi trước",
+      "primaryGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_6"
+      ],
+      "status": "CURRICULUM_FOUNDATION_DRAFT"
+    },
+    {
+      "stationId": "HUE-05",
+      "stationNumber": 5,
+      "title": "Đôi tay giữ hồn di sản",
+      "primaryGrades": [
+        "GRADE_6",
+        "GRADE_7"
+      ],
+      "optionalGrades": [
+        "GRADE_8"
+      ],
+      "status": "CURRICULUM_FOUNDATION_DRAFT"
+    },
+    {
+      "stationId": "HUE-06",
+      "stationNumber": 6,
+      "title": "Thanh âm xứ Huế",
+      "primaryGrades": [
+        "GRADE_6",
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_7"
+      ],
+      "status": "CURRICULUM_FOUNDATION_DRAFT"
+    },
+    {
+      "stationId": "HUE-07",
+      "stationNumber": 7,
+      "title": "Huế – Bản hòa ca thiên nhiên",
+      "primaryGrades": [
+        "GRADE_7"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_8"
+      ],
+      "status": "CURRICULUM_FOUNDATION_DRAFT"
+    },
+    {
+      "stationId": "HUE-08",
+      "stationNumber": 8,
+      "title": "Huế hôm nay – Huế ngày mai",
+      "primaryGrades": [
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_7"
+      ],
+      "status": "CURRICULUM_FOUNDATION_DRAFT"
+    }
+  ],
+  "missions": [
+    {
+      "missionId": "H01_M01",
+      "stationId": "HUE-01",
+      "title": "Khai quật bí mật",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_6"
+      ],
+      "optionalGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "prerequisite": null,
+      "completionRule": "Phát hiện và phân loại công năng 4 hiện vật (rìu đá, bôn đá, cuốc đá, đồ gốm)",
+      "linkedKnowledgeIds": [
+        "K6_C2_B1"
+      ],
+      "primarySourceId": "GDDP_HUE_06",
+      "printedPage": "15–17",
+      "pdfPage": "16–18",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H01_M02",
+      "stationId": "HUE-01",
+      "title": "Phân loại hiện vật cổ",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_6"
+      ],
+      "optionalGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "prerequisite": "H01_M01",
+      "completionRule": "Xếp đúng 6 hiện vật vào 3 nhóm (Nguyên thủy, Sa Huỳnh, Chăm-pa) theo xuất xứ & ngữ cảnh",
+      "linkedKnowledgeIds": [
+        "K6_C2_B1",
+        "K6_C2_B2",
+        "K6_C2_B3"
+      ],
+      "primarySourceId": "GDDP_HUE_06",
+      "printedPage": "15–26",
+      "pdfPage": "16–27",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H01_M03",
+      "stationId": "HUE-01",
+      "title": "Phục dựng mộ chum Sa Huỳnh",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_6"
+      ],
+      "optionalGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "prerequisite": "H01_M02",
+      "completionRule": "Ghép hoàn chỉnh mô phỏng mộ chum Cồn Ràng và trả lời câu hỏi về đồ tùy táng",
+      "linkedKnowledgeIds": [
+        "K6_C2_B2"
+      ],
+      "primarySourceId": "GDDP_HUE_06",
+      "printedPage": "18–21",
+      "pdfPage": "19–22",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H01_M04",
+      "stationId": "HUE-01",
+      "title": "Dòng thời gian văn hóa cổ",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_6"
+      ],
+      "optionalGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "prerequisite": "H01_M03",
+      "completionRule": "Sắp xếp đúng trình tự tương đối: Nguyên thủy → Sa Huỳnh → Lâm Ấp & Chăm-pa",
+      "linkedKnowledgeIds": [
+        "K6_C2_B1",
+        "K6_C2_B2",
+        "K6_C2_B3"
+      ],
+      "primarySourceId": "GDDP_HUE_06",
+      "printedPage": "15–27",
+      "pdfPage": "16–28",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H01_M05",
+      "stationId": "HUE-01",
+      "title": "Kiến trúc & điêu khắc Chăm-pa",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_6"
+      ],
+      "optionalGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "prerequisite": "H01_M04",
+      "completionRule": "Khám phá Tháp Phú Diên, Liễu Cốc, Thành Lồi, Văn Trạch Hoà và chọn hành động bảo vệ di tích",
+      "linkedKnowledgeIds": [
+        "K6_C2_B3"
+      ],
+      "primarySourceId": "GDDP_HUE_06",
+      "printedPage": "23–27",
+      "pdfPage": "24–28",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H02_M01",
+      "stationId": "HUE-02",
+      "title": "Cỗ máy thời gian",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_6"
+      ],
+      "prerequisite": null,
+      "completionRule": "Xếp đúng 4 cột mốc theo tuyến khối lớp (L7: 1306, 1307, 1558, 1601; L8: 1687, 1744, 1786, 1788)",
+      "linkedKnowledgeIds": [
+        "K7_C1_B1",
+        "K7_C1_B2",
+        "K8_C1_B1A"
+      ],
+      "primarySourceId": "GDDP_HUE_07",
+      "printedPage": "6–19 (L7) · 6–10 (L8)",
+      "pdfPage": "8–21 (L7) · 9–13 (L8)",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H02_M02",
+      "stationId": "HUE-02",
+      "title": "Mảnh ghép Thuận Hóa",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_7"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_8"
+      ],
+      "prerequisite": "H02_M01",
+      "completionRule": "Sắp xếp 4 giai đoạn hình thành Thuận Hóa và trả lời câu hỏi suy luận về sự kiện 1306",
+      "linkedKnowledgeIds": [
+        "K7_C1_B1",
+        "K7_C1_B2",
+        "K6_C1_B2"
+      ],
+      "primarySourceId": "GDDP_HUE_07",
+      "printedPage": "6–19 (L7) · 11 (L6)",
+      "pdfPage": "8–21 (L7) · 12 (L6)",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H02_M03",
+      "stationId": "HUE-02",
+      "title": "Nhân vật bí ẩn",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_6"
+      ],
+      "prerequisite": "H02_M02",
+      "completionRule": "Ghép đúng 3 nhân vật lịch sử với sự kiện tương ứng theo tuyến khối lớp",
+      "linkedKnowledgeIds": [
+        "K7_C1_B1",
+        "K7_C1_B2",
+        "K8_C1_B1A"
+      ],
+      "primarySourceId": "GDDP_HUE_07",
+      "printedPage": "6–19 (L7) · 6–10 (L8)",
+      "pdfPage": "8–21 (L7) · 9–13 (L8)",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H02_M04",
+      "stationId": "HUE-02",
+      "title": "Sử liệu biết nói",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_6"
+      ],
+      "prerequisite": "H02_M03",
+      "completionRule": "Chọn tối thiểu 2 thẻ bằng chứng phù hợp và viết lập luận ngắn gửi giáo viên chấm Rubric 0–2",
+      "linkedKnowledgeIds": [
+        "K7_C1_B2",
+        "K8_C1_B1A"
+      ],
+      "primarySourceId": "GDDP_HUE_07",
+      "printedPage": "11–19 (L7) · 6–10 (L8)",
+      "pdfPage": "13–21 (L7) · 9–13 (L8)",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H02_M05",
+      "stationId": "HUE-02",
+      "title": "Khôi phục sử ký",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_6"
+      ],
+      "prerequisite": "H02_M04",
+      "completionRule": "Hoàn thiện trang sử ký điện tử theo đúng trình tự và phản tư bảo tồn di sản",
+      "linkedKnowledgeIds": [
+        "K7_C1_B1",
+        "K7_C1_B2",
+        "K8_C1_B1A"
+      ],
+      "primarySourceId": "GDDP_HUE_07",
+      "printedPage": "6–19 (L7) · 6–10 (L8)",
+      "pdfPage": "8–21 (L7) · 9–13 (L8)",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H03_M01",
+      "stationId": "HUE-03",
+      "title": "Kiến trúc sư kinh đô",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_7"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_8"
+      ],
+      "prerequisite": null,
+      "completionRule": "Xếp đúng 3 vòng thành (Kinh thành – Hoàng thành – Tử Cấm Thành) và nối đúng chức năng 3 công trình",
+      "linkedKnowledgeIds": [
+        "K7_C3_B2"
+      ],
+      "primarySourceId": "GDDP_HUE_07",
+      "printedPage": "44–51",
+      "pdfPage": "46–53",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H03_M02",
+      "stationId": "HUE-03",
+      "title": "Truy tìm hoa văn",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_7"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_8"
+      ],
+      "prerequisite": "H03_M01",
+      "completionRule": "Phân loại đúng 4 nhóm hình tượng hoa văn mĩ thuật cung đình (Rồng, Phụng, Hoa lá quả, Tượng quan)",
+      "linkedKnowledgeIds": [
+        "K7_C3_B3"
+      ],
+      "primarySourceId": "GDDP_HUE_07",
+      "printedPage": "44–54",
+      "pdfPage": "46–56",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H03_M03",
+      "stationId": "HUE-03",
+      "title": "Giám định hiện vật",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_7"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_8"
+      ],
+      "prerequisite": "H03_M02",
+      "completionRule": "Giám định chất liệu và xuất xứ 5 hiện vật thời Nguyễn (Tượng quan, Bát Bửu, Cửu Đỉnh, Khảm sành sứ, Quả na)",
+      "linkedKnowledgeIds": [
+        "K7_C3_B3",
+        "K8_C1_B1B"
+      ],
+      "primarySourceId": "GDDP_HUE_07",
+      "printedPage": "52–54 (L7) · 13–14 (L8)",
+      "pdfPage": "54–56 (L7) · 16–17 (L8)",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H03_M04",
+      "stationId": "HUE-03",
+      "title": "Sắp xếp bộ máy triều đình",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_7"
+      ],
+      "prerequisite": "H03_M01",
+      "completionRule": "Nối đúng chức năng 4 cơ quan (Vua, Lục bộ, Quốc sử quán, Quốc Tử Giám) và 3 mốc 1802, 1805, 1832",
+      "linkedKnowledgeIds": [
+        "K8_C1_B1B"
+      ],
+      "primarySourceId": "GDDP_HUE_08",
+      "printedPage": "11–13",
+      "pdfPage": "14–16",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H03_M05",
+      "stationId": "HUE-03",
+      "title": "Người nhạc công cung đình",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_6"
+      ],
+      "optionalGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "prerequisite": "H03_M01",
+      "completionRule": "Phân loại đúng 8 nhạc cụ vào dàn Đại nhạc / Tiểu nhạc và trả lời câu hỏi phân biệt",
+      "linkedKnowledgeIds": [
+        "K6_C5_B2"
+      ],
+      "primarySourceId": "GDDP_HUE_06",
+      "printedPage": "58–61",
+      "pdfPage": "59–62",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H03_M06",
+      "stationId": "HUE-03",
+      "title": "Bảo vệ di sản",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "prerequisite": "H03_M01",
+      "optionalGrades": [],
+      "completionRule": "Xử lí 4 tình huống ứng xử văn minh tại Đại Nội và viết cam kết bảo vệ di sản gửi giáo viên duyệt",
+      "linkedKnowledgeIds": [
+        "K7_C3_B2",
+        "K8_C5_B1"
+      ],
+      "primarySourceId": "GDDP_HUE_08",
+      "printedPage": "73 (L8) · 44–51 (L7)",
+      "pdfPage": "76 (L8) · 46–53 (L7)",
+      "reviewStatus": "published",
+      "gradedOfficial": true
+    },
+    {
+      "missionId": "H04_M01",
+      "stationId": "HUE-04",
+      "title": "Hành trình văn học dân gian & trung đại xứ Huế",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7"
+      ],
+      "requiredGrades": [
+        "GRADE_7"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_8"
+      ],
+      "prerequisite": null,
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K6_C3_B1",
+        "K6_C3_B2",
+        "K7_C2_B1",
+        "K7_C2_B2"
+      ],
+      "primarySourceId": "GDDP_HUE_07",
+      "printedPage": "20–35 (L7) · 28–38 (L6)",
+      "pdfPage": "22–37 (L7) · 29–39 (L6)",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    },
+    {
+      "missionId": "H04_M02",
+      "stationId": "HUE-04",
+      "title": "Dấu ấn văn học & phong trào yêu nước Huế (1885–1945)",
+      "gradeLevels": [
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_7"
+      ],
+      "prerequisite": "H04_M01",
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K8_C1_B2",
+        "K8_C2_B1",
+        "K8_C2_B2"
+      ],
+      "primarySourceId": "GDDP_HUE_08",
+      "printedPage": "15–41",
+      "pdfPage": "18–44",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    },
+    {
+      "missionId": "H04_M03",
+      "stationId": "HUE-04",
+      "title": "Bước chân tuổi trẻ Nguyễn Tất Thành trên đất Huế",
+      "gradeLevels": [
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_7"
+      ],
+      "prerequisite": "H04_M02",
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K8_C1_B2"
+      ],
+      "primarySourceId": "GDDP_HUE_08",
+      "printedPage": "20–23",
+      "pdfPage": "23–26",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    },
+    {
+      "missionId": "H05_M01",
+      "stationId": "HUE-05",
+      "title": "Nghệ nhân tranh dân gian Làng Sình (4 công đoạn)",
+      "gradeLevels": [
+        "GRADE_7"
+      ],
+      "requiredGrades": [
+        "GRADE_7"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_8"
+      ],
+      "prerequisite": null,
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K7_C3_B1"
+      ],
+      "primarySourceId": "GDDP_HUE_07",
+      "printedPage": "36–43",
+      "pdfPage": "38–45",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    },
+    {
+      "missionId": "H05_M02",
+      "stationId": "HUE-05",
+      "title": "Sắc màu dệt zèng Pa Cô & thủ công truyền thống Huế",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7"
+      ],
+      "requiredGrades": [
+        "GRADE_6"
+      ],
+      "optionalGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "prerequisite": "H05_M01",
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K6_C4_B1",
+        "K7_C3_B3"
+      ],
+      "primarySourceId": "GDDP_HUE_06",
+      "printedPage": "46–49 (L6) · 52–54 (L7)",
+      "pdfPage": "47–50 (L6) · 54–56 (L7)",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    },
+    {
+      "missionId": "H05_M03",
+      "stationId": "HUE-05",
+      "title": "Sáng kiến gìn giữ làng nghề truyền thống Huế",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_7"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_8"
+      ],
+      "prerequisite": "H05_M02",
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K7_C3_B1"
+      ],
+      "primarySourceId": "GDDP_HUE_07",
+      "printedPage": "37–43",
+      "pdfPage": "39–45",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    },
+    {
+      "missionId": "H06_M01",
+      "stationId": "HUE-06",
+      "title": "Giai điệu Hò Huế, Lí Huế và phương ngữ trên sông Hương",
+      "gradeLevels": [
+        "GRADE_6"
+      ],
+      "requiredGrades": [
+        "GRADE_6"
+      ],
+      "optionalGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "prerequisite": null,
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K6_C5_B1",
+        "K6_C3_B2",
+        "K6_C3_B3"
+      ],
+      "primarySourceId": "GDDP_HUE_06",
+      "printedPage": "35–44, 54–57",
+      "pdfPage": "36–45, 55–58",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    },
+    {
+      "missionId": "H06_M02",
+      "stationId": "HUE-06",
+      "title": "Nhã nhạc cung đình & Ca Huế – Di sản âm nhạc bác học",
+      "gradeLevels": [
+        "GRADE_6"
+      ],
+      "requiredGrades": [
+        "GRADE_6"
+      ],
+      "optionalGrades": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "prerequisite": "H06_M01",
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K6_C5_B2"
+      ],
+      "primarySourceId": "GDDP_HUE_06",
+      "printedPage": "58–61",
+      "pdfPage": "59–62",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    },
+    {
+      "missionId": "H06_M03",
+      "stationId": "HUE-06",
+      "title": "Âm nhạc hiện đại Huế – Từ Nguyễn Văn Thương đến Trịnh Công Sơn",
+      "gradeLevels": [
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_7"
+      ],
+      "prerequisite": "H06_M02",
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K8_C3_B1"
+      ],
+      "primarySourceId": "GDDP_HUE_08",
+      "printedPage": "42–50",
+      "pdfPage": "45–53",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    },
+    {
+      "missionId": "H07_M01",
+      "stationId": "HUE-07",
+      "title": "Lát cắt địa hình Trường Sơn – Đồng bằng – Đầm phá",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_7"
+      ],
+      "requiredGrades": [
+        "GRADE_7"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_8"
+      ],
+      "prerequisite": null,
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K6_C1_B1",
+        "K7_C4_B1"
+      ],
+      "primarySourceId": "GDDP_HUE_07",
+      "printedPage": "55–59 (L7) · 6–10 (L6)",
+      "pdfPage": "57–61 (L7) · 7–11 (L6)",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    },
+    {
+      "missionId": "H07_M02",
+      "stationId": "HUE-07",
+      "title": "Nhịp điệu khí hậu, sông Hương và hệ đầm phá Tam Giang – Cầu Hai",
+      "gradeLevels": [
+        "GRADE_7"
+      ],
+      "requiredGrades": [
+        "GRADE_7"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_8"
+      ],
+      "prerequisite": "H07_M01",
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K7_C4_B2"
+      ],
+      "primarySourceId": "GDDP_HUE_07",
+      "printedPage": "60–64",
+      "pdfPage": "62–66",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    },
+    {
+      "missionId": "H07_M03",
+      "stationId": "HUE-07",
+      "title": "Bảo vệ đa dạng sinh học Bạch Mã và hệ sinh thái đất – rừng Huế",
+      "gradeLevels": [
+        "GRADE_7"
+      ],
+      "requiredGrades": [
+        "GRADE_7"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_8"
+      ],
+      "prerequisite": "H07_M02",
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K7_C4_B3"
+      ],
+      "primarySourceId": "GDDP_HUE_07",
+      "printedPage": "65–69",
+      "pdfPage": "67–71",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    },
+    {
+      "missionId": "H08_M01",
+      "stationId": "HUE-08",
+      "title": "Bức tranh dân cư & cộng đồng các dân tộc Huế",
+      "gradeLevels": [
+        "GRADE_6",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_7"
+      ],
+      "prerequisite": null,
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K6_C4_B1",
+        "K6_C4_B2",
+        "K8_C4_B1"
+      ],
+      "primarySourceId": "GDDP_HUE_08",
+      "printedPage": "51–57 (L8) · 45–53 (L6)",
+      "pdfPage": "54–60 (L8) · 46–54 (L6)",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    },
+    {
+      "missionId": "H08_M02",
+      "stationId": "HUE-08",
+      "title": "Đô thị di sản Huế – Cơ hội việc làm & bài toán phát triển bền vững",
+      "gradeLevels": [
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_7"
+      ],
+      "prerequisite": "H08_M01",
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K8_C4_B2",
+        "K8_C4_B3"
+      ],
+      "primarySourceId": "GDDP_HUE_08",
+      "printedPage": "58–67",
+      "pdfPage": "61–70",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    },
+    {
+      "missionId": "H08_M03",
+      "stationId": "HUE-08",
+      "title": "Công dân trẻ Huế – Ngày Chủ nhật xanh, an sinh xã hội & bảo tồn Kinh thành",
+      "gradeLevels": [
+        "GRADE_7",
+        "GRADE_8"
+      ],
+      "requiredGrades": [
+        "GRADE_8"
+      ],
+      "optionalGrades": [
+        "GRADE_6",
+        "GRADE_7"
+      ],
+      "prerequisite": "H08_M02",
+      "completionRule": "DRAFT — Chờ giáo viên phê duyệt trước khi xuất bản tính điểm",
+      "linkedKnowledgeIds": [
+        "K7_C5_B1",
+        "K8_C5_B1"
+      ],
+      "primarySourceId": "GDDP_HUE_08",
+      "printedPage": "68–75 (L8) · 70–76 (L7)",
+      "pdfPage": "71–78 (L8) · 72–78 (L7)",
+      "reviewStatus": "draft",
+      "gradedOfficial": false
+    }
+  ]
+}

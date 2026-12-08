@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-08T06:58:19.373Z",
+  "version": "1.0.0",
+  "totalSources": 3,
+  "totalKnowledgeItems": 33,
+  "countsByGrade": {
+    "GRADE_6": 12,
+    "GRADE_7": 11,
+    "GRADE_8": 10
+  },
+  "countsByReviewStatus": {
+    "extracted": 29,
+    "needs_verification": 4
+  },
+  "byGrade": {
+    "GRADE_6": [
+      "K6_C1_B1",
+      "K6_C1_B2",
+      "K6_C2_B1",
+      "K6_C2_B2",
+      "K6_C2_B3",
+      "K6_C3_B1",
+      "K6_C3_B2",
+      "K6_C3_B3",
+      "K6_C4_B1",
+      "K6_C4_B2",
+      "K6_C5_B1",
+      "K6_C5_B2"
+    ],
+    "GRADE_7": [
+      "K7_C1_B1",
+      "K7_C1_B2",
+      "K7_C2_B1",
+      "K7_C2_B2",
+      "K7_C3_B1",
+      "K7_C3_B2",
+      "K7_C3_B3",
+      "K7_C4_B1",
+      "K7_C4_B2",
+      "K7_C4_B3",
+      "K7_C5_B1"
+    ],
+    "GRADE_8": [
+      "K8_C1_B1A",
+      "K8_C1_B1B",
+      "K8_C1_B2",
+      "K8_C2_B1",
+      "K8_C2_B2",
+      "K8_C3_B1",
+      "K8_C4_B1",
+      "K8_C4_B2",
+      "K8_C4_B3",
+      "K8_C5_B1"
+    ]
+  },
+  "byStation": {
+    "HUE-01": [
+      "K6_C2_B1",
+      "K6_C2_B2",
+      "K6_C2_B3"
+    ],
+    "HUE-02": [
+      "K6_C1_B2",
+      "K6_C3_B1",
+      "K7_C1_B1",
+      "K7_C1_B2",
+      "K8_C1_B1A"
+    ],
+    "HUE-03": [
+      "K6_C5_B2",
+      "K7_C3_B2",
+      "K7_C3_B3",
+      "K8_C1_B1B",
+      "K8_C5_B1"
+    ],
+    "HUE-04": [
+      "K6_C3_B1",
+      "K6_C3_B2",
+      "K6_C3_B3",
+      "K7_C2_B1",
+      "K7_C2_B2",
+      "K8_C1_B2",
+      "K8_C2_B1",
+      "K8_C2_B2"
+    ],
+    "HUE-05": [
+      "K6_C4_B1",
+      "K7_C3_B1",
+      "K7_C3_B3"
+    ],
+    "HUE-06": [
+      "K6_C3_B2",
+      "K6_C3_B3",
+      "K6_C5_B1",
+      "K6_C5_B2",
+      "K8_C3_B1"
+    ],
+    "HUE-07": [
+      "K6_C1_B1",
+      "K7_C4_B1",
+      "K7_C4_B2",
+      "K7_C4_B3"
+    ],
+    "HUE-08": [
+      "K6_C1_B1",
+      "K6_C1_B2",
+      "K6_C4_B1",
+      "K6_C4_B2",
+      "K7_C5_B1",
+      "K8_C4_B1",
+      "K8_C4_B2",
+      "K8_C4_B3",
+      "K8_C5_B1"
+    ]
+  },
+  "byCategory": {
+    "Địa lí": [
+      "K6_C1_B1",
+      "K6_C1_B2",
+      "K7_C4_B1",
+      "K7_C4_B2",
+      "K7_C4_B3"
+    ],
+    "Lịch sử": [
+      "K6_C2_B1",
+      "K6_C2_B2",
+      "K6_C2_B3",
+      "K7_C1_B1",
+      "K7_C1_B2",
+      "K8_C1_B1A",
+      "K8_C1_B1B",
+      "K8_C1_B2"
+    ],
+    "Văn học": [
+      "K6_C3_B1",
+      "K6_C3_B2",
+      "K6_C3_B3",
+      "K7_C2_B1",
+      "K7_C2_B2",
+      "K8_C2_B1",
+      "K8_C2_B2"
+    ],
+    "Dân cư – Đô thị": [
+      "K6_C4_B1",
+      "K6_C4_B2",
+      "K8_C4_B1",
+      "K8_C4_B2",
+      "K8_C4_B3"
+    ],
+    "Âm nhạc": [
+      "K6_C5_B1",
+      "K6_C5_B2",
+      "K8_C3_B1"
+    ],
+    "Mĩ thuật": [
+      "K7_C3_B1",
+      "K7_C3_B2",
+      "K7_C3_B3"
+    ],
+    "An sinh – Cộng đồng": [
+      "K7_C5_B1"
+    ],
+    "Chính trị – Xã hội": [
+      "K8_C5_B1"
+    ]
+  }
+}

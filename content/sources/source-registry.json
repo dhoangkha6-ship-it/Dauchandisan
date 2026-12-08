@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-08T06:58:19.373Z",
+  "project": "DẤU CHÂN DI SẢN – AI EDUCAMP 2027",
+  "startingPointNote": "FPT School Huế là Điểm khởi hành (Starting Point), KHÔNG phải trạm di sản thứ 9. Toàn bộ hành trình gồm đúng 8 trạm di sản Huế (HUE-01 đến HUE-08).",
+  "sources": [
+    {
+      "sourceId": "GDDP_HUE_06",
+      "documentTitle": "Tài liệu Giáo dục địa phương tỉnh Thừa Thiên Huế – Lớp 6",
+      "shortTitle": "GDĐP Thừa Thiên Huế Lớp 6",
+      "originalFilename": "TAI LIEU GDĐP 6.pdf",
+      "gradeLevel": "GRADE_6",
+      "publisher": "Ủy ban nhân dân tỉnh Thừa Thiên Huế / Sở Giáo dục và Đào tạo (Bản mẫu)",
+      "totalPdfPages": 65,
+      "printedPageRange": "2–63",
+      "pageOffsetNote": "PDF trang 1–2 là bìa; PDF trang 3–64 là ảnh quét 2 trang liền kề (cắt CropBox), tương ứng trang in = pdfPage - 1; PDF trang 65 là bìa 4.",
+      "extractionMethod": "SCANNED_IMAGE_OCR_VERIFIED",
+      "embeddedTextChars": 0,
+      "pagesProcessed": 65,
+      "topicsCount": 5,
+      "lessonsCount": 12,
+      "usageRights": "Tài liệu giáo dục chính thức phục vụ giảng dạy và học tập GDĐP cấp THCS; chỉ trích xuất tri thức có nguồn dẫn, KHÔNG nhúng toàn văn file PDF vào frontend.",
+      "verificationStatus": "VERIFIED_FROM_SOURCE_PDF"
+    },
+    {
+      "sourceId": "GDDP_HUE_07",
+      "documentTitle": "Tài liệu Giáo dục địa phương tỉnh Thừa Thiên Huế – Lớp 7",
+      "shortTitle": "GDĐP Thừa Thiên Huế Lớp 7",
+      "originalFilename": "TAI LIEU GD ĐP 7.pdf",
+      "gradeLevel": "GRADE_7",
+      "publisher": "Ủy ban nhân dân tỉnh Thừa Thiên Huế / Sở Giáo dục và Đào tạo",
+      "totalPdfPages": 83,
+      "printedPageRange": "1–78",
+      "pageOffsetNote": "PDF trang 1–4 là bìa/mở đầu; từ trang in 3 đến 78 áp dụng công thức chính xác: pdfPage = printedPage + 2; PDF trang 81–83 là trang trắng và bìa sau.",
+      "extractionMethod": "NATIVE_PDF_TEXT_EXTRACTION",
+      "embeddedTextChars": 127974,
+      "pagesProcessed": 83,
+      "topicsCount": 5,
+      "lessonsCount": 11,
+      "usageRights": "Tài liệu giáo dục chính thức phục vụ giảng dạy và học tập GDĐP cấp THCS; chỉ trích xuất tri thức có nguồn dẫn, KHÔNG nhúng toàn văn file PDF vào frontend.",
+      "verificationStatus": "VERIFIED_FROM_SOURCE_PDF"
+    },
+    {
+      "sourceId": "GDDP_HUE_08",
+      "documentTitle": "Tài liệu Giáo dục địa phương tỉnh Thừa Thiên Huế – Lớp 8",
+      "shortTitle": "GDĐP Thừa Thiên Huế Lớp 8",
+      "originalFilename": "TL-GDDP-LOP-8.pdf",
+      "gradeLevel": "GRADE_8",
+      "publisher": "Ủy ban nhân dân tỉnh Thừa Thiên Huế / Sở Giáo dục và Đào tạo",
+      "totalPdfPages": 83,
+      "printedPageRange": "2–77",
+      "pageOffsetNote": "PDF trang 1–4 là bìa/mở đầu; từ trang in 2 đến 77 áp dụng công thức chính xác: pdfPage = printedPage + 3; PDF trang 81–83 là trang trắng và bìa sau.",
+      "extractionMethod": "SCANNED_IMAGE_OCR_VERIFIED",
+      "embeddedTextChars": 0,
+      "pagesProcessed": 83,
+      "topicsCount": 5,
+      "lessonsCount": 9,
+      "usageRights": "Tài liệu giáo dục chính thức phục vụ giảng dạy và học tập GDĐP cấp THCS; chỉ trích xuất tri thức có nguồn dẫn, KHÔNG nhúng toàn văn file PDF vào frontend.",
+      "verificationStatus": "VERIFIED_FROM_SOURCE_PDF"
+    }
+  ],
+  "missingSources": [
+    {
+      "name": "Bộ 45 prompt chi tiết về các nhiệm vụ học tập tại 8 trạm di sản",
+      "status": "MISSING_FROM_WORKSPACE",
+      "note": "Chỉ tìm thấy 12 Master Prompts (Phase 00–12) trong thư mục Dau_chan_di_san_12_Master_Prompt_Antigravity; bộ 45 prompt nhiệm vụ chi tiết chưa có trên đĩa. Các nhiệm vụ HUE-04..HUE-08 được giữ ở trạng thái draft dựa trên 3 sách GDĐP gốc, không tự bịa nội dung ngoài nguồn."
+    }
+  ]
+}
