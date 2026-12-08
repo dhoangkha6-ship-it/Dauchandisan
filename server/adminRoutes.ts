@@ -25,13 +25,17 @@ import {
 import {
   extractClientIp,
   generateId,
+  generateSessionToken,
   hashPassword,
+  hashToken,
   isStrongPassword,
   isValidEmail,
   normalizeIdentifier,
   sanitizeUserAgent,
   timingSafeEqualString,
 } from './security.ts';
+import { createNotification } from './accessControlService.ts';
+import { sendAccountLifecycleEmail, sendPasswordResetEmail } from './emailService.ts';
 
 interface AdminAuthedRequest extends Request {
   adminContext?: AuthContext;
@@ -658,10 +662,12 @@ export function createAdminRouter(db: DatabaseSync): Router {
            u.organization, u.class_code, u.character_created, u.created_at, u.updated_at,
            a.last_login_at, a.last_seen_at, a.last_route,
            c.display_name AS character_display_name, c.gender AS character_gender,
+           g.access_status AS grant_status, g.expires_at AS grant_expires_at,
            (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.revoked_at IS NULL AND s.expires_at > ?) AS active_sessions
          FROM users u
          LEFT JOIN user_activity a ON a.user_id = u.id
          LEFT JOIN characters c ON c.user_id = u.id
+         LEFT JOIN user_access_grants g ON g.user_id = u.id
          ${whereClause}
          ORDER BY u.created_at DESC
          LIMIT ? OFFSET ?`,
@@ -683,6 +689,8 @@ export function createAdminRouter(db: DatabaseSync): Router {
       last_route: string | null;
       character_display_name: string | null;
       character_gender: 'MALE' | 'FEMALE' | null;
+      grant_status: string | null;
+      grant_expires_at: string | null;
       active_sessions: number;
     }>;
 
@@ -694,6 +702,8 @@ export function createAdminRouter(db: DatabaseSync): Router {
       displayName: row.display_name,
       role: row.role,
       accountStatus: row.account_status,
+      accessStatus: row.role === 'SUPER_ADMIN' ? 'GRANTED' : (row.grant_status ?? 'LEGACY'),
+      accessExpiresAt: row.grant_expires_at ?? null,
       organization: row.organization,
       classCode: row.class_code,
       characterCreated: row.role === 'STUDENT' ? Boolean(row.character_created || row.character_display_name) : null,
@@ -855,7 +865,7 @@ export function createAdminRouter(db: DatabaseSync): Router {
     });
   });
 
-  router.post('/users/:id/approve', (req: AdminAuthedRequest, res: Response) => {
+  router.post('/users/:id/approve', async (req: AdminAuthedRequest, res: Response) => {
     const actor = req.adminContext!.user;
     const targetId = String(req.params.id ?? '');
     const note = typeof req.body?.note === 'string' ? req.body.note.trim().slice(0, 240) : null;
@@ -894,6 +904,17 @@ export function createAdminRouter(db: DatabaseSync): Router {
          WHERE user_id = ?`,
       ).run(actor.id, note, now, now, target.id);
 
+      db.prepare(
+        `INSERT INTO user_access_grants
+          (user_id, access_status, source_type, source_code_id, granted_by, granted_at, expires_at, revoked_at, revoke_reason, updated_at)
+         VALUES (?, 'GRANTED', 'ADMIN_DIRECT', NULL, ?, ?, NULL, NULL, NULL, ?)
+         ON CONFLICT(user_id) DO UPDATE SET
+           access_status = 'GRANTED',
+           revoked_at = NULL,
+           revoke_reason = NULL,
+           updated_at = excluded.updated_at`,
+      ).run(target.id, actor.id, now, now);
+
       recordLoginEvent(db, {
         userId: target.id,
         identifier: target.login_identifier,
@@ -915,16 +936,43 @@ export function createAdminRouter(db: DatabaseSync): Router {
         ipAddress: ip,
       });
 
+      createNotification(db, {
+        userId: target.id,
+        category: 'ACCOUNT',
+        title: 'Tài khoản giáo viên đã được phê duyệt',
+        message: 'Quản trị viên đã xác nhận tài khoản của bạn. Bạn đã có thể tạo lớp học, giao hành trình và chấm Rubric.',
+        linkRoute: '/teacher/dashboard',
+        dedupeKey: `teacher-approved:${target.id}`,
+      });
+
       db.exec('COMMIT');
     } catch (err) {
       db.exec('ROLLBACK');
       throw err;
     }
 
-    res.json({ ok: true, message: 'Đã phê duyệt và kích hoạt tài khoản giáo viên.' });
+    const emailTarget = target.email || (isValidEmail(target.login_identifier) ? target.login_identifier : null);
+    let emailDelivery = null;
+    if (emailTarget) {
+      const baseUrl = (process.env.APP_BASE_URL ?? '').trim().replace(/\/+$/, '') || `http://${req.headers.host || 'localhost:3000'}`;
+      emailDelivery = await sendAccountLifecycleEmail(db, {
+        toEmail: emailTarget,
+        emailType: 'TEACHER_APPROVED',
+        title: 'Tài khoản giáo viên đã được phê duyệt',
+        paragraphs: [
+          `Xin chào thầy/cô ${target.display_name},`,
+          'Tài khoản giáo viên của bạn trên <strong>DẤU CHÂN DI SẢN</strong> đã được quản trị viên xác minh và kích hoạt.',
+          note ? `Ghi chú từ quản trị viên: ${note}` : 'Bạn đã có thể đăng nhập để tạo lớp học, giao nhiệm vụ khám phá di sản và theo dõi tiến trình học sinh.',
+        ],
+        ctaLabel: 'VÀO KHÔNG GIAN GIÁO VIÊN',
+        ctaUrl: `${baseUrl}/auth?role=teacher`,
+      });
+    }
+
+    res.json({ ok: true, message: 'Đã phê duyệt và kích hoạt tài khoản giáo viên.', emailDelivery });
   });
 
-  router.post('/users/:id/reject', (req: AdminAuthedRequest, res: Response) => {
+  router.post('/users/:id/reject', async (req: AdminAuthedRequest, res: Response) => {
     const actor = req.adminContext!.user;
     const targetId = String(req.params.id ?? '');
     const note = typeof req.body?.note === 'string' ? req.body.note.trim().slice(0, 240) : null;
@@ -990,7 +1038,22 @@ export function createAdminRouter(db: DatabaseSync): Router {
       throw err;
     }
 
-    res.json({ ok: true, message: 'Đã cập nhật trạng thái từ chối xác minh tài khoản giáo viên.' });
+    const emailTarget = target.email || (isValidEmail(target.login_identifier) ? target.login_identifier : null);
+    let emailDelivery = null;
+    if (emailTarget) {
+      emailDelivery = await sendAccountLifecycleEmail(db, {
+        toEmail: emailTarget,
+        emailType: 'TEACHER_REJECTED',
+        title: 'Thông báo kết quả xác minh tài khoản giáo viên',
+        paragraphs: [
+          `Xin chào ${target.display_name},`,
+          'Rất tiếc, yêu cầu xác minh tài khoản giáo viên trên DẤU CHÂN DI SẢN chưa được phê duyệt tại thời điểm này.',
+          note ? `Lý do / ghi chú: ${note}` : 'Vui lòng liên hệ Ban quản trị dự án để bổ sung thông tin đơn vị công tác.',
+        ],
+      });
+    }
+
+    res.json({ ok: true, message: 'Đã cập nhật trạng thái từ chối xác minh tài khoản giáo viên.', emailDelivery });
   });
 
   router.post('/users/:id/status', (req: AdminAuthedRequest, res: Response) => {
@@ -1118,7 +1181,7 @@ export function createAdminRouter(db: DatabaseSync): Router {
     });
   });
 
-  router.post('/users/:id/request-password-reset', (req: AdminAuthedRequest, res: Response) => {
+  router.post('/users/:id/request-password-reset', async (req: AdminAuthedRequest, res: Response) => {
     const actor = req.adminContext!.user;
     const targetId = String(req.params.id ?? '');
     const target = db.prepare(`SELECT * FROM users WHERE id = ?`).get(targetId) as
@@ -1130,32 +1193,67 @@ export function createAdminRouter(db: DatabaseSync): Router {
       return;
     }
 
-    const now = new Date().toISOString();
+    const now = new Date();
+    const nowIso = now.toISOString();
     const ip = extractClientIp(req);
+    const expiryMinutes = 30;
+    const expiresAt = new Date(now.getTime() + expiryMinutes * 60 * 1000).toISOString();
+    const rawToken = generateSessionToken();
+    const tokenHash = hashToken(rawToken);
+    const emailTarget = target.email || (isValidEmail(target.login_identifier) ? target.login_identifier : null);
 
-    recordLoginEvent(db, {
-      userId: target.id,
-      identifier: target.login_identifier,
-      role: target.role,
-      eventType: 'PASSWORD_RESET_REQUESTED',
-      ipAddress: ip,
-      metadata: { requestedByAdmin: actor.id },
-      createdAt: now,
-    });
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      db.prepare(`UPDATE password_reset_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL`).run(
+        nowIso,
+        target.id,
+      );
+      db.prepare(
+        `INSERT INTO password_reset_tokens (id, user_id, token_hash, expires_at, used_at, requested_ip, created_at)
+         VALUES (?, ?, ?, ?, NULL, ?, ?)`,
+      ).run(generateId('PRT'), target.id, tokenHash, expiresAt, ip, nowIso);
 
-    recordAdminAuditLog(db, {
-      actorUserId: actor.id,
-      actorDisplayName: actor.display_name,
-      actionType: 'REQUEST_PASSWORD_RESET',
-      targetUserId: target.id,
-      targetIdentifier: target.login_identifier,
-      summary: `Khởi tạo yêu cầu đặt lại mật khẩu an toàn cho ${target.display_name} (không hiển thị mật khẩu).`,
-      ipAddress: ip,
-    });
+      recordLoginEvent(db, {
+        userId: target.id,
+        identifier: target.login_identifier,
+        role: target.role,
+        eventType: 'PASSWORD_RESET_REQUESTED',
+        ipAddress: ip,
+        metadata: { requestedByAdmin: actor.id, hasEmail: Boolean(emailTarget) },
+        createdAt: nowIso,
+      });
+
+      recordAdminAuditLog(db, {
+        actorUserId: actor.id,
+        actorDisplayName: actor.display_name,
+        actionType: 'REQUEST_PASSWORD_RESET',
+        targetUserId: target.id,
+        targetIdentifier: target.login_identifier,
+        summary: `Khởi tạo liên kết đặt lại mật khẩu an toàn cho ${target.display_name} (không hiển thị mật khẩu).`,
+        ipAddress: ip,
+      });
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
+
+    let emailDelivery = null;
+    if (emailTarget) {
+      const baseUrl =
+        (process.env.APP_BASE_URL ?? '').trim().replace(/\/+$/, '') || `http://${req.headers.host || 'localhost:3000'}`;
+      const resetUrl = `${baseUrl}/auth/reset-password?token=${encodeURIComponent(rawToken)}`;
+      emailDelivery = await sendPasswordResetEmail(db, emailTarget, resetUrl, expiryMinutes);
+    }
 
     res.json({
       ok: true,
-      message: 'Đã ghi nhận yêu cầu đặt lại mật khẩu an toàn trong nhật ký hệ thống.',
+      emailDelivery,
+      message: emailTarget
+        ? emailDelivery?.deliveryStatus === 'ACCEPTED'
+          ? 'Đã tạo mã khôi phục và gửi email đặt lại mật khẩu thành công qua nhà cung cấp email.'
+          : 'Đã tạo mã khôi phục an toàn (chưa gửi được email vì nhà cung cấp email chưa cấu hình hoặc báo lỗi — kiểm tra Trung tâm Email).'
+        : 'Đã ghi nhận yêu cầu đặt lại mật khẩu (tài khoản này chưa gắn địa chỉ email).',
     });
   });
 
