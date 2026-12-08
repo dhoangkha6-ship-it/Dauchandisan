@@ -21,9 +21,17 @@ import {
 } from 'lucide-react';
 import {
   MALE_CHARACTER_3D_CONFIG,
-  type CameraPresetConfig,
   type Character3DAnimationState,
 } from '../../config/characterConfig';
+import {
+  CHIBI_25_ANIMATION_LIBRARY,
+  CHIBI_CHARACTER_3D_REGISTRY,
+  CHIBI_FACIAL_EXPRESSION_SPECS,
+  CHIBI_INSPECTION_CAMERA_PRESETS,
+  CHIBI_OFFICIAL_REFERENCE_VIEWS,
+  type CanonicalChibiCharacterId,
+  type ChibiInspectionAngleId,
+} from '../../config/chibiCharacter3dConfig';
 import {
   CHARACTER_26_FILTER_TABS,
   CHARACTER_REGISTRY_26,
@@ -74,10 +82,13 @@ const BONE_LABELS_VI: Record<string, string> = {
  */
 export function CharacterTestScenePage() {
   const [viewerStatus, setViewerStatus] = useState<CharacterViewerStatus>('loading');
+  const [activeChibiId, setActiveChibiId] = useState<CanonicalChibiCharacterId>('student_male_chibi');
   const [activeState, setActiveState] = useState<Character3DAnimationState>('idle');
-  const [cameraPresetId, setCameraPresetId] = useState<CameraPresetConfig['id']>('front_0');
+  const [cameraPresetId, setCameraPresetId] = useState<ChibiInspectionAngleId>('front_0');
   const [presetNonce, setPresetNonce] = useState(0);
   const [showSkeleton, setShowSkeleton] = useState(false);
+
+  const activeChibiSpec = CHIBI_CHARACTER_3D_REGISTRY[activeChibiId];
 
   const [dockOpen, setDockOpen] = useState(true);
   const [dockTab, setDockTab] = useState<DockTab>('camera');
@@ -119,7 +130,7 @@ export function CharacterTestScenePage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [showReferenceModal, showRosterModal]);
 
-  const handleSelectCameraPreset = useCallback((id: CameraPresetConfig['id']) => {
+  const handleSelectCameraPreset = useCallback((id: ChibiInspectionAngleId) => {
     setCameraPresetId(id);
     setPresetNonce((n) => n + 1);
   }, []);
@@ -220,6 +231,7 @@ export function CharacterTestScenePage() {
       {/* Full-Viewport 3D WebGL Studio Stage */}
       <div className="absolute inset-0">
         <CharacterViewer
+          characterId={activeChibiId}
           activeState={activeState}
           cameraPresetId={cameraPresetId}
           cameraPresetNonce={presetNonce}
@@ -270,12 +282,34 @@ export function CharacterTestScenePage() {
 
           <div className="min-w-0">
             <h1 className="font-display text-sm font-bold text-[#284E40] sm:text-base">
-              Character Lab 3D · {selectedCharacter.id} ({selectedCharacter.nameVi})
+              Character Lab 3D · {activeChibiSpec.displayName}
             </h1>
             <p className="text-[11px] text-[#66563b]">
-              Hệ thống {CHARACTER_REGISTRY_26.length} nhân vật · Cao{' '}
-              {selectedCharacter.targetHeightMeters.toFixed(2)}m · {selectedCharacter.roleVi}
+              ID: <code className="font-mono font-bold">{activeChibiSpec.id}</code> · Cao{' '}
+              {activeChibiSpec.targetHeightMeters.toFixed(2)}m · {activeChibiSpec.primaryGlbUrl}
             </p>
+          </div>
+
+          <div className="flex items-center gap-1 rounded-xl border border-[#dfd0b1] bg-[#f8f1dd] p-0.5">
+            {(['student_male_chibi', 'student_female_chibi'] as const).map((cid) => (
+              <button
+                key={cid}
+                type="button"
+                data-testid={`switch-${cid}`}
+                onClick={() => {
+                  setLocalModelFile(null);
+                  setActiveChibiId(cid);
+                  setSelectedCharacterId(cid === 'student_male_chibi' ? 'PLAYER_01' : 'PLAYER_02');
+                }}
+                className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  activeChibiId === cid
+                    ? 'bg-[#284E40] text-[#F8F1DD]'
+                    : 'text-[#4c3c22] hover:bg-[#eadbc0]'
+                }`}
+              >
+                {cid === 'student_male_chibi' ? 'Nam Chibi' : 'Nữ Chibi'}
+              </button>
+            ))}
           </div>
 
           <span
@@ -412,11 +446,11 @@ export function CharacterTestScenePage() {
           {/* Dock Body */}
           {dockOpen && (
             <div className="px-3.5 py-3">
-              {/* TAB 1: 6 Reference Camera Angles + Skeleton Toggle */}
+              {/* TAB 1: All 7 Official Inspection Angles + Skeleton Toggle */}
               {dockTab === 'camera' && (
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {MALE_CHARACTER_3D_CONFIG.camera.presets.map((preset) => {
+                    {CHIBI_INSPECTION_CAMERA_PRESETS.map((preset) => {
                       const active = cameraPresetId === preset.id;
                       return (
                         <button
@@ -642,70 +676,121 @@ export function CharacterTestScenePage() {
             </div>
 
             <div className="flex-1 space-y-5 overflow-y-auto p-5">
-              {/* Official Reference Sheets */}
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <figure className="flex flex-col overflow-hidden rounded-2xl border border-[#dfd0b1] bg-[#e9e9e9]">
-                  <div className="flex flex-1 items-center justify-center p-2">
-                    <img
-                      src={MALE_CHARACTER_3D_CONFIG.assets.references.turnaroundUrl}
-                      alt="Turnaround 4 góc chuẩn: 0°, 90°, 180°, 270°"
-                      className="h-auto max-h-[290px] w-full object-contain"
-                    />
-                  </div>
-                  <figcaption className="border-t border-[#dfd0b1] bg-[#faf4e6] px-3 py-2 text-xs font-semibold text-[#3f321e]">
-                    turnaround.png · Chính diện 0° · Nghiêng trái 90° · Phía sau 180° · Nghiêng phải
-                    270°
-                  </figcaption>
-                </figure>
-
-                <figure className="flex flex-col overflow-hidden rounded-2xl border border-[#dfd0b1] bg-[#e9e9e9]">
-                  <div className="flex flex-1 items-center justify-center p-2">
-                    <img
-                      src={MALE_CHARACTER_3D_CONFIG.assets.references.additionalViewsUrl}
-                      alt="Góc bổ sung: trước 45°, nghiêng cạnh, phía sau ba lô"
-                      className="h-auto max-h-[290px] w-full object-contain"
-                    />
-                  </div>
-                  <figcaption className="border-t border-[#dfd0b1] bg-[#faf4e6] px-3 py-2 text-xs font-semibold text-[#3f321e]">
-                    additional-views.png · Nghiêng trước 3/4 (45°) · Mặt nghiêng · Mặt sau ba lô
-                  </figcaption>
-                </figure>
+              {/* Official 6-Angle Uploaded Chibi Reference Sheets */}
+              <div>
+                <h3 className="mb-2.5 font-display text-sm font-bold text-[#284E40]">
+                  6 góc ảnh tham chiếu chính thức — Học sinh Nam &amp; Nữ 3D Chibi (Visual Lock)
+                </h3>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {CHIBI_OFFICIAL_REFERENCE_VIEWS.map((refView) => (
+                    <figure
+                      key={refView.id}
+                      className="flex flex-col overflow-hidden rounded-2xl border border-[#dfd0b1] bg-[#6e8094]"
+                    >
+                      <div className="flex h-48 items-center justify-center p-2">
+                        <img
+                          src={refView.imageUrl}
+                          alt={refView.labelVi}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                      <figcaption className="border-t border-[#dfd0b1] bg-[#faf4e6] px-3 py-2 text-[11px] text-[#3f321e]">
+                        <p className="font-bold text-[#284E40]">{refView.labelVi}</p>
+                        <p className="mt-0.5 text-[#5d4f37]">{refView.angleNoteVi}</p>
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
               </div>
 
-              {/* Character Visual Specification Checklist */}
-              <div className="rounded-2xl border border-[#e3d4b8] bg-[#faf5e8] p-4">
-                <h3 className="font-display text-sm font-bold text-[#284E40]">
-                  Chuẩn tạo hình bắt buộc từ ảnh tham chiếu
-                </h3>
-                <dl className="mt-2.5 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-3">
-                  <div>
-                    <dt className="font-bold text-[#7c6540]">Độ tuổi &amp; tỷ lệ</dt>
-                    <dd className="text-[#2f3d36]">{MALE_CHARACTER_3D_CONFIG.visualSpec.ageRange}</dd>
+              {/* Dual Character Visual Lock Specification */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                {(['student_male_chibi', 'student_female_chibi'] as const).map((cid) => {
+                  const spec = CHIBI_CHARACTER_3D_REGISTRY[cid];
+                  return (
+                    <div key={cid} className="rounded-2xl border border-[#e3d4b8] bg-[#faf5e8] p-4 text-xs">
+                      <h3 className="font-display text-sm font-bold text-[#284E40]">
+                        {spec.displayName} ({spec.primaryGlbUrl})
+                      </h3>
+                      <dl className="mt-2 space-y-1.5">
+                        <div>
+                          <dt className="font-bold text-[#7c6540]">Khuôn mặt &amp; Tỷ lệ</dt>
+                          <dd className="text-[#2f3d36]">{spec.headToBodyRatio} · {spec.visualLock.face}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-bold text-[#7c6540]">Mái tóc 3D</dt>
+                          <dd className="text-[#2f3d36]">{spec.visualLock.hair}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-bold text-[#7c6540]">Trang phục &amp; Giày</dt>
+                          <dd className="text-[#2f3d36]">
+                            {spec.visualLock.shirt} {spec.visualLock.tie} {spec.visualLock.lowerGarment} {spec.visualLock.shoes}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="font-bold text-[#7c6540]">Ba lô &amp; Xương phụ</dt>
+                          <dd className="text-[#2f3d36]">
+                            {spec.visualLock.backpack} (Bones: {spec.visualLock.secondaryBonesRequired.join(', ')})
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* 10 Facial Expressions & 25 Animation Library Audit */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="rounded-2xl border border-[#e3d4b8] bg-white p-4 text-xs">
+                  <h3 className="font-display text-sm font-bold text-[#284E40]">
+                    10 Biểu cảm khuôn mặt (Morph Targets · {rigReport ? `${rigReport.availableExpressions.length}/10` : 'Chờ GLB'})
+                  </h3>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {CHIBI_FACIAL_EXPRESSION_SPECS.map((expr) => {
+                      const ok = rigReport?.availableExpressions.includes(expr.id) ?? false;
+                      return (
+                        <span
+                          key={expr.id}
+                          className={`rounded-lg border px-2 py-1 text-[11px] font-semibold ${
+                            ok
+                              ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                              : 'border-[#e5d5b6] bg-[#faf6ec] text-[#6e5c3e]'
+                          }`}
+                        >
+                          {ok ? '✓ ' : '○ '}
+                          {expr.labelVi}
+                        </span>
+                      );
+                    })}
                   </div>
-                  <div>
-                    <dt className="font-bold text-[#7c6540]">Mái tóc</dt>
-                    <dd className="text-[#2f3d36]">{MALE_CHARACTER_3D_CONFIG.visualSpec.hair}</dd>
+                </div>
+
+                <div className="rounded-2xl border border-[#e3d4b8] bg-white p-4 text-xs">
+                  <h3 className="font-display text-sm font-bold text-[#284E40]">
+                    Thư viện 25 Chuyển động chuẩn (Ưu tiên P0: Idle, Walk, Turn, Wave, Talk, Blink)
+                  </h3>
+                  <div className="mt-2.5 max-h-40 overflow-y-auto space-y-1 pr-1">
+                    {CHIBI_25_ANIMATION_LIBRARY.map((anim) => {
+                      const hasClip = anim.mappedViewerState
+                        ? availableAnimSet.has(anim.mappedViewerState)
+                        : false;
+                      return (
+                        <div key={anim.id} className="flex items-center justify-between text-[11px]">
+                          <span className="text-[#2f3d36]">{anim.labelVi}</span>
+                          <span
+                            className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                              hasClip
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-[#f5e7cb] text-[#8a5310]'
+                            }`}
+                          >
+                            {hasClip ? 'READY' : 'MISSING CLIP'}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
-                  <div>
-                    <dt className="font-bold text-[#7c6540]">Đôi mắt</dt>
-                    <dd className="text-[#2f3d36]">{MALE_CHARACTER_3D_CONFIG.visualSpec.eyes}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-bold text-[#7c6540]">Áo đồng phục</dt>
-                    <dd className="text-[#2f3d36]">{MALE_CHARACTER_3D_CONFIG.visualSpec.shirt}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-bold text-[#7c6540]">Quần &amp; Giày</dt>
-                    <dd className="text-[#2f3d36]">
-                      {MALE_CHARACTER_3D_CONFIG.visualSpec.trousers} ·{' '}
-                      {MALE_CHARACTER_3D_CONFIG.visualSpec.shoes}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-bold text-[#7c6540]">Ba lô học sinh</dt>
-                    <dd className="text-[#2f3d36]">{MALE_CHARACTER_3D_CONFIG.visualSpec.backpack}</dd>
-                  </div>
-                </dl>
+                </div>
               </div>
 
               {/* Live 20-Joint Humanoid Rig Audit */}
