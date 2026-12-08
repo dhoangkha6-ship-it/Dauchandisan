@@ -4,6 +4,14 @@ import type {
   HintLevel,
 } from '../../shared/types/heritageGameplay.types';
 import type { DiscoveryAndKnowledgeSystem } from '../discovery/DiscoverySystem';
+import {
+  getStationCitations,
+  searchGroundedKnowledge,
+} from '../../curriculum/curriculumRepository';
+import {
+  EXACT_UNVERIFIED_FALLBACK_MESSAGE,
+  GRADE_LABELS,
+} from '../../curriculum/curriculumTypes';
 
 const HINT_LEVEL_LABELS: Record<HintLevel, string> = {
   HINT_L1: 'Mức 1 · Gợi mở tư duy',
@@ -99,17 +107,25 @@ export class AiLearningCompanion {
     }
 
     if (effectiveLevel === 'HINT_L3') {
+      const stationCitations = getStationCitations(context.stationId);
+      const topCitation = stationCitations[0];
       const groundedExcerpt = grounding.matches[0]
-        ? `Căn cứ tư liệu "${grounding.matches[0].documentTitle}": ${grounding.matches[0].approvedContent.slice(0, 180)}`
-        : 'Tư liệu GDĐP chi tiết của trạm này chưa được nạp (CONTENT REQUIRED), nên Robot DẤU chỉ giải thích dựa trên mục tiêu thực hành hiện tại mà không tự bịa kiến thức lịch sử.';
+        ? `Căn cứ tư liệu "${grounding.matches[0].documentTitle}" (${grounding.matches[0].sourceReference}${grounding.matches[0].pageReference ? `, ${grounding.matches[0].pageReference}` : ''}): ${grounding.matches[0].approvedContent.slice(0, 180)}`
+        : topCitation
+          ? `Căn cứ ${topCitation.documentTitle} (${GRADE_LABELS[topCitation.gradeLevel]}, trang in ${topCitation.printedPage}, PDF ${topCitation.pdfPage}): ${topCitation.excerpt}`
+          : 'Robot DẤU chỉ gợi mở dựa trên mục tiêu thực hành hiện tại mà không tự suy đoán kiến thức lịch sử.';
       return {
         level: 'HINT_L3',
         levelLabel: HINT_LEVEL_LABELS.HINT_L3,
         message: `Cơ sở thực hiện cho "${activeQuest.questTitle}": ${activeQuest.learningObjective}. ${groundedExcerpt}`,
         guidingQuestion: 'Từ cơ sở trên, em đã sẵn sàng tự tay hoàn thành bước tiếp theo chưa?',
-        suggestedResource: grounding.matches[0]?.sourceReference,
+        suggestedResource:
+          grounding.matches[0]?.sourceReference ??
+          (topCitation
+            ? `${topCitation.documentTitle} (Tr. in ${topCitation.printedPage} · PDF ${topCitation.pdfPage})`
+            : undefined),
         connectionStatus: 'SCRIPTED_STATE_FALLBACK',
-        disclosureBadge,
+        disclosureBadge: 'AI CONNECTION REQUIRED · GDĐP KNOWLEDGE BASE · Hỗ trợ sư phạm 4 mức có nguồn dẫn',
       };
     }
 
@@ -131,35 +147,82 @@ export class AiLearningCompanion {
   }
 
   /**
-   * Answers free-form student questions safely without ever fabricating facts or granting stamps.
+   * Answers free-form student questions strictly grounded in the verified GDĐP 6–7–8 Knowledge Base.
+   * - Never fabricates facts or grants stamps.
+   * - Never spoils answers directly while a quest is actively in progress (scaffolding mode).
+   * - Returns the exact required fallback message when no verified source matches.
    */
   public answerGroundedQuestion(
     context: AiCompanionContext,
     studentQuestion: string,
   ): AiCompanionResponse {
     const trimmed = studentQuestion.trim();
-    const grounding = this.discoverySystem.lookupGroundedResources(context.stationId, trimmed);
-    const disclosureBadge = 'AI CONNECTION REQUIRED · Kiểm soát theo tư liệu đã duyệt';
+    const disclosureBadge = 'AI CONNECTION REQUIRED · GDĐP KNOWLEDGE BASE · Trả lời có trích dẫn nguồn kiểm chứng';
+    const isActivelyEvaluating =
+      Boolean(context.activeQuest) && context.questState?.state !== 'COMPLETED';
 
-    if (grounding.status === 'MATCHED' && grounding.matches.length > 0) {
+    // 1. Check station-local registered DiscoverySystem resources first
+    const grounding = this.discoverySystem.lookupGroundedResources(context.stationId, trimmed);
+    if (grounding.status === 'MATCHED' && grounding.matches.length > 0 && trimmed.length >= 2) {
       const top = grounding.matches[0];
+      const body = isActivelyEvaluating
+        ? `Gợi mở theo nguồn "${top.documentTitle}" (${top.sourceReference}${top.pageReference ? `, ${top.pageReference}` : ''}): ${top.approvedContent.slice(0, 220)}... Em hãy đối chiếu dữ kiện này để tự hoàn thành thử thách nhé!`
+        : `Theo nguồn "${top.documentTitle}" (${top.sourceReference}${top.pageReference ? `, ${top.pageReference}` : ''}): ${top.approvedContent}`;
       return {
-        level: 'HINT_L3',
-        levelLabel: 'Tra cứu tư liệu đã xác nhận',
-        message: `Theo nguồn "${top.documentTitle}" (${top.sourceReference}${top.pageReference ? `, ${top.pageReference}` : ''}): ${top.approvedContent}`,
-        suggestedResource: top.sourceReference,
+        level: isActivelyEvaluating ? 'HINT_L2' : 'HINT_L3',
+        levelLabel: isActivelyEvaluating ? 'Gợi mở theo học liệu GDĐP (không lộ đáp án)' : 'Tra cứu tư liệu GDĐP đã xác nhận',
+        message: body,
+        guidingQuestion: isActivelyEvaluating
+          ? 'Từ dữ kiện sách gốc trên, em rút ra nhận xét gì cho bước hiện tại?'
+          : undefined,
+        suggestedResource: `${top.sourceReference}${top.pageReference ? ` · ${top.pageReference}` : ''}`,
         connectionStatus: 'SCRIPTED_STATE_FALLBACK',
         disclosureBadge,
       };
     }
 
+    // 2. Search across the full structured GDĐP 6–7–8 Knowledge Base (33 verified items)
+    const kbHits = searchGroundedKnowledge({
+      query: trimmed,
+      stationId: context.stationId,
+      missionId: context.activeQuest?.questId,
+      limit: 2,
+    });
+
+    if (kbHits.length > 0) {
+      const top = kbHits[0];
+      const citationLine = `${top.documentTitle} (${GRADE_LABELS[top.item.gradeLevel]}, trang in ${top.item.printedPage}, PDF ${top.item.pdfPage})`;
+      const statusTag =
+        top.item.teacherApproved || top.item.reviewStatus === 'published'
+          ? 'GV đã xuất bản'
+          : 'Đã đối chiếu PDF gốc · Chờ GV duyệt';
+      const factSnippet = top.item.keyFacts[0] || top.item.contentSummary;
+      const body = isActivelyEvaluating
+        ? `Gợi mở từ ${citationLine}: ${top.item.contentSummary} Em hãy dựa vào mạch kiến thức này để tự tìm lời giải cho nhiệm vụ đang làm nhé!`
+        : `Theo ${citationLine} — ${top.item.lessonTitle}: ${top.item.contentSummary} Điểm chính: ${factSnippet}`;
+
+      return {
+        level: isActivelyEvaluating ? 'HINT_L2' : 'HINT_L3',
+        levelLabel: isActivelyEvaluating
+          ? 'Gợi mở từ Kho tri thức GDĐP (không làm hộ)'
+          : `Tra cứu Kho tri thức GDĐP (${statusTag})`,
+        message: body,
+        guidingQuestion: isActivelyEvaluating
+          ? 'Em thấy chi tiết nào trong đoạn tư liệu này khớp với câu hỏi em đang làm?'
+          : 'Em muốn tìm hiểu thêm chủ đề nào khác của Huế trong sách GDĐP không?',
+        suggestedResource: `${citationLine} · v${top.item.version}`,
+        connectionStatus: 'SCRIPTED_STATE_FALLBACK',
+        disclosureBadge,
+      };
+    }
+
+    // 3. Exact required fallback when no verified knowledge matches
     return {
       level: 'HINT_L1',
-      levelLabel: 'Phản hồi minh bạch theo tư liệu',
-      message:
-        'Thông tin cho câu hỏi này chưa có trong bộ tài liệu Giáo dục địa phương đã được cung cấp cho hệ thống, nên Robot DẤU không tự suy đoán. Em hãy ghi câu hỏi này vào mục "Điều em còn băn khoăn" trong Sổ tay khám phá để trao đổi thêm cùng thầy cô nhé!',
+      levelLabel: 'Phản hồi minh bạch · Không suy đoán',
+      message: EXACT_UNVERIFIED_FALLBACK_MESSAGE,
       guidingQuestion: 'Em có muốn nhận gợi ý Mức 1 hoặc Mức 2 cho nhiệm vụ hiện tại không?',
-      suggestedResource: grounding.notice,
+      suggestedResource: 'Kho học liệu GDĐP Thừa Thiên Huế Lớp 6–7–8 (chưa có dữ kiện khớp)',
       connectionStatus: 'SCRIPTED_STATE_FALLBACK',
       disclosureBadge,
     };

@@ -116,7 +116,10 @@ export const heritageProgressService = {
     }
   },
 
-  async requestStationCompletion(stationId: string): Promise<{
+  async requestStationCompletion(
+    stationId: string,
+    gradeBand?: string,
+  ): Promise<{
     ok: boolean;
     code?: string;
     message?: string;
@@ -132,7 +135,7 @@ export const heritageProgressService = {
         method: 'POST',
         credentials: 'include',
         headers: buildAuthHeaders(),
-        body: JSON.stringify({}),
+        body: JSON.stringify(gradeBand ? { gradeBand } : {}),
       });
       return (await res.json()) as {
         ok: boolean;
