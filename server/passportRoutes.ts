@@ -383,5 +383,190 @@ export function createPassportRouter(db: DatabaseSync): Router {
     });
   });
 
+  // Phase 14–18: Save student creative learning artifacts (paintings, cultural cards, charts, city plans, 5K reflections)
+  router.post('/artifacts', (req: PassportAuthedRequest, res: Response) => {
+    const user = req.studentContext!.user;
+    const body = (req.body ?? {}) as {
+      stationId?: unknown;
+      missionId?: unknown;
+      gradeLevel?: unknown;
+      artifactType?: unknown;
+      title?: unknown;
+      payload?: unknown;
+      reviewStatus?: unknown;
+    };
+    const stationId = typeof body.stationId === 'string' ? body.stationId.trim().slice(0, 24) : '';
+    const missionId = typeof body.missionId === 'string' ? body.missionId.trim().slice(0, 32) : '';
+    const gradeLevel = typeof body.gradeLevel === 'string' ? body.gradeLevel.trim().slice(0, 16) : 'GRADE_7';
+    const artifactType = typeof body.artifactType === 'string' ? body.artifactType.trim().slice(0, 40) : 'OPEN_REFLECTION';
+    const title = typeof body.title === 'string' ? body.title.trim().slice(0, 140) : missionId;
+    const reviewStatus = body.reviewStatus === 'AUTO_PASSED' ? 'AUTO_PASSED' : 'PENDING_REVIEW';
+
+    if (!stationId || !missionId) {
+      res.status(400).json({ ok: false, message: 'Thiếu mã trạm hoặc mã nhiệm vụ.' });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const id = generateId('ART');
+    db.prepare(
+      `INSERT INTO student_learning_artifacts
+       (id, user_id, station_id, mission_id, grade_level, artifact_type, title, payload_json, review_status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      id,
+      user.id,
+      stationId,
+      missionId,
+      gradeLevel,
+      artifactType,
+      title,
+      JSON.stringify(body.payload ?? {}),
+      reviewStatus,
+      now,
+      now,
+    );
+
+    res.status(201).json({ ok: true, artifactId: id, createdAt: now });
+  });
+
+  // Phase 18: Grand Journey Summary, Achievements & Digital Learning Portfolio
+  router.get('/journey-summary', (req: PassportAuthedRequest, res: Response) => {
+    const user = req.studentContext!.user;
+    const bundle = getStudentPassportBundle(db, user.id);
+
+    const artifactRows = db
+      .prepare(
+        `SELECT * FROM student_learning_artifacts WHERE user_id = ? ORDER BY created_at DESC LIMIT 60`,
+      )
+      .all(user.id) as Array<Record<string, unknown>>;
+
+    const certRow = db
+      .prepare(`SELECT * FROM journey_certificates WHERE user_id = ?`)
+      .get(user.id) as Record<string, unknown> | undefined;
+
+    const earnedCount = bundle.summary.earnedStampsCount;
+    const certificateEligible = bundle.status === 'ISSUED' && earnedCount >= 8;
+
+    const STAMP_TITLES: Record<string, string> = {
+      'STAMP-HUE-01': 'Nhà khảo cổ nhí',
+      'STAMP-HUE-02': 'Người kể chuyện lịch sử',
+      'STAMP-HUE-03': 'Người giải mã Hoàng thành',
+      'STAMP-HUE-04': 'Người gìn giữ ký ức Huế',
+      'STAMP-HUE-05': 'Nghệ nhân nhí',
+      'STAMP-HUE-06': 'Sứ giả văn hóa',
+      'STAMP-HUE-07': 'Nhà thám hiểm xanh',
+      'STAMP-HUE-08': 'Công dân di sản',
+    };
+
+    const earnedStampIds = new Set(bundle.earnedStamps.map((s) => s.stampId));
+    const achievements = [
+      {
+        id: 'ACH_EXPLORER',
+        title: 'Nhà khám phá di sản',
+        unlocked: bundle.status === 'ISSUED',
+        condition: 'Nhận Hộ chiếu Di sản tại Thư viện FPT School Huế',
+      },
+      ...Object.entries(STAMP_TITLES).map(([stampId, title]) => ({
+        id: `ACH_${stampId}`,
+        title,
+        unlocked: earnedStampIds.has(stampId),
+        condition: `Hoàn thành tuyến nhiệm vụ và khắc dấu ${stampId}`,
+      })),
+    ];
+
+    res.json({
+      ok: true,
+      passport: bundle.passport,
+      explorerDisplayName: bundle.explorerDisplayName,
+      stampSlots: bundle.stampSlots,
+      summary: bundle.summary,
+      certificateEligible,
+      certificate: certRow
+        ? {
+            certificateCode: String(certRow.certificate_code),
+            displayName: String(certRow.display_name),
+            stampsCount: Number(certRow.stamps_count),
+            issuedAt: String(certRow.issued_at),
+          }
+        : null,
+      achievements,
+      artifacts: artifactRows.map((a) => ({
+        id: String(a.id),
+        stationId: String(a.station_id),
+        missionId: String(a.mission_id),
+        gradeLevel: String(a.grade_level),
+        artifactType: String(a.artifact_type),
+        title: String(a.title),
+        payload: JSON.parse(String(a.payload_json || '{}')),
+        reviewStatus: String(a.review_status),
+        rubricScore: a.rubric_score !== null ? Number(a.rubric_score) : null,
+        teacherFeedback: a.teacher_feedback ? String(a.teacher_feedback) : null,
+        createdAt: String(a.created_at),
+      })),
+    });
+  });
+
+  // Phase 18: Server-Authoritative Heritage Completion Certificate Issuance (Idempotent, NEVER client-trusted)
+  router.post('/certificate', (req: PassportAuthedRequest, res: Response) => {
+    const user = req.studentContext!.user;
+    const bundle = getStudentPassportBundle(db, user.id);
+
+    if (bundle.status !== 'ISSUED' || !bundle.passport) {
+      res.status(409).json({
+        ok: false,
+        code: 'PASSPORT_REQUIRED',
+        message: 'Cần có Hộ chiếu Di sản hợp lệ trước khi xét cấp Chứng nhận.',
+      });
+      return;
+    }
+
+    if (bundle.summary.earnedStampsCount < 8) {
+      res.status(409).json({
+        ok: false,
+        code: 'INCOMPLETE_JOURNEY',
+        message: `Chưa đủ điều kiện cấp Chứng nhận (hiện đạt ${bundle.summary.earnedStampsCount}/8 con dấu hợp lệ).`,
+      });
+      return;
+    }
+
+    const existing = db
+      .prepare(`SELECT * FROM journey_certificates WHERE user_id = ?`)
+      .get(user.id) as Record<string, unknown> | undefined;
+
+    if (existing) {
+      res.status(200).json({
+        ok: true,
+        alreadyIssued: true,
+        certificate: {
+          certificateCode: String(existing.certificate_code),
+          displayName: String(existing.display_name),
+          stampsCount: Number(existing.stamps_count),
+          issuedAt: String(existing.issued_at),
+        },
+      });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const certId = generateId('CRT');
+    const code = `DCDS-HUE-${now.slice(0, 4)}-${certId.slice(-6).toUpperCase()}`;
+    db.prepare(
+      `INSERT INTO journey_certificates (id, user_id, passport_id, certificate_code, display_name, stamps_count, issued_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).run(certId, user.id, bundle.passport.passportId, code, bundle.explorerDisplayName, bundle.summary.earnedStampsCount, now);
+
+    res.status(201).json({
+      ok: true,
+      alreadyIssued: false,
+      certificate: {
+        certificateCode: code,
+        displayName: bundle.explorerDisplayName,
+        stampsCount: bundle.summary.earnedStampsCount,
+        issuedAt: now,
+      },
+    });
+  });
+
   return router;
 }

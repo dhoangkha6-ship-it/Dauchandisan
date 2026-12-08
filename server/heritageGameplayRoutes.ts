@@ -34,14 +34,15 @@ export interface OfficialStationCompletionPolicy {
   stationId: string;
   stampId: string;
   requiredQuestIds: string[];
+  /** Optional grade-differentiated required mission sets (Phases 11–12). */
+  gradeRequiredQuests?: Record<string, string[]>;
   requiresReflection: boolean;
 }
 
 /**
  * Server-side registry of published mandatory quests per official station.
- * Empty in Phase 09 (`CONTENT REQUIRED` for Phase 10+) so NO fake stamps can ever be granted
- * until real station curricula are explicitly registered & verified server-side.
- * Tests may supply an override map to verify idempotent stamp granting cleanly.
+ * Stations HUE-01, HUE-02, HUE-03 are published with grade-differentiated requirements;
+ * Stations HUE-04..HUE-08 remain honestly `CONTENT REQUIRED` (`requiredQuestIds: []`).
  */
 export const DEFAULT_SERVER_STATION_POLICIES: Record<string, OfficialStationCompletionPolicy> = {
   'HUE-01': {
@@ -50,13 +51,72 @@ export const DEFAULT_SERVER_STATION_POLICIES: Record<string, OfficialStationComp
     requiredQuestIds: ['H01_M01', 'H01_M02', 'H01_M03', 'H01_M04', 'H01_M05'],
     requiresReflection: true,
   },
-  'HUE-02': { stationId: 'HUE-02', stampId: 'STAMP-HUE-02', requiredQuestIds: [], requiresReflection: true },
-  'HUE-03': { stationId: 'HUE-03', stampId: 'STAMP-HUE-03', requiredQuestIds: [], requiresReflection: true },
+  'HUE-02': {
+    stationId: 'HUE-02',
+    stampId: 'STAMP-HUE-02',
+    requiredQuestIds: ['H02_M01', 'H02_M02', 'H02_M03', 'H02_M04', 'H02_M05'],
+    gradeRequiredQuests: {
+      GRADE_7: ['H02_M01', 'H02_M02', 'H02_M03', 'H02_M04', 'H02_M05'],
+      GRADE_8: ['H02_M01', 'H02_M03', 'H02_M04', 'H02_M05'],
+    },
+    requiresReflection: true,
+  },
+  'HUE-03': {
+    stationId: 'HUE-03',
+    stampId: 'STAMP-HUE-03',
+    requiredQuestIds: ['H03_M01', 'H03_M02', 'H03_M03', 'H03_M06'],
+    gradeRequiredQuests: {
+      GRADE_6: ['H03_M05', 'H03_M06'],
+      GRADE_7: ['H03_M01', 'H03_M02', 'H03_M03', 'H03_M06'],
+      GRADE_8: ['H03_M04', 'H03_M06'],
+    },
+    requiresReflection: true,
+  },
   'HUE-04': { stationId: 'HUE-04', stampId: 'STAMP-HUE-04', requiredQuestIds: [], requiresReflection: true },
-  'HUE-05': { stationId: 'HUE-05', stampId: 'STAMP-HUE-05', requiredQuestIds: [], requiresReflection: true },
-  'HUE-06': { stationId: 'HUE-06', stampId: 'STAMP-HUE-06', requiredQuestIds: [], requiresReflection: true },
-  'HUE-07': { stationId: 'HUE-07', stampId: 'STAMP-HUE-07', requiredQuestIds: [], requiresReflection: true },
-  'HUE-08': { stationId: 'HUE-08', stampId: 'STAMP-HUE-08', requiredQuestIds: [], requiresReflection: true },
+  'HUE-05': {
+    stationId: 'HUE-05',
+    stampId: 'STAMP-HUE-05',
+    requiredQuestIds: ['H05_M01', 'H05_M02', 'H05_M03', 'H05_M04', 'H05_M05'],
+    gradeRequiredQuests: {
+      GRADE_6: ['H05_M05'],
+      GRADE_7: ['H05_M01', 'H05_M02', 'H05_M03', 'H05_M04', 'H05_M05'],
+      GRADE_8: ['H05_M05'],
+    },
+    requiresReflection: true,
+  },
+  'HUE-06': {
+    stationId: 'HUE-06',
+    stampId: 'STAMP-HUE-06',
+    requiredQuestIds: ['H06_M01', 'H06_M02', 'H06_M04', 'H06_M05', 'H06_M06'],
+    gradeRequiredQuests: {
+      GRADE_6: ['H06_M01', 'H06_M02', 'H06_M04', 'H06_M05', 'H06_M06'],
+      GRADE_7: ['H06_M03', 'H06_M06'],
+      GRADE_8: ['H06_M03', 'H06_M04', 'H06_M06'],
+    },
+    requiresReflection: true,
+  },
+  'HUE-07': {
+    stationId: 'HUE-07',
+    stampId: 'STAMP-HUE-07',
+    requiredQuestIds: ['H07_M02', 'H07_M03', 'H07_M04', 'H07_M05', 'H07_M06', 'H07_M07'],
+    gradeRequiredQuests: {
+      GRADE_6: ['H07_M01', 'H07_M07'],
+      GRADE_7: ['H07_M02', 'H07_M03', 'H07_M04', 'H07_M05', 'H07_M06', 'H07_M07'],
+      GRADE_8: ['H07_M04', 'H07_M07'],
+    },
+    requiresReflection: true,
+  },
+  'HUE-08': {
+    stationId: 'HUE-08',
+    stampId: 'STAMP-HUE-08',
+    requiredQuestIds: ['H08_M02', 'H08_M03', 'H08_M05', 'H08_M06'],
+    gradeRequiredQuests: {
+      GRADE_6: ['H08_M01'],
+      GRADE_7: ['H08_M04'],
+      GRADE_8: ['H08_M02', 'H08_M03', 'H08_M05', 'H08_M06'],
+    },
+    requiresReflection: true,
+  },
 };
 
 function normalizeStationParam(raw: unknown): string {
@@ -133,6 +193,117 @@ export function createHeritageGameplayRouter(
   const policies = options.stationPolicies ?? DEFAULT_SERVER_STATION_POLICIES;
 
   router.use(requireActiveStudent(db));
+
+  // GET /api/heritage/student-hub — Aggregated real student discoveries, reflections, stamps & assigned journeys (Phase 13)
+  router.get('/student-hub', (req: HeritageAuthedRequest, res: Response) => {
+    const student = req.studentContext!.user;
+    const discoveries = db
+      .prepare(
+        `SELECT id, station_id, quest_id, title, summary, category, source_reference, discovered_at
+         FROM heritage_discoveries
+         WHERE user_id = ?
+         ORDER BY discovered_at DESC`,
+      )
+      .all(student.id) as Array<Record<string, unknown>>;
+
+    const reflections = db
+      .prepare(
+        `SELECT
+          r.reflection_id, r.station_id, r.quest_id, r.impression, r.question_or_wonder, r.conservation_action, r.created_at,
+          rv.rubric_score, rv.feedback_note, rv.review_status, rv.reviewed_at
+         FROM heritage_reflections r
+         LEFT JOIN teacher_rubric_reviews rv ON rv.reflection_id = r.reflection_id
+         WHERE r.user_id = ?
+         ORDER BY r.created_at DESC`,
+      )
+      .all(student.id) as Array<Record<string, unknown>>;
+
+    const stamps = db
+      .prepare(
+        `SELECT stamp_id, heritage_id, awarded_at
+         FROM user_stamps
+         WHERE user_id = ?
+         ORDER BY awarded_at DESC`,
+      )
+      .all(student.id) as Array<Record<string, unknown>>;
+
+    const completedQuests = db
+      .prepare(
+        `SELECT station_id, quest_id, completed_at
+         FROM heritage_quest_progress
+         WHERE user_id = ? AND state = 'COMPLETED'
+         ORDER BY completed_at DESC`,
+      )
+      .all(student.id) as Array<Record<string, unknown>>;
+
+    const assignments = student.class_code
+      ? (db
+          .prepare(
+            `SELECT a.assignment_id, a.title, a.station_ids_json, a.grade_band, a.due_date, a.instructions, c.class_name, c.join_code
+             FROM class_assignments a
+             INNER JOIN teacher_classes c ON c.class_id = a.class_id
+             WHERE a.status = 'ACTIVE' AND UPPER(c.join_code) = UPPER(?)
+             ORDER BY a.created_at DESC`,
+          )
+          .all(student.class_code) as Array<Record<string, unknown>>)
+      : [];
+
+    res.json({
+      ok: true,
+      student: {
+        displayName: student.display_name,
+        classCode: student.class_code,
+      },
+      discoveries: discoveries.map((d) => ({
+        discoveryId: String(d.id),
+        stationId: String(d.station_id),
+        questId: typeof d.quest_id === 'string' ? d.quest_id : null,
+        title: String(d.title),
+        summary: String(d.summary),
+        category: String(d.category),
+        curriculumReference: String(d.source_reference),
+        unlockedAt: String(d.discovered_at),
+      })),
+      reflections: reflections.map((r) => ({
+        reflectionId: String(r.reflection_id),
+        stationId: String(r.station_id),
+        questId: typeof r.quest_id === 'string' ? r.quest_id : null,
+        impression: String(r.impression),
+        questionOrWonder: String(r.question_or_wonder),
+        conservationAction: String(r.conservation_action),
+        createdAt: String(r.created_at),
+        teacherReview:
+          typeof r.rubric_score === 'number'
+            ? {
+                rubricScore: r.rubric_score,
+                feedbackNote: String(r.feedback_note ?? ''),
+                reviewStatus: String(r.review_status ?? 'REVIEWED'),
+                reviewedAt: String(r.reviewed_at ?? ''),
+              }
+            : null,
+      })),
+      stamps: stamps.map((s) => ({
+        stampId: String(s.stamp_id),
+        stationId: String(s.heritage_id),
+        awardedAt: String(s.awarded_at),
+      })),
+      completedQuests: completedQuests.map((q) => ({
+        stationId: String(q.station_id),
+        questId: String(q.quest_id),
+        completedAt: typeof q.completed_at === 'string' ? q.completed_at : null,
+      })),
+      assignments: assignments.map((a) => ({
+        assignmentId: String(a.assignment_id),
+        title: String(a.title),
+        stationIds: parseJsonSafe<string[]>(String(a.station_ids_json ?? '[]'), []),
+        gradeBand: String(a.grade_band),
+        dueDate: typeof a.due_date === 'string' ? a.due_date : null,
+        instructions: String(a.instructions ?? ''),
+        className: String(a.class_name),
+        joinCode: String(a.join_code),
+      })),
+    });
+  });
 
   // GET /api/heritage/stations/:stationId/progress
   router.get('/stations/:stationId/progress', (req: HeritageAuthedRequest, res: Response) => {
@@ -509,6 +680,13 @@ export function createHeritageGameplayRouter(
       return;
     }
 
+    const requestedGrade =
+      typeof (req.body as Record<string, unknown> | undefined)?.gradeBand === 'string'
+        ? String((req.body as Record<string, unknown>).gradeBand).trim().toUpperCase()
+        : '';
+    const effectiveRequiredQuests =
+      (requestedGrade && policy.gradeRequiredQuests?.[requestedGrade]) || policy.requiredQuestIds;
+
     // Verify ALL mandatory quests are genuinely COMPLETED in SQLite
     const completedRows = db
       .prepare(
@@ -517,7 +695,7 @@ export function createHeritageGameplayRouter(
       )
       .all(userId, stationId) as Array<{ quest_id: string }>;
     const completedSet = new Set(completedRows.map((r) => r.quest_id));
-    const missingQuests = policy.requiredQuestIds.filter((qid) => !completedSet.has(qid));
+    const missingQuests = effectiveRequiredQuests.filter((qid) => !completedSet.has(qid));
 
     if (missingQuests.length > 0) {
       res.status(422).json({

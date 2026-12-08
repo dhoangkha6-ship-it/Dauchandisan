@@ -1,13 +1,17 @@
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import { createAdminRouter } from './adminRoutes.ts';
+import { createAdminAccessControlRouter } from './accessControlRoutes.ts';
 import { createAuthRouter } from './authRoutes.ts';
 import { createCharacterRouter } from './characterRoutes.ts';
 import { createHeritageGameplayRouter } from './heritageGameplayRoutes.ts';
 import { createHueMapRouter } from './hueMapRoutes.ts';
 import { createLibraryRouter } from './libraryRoutes.ts';
 import { createPassportRouter } from './passportRoutes.ts';
+import { createPlatformRouter } from './platformRoutes.ts';
 import { createSchoolRouter } from './schoolRoutes.ts';
+import { createTeacherRouter } from './teacherRoutes.ts';
+import { createCurriculumRouter } from './curriculumRoutes.ts';
 import { SlidingWindowRateLimiter } from './security.ts';
 
 export interface CreateApiAppOptions {
@@ -92,7 +96,11 @@ export function createApiApp(db: DatabaseSync, options: CreateApiAppOptions = {}
   app.use('/api/passport', createPassportRouter(db));
   app.use('/api/maps/hue', createHueMapRouter(db));
   app.use('/api/heritage', createHeritageGameplayRouter(db));
+  app.use('/api/curriculum', createCurriculumRouter(db));
+  app.use('/api/teacher', createTeacherRouter(db));
+  app.use('/api/platform', createPlatformRouter(db));
   app.use('/api/admin', createAdminRouter(db));
+  app.use('/api/admin', createAdminAccessControlRouter(db));
 
   // API 404 fallback so unknown /api/* paths always return structured JSON
   app.use('/api', (_req: Request, res: Response) => {
