@@ -11,7 +11,15 @@ import { StudentLayout } from '../../layouts/StudentLayout/StudentLayout';
 import { GameLayout } from '../../layouts/GameLayout/GameLayout';
 import { TeacherLayout } from '../../layouts/TeacherLayout/TeacherLayout';
 import { WelcomeScene } from '../../features/welcome';
-import { LoginPage, RegisterPage, RoleSelectionPage, UnifiedAuthPage } from '../../features/auth';
+import {
+  ActivateAccessPage,
+  ForgotPasswordPage,
+  LoginPage,
+  RegisterPage,
+  ResetPasswordPage,
+  RoleSelectionPage,
+  UnifiedAuthPage,
+} from '../../features/auth';
 import { CharacterCreationPage } from '../../features/character';
 import { LibraryScene } from '../../features/library';
 import { HueMapScene, VietnamMapScene } from '../../features/maps';
@@ -19,11 +27,14 @@ import { PassportPage } from '../../features/passport';
 import { SchoolScene } from '../../features/school';
 import { SceneErrorBoundary } from '../../components/common/SceneErrorBoundary';
 import {
+  AdminAccessCodesPage,
+  AdminAccessSettingsPage,
   AdminActivityPage,
   AdminAssetsPage,
   AdminCharactersPage,
   AdminClassesPage,
   AdminDashboardPage,
+  AdminEmailCenterPage,
   AdminHeritagesPage,
   AdminMissionsPage,
   AdminReportsPage,
@@ -117,6 +128,9 @@ export function AppRouter() {
       />
       <Route path={ROUTES.LOGIN} element={<LoginPage />} />
       <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
+      <Route path={ROUTES.AUTH_FORGOT_PASSWORD} element={<ForgotPasswordPage />} />
+      <Route path={ROUTES.AUTH_RESET_PASSWORD} element={<ResetPasswordPage />} />
+      <Route path={ROUTES.AUTH_ACTIVATE} element={<ActivateAccessPage />} />
 
       {/* Dedicated Super Admin Login Entry (shared Authentication Service & one-time Owner Setup) */}
       <Route
@@ -340,6 +354,9 @@ export function AppRouter() {
       >
         <Route path={ROUTES.ADMIN_DASHBOARD} element={<AdminDashboardPage />} />
         <Route path={ROUTES.ADMIN_USERS} element={<AdminUsersPage />} />
+        <Route path={ROUTES.ADMIN_ACCESS_CODES} element={<AdminAccessCodesPage />} />
+        <Route path={ROUTES.ADMIN_ACCESS_SETTINGS} element={<AdminAccessSettingsPage />} />
+        <Route path={ROUTES.ADMIN_EMAIL_SETTINGS} element={<AdminEmailCenterPage />} />
         <Route path={ROUTES.ADMIN_CHARACTERS} element={<AdminCharactersPage />} />
         <Route path={ROUTES.ADMIN_TEACHERS} element={<AdminTeachersPage />} />
         <Route path={ROUTES.ADMIN_CLASSES} element={<AdminClassesPage />} />

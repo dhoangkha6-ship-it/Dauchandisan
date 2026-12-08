@@ -5,14 +5,20 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { AlertTriangle, FileUp, Loader2, RefreshCw } from 'lucide-react';
 import {
   MALE_CHARACTER_3D_CONFIG,
-  getCameraPresetById,
-  type CameraPresetConfig,
   type Character3DAnimationState,
 } from '../../config/characterConfig';
+import {
+  CHIBI_CHARACTER_3D_REGISTRY,
+  CHIBI_INSPECTION_CAMERA_PRESETS,
+  CHIBI_OFFICIAL_REFERENCE_VIEWS,
+  type CanonicalChibiCharacterId,
+  type ChibiInspectionAngleId,
+} from '../../config/chibiCharacter3dConfig';
 import {
   characterLoader,
   type AnimationControllerStatus,
   type CanonicalAssetProbeResult,
+  type ChibiAssetProbeResult,
   type LoadedCharacterAsset,
 } from '../../systems/character';
 import { CharacterModelHandle } from './CharacterModel';
@@ -20,8 +26,9 @@ import { CharacterModelHandle } from './CharacterModel';
 export type CharacterViewerStatus = 'loading' | 'ready' | 'missing_glb' | 'error';
 
 export interface CharacterViewerProps {
+  characterId?: CanonicalChibiCharacterId;
   activeState?: Character3DAnimationState;
-  cameraPresetId?: CameraPresetConfig['id'];
+  cameraPresetId?: ChibiInspectionAngleId;
   cameraPresetNonce?: number;
   showSkeleton?: boolean;
   enableOrbit?: boolean;
@@ -35,8 +42,16 @@ export interface CharacterViewerProps {
   onAssetLoaded?: (asset: LoadedCharacterAsset, animStatus: AnimationControllerStatus) => void;
   onAnimationStatusChange?: (animStatus: AnimationControllerStatus) => void;
   onProbeResult?: (probe: CanonicalAssetProbeResult) => void;
+  onChibiProbeResult?: (probe: ChibiAssetProbeResult) => void;
   onRequestLocalFile?: (file: File) => void;
   className?: string;
+}
+
+function getInspectionPreset(id: ChibiInspectionAngleId) {
+  return (
+    CHIBI_INSPECTION_CAMERA_PRESETS.find((p) => p.id === id) ??
+    CHIBI_INSPECTION_CAMERA_PRESETS[0]
+  );
 }
 
 function detectSoftwareWebGL(): boolean {
@@ -89,6 +104,7 @@ function createContactShadowTexture(): THREE.CanvasTexture {
  *   public/assets/characters/male/models/, with instant local .glb file testing.
  */
 export function CharacterViewer({
+  characterId = 'student_male_chibi',
   activeState = 'idle',
   cameraPresetId = 'front_0',
   cameraPresetNonce = 0,
@@ -102,6 +118,7 @@ export function CharacterViewer({
   onAssetLoaded,
   onAnimationStatusChange,
   onProbeResult,
+  onChibiProbeResult,
   onRequestLocalFile,
   className = '',
 }: CharacterViewerProps) {
@@ -110,8 +127,10 @@ export function CharacterViewer({
 
   const [status, setStatus] = useState<CharacterViewerStatus>('loading');
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
-  const [probe, setProbe] = useState<CanonicalAssetProbeResult | null>(null);
+  const [chibiProbe, setChibiProbe] = useState<ChibiAssetProbeResult | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
+
+  const activeSpec = CHIBI_CHARACTER_3D_REGISTRY[characterId];
 
   // Mutable refs so React prop changes never tear down the WebGLRenderer
   const callbacksRef = useRef({
@@ -119,12 +138,14 @@ export function CharacterViewer({
     onAssetLoaded,
     onAnimationStatusChange,
     onProbeResult,
+    onChibiProbeResult,
   });
   callbacksRef.current = {
     onStatusChange,
     onAssetLoaded,
     onAnimationStatusChange,
     onProbeResult,
+    onChibiProbeResult,
   };
 
   const runtimeRef = useRef<{
@@ -175,7 +196,7 @@ export function CharacterViewer({
       cfg.camera.near,
       cfg.camera.far,
     );
-    const initialPreset = getCameraPresetById(cfg.camera.defaultPresetId);
+    const initialPreset = getInspectionPreset('front_0');
     camera.position.set(...initialPreset.position);
 
     const renderer = new THREE.WebGLRenderer({
@@ -481,12 +502,16 @@ export function CharacterViewer({
           return;
         }
 
-        const probeResult = await characterLoader.probeCanonicalMaleAssets(reloadNonce > 0);
+        const [maleProbe, targetChibiProbe] = await Promise.all([
+          characterLoader.probeCanonicalMaleAssets(reloadNonce > 0),
+          characterLoader.probeChibiCharacterAssets(characterId, reloadNonce > 0),
+        ]);
         if (cancelled) return;
-        setProbe(probeResult);
-        callbacksRef.current.onProbeResult?.(probeResult);
+        setChibiProbe(targetChibiProbe);
+        callbacksRef.current.onProbeResult?.(maleProbe);
+        callbacksRef.current.onChibiProbeResult?.(targetChibiProbe);
 
-        if (!probeResult.anyModelAvailable) {
+        if (!targetChibiProbe.anyModelAvailable) {
           handle.unmount();
           runtimeRef.current.isAnimatingClip = false;
           updateStatus('missing_glb');
@@ -494,7 +519,7 @@ export function CharacterViewer({
           return;
         }
 
-        const asset = await characterLoader.loadCanonicalMaleCharacter(maxAnisotropy);
+        const asset = await characterLoader.loadChibiCharacterAsset(characterId, maxAnisotropy);
         if (cancelled) return;
         const animStatus = handle.mount(asset);
         runtimeRef.current.isAnimatingClip = animStatus.availableStates.length > 0;
@@ -517,7 +542,7 @@ export function CharacterViewer({
     return () => {
       cancelled = true;
     };
-  }, [localModelFile, reloadNonce, updateStatus]);
+  }, [characterId, localModelFile, reloadNonce, updateStatus]);
 
   // 3. Attach extra local animation GLB files when supplied
   useEffect(() => {
@@ -570,9 +595,9 @@ export function CharacterViewer({
     runtimeRef.current.requestRender();
   }, [showSkeleton]);
 
-  // 6. Smooth camera preset transitions (0°, 45°, 90°, 180°, 225°, 270°)
+  // 6. Smooth camera preset transitions (all 7 angles: 0°, 45°, 90°, 180°, 225°, 270°, Top-Down)
   useEffect(() => {
-    const preset = getCameraPresetById(cameraPresetId);
+    const preset = getInspectionPreset(cameraPresetId);
     runtimeRef.current.targetCamPos = new THREE.Vector3(...preset.position);
     runtimeRef.current.targetLookAt = new THREE.Vector3(...preset.target);
     runtimeRef.current.requestRender();
@@ -612,75 +637,71 @@ export function CharacterViewer({
       {status === 'missing_glb' && (
         <div
           data-testid="character-3d-missing-glb"
-          className="absolute inset-0 z-10 flex items-center justify-center p-4 pb-32 sm:p-6 sm:pb-40"
+          className="absolute inset-0 z-10 flex items-center justify-center p-4 pb-28 sm:p-6 sm:pb-36"
         >
-          <div className="w-full max-w-xl rounded-3xl border border-[#d7c097] bg-[#fffbf2]/96 p-5 text-[#22332c] shadow-2xl sm:p-6">
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#f7e7c4] text-[#9b5b10]">
-                <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+          <div className="w-full max-w-2xl rounded-3xl border border-[#d7c097] bg-[#fffbf2]/96 p-5 text-[#22332c] shadow-2xl sm:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+              <div className="w-28 shrink-0 overflow-hidden rounded-2xl border border-[#d7c097] bg-[#6d8094] shadow-inner">
+                <img
+                  src={CHIBI_OFFICIAL_REFERENCE_VIEWS[0].imageUrl}
+                  alt="Ảnh mẫu 3D Chibi chính thức (chỉ dùng đối chiếu)"
+                  className="h-28 w-full object-cover"
+                />
+                <p className="bg-[#284E40] px-1.5 py-1 text-center text-[9px] font-bold tracking-wider text-[#F8F1DD] uppercase">
+                  Ảnh mẫu đối chiếu
+                </p>
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-bold tracking-[0.14em] text-[#9b5b10] uppercase">
-                  ASSET REQUIRED · Chưa có tệp mô hình 3D GLB
-                </p>
+                <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.12em] text-[#9b5b10] uppercase">
+                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>ASSET REQUIRED · {activeSpec.id}</span>
+                </div>
                 <h2 className="mt-0.5 font-display text-lg font-bold text-[#284E40]">
-                  Bộ tải Three.js GLB đã sẵn sàng — đang chờ tệp mô hình thật
+                  {activeSpec.displayName} — Chưa có tệp GLB thật
                 </h2>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#4f5d57]">
-                  Hệ thống tuyệt đối không thay thế bằng khối cầu/hộp hình học hay ảnh phẳng 2D giả
-                  3D. Hãy đặt tệp GLB được dựng từ bộ ảnh tham chiếu vào thư mục dự án hoặc nạp thử
-                  tệp <code className="font-mono font-semibold text-[#714B32]">.glb</code> trực
-                  tiếp từ máy để kiểm thử 360°, xương và chuyển động ngay tại đây.
+                  Tuân thủ tuyệt đối <strong>Visual Lock</strong>: hệ thống không dựng nhân vật giả bằng
+                  khối hộp, hình cầu, hình trụ hay xoay ảnh PNG. Khi đặt đúng tệp{' '}
+                  <code className="font-mono font-bold text-[#714B32]">{activeSpec.primaryGlbUrl}</code>{' '}
+                  (15k–35k tris, có Skeleton + Morph Targets), nhân vật 3D Chibi sẽ kích hoạt ngay lập tức.
                 </p>
               </div>
             </div>
 
-            {/* Required File Checklist */}
-            <div className="mt-4 grid grid-cols-1 gap-1.5 rounded-2xl border border-[#e6d6b8] bg-[#f8f1dd] p-3 text-xs sm:grid-cols-2">
-              {[
-                {
-                  name: 'student-male-rigged.glb',
-                  state: probe?.riggedGlb ?? 'MISSING',
-                  desc: 'Mô hình 3D có xương & Skinning',
-                },
-                {
-                  name: 'student-male.glb',
-                  state: probe?.staticGlb ?? 'MISSING',
-                  desc: 'Mô hình 3D tĩnh có texture PBR',
-                },
-                {
-                  name: 'student-male-walk.glb',
-                  state: probe?.walkGlb ?? 'MISSING',
-                  desc: 'Animation clip đi bộ',
-                },
-                {
-                  name: 'student-male-run.glb',
-                  state: probe?.runGlb ?? 'MISSING',
-                  desc: 'Animation clip chạy',
-                },
-              ].map((item) => (
-                <div
-                  key={item.name}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[#e3d1af] bg-[#fffdf8] px-2.5 py-1.5"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-mono text-[11px] font-bold text-[#284E40]">
-                      {item.name}
-                    </p>
-                    <p className="truncate text-[10px] text-[#6d746d]">{item.desc}</p>
-                  </div>
-                  <span className="shrink-0 rounded-md bg-[#f5e3c2] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#8c4e0c]">
-                    {item.state}
-                  </span>
+            {/* Required Dual Chibi GLB Checklist */}
+            <div className="mt-4 grid grid-cols-1 gap-2 rounded-2xl border border-[#e6d6b8] bg-[#f8f1dd] p-3 text-xs sm:grid-cols-2">
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#e3d1af] bg-[#fffdf8] px-3 py-2">
+                <div className="min-w-0">
+                  <p className="truncate font-mono text-[11px] font-bold text-[#284E40]">
+                    public/assets/characters/student_male.glb
+                  </p>
+                  <p className="truncate text-[10px] text-[#6d746d]">
+                    Nam Chibi · Sơ mi trắng, cà vạt đỏ, short navy, ba lô xanh
+                  </p>
                 </div>
-              ))}
+                <span className="shrink-0 rounded-md bg-[#f5e3c2] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#8c4e0c]">
+                  {characterId === 'student_male_chibi' ? (chibiProbe?.primaryStatus ?? 'MISSING') : 'REQUIRED'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#e3d1af] bg-[#fffdf8] px-3 py-2">
+                <div className="min-w-0">
+                  <p className="truncate font-mono text-[11px] font-bold text-[#284E40]">
+                    public/assets/characters/student_female.glb
+                  </p>
+                  <p className="truncate text-[10px] text-[#6d746d]">
+                    Nữ Chibi · Búi tóc buộc hồng, váy xếp ly navy, ba lô hồng
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-md bg-[#f5e3c2] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#8c4e0c]">
+                  {characterId === 'student_female_chibi' ? (chibiProbe?.primaryStatus ?? 'MISSING') : 'REQUIRED'}
+                </span>
+              </div>
             </div>
 
-            <div className="mt-3 rounded-xl border border-[#e6d6b8] bg-[#fffdf8] px-3 py-2 font-mono text-[11px] text-[#554733]">
-              Đường dẫn chuẩn:{' '}
-              <span className="font-bold text-[#284E40]">
-                public/assets/characters/male/models/
-              </span>
+            <div className="mt-3 rounded-xl border border-[#e6d6b8] bg-[#fffdf8] px-3 py-2 text-[11px] text-[#554733]">
+              <strong>Đường dẫn đang kiểm tra:</strong>{' '}
+              <code className="font-mono font-bold text-[#284E40]">public{activeSpec.primaryGlbUrl}</code> ·{' '}
+              <span>Tỷ lệ: {activeSpec.headToBodyRatio} · Cao {activeSpec.targetHeightMeters}m</span>
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
@@ -715,7 +736,7 @@ export function CharacterViewer({
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#d6c29f] bg-[#fffdf7] px-3.5 py-2 text-xs font-bold text-[#3f3524] transition-colors hover:bg-[#f4e9d3]"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Quét lại thư mục models/</span>
+                <span>Quét lại public/assets/characters/</span>
               </button>
             </div>
           </div>

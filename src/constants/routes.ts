@@ -6,6 +6,9 @@ export const ROUTES = {
   AUTH: '/auth',
   AUTH_STUDENT: '/auth/student',
   AUTH_TEACHER: '/auth/teacher',
+  AUTH_FORGOT_PASSWORD: '/auth/forgot-password',
+  AUTH_RESET_PASSWORD: '/auth/reset-password',
+  AUTH_ACTIVATE: '/auth/activate',
   WELCOME: '/welcome',
   LOGIN: '/login',
   REGISTER: '/register',
@@ -57,6 +60,9 @@ export const ROUTES = {
   ADMIN_REPORTS: '/admin/reports',
   ADMIN_SETTINGS: '/admin/settings',
   ADMIN_SECURITY: '/admin/security',
+  ADMIN_ACCESS_CODES: '/admin/access-codes',
+  ADMIN_ACCESS_SETTINGS: '/admin/access-settings',
+  ADMIN_EMAIL_SETTINGS: '/admin/email-settings',
 
   // Technical Error Routes
   ERROR_FORBIDDEN: '/error/403',
