@@ -64,6 +64,7 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
           password: input.password,
           portalRole: input.portalRole,
           portalMode: input.portalMode ?? 'standard',
+          sessionAccessCode: (input.sessionAccessCode ?? '').trim() || undefined,
         }),
       });
       const data = await parseJsonSafe(response);
@@ -71,6 +72,7 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
         ok: Boolean(data.ok) && response.ok,
         status: (data.status as AuthOperationResult['status']) ?? (response.ok ? 'SUCCESS' : 'ERROR'),
         code: typeof data.code === 'string' ? data.code : undefined,
+        requiresActivation: Boolean(data.requiresActivation),
         message:
           typeof data.message === 'string'
             ? data.message
@@ -105,6 +107,7 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
           password: input.password,
           confirmPassword: input.confirmPassword,
           classCode: (input.classCode ?? '').trim() || undefined,
+          accessCode: (input.accessCode ?? '').trim() || undefined,
         }),
       });
       const data = await parseJsonSafe(response);
@@ -145,6 +148,7 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
           password: input.password,
           confirmPassword: input.confirmPassword,
           inviteCode: (input.inviteCode ?? '').trim() || undefined,
+          accessCode: (input.accessCode ?? '').trim() || undefined,
         }),
       });
       const data = await parseJsonSafe(response);

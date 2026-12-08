@@ -72,6 +72,7 @@ export interface LoginInput {
   portalMode?: AuthPageMode;
   identifier: string;
   password: string;
+  sessionAccessCode?: string;
 }
 
 export interface StudentRegisterInput {
@@ -80,6 +81,7 @@ export interface StudentRegisterInput {
   password: string;
   confirmPassword: string;
   classCode?: string;
+  accessCode?: string;
 }
 
 export interface TeacherRegisterInput {
@@ -89,6 +91,7 @@ export interface TeacherRegisterInput {
   password: string;
   confirmPassword: string;
   inviteCode?: string;
+  accessCode?: string;
 }
 
 export interface OwnerBootstrapInput {
@@ -105,6 +108,7 @@ export interface AuthOperationResult {
   ok: boolean;
   status: AuthUiStatus;
   code?: string;
+  requiresActivation?: boolean;
   message: string;
   user?: AuthUserModel;
   session?: AuthSessionModel;

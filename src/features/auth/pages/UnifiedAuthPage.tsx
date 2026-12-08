@@ -22,8 +22,9 @@ import {
 import { BrandIdentity } from '../../../components/brand/BrandIdentity';
 import { Modal } from '../../../components/ui/Modal';
 import { ROUTES } from '../../../constants/routes';
-import { UserRole } from '../../../domain/types/enums';
+import { CharacterGender, UserRole } from '../../../domain/types/enums';
 import scenicVietnamBackdrop from '../../../assets/images/welcome_vietnam_scenic_1796363505914.jpg';
+import { CharacterRenderer } from '../../character/components/CharacterRenderer';
 import { useSessionStore } from '../../../stores/sessionStore';
 import { useUIStore } from '../../../stores/uiStore';
 import { AUTH_CONFIG, parseAuthPortalRole } from '../config/auth.config';
@@ -90,6 +91,7 @@ export function UnifiedAuthPage({
   // Login form state
   const [loginIdentifier, setLoginIdentifier] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [loginSessionCode, setLoginSessionCode] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
 
   // Student register state
@@ -98,6 +100,7 @@ export function UnifiedAuthPage({
   const [stuPassword, setStuPassword] = useState('');
   const [stuConfirmPassword, setStuConfirmPassword] = useState('');
   const [stuClassCode, setStuClassCode] = useState('');
+  const [stuAccessCode, setStuAccessCode] = useState((searchParams.get('code') ?? '').trim().toUpperCase());
   const [showRegPassword, setShowRegPassword] = useState(false);
 
   // Teacher register state
@@ -106,7 +109,22 @@ export function UnifiedAuthPage({
   const [tchOrganization, setTchOrganization] = useState('');
   const [tchPassword, setTchPassword] = useState('');
   const [tchConfirmPassword, setTchConfirmPassword] = useState('');
-  const [tchInviteCode, setTchInviteCode] = useState('');
+  const [tchInviteCode, setTchInviteCode] = useState((searchParams.get('code') ?? '').trim().toUpperCase());
+
+  // Access Policy & live code validator state
+  const [accessPolicy, setAccessPolicy] = useState<{
+    registrationPolicy: 'ACCESS_CODE_REQUIRED' | 'ADMIN_ONLY' | 'CLOSED' | 'OPEN';
+    loginMode: 'ONE_TIME_ACTIVATION' | 'SESSION_CODE_PER_LOGIN';
+    teacherCodeRequired: boolean;
+    teacherApprovalRequired: boolean;
+  }>({
+    registrationPolicy: 'OPEN',
+    loginMode: 'ONE_TIME_ACTIVATION',
+    teacherCodeRequired: false,
+    teacherApprovalRequired: true,
+  });
+  const [codeCheckResult, setCodeCheckResult] = useState<{ valid: boolean; message: string } | null>(null);
+  const [codeChecking, setCodeChecking] = useState(false);
 
   // Admin one-time owner bootstrap state (ONLY shown on /admin/login when superAdminInitialized === false)
   const [backendStatus, setBackendStatus] = useState<AuthBackendStatus | null>(null);
@@ -157,6 +175,53 @@ export function UnifiedAuthPage({
       }
     }
   }, [authStatus, currentRole, currentAccountStatus, mode, navigate, requestedReturnPath]);
+
+  // Fetch access policy on standard auth pages
+  useEffect(() => {
+    if (mode !== 'standard') return;
+    let active = true;
+    fetch('/api/auth/access-policy', { headers: { Accept: 'application/json' } })
+      .then((r) => r.json())
+      .then((data: { ok?: boolean; policy?: typeof accessPolicy }) => {
+        if (active && data.ok && data.policy) {
+          setAccessPolicy(data.policy);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [mode]);
+
+  const handleValidateCode = async (rawCode: string, targetRole: 'STUDENT' | 'TEACHER') => {
+    const clean = rawCode.trim().toUpperCase();
+    if (!clean) {
+      setCodeCheckResult({ valid: false, message: 'Vui lòng nhập mã truy cập trước khi kiểm tra.' });
+      return;
+    }
+    setCodeChecking(true);
+    setCodeCheckResult(null);
+    try {
+      const resp = await fetch('/api/auth/validate-access-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          accessCode: clean,
+          role: targetRole,
+          email: (targetRole === 'TEACHER' ? tchWorkEmail : stuIdentifier).trim() || undefined,
+        }),
+      });
+      const data = (await resp.json().catch(() => ({}))) as { valid?: boolean; message?: string };
+      setCodeCheckResult({
+        valid: Boolean(data.valid),
+        message: data.message || (data.valid ? 'Mã truy cập hợp lệ!' : 'Mã truy cập không hợp lệ.'),
+      });
+    } catch {
+      setCodeCheckResult({ valid: false, message: 'Không thể kiểm tra mã lúc này.' });
+    } finally {
+      setCodeChecking(false);
+    }
+  };
 
   // Fetch backend status on admin login to determine whether one-time owner bootstrap is needed
   useEffect(() => {
@@ -211,6 +276,7 @@ export function UnifiedAuthPage({
       portalMode: mode,
       identifier: loginIdentifier,
       password: loginPassword,
+      sessionAccessCode: loginSessionCode || undefined,
     };
     const errors = validateLoginInput(payload);
     setFieldErrors(errors);
@@ -222,6 +288,13 @@ export function UnifiedAuthPage({
 
     if (result.ok && result.redirectTo) {
       navigate(result.redirectTo, { replace: true });
+      return;
+    }
+
+    if (result.requiresActivation) {
+      navigate(
+        `${ROUTES.AUTH_ACTIVATE}?identifier=${encodeURIComponent(loginIdentifier.trim())}&role=${role}`,
+      );
       return;
     }
 
@@ -243,6 +316,7 @@ export function UnifiedAuthPage({
         password: stuPassword,
         confirmPassword: stuConfirmPassword,
         classCode: stuClassCode,
+        accessCode: stuAccessCode || undefined,
       };
       const errors = validateStudentRegisterInput(payload);
       setFieldErrors(errors);
@@ -268,6 +342,7 @@ export function UnifiedAuthPage({
       password: tchPassword,
       confirmPassword: tchConfirmPassword,
       inviteCode: tchInviteCode,
+      accessCode: tchInviteCode || undefined,
     };
     const errors = validateTeacherRegisterInput(payload);
     setFieldErrors(errors);
@@ -619,16 +694,60 @@ export function UnifiedAuthPage({
   }
 
   // ============================================================================
-  // STANDARD UNIFIED AUTHENTICATION PAGE (/auth) — 16:9 TWO-ZONE CHIBI 3D-LOOK
+  // STANDARD GAME AUTHENTICATION SCREEN (/auth/student, /auth/teacher) — V4.0
   // ============================================================================
   const isTeacher = role === 'teacher';
   const isRegister = tab === 'register';
+
+  const authHeading = isTeacher
+    ? 'Đồng hành cùng những nhà khám phá!'
+    : isRegister
+      ? 'Bắt đầu câu chuyện của riêng em!'
+      : 'Chào mừng nhà khám phá trở lại!';
+
+  const authSubheading = isTeacher
+    ? isRegister
+      ? 'Đăng ký tài khoản giáo viên (chờ quản trị viên xác nhận) để tổ chức hành trình di sản.'
+      : 'Đăng nhập không gian giảng dạy để theo dõi lớp học và đánh giá Rubric 0–2.'
+    : isRegister
+      ? 'Tạo tài khoản học sinh để thiết lập nhân vật và mở Hộ chiếu Di sản của riêng em.'
+      : 'Đăng nhập để tiếp tục hành trình khám phá các trạm di sản xứ Huế.';
 
   const submitLabel = isRegister
     ? isTeacher
       ? 'Gửi yêu cầu đăng ký'
       : 'Đăng ký tài khoản'
     : 'Đăng nhập';
+
+  const authBoyConfig = {
+    gender: CharacterGender.MALE,
+    skinToneId: 'skin_natural' as const,
+    hairColorId: 'hair_dark_espresso' as const,
+    faceId: 'face_cheerful' as const,
+    outfitId: 'uniform_default' as const,
+    accessoryIds: ['acc_backpack'],
+    displayName: 'Nam sinh',
+  };
+
+  const authGirlConfig = {
+    gender: CharacterGender.FEMALE,
+    skinToneId: 'skin_bright' as const,
+    hairColorId: 'hair_dark_espresso' as const,
+    faceId: 'face_curious' as const,
+    outfitId: 'uniform_default' as const,
+    accessoryIds: ['acc_crossbody_bag'],
+    displayName: 'Nữ sinh',
+  };
+
+  const authTeacherConfig = {
+    gender: CharacterGender.FEMALE,
+    skinToneId: 'skin_natural' as const,
+    hairColorId: 'hair_dark_espresso' as const,
+    faceId: 'face_cheerful' as const,
+    outfitId: 'outfit_ao_dai_white' as const,
+    accessoryIds: ['acc_glasses'],
+    displayName: 'Giáo viên',
+  };
 
   return (
     <main
@@ -637,111 +756,153 @@ export function UnifiedAuthPage({
       data-auth-tab={tab}
       data-auth-role={role}
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
-      className="hf-auth-sky-canvas relative flex min-h-dvh w-full items-center justify-center overflow-x-hidden px-3 py-5 sm:px-6 lg:px-8"
+      className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-hidden bg-[#152d25] px-4 py-4 sm:px-6 lg:px-8"
     >
-      {/* Generalized Vietnamese Scenic Nature Backdrop (Zero Đại Nội / Zero WebGL) */}
+      {/* Unified Scenic Nature Backdrop */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
         <img
           src={scenicVietnamBackdrop}
           alt=""
-          className="h-full w-full scale-105 object-cover opacity-40"
+          className="h-full w-full scale-105 object-cover opacity-32"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#163127]/84 via-[#204236]/76 to-[#2c2418]/84" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0f241c]/88 via-[#17352a]/82 to-[#10221b]/94" />
       </div>
 
-      {/* Main 16:9 Balanced Two-Zone Stage (Pure HTML/CSS, Independent of Game Renderer) */}
-      <div className="hf-auth-enter relative z-10 grid w-full max-w-[1140px] grid-cols-1 items-stretch gap-5 lg:grid-cols-[1.08fr_1fr] lg:gap-7">
-        {/* LEFT ZONE: Unified Brand & Studio-Grade Illustrated Character Showcase */}
-        <section
-          aria-label="Không gian minh họa nhân vật Dấu Chân Di Sản"
-          className="relative flex flex-col justify-between overflow-hidden rounded-[28px] border border-[#e5a237]/45 bg-gradient-to-b from-[#1e4034]/92 via-[#284e40]/90 to-[#18352a]/94 p-5 text-[#f8f1dd] shadow-[0_22px_54px_rgba(8,18,14,0.38)] sm:p-6 lg:min-h-[600px]"
+      {/* Clean Single Top Bar (No duplicate navigation links) */}
+      <header className="relative z-10 mx-auto mb-4 flex w-full max-w-[1180px] items-center justify-between gap-3 rounded-2xl border border-[#f2e2be]/18 bg-[#10261e]/86 px-4 py-2.5 backdrop-blur-md">
+        <Link to={ROUTES.HOME} className="transition hover:opacity-95">
+          <BrandIdentity variant="compact" tone="light" />
+        </Link>
+        <Link
+          to={ROUTES.AUTH}
+          data-testid="auth-back-role-btn"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6c478]/45 bg-[#19382d]/85 px-3.5 py-1.5 text-xs font-bold text-[#fff8e8] transition hover:bg-[#234d3e]"
         >
-          {/* Brand Header & Back to Role Selection */}
-          <div className="relative z-10 flex items-center justify-between gap-3">
-            <Link to={ROUTES.HOME} className="transition hover:opacity-90">
-              <BrandIdentity variant="compact" tone="light" />
-            </Link>
+          <ArrowLeft className="h-3.5 w-3.5 text-[#f0c56b]" aria-hidden="true" />
+          <span>Quay lại chọn vai trò</span>
+        </Link>
+      </header>
 
-            <Link
-              to={ROUTES.AUTH}
-              data-testid="auth-back-role-btn"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#e5a237]/45 bg-[#163329]/85 px-3 py-1.5 text-xs font-bold text-[#f3d48c] transition hover:bg-[#224a3c]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5 text-[#e5a237]" aria-hidden="true" />
-              <span>Đổi vai trò</span>
-            </Link>
+      {/* Main Two-Zone Game Auth Stage (~56% Visual Stage on Desktop | Form FIRST on Mobile) */}
+      <div className="hf-auth-enter relative z-10 mx-auto my-auto grid w-full max-w-[1180px] grid-cols-1 items-stretch gap-5 lg:grid-cols-[1.28fr_1fr] lg:gap-6">
+        {/* GRAPHIC STAGE (Desktop Left ~56%, Mobile Secondary Below Form) */}
+        <section
+          aria-label="Không gian nhân vật Dấu Chân Di Sản"
+          className="order-2 relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#e2c482]/40 bg-gradient-to-b from-[#1a3c30]/92 via-[#21483b]/88 to-[#132c23]/95 p-6 text-[#f8f1dd] shadow-[0_20px_48px_rgba(6,16,12,0.42)] lg:order-1 lg:min-h-[560px]"
+        >
+          {/* Soft Scenic Backdrop Hint Inside Stage */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <img
+              src={scenicVietnamBackdrop}
+              alt=""
+              className="h-full w-full object-cover opacity-20"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#11271f] via-[#17352a]/55 to-[#17352a]/70" />
           </div>
 
-          {/* Illustrated Character Preview (Zero WebGL dependency) */}
-          <div className="relative my-3 flex flex-1 items-center justify-center">
-            <div className="relative flex h-[290px] w-full max-w-[380px] items-end justify-center sm:h-[340px]">
+          <div className="relative z-10">
+            <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6c478]/35 bg-[#112921]/75 px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#f2cf7e] uppercase">
+              {isTeacher ? 'Cổng Giáo viên · LMS 5K' : 'Cổng Học sinh THCS · Hành trình Huế'}
+            </span>
+            <h2
+              className="mt-3 text-2xl font-bold leading-snug text-[#fffaf0] sm:text-3xl"
+              style={{ fontFamily: "'Lora', 'Noto Serif', Georgia, serif" }}
+            >
+              {authHeading}
+            </h2>
+            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#dfd5bf] sm:text-sm">
+              {authSubheading}
+            </p>
+          </div>
+
+          {/* Unified Articulated Character Showcase (100% Art-Consistent with Welcome & Character Studio) */}
+          <div className="relative z-10 my-2 flex flex-1 items-end justify-center">
+            <div className="relative flex h-[240px] w-full max-w-[380px] items-end justify-center sm:h-[290px]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-3 h-8 w-48 rounded-[100%] bg-[#0e2019]/50 blur-md"
+                className="pointer-events-none absolute bottom-2 h-7 w-52 rounded-[100%] bg-[#091812]/58 blur-md"
               />
               {isTeacher ? (
-                <img
-                  src="/assets/characters/npc/teacher-base.png"
-                  alt="Giáo viên hướng dẫn Dấu Chân Di Sản"
-                  className="relative z-10 h-[275px] w-auto object-contain drop-shadow-[0_14px_24px_rgba(8,18,14,0.35)] sm:h-[325px]"
-                />
+                <div className="relative z-10 h-[245px] w-[178px] sm:h-[285px] sm:w-[205px]">
+                  <CharacterRenderer
+                    config={authTeacherConfig}
+                    rigOverride="teacher"
+                    animationState={isRegister ? 'WAVE' : 'IDLE'}
+                    yaw={-0.16}
+                    reducedMotion={reducedMotion}
+                    showShadow
+                    size="fill"
+                    className="h-full w-full"
+                  />
+                </div>
               ) : (
                 <div className="relative z-10 flex items-end justify-center">
-                  <img
-                    src="/assets/characters/boy-base.png"
-                    alt="Nam sinh Dấu Chân Di Sản"
-                    className="-mr-5 h-[265px] w-auto object-contain drop-shadow-[0_14px_24px_rgba(8,18,14,0.35)] sm:h-[308px]"
-                  />
-                  <img
-                    src="/assets/characters/girl-base.png"
-                    alt="Nữ sinh Dấu Chân Di Sản"
-                    className="-ml-5 h-[255px] w-auto object-contain drop-shadow-[0_14px_24px_rgba(8,18,14,0.35)] sm:h-[296px]"
-                  />
+                  <div className="-mr-8 h-[230px] w-[154px] sm:-mr-9 sm:h-[275px] sm:w-[182px]">
+                    <CharacterRenderer
+                      config={authBoyConfig}
+                      rigOverride="boy"
+                      animationState={isRegister ? 'WAVE' : 'IDLE'}
+                      yaw={0.22}
+                      reducedMotion={reducedMotion}
+                      showShadow
+                      size="fill"
+                      className="h-full w-full"
+                    />
+                  </div>
+                  <div className="-ml-3 h-[222px] w-[148px] sm:h-[264px] sm:w-[174px]">
+                    <CharacterRenderer
+                      config={authGirlConfig}
+                      rigOverride="girl"
+                      animationState={isRegister ? 'IDLE' : 'WAVE'}
+                      yaw={-0.2}
+                      reducedMotion={reducedMotion}
+                      showShadow
+                      size="fill"
+                      className="h-full w-full"
+                    />
+                  </div>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Concise Role Welcome Caption */}
-          <div className="relative z-10 rounded-2xl border border-[#e5a237]/35 bg-[#153127]/88 px-4 py-3.5 text-center lg:text-left">
-            <p
-              className="text-base font-bold text-[#f8f1dd] sm:text-lg"
-              style={{ fontFamily: "'Lora', Georgia, serif" }}
-            >
-              {isTeacher
-                ? 'Tổ chức, hướng dẫn và quản lý hoạt động học tập.'
-                : 'Hành trình khám phá lịch sử và di sản.'}
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#d9cfb8] sm:text-[13px]">
-              {isTeacher
-                ? 'Theo dõi lớp học, giao nhiệm vụ 5K và đồng hành cùng học sinh trên hành trình di sản.'
-                : 'Tạo nhân vật của riêng bạn, khám phá FPT School Huế và nhận Hộ chiếu Di sản.'}
-            </p>
+          {/* Concise Story Flow Reminder */}
+          <div className="relative z-10 rounded-2xl border border-[#e6c478]/25 bg-[#0f241c]/80 px-4 py-3 text-xs leading-relaxed text-[#dfd5bf]">
+            {isTeacher
+              ? 'Giáo viên mới đăng ký sẽ ở trạng thái chờ phê duyệt từ Quản trị viên để bảo đảm an toàn dữ liệu lớp học.'
+              : 'Sau khi đăng nhập, em sẽ thiết lập nhân vật của riêng mình, ghé FPT School Huế và nhận Hộ chiếu Di sản tại thư viện.'}
           </div>
         </section>
 
-        {/* RIGHT ZONE: Clean Parchment Auth Card */}
+        {/* FORM PANEL (Desktop Right ~44%, Mobile FIRST!) */}
         <section
           aria-label="Biểu mẫu xác thực tài khoản"
-          className="hf-auth-parchment-card flex flex-col justify-between rounded-[28px] p-5 sm:p-7"
+          className="order-1 flex flex-col justify-between rounded-[26px] border border-[#dfc899] bg-[#fcf7ea] p-5 text-[#1f2c26] shadow-[0_20px_48px_rgba(6,16,12,0.36)] sm:p-7 lg:order-2"
         >
           <div>
-            {/* 1. Brand Header & Role Badge */}
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <BrandIdentity
-                variant="compact"
-                subtitle={isRegister ? 'Tạo tài khoản mới' : 'Đăng nhập tài khoản'}
-              />
-              <span className="rounded-lg border border-[#dfc899] bg-[#f7ead0] px-2.5 py-1 text-[11px] font-bold text-[#6e3f16]">
-                {isTeacher ? 'Giáo viên' : 'Học sinh'}
-              </span>
+            {/* 1. Role Heading & Mode Switcher */}
+            <div className="mb-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded-lg bg-[#1d4b3c] px-2.5 py-1 text-[11px] font-extrabold text-[#fff8e8]">
+                  {isTeacher ? 'Giáo viên' : 'Học sinh'}
+                </span>
+                <span className="text-[11px] font-semibold text-[#6e5a3b]">
+                  {isRegister ? 'Đăng ký mới' : 'Đăng nhập tài khoản'}
+                </span>
+              </div>
+              <h1
+                className="mt-2.5 text-xl font-bold text-[#17322b] sm:text-2xl"
+                style={{ fontFamily: "'Lora', Georgia, serif" }}
+              >
+                {authHeading}
+              </h1>
             </div>
 
-            {/* 2. Primary Mode Tabs: Đăng nhập | Đăng ký */}
+            {/* 2. Smooth Tab Toggle: Đăng nhập | Đăng ký (zero page reload, preserves typed fields) */}
             <div
               role="tablist"
               aria-label="Chế độ xác thực"
-              className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl border border-[#e6cca0] bg-[#f7ead0] p-1"
+              className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl border border-[#e0cca5] bg-[#f2e6cc] p-1"
             >
               <button
                 type="button"
@@ -749,10 +910,10 @@ export function UnifiedAuthPage({
                 aria-selected={tab === 'login'}
                 data-testid="auth-tab-login"
                 onClick={() => handleTabChange('login')}
-                className={`flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-sm font-bold transition cursor-pointer ${
+                className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-extrabold transition sm:text-sm ${
                   tab === 'login'
-                    ? 'bg-white text-[#1b4a3a] shadow-sm'
-                    : 'text-[#7c5c3e] hover:text-[#4e2a12]'
+                    ? 'bg-white text-[#184f40] shadow-xs'
+                    : 'text-[#6c5534] hover:text-[#2c1e0d]'
                 }`}
               >
                 <LogIn className="h-4 w-4" aria-hidden="true" />
@@ -764,10 +925,10 @@ export function UnifiedAuthPage({
                 aria-selected={tab === 'register'}
                 data-testid="auth-tab-register"
                 onClick={() => handleTabChange('register')}
-                className={`flex items-center justify-center gap-1.5 rounded-lg py-2.5 text-sm font-bold transition cursor-pointer ${
+                className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-extrabold transition sm:text-sm ${
                   tab === 'register'
-                    ? 'bg-white text-[#1b4a3a] shadow-sm'
-                    : 'text-[#7c5c3e] hover:text-[#4e2a12]'
+                    ? 'bg-white text-[#184f40] shadow-xs'
+                    : 'text-[#6c5534] hover:text-[#2c1e0d]'
                 }`}
               >
                 <UserPlus className="h-4 w-4" aria-hidden="true" />
@@ -839,13 +1000,13 @@ export function UnifiedAuthPage({
               </div>
             )}
 
-            {/* 4. Dynamic Inputs (Stable min-height container prevents jarring jumps) */}
+            {/* 4. Dynamic Inputs (Tight natural rhythm, zero awkward vertical void) */}
             <form
               onSubmit={isRegister ? handleRegisterSubmit : handleLoginSubmit}
               noValidate
               className="flex flex-col"
             >
-              <div className="min-h-[268px] space-y-3">
+              <div className="space-y-3">
                 {!isRegister ? (
                   <>
                     <div>
@@ -919,6 +1080,25 @@ export function UnifiedAuthPage({
                         </p>
                       )}
                     </div>
+
+                    {accessPolicy.loginMode === 'SESSION_CODE_PER_LOGIN' && (
+                      <div>
+                        <label
+                          htmlFor="auth-session-code"
+                          className="mb-1 block text-xs font-bold text-[#5d371e]"
+                        >
+                          Mã phiên truy cập (bắt buộc cho mỗi lần đăng nhập)
+                        </label>
+                        <input
+                          id="auth-session-code"
+                          type="text"
+                          placeholder="VD: DCDS-SES-XXXXXX"
+                          value={loginSessionCode}
+                          onChange={(e) => setLoginSessionCode(e.target.value.toUpperCase())}
+                          className="w-full rounded-xl border-2 border-[#d6b267] bg-white px-3.5 py-2.5 font-mono text-sm font-bold text-[#422417] placeholder:font-sans placeholder:font-normal placeholder:text-[#ab8f74] outline-none focus:border-[#28483E]"
+                        />
+                      </div>
+                    )}
 
                     <div className="rounded-xl border border-[#ebd7b4] bg-[#fff5e2]/85 px-3.5 py-2.5 text-xs leading-relaxed text-[#724e2d]">
                       {isTeacher ? (
@@ -1045,26 +1225,72 @@ export function UnifiedAuthPage({
                       </div>
                     </div>
 
-                    <div>
-                      <label
-                        htmlFor="stu-class-code"
-                        className="mb-1 block text-xs font-bold text-[#5d371e]"
-                      >
-                        Mã lớp học <span className="font-normal text-[#967252]">(không bắt buộc)</span>
-                      </label>
-                      <input
-                        id="stu-class-code"
-                        type="text"
-                        placeholder="VD: FSCHOOL-7A1"
-                        value={stuClassCode}
-                        onChange={(e) => setStuClassCode(e.target.value)}
-                        className="w-full rounded-xl border-2 border-[#e3cca4] bg-white px-3 py-2 text-sm text-[#422417] placeholder:text-[#ab8f74] outline-none transition focus:border-[#e98123]"
-                      />
-                      {fieldErrors.classCode && (
-                        <p className="mt-0.5 text-[11px] font-medium text-red-600">
-                          {fieldErrors.classCode}
-                        </p>
-                      )}
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="stu-access-code"
+                          className="mb-1 block text-xs font-bold text-[#5d371e]"
+                        >
+                          Mã truy cập{' '}
+                          <span className="font-normal text-[#967252]">
+                            {accessPolicy.registrationPolicy === 'ACCESS_CODE_REQUIRED'
+                              ? '(bắt buộc)'
+                              : '(nếu có)'}
+                          </span>
+                        </label>
+                        <div className="flex gap-1.5">
+                          <input
+                            id="stu-access-code"
+                            type="text"
+                            placeholder="DCDS-7A1-XXXXXX"
+                            value={stuAccessCode}
+                            onChange={(e) => {
+                              setStuAccessCode(e.target.value.toUpperCase());
+                              setCodeCheckResult(null);
+                            }}
+                            className="flex-1 min-w-0 rounded-xl border-2 border-[#d6b267] bg-white px-3 py-2 font-mono text-xs font-bold text-[#422417] placeholder:font-sans placeholder:font-normal placeholder:text-[#ab8f74] outline-none focus:border-[#28483E]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleValidateCode(stuAccessCode, 'STUDENT')}
+                            disabled={codeChecking}
+                            className="rounded-xl border border-[#28483E]/30 bg-[#EFE6D2] px-2.5 py-1.5 text-[11px] font-bold text-[#28483E] hover:bg-[#E4D5B5] cursor-pointer shrink-0"
+                          >
+                            {codeChecking ? '...' : 'Kiểm tra'}
+                          </button>
+                        </div>
+                        {codeCheckResult && (
+                          <p
+                            className={`mt-1 text-[11px] font-semibold ${
+                              codeCheckResult.valid ? 'text-emerald-700' : 'text-rose-600'
+                            }`}
+                          >
+                            {codeCheckResult.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="stu-class-code"
+                          className="mb-1 block text-xs font-bold text-[#5d371e]"
+                        >
+                          Mã lớp học <span className="font-normal text-[#967252]">(nếu không dùng mã lớp)</span>
+                        </label>
+                        <input
+                          id="stu-class-code"
+                          type="text"
+                          placeholder="VD: HUE7-A1B2"
+                          value={stuClassCode}
+                          onChange={(e) => setStuClassCode(e.target.value)}
+                          className="w-full rounded-xl border-2 border-[#e3cca4] bg-white px-3 py-2 text-sm text-[#422417] placeholder:text-[#ab8f74] outline-none transition focus:border-[#e98123]"
+                        />
+                        {fieldErrors.classCode && (
+                          <p className="mt-0.5 text-[11px] font-medium text-red-600">
+                            {fieldErrors.classCode}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </>
                 ) : (
@@ -1249,40 +1475,48 @@ export function UnifiedAuthPage({
             </form>
           </div>
 
-          {/* 6. Quên mật khẩu? + 7. Quay lại chọn vai trò / trang chủ */}
-          <div className="mt-5 flex flex-col items-center gap-2.5 border-t border-[#ebd6b0] pt-4 text-xs">
-            <button
-              type="button"
-              onClick={() => {
-                setForgotIdentifier(loginIdentifier);
-                setForgotMessage(null);
-                setForgotOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 font-semibold text-[#1d649d] hover:underline cursor-pointer"
-            >
-              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Quên mật khẩu?</span>
-            </button>
-
-            <div className="flex flex-wrap items-center justify-center gap-4">
+          {/* 6. Compact Footer Helpers (Zero redundant role links) */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#e5d4b2] pt-4 text-xs">
+            <div className="flex items-center gap-3">
               <Link
-                to={ROUTES.AUTH}
-                data-testid="auth-back-to-role-selection"
-                className="inline-flex items-center gap-1.5 font-semibold text-[#186651] hover:underline"
+                to={ROUTES.AUTH_FORGOT_PASSWORD}
+                className="inline-flex items-center gap-1.5 font-semibold text-[#1d5e50] hover:underline"
               >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Quay lại chọn vai trò</span>
+                <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Quên mật khẩu?</span>
               </Link>
               <Link
-                to={ROUTES.HOME}
-                className="font-semibold text-[#733419] hover:text-[#b8530b]"
+                to={ROUTES.AUTH_ACTIVATE}
+                className="font-semibold text-[#8c5a18] hover:underline"
               >
-                Trang chủ
+                Nhập mã kích hoạt
               </Link>
             </div>
+
+            <button
+              type="button"
+              onClick={() => handleTabChange(isRegister ? 'login' : 'register')}
+              className="cursor-pointer font-bold text-[#7c3d19] hover:underline"
+            >
+              {isRegister ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký ngay'}
+            </button>
           </div>
         </section>
       </div>
+
+      {/* Subtle Bottom Spacer / Admin Link */}
+      <footer className="relative z-10 mx-auto mt-4 flex w-full max-w-[1180px] items-center justify-between text-[11px] text-[#d4cab4]/75">
+        <Link to={ROUTES.HOME} className="hover:text-[#fff8e6] hover:underline">
+          ← Về trang chủ Dấu Chân Di Sản
+        </Link>
+        <Link
+          to={ROUTES.ADMIN_LOGIN}
+          className="inline-flex items-center gap-1 text-[#e8c675]/85 hover:underline"
+        >
+          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Quản trị viên</span>
+        </Link>
+      </footer>
 
       {/* Forgot Password Modal */}
       <Modal
