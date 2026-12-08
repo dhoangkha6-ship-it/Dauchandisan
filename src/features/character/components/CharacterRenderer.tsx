@@ -21,6 +21,7 @@ export interface CharacterRendererProps {
   animationState?: CharacterAnimationState;
   facing?: 'left' | 'right';
   enableBlink?: boolean;
+  forceBlink?: boolean;
   isTalking?: boolean;
   showShadow?: boolean;
   showAura?: boolean;
@@ -45,6 +46,7 @@ export function CharacterRenderer({
   animationState = 'IDLE',
   facing = 'right',
   enableBlink = true,
+  forceBlink = false,
   isTalking = false,
   showShadow = true,
   reducedMotion = false,
@@ -118,6 +120,7 @@ export function CharacterRenderer({
         showPedestal={showPedestal}
         showShadow={showShadow && effectiveFraming === 'full'}
         enableBlink={enableBlink}
+        forceBlink={forceBlink}
         isTalking={isTalking}
         reducedMotion={reducedMotion}
         framing={effectiveFraming}

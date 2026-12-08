@@ -1,13 +1,17 @@
-import { useState } from 'react';
 import {
   AlertCircle,
+  ArrowLeft,
+  ArrowRight,
   Backpack,
   Check,
+  CheckCircle2,
   Loader2,
   Palette,
+  PenLine,
   Play,
   RotateCcw,
   Shirt,
+  Sparkles,
   UserRound,
 } from 'lucide-react';
 import { CharacterGender } from '../../../domain/types/enums';
@@ -21,41 +25,73 @@ import {
   SKIN_TONE_CATALOG,
 } from '../config/characterCatalog';
 import type { CharacterConfigModel } from '../types/character.types';
+import { CharacterRenderer } from './CharacterRenderer';
 
-type CustomizerTab = 'character' | 'appearance' | 'outfit' | 'accessories';
+export type CharacterStudioStepId = 1 | 2 | 3 | 4 | 5 | 6;
+
+export const CHARACTER_STUDIO_STEPS: ReadonlyArray<{
+  id: CharacterStudioStepId;
+  shortNum: string;
+  label: string;
+  hint: string;
+  icon: typeof UserRound;
+}> = [
+  { id: 1, shortNum: '01', label: 'Nhân vật', hint: 'Chọn nam sinh hoặc nữ sinh', icon: UserRound },
+  { id: 2, shortNum: '02', label: 'Ngoại hình', hint: 'Tông da, màu tóc & thần thái', icon: Palette },
+  { id: 3, shortNum: '03', label: 'Trang phục', hint: '5 bộ trang phục đã duyệt', icon: Shirt },
+  { id: 4, shortNum: '04', label: 'Phụ kiện', hint: 'Balo, kính, mũ & túi đeo', icon: Backpack },
+  { id: 5, shortNum: '05', label: 'Biệt danh', hint: 'Tên hiển thị trên hành trình', icon: PenLine },
+  { id: 6, shortNum: '06', label: 'Xác nhận', hint: 'Sẵn sàng khám phá FPT School Huế', icon: CheckCircle2 },
+];
 
 interface CustomizationPanelProps {
+  activeStep: CharacterStudioStepId;
+  onSelectStep: (step: CharacterStudioStepId) => void;
   draft: CharacterConfigModel;
   nameError: string | null;
   submitError: string | null;
   saving: boolean;
   isEditingExisting: boolean;
+  reducedMotion: boolean;
   onChangeDraft: (updater: (prev: CharacterConfigModel) => CharacterConfigModel) => void;
-  onReset: () => void;
+  onResetStep: (step: CharacterStudioStepId) => void;
   onSubmit: () => void;
 }
 
-const TABS: ReadonlyArray<{ id: CustomizerTab; label: string; icon: typeof UserRound }> = [
-  { id: 'character', label: 'Nhân vật', icon: UserRound },
-  { id: 'appearance', label: 'Ngoại hình', icon: Palette },
-  { id: 'outfit', label: 'Trang phục', icon: Shirt },
-  { id: 'accessories', label: 'Phụ kiện', icon: Backpack },
-];
-
+/**
+ * V4.0 Progressive Disclosure Active-Step Inspector (Right Column of Character Studio).
+ * - Shows ONLY the options for the currently selected step (zero clutter, zero dead vertical void).
+ * - Live miniature CharacterRenderer portraits on Step 01 instead of generic outline icons.
+ * - Step-scoped reset button + Prev/Next navigation + primary "Sẵn sàng khám phá" CTA.
+ */
 export function CustomizationPanel({
+  activeStep,
+  onSelectStep,
   draft,
   nameError,
   submitError,
   saving,
   isEditingExisting,
+  reducedMotion,
   onChangeDraft,
-  onReset,
+  onResetStep,
   onSubmit,
 }: CustomizationPanelProps) {
-  const [activeTab, setActiveTab] = useState<CustomizerTab>('character');
-
-  const { suppressed } = resolveCompatibleAccessories(draft.accessoryIds, draft.outfitId);
+  const { active: activeAccessoryIds, suppressed } = resolveCompatibleAccessories(
+    draft.accessoryIds,
+    draft.outfitId,
+  );
   const suppressedSet = new Set(suppressed.map((item) => item.id));
+  const currentStepMeta = CHARACTER_STUDIO_STEPS[activeStep - 1];
+
+  const outfitMeta =
+    OUTFIT_CATALOG.find((item) => item.id === draft.outfitId) ?? OUTFIT_CATALOG[0];
+  const skinMeta =
+    SKIN_TONE_CATALOG.find((item) => item.id === draft.skinToneId) ?? SKIN_TONE_CATALOG[0];
+  const hairMeta =
+    HAIR_COLOR_CATALOG.find((item) => item.id === draft.hairColorId) ?? HAIR_COLOR_CATALOG[0];
+  const faceMeta =
+    FACE_EXPRESSION_CATALOG.find((item) => item.id === draft.faceId) ?? FACE_EXPRESSION_CATALOG[0];
 
   const selectGender = (gender: CharacterGender) => {
     const baseCharacterId =
@@ -89,415 +125,478 @@ export function CustomizationPanel({
 
   return (
     <section
-      aria-label="Bảng tùy chỉnh nhân vật"
-      className="flex h-full flex-col justify-between rounded-[26px] border border-[#dec89c] bg-[#fffaf0] p-4 shadow-[0_18px_40px_rgba(45,32,12,0.1)] sm:p-5"
+      aria-label="Tùy chỉnh theo từng bước"
+      className="flex h-full flex-col justify-between rounded-[26px] border border-[#d6c29a] bg-[#fffcf4] p-4 shadow-[0_14px_34px_rgba(22,36,30,0.1)] sm:p-5"
     >
-      <div className="flex min-h-0 flex-1 flex-col">
-        {/* Header & Nickname Input */}
-        <div className="mb-3.5 border-b border-[#ece0c5] pb-3.5">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h2
-                className="text-lg font-bold text-[#1e3d2f] sm:text-xl"
-                style={{ fontFamily: "'Lora', Georgia, serif" }}
-              >
-                Tạo nhân vật của bạn
-              </h2>
-              <p className="mt-0.5 text-xs text-[#69593e]">
-                Lựa chọn ngoại hình, 5 bộ trang phục học đường – truyền thống và phụ kiện đồng bộ xuyên suốt hành trình.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onReset}
-              disabled={saving}
-              title="Đặt lại lựa chọn mặc định"
-              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#dfd0b1] bg-white px-2.5 py-1.5 text-xs font-bold text-[#5a4526] transition hover:bg-[#f6eedb] disabled:opacity-50 cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Đặt lại</span>
-            </button>
-          </div>
-
-          <div className="mt-3">
-            <label
-              htmlFor="character-display-name"
-              className="mb-1 flex items-center justify-between text-xs font-bold text-[#3d2b14]"
-            >
-              <span>Tên nhân vật hiển thị</span>
-              <span className="font-mono text-[11px] font-medium text-[#8a7554]">
-                {draft.displayName.trim().length}/28
-              </span>
-            </label>
-            <input
-              id="character-display-name"
-              data-testid="character-name-input"
-              type="text"
-              maxLength={28}
-              value={draft.displayName}
-              onChange={(e) =>
-                onChangeDraft((prev) => ({ ...prev, displayName: e.target.value }))
-              }
-              placeholder="Ví dụ: Minh Khang, Thảo Vy..."
-              aria-invalid={Boolean(nameError)}
-              className={`w-full rounded-xl border-2 bg-white px-3.5 py-2 text-sm font-semibold text-[#241a0d] outline-none transition ${
-                nameError
-                  ? 'border-red-400 focus:border-red-500'
-                  : 'border-[#dfd0b1] focus:border-[#186651]'
-              }`}
-            />
-            {nameError && (
-              <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-red-700">
-                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{nameError}</span>
-              </p>
-            )}
-          </div>
+      {/* Active Step Header */}
+      <div className="flex items-start justify-between gap-2 border-b border-[#ebe0c8] pb-3">
+        <div>
+          <span className="inline-block rounded-lg bg-[#e8f2ee] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[#184f40]">
+            BƯỚC {currentStepMeta.shortNum} / 06
+          </span>
+          <h2
+            className="mt-1 text-lg font-bold text-[#17322b] sm:text-xl"
+            style={{ fontFamily: "'Lora', Georgia, serif" }}
+          >
+            {currentStepMeta.label}
+          </h2>
+          <p className="mt-0.5 text-xs text-[#63543a]">{currentStepMeta.hint}</p>
         </div>
 
-        {/* Category Tabs */}
-        <div
-          role="tablist"
-          aria-label="Danh mục tùy chỉnh nhân vật"
-          className="mb-3.5 grid grid-cols-4 gap-1.5 rounded-xl border border-[#e7d8b9] bg-[#f4ead4] p-1"
+        <button
+          type="button"
+          onClick={() => onResetStep(activeStep)}
+          disabled={saving}
+          title="Đặt lại lựa chọn của bước này"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#dfd0b1] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#524024] transition hover:bg-[#f6eedb] disabled:opacity-50"
         >
-          {TABS.map((tab) => {
-            const Icon = tab.icon;
-            const isSelected = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                data-testid={`customizer-tab-${tab.id}`}
-                aria-selected={isSelected}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-bold transition cursor-pointer ${
-                  isSelected
-                    ? 'bg-[#186651] text-white shadow-xs'
-                    : 'text-[#544023] hover:bg-[#ebe0c5]'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Đặt lại bước</span>
+        </button>
+      </div>
 
-        {/* Tab Content Panel */}
-        <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
-          {activeTab === 'character' && (
-            <div className="space-y-3">
-              <p className="text-xs font-bold text-[#4a371b]">Chọn nhân vật đại diện (Nam / Nữ)</p>
-              <div className="grid grid-cols-2 gap-3">
-                {BASE_CHARACTER_CATALOG.map((option) => {
-                  const gender =
-                    option.id === 'student_girl_default'
-                      ? CharacterGender.FEMALE
-                      : CharacterGender.MALE;
-                  const isSelected = draft.gender === gender;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      data-testid={`gender-option-${gender.toLowerCase()}`}
-                      aria-pressed={isSelected}
-                      onClick={() => selectGender(gender)}
-                      className={`group relative flex flex-col items-center rounded-2xl border-2 p-4 text-center transition cursor-pointer ${
-                        isSelected
-                          ? 'border-[#186651] bg-[#eef6f2] shadow-xs'
-                          : 'border-[#e4d5b7] bg-white hover:border-[#c9aa73]'
-                      }`}
-                    >
-                      {isSelected && (
-                        <span className="absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#186651] text-white">
-                          <Check className="h-3 w-3" aria-hidden="true" />
-                        </span>
-                      )}
-                      <div
-                        className={`mb-2.5 flex h-14 w-14 items-center justify-center rounded-2xl border ${
-                          gender === CharacterGender.MALE
-                            ? 'border-[#b9d9cd] bg-[#e4f3ec] text-[#175745]'
-                            : 'border-[#e8cbb4] bg-[#fdf1e6] text-[#9b4c1d]'
-                        }`}
-                      >
-                        <UserRound className="h-7 w-7" aria-hidden="true" />
-                      </div>
-                      <span className="text-sm font-extrabold text-[#1f3b2e]">
-                        {gender === CharacterGender.MALE ? 'Nam sinh' : 'Nữ sinh'}
-                      </span>
-                      <span className="mt-1 text-[11px] font-medium text-[#6e5c3e]">
-                        {option.description}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="rounded-xl border border-[#e7d9bc] bg-[#f8f1e1] px-3 py-2.5 text-[11px] leading-relaxed text-[#5c4829]">
-                Nhân vật sử dụng hệ thống khớp xương 2.5D đồng nhất trên mọi phân cảnh trường học,
-                thư viện và hộ chiếu di sản. Bạn có thể chuyển sang thẻ <strong>Trang phục</strong>{' '}
-                để thử cả 5 bộ đồ ngay lập tức.
-              </p>
-            </div>
-          )}
-
-          {activeTab === 'appearance' && (
-            <div className="space-y-4">
-              {/* Skin Tone */}
-              <div>
-                <p className="mb-2 text-xs font-bold text-[#4a371b]">Tông da</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {SKIN_TONE_CATALOG.map((skin) => {
-                    const selected = draft.skinToneId === skin.id;
-                    return (
-                      <button
-                        key={skin.id}
-                        type="button"
-                        data-testid={`skin-option-${skin.id}`}
-                        aria-pressed={selected}
-                        onClick={() =>
-                          onChangeDraft((prev) => ({
-                            ...prev,
-                            skinToneId: skin.id as CharacterConfigModel['skinToneId'],
-                          }))
-                        }
-                        className={`flex flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-2.5 text-center transition cursor-pointer ${
-                          selected
-                            ? 'border-[#186651] bg-[#eef6f2]'
-                            : 'border-[#e6d7b9] bg-white hover:border-[#c9aa73]'
-                        }`}
-                      >
-                        <span
-                          className="h-6 w-6 rounded-full border-2 border-[#7e5a31]/30 shadow-inner"
-                          style={{ backgroundColor: skin.swatchColor }}
-                          aria-hidden="true"
-                        />
-                        <span className="text-[11px] font-bold text-[#2b2011]">{skin.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Hair Color */}
-              <div>
-                <p className="mb-2 text-xs font-bold text-[#4a371b]">Màu tóc</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {HAIR_COLOR_CATALOG.map((hair) => {
-                    const selected = draft.hairColorId === hair.id;
-                    return (
-                      <button
-                        key={hair.id}
-                        type="button"
-                        data-testid={`hair-option-${hair.id}`}
-                        aria-pressed={selected}
-                        onClick={() =>
-                          onChangeDraft((prev) => ({
-                            ...prev,
-                            hairColorId: hair.id as CharacterConfigModel['hairColorId'],
-                          }))
-                        }
-                        className={`flex flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-2.5 text-center transition cursor-pointer ${
-                          selected
-                            ? 'border-[#186651] bg-[#eef6f2]'
-                            : 'border-[#e6d7b9] bg-white hover:border-[#c9aa73]'
-                        }`}
-                      >
-                        <span
-                          className="h-6 w-6 rounded-full border-2 border-[#2a190d]/25 shadow-inner"
-                          style={{ backgroundColor: hair.swatchColor }}
-                          aria-hidden="true"
-                        />
-                        <span className="text-[11px] font-bold text-[#2b2011]">{hair.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Expression */}
-              <div>
-                <p className="mb-2 text-xs font-bold text-[#4a371b]">Thần thái nhân vật</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {FACE_EXPRESSION_CATALOG.map((face) => {
-                    const selected = draft.faceId === face.id;
-                    return (
-                      <button
-                        key={face.id}
-                        type="button"
-                        data-testid={`face-option-${face.id}`}
-                        aria-pressed={selected}
-                        onClick={() =>
-                          onChangeDraft((prev) => ({
-                            ...prev,
-                            faceId: face.id as CharacterConfigModel['faceId'],
-                          }))
-                        }
-                        className={`flex flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-2.5 text-center transition cursor-pointer ${
-                          selected
-                            ? 'border-[#186651] bg-[#eef6f2]'
-                            : 'border-[#e6d7b9] bg-white hover:border-[#c9aa73]'
-                        }`}
-                      >
-                        <span
-                          className="h-3.5 w-8 rounded-full"
-                          style={{ backgroundColor: face.swatchColor }}
-                          aria-hidden="true"
-                        />
-                        <span className="text-[11px] font-bold text-[#2b2011]">{face.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'outfit' && (
-            <div className="space-y-2">
-              <p className="text-xs font-bold text-[#4a371b]">
-                Chọn trang phục tích hợp khớp xương (5 bộ sẵn sàng)
-              </p>
-              {OUTFIT_CATALOG.map((outfit) => {
-                const isSelected = draft.outfitId === outfit.id;
+      {/* Step Content Area */}
+      <div className="my-4 flex-1 overflow-y-auto pr-0.5">
+        {/* STEP 01 — CHOOSE CHARACTER (MALE / FEMALE WITH LIVE PORTRAIT PREVIEWS) */}
+        {activeStep === 1 && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              {BASE_CHARACTER_CATALOG.map((option) => {
+                const gender =
+                  option.id === 'student_girl_default'
+                    ? CharacterGender.FEMALE
+                    : CharacterGender.MALE;
+                const isSelected = draft.gender === gender;
                 return (
                   <button
-                    key={outfit.id}
+                    key={option.id}
                     type="button"
-                    data-testid={`outfit-item-${outfit.id}`}
+                    data-testid={`gender-option-${gender.toLowerCase()}`}
                     aria-pressed={isSelected}
-                    onClick={() => selectOutfit(outfit.id as CharacterConfigModel['outfitId'])}
-                    className={`flex w-full items-center justify-between gap-3 rounded-2xl border-2 px-3.5 py-2.5 text-left transition cursor-pointer ${
+                    onClick={() => selectGender(gender)}
+                    className={`group relative flex cursor-pointer flex-col items-center overflow-hidden rounded-2xl border-2 p-3 text-center transition ${
                       isSelected
-                        ? 'border-[#186651] bg-[#eef6f2] shadow-xs'
-                        : 'border-[#e5d6b8] bg-white hover:border-[#c9aa73]'
+                        ? 'border-[#1d4b3c] bg-[#edf6f2] shadow-xs'
+                        : 'border-[#e4d5b7] bg-white hover:border-[#c9aa73]'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-black/10 shadow-xs"
-                        style={{
-                          backgroundColor: outfit.swatchColor,
-                          color:
-                            outfit.id === 'outfit_white_shirt' ||
-                            outfit.id === 'outfit_ao_dai_white' ||
-                            outfit.id === 'outfit_explorer'
-                              ? '#33281b'
-                              : '#ffffff',
-                        }}
-                      >
-                        <Shirt className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-extrabold text-[#231b0e]">
-                          {outfit.label}
-                        </p>
-                        <p className="text-[11px] text-[#6d5b3e]">{outfit.description}</p>
-                      </div>
-                    </div>
-
-                    {isSelected ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#186651] px-2.5 py-1 text-[11px] font-bold text-white">
+                    {isSelected && (
+                      <span className="absolute top-2 right-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#1d4b3c] text-white">
                         <Check className="h-3 w-3" aria-hidden="true" />
-                        <span>Đang mặc</span>
-                      </span>
-                    ) : (
-                      <span className="shrink-0 rounded-lg border border-[#dfd0b1] bg-[#faf4e6] px-2.5 py-1 text-[11px] font-bold text-[#5a4526]">
-                        Thử đồ
                       </span>
                     )}
+                    <div className="mb-2 h-[126px] w-[104px] overflow-hidden rounded-xl bg-gradient-to-b from-[#e8f2ee] to-[#f4ead2]">
+                      <CharacterRenderer
+                        config={{
+                          ...draft,
+                          gender,
+                          outfitId: draft.outfitId,
+                        }}
+                        rigOverride={gender === CharacterGender.FEMALE ? 'girl' : 'boy'}
+                        framing="bust"
+                        animationState="IDLE"
+                        reducedMotion={reducedMotion}
+                        enableBlink={false}
+                        showShadow={false}
+                        size="fill"
+                        className="h-full w-full"
+                      />
+                    </div>
+                    <span className="text-sm font-extrabold text-[#17322b]">
+                      {gender === CharacterGender.MALE ? 'Nam sinh' : 'Nữ sinh'}
+                    </span>
+                    <span className="mt-0.5 text-[11px] leading-snug text-[#64543a]">
+                      {gender === CharacterGender.MALE
+                        ? 'Áo polo viền cam · Quần navy'
+                        : 'Áo polo viền cam · Váy xếp ly'}
+                    </span>
                   </button>
                 );
               })}
             </div>
-          )}
 
-          {activeTab === 'accessories' && (
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-bold text-[#4a371b]">Phụ kiện gắn khớp xương (8 món)</p>
-                <span className="text-[11px] font-semibold text-[#7d6643]">
-                  Tự kiểm tra xung đột
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {ACCESSORY_CATALOG.map((acc) => {
-                  const active = draft.accessoryIds.includes(acc.id);
-                  const isSuppressed = suppressedSet.has(acc.id);
+            <div className="rounded-xl border border-[#e5d6b8] bg-[#f8f1e1] p-3 text-xs leading-relaxed text-[#57452a]">
+              Mọi thay đổi được hiển thị trực tiếp trên sân khấu chính giữa và giữ nguyên khi em bước vào FPT School Huế, Thư viện và các trạm di sản.
+            </div>
+          </div>
+        )}
+
+        {/* STEP 02 — APPEARANCE (SKIN TONE, HAIR COLOR, EXPRESSION) */}
+        {activeStep === 2 && (
+          <div className="space-y-4">
+            <div>
+              <p className="mb-2 text-xs font-extrabold text-[#3d2d16]">Tông da</p>
+              <div className="grid grid-cols-3 gap-2">
+                {SKIN_TONE_CATALOG.map((skin) => {
+                  const selected = draft.skinToneId === skin.id;
                   return (
                     <button
-                      key={acc.id}
+                      key={skin.id}
                       type="button"
-                      data-testid={`accessory-toggle-${acc.id}`}
-                      aria-pressed={active}
-                      onClick={() => toggleAccessory(acc.id)}
-                      className={`flex items-start gap-2 rounded-xl border-2 p-2.5 text-left transition cursor-pointer ${
-                        active
-                          ? isSuppressed
-                            ? 'border-[#d49a3a] bg-[#fff8e6]'
-                            : 'border-[#186651] bg-[#eef6f2] shadow-xs'
+                      data-testid={`skin-option-${skin.id}`}
+                      aria-pressed={selected}
+                      onClick={() =>
+                        onChangeDraft((prev) => ({
+                          ...prev,
+                          skinToneId: skin.id as CharacterConfigModel['skinToneId'],
+                        }))
+                      }
+                      className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-2.5 text-center transition ${
+                        selected
+                          ? 'border-[#1d4b3c] bg-[#edf6f2]'
                           : 'border-[#e6d7b9] bg-white hover:border-[#c9aa73]'
                       }`}
                     >
                       <span
-                        className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white"
-                        style={{ backgroundColor: acc.swatchColor }}
-                      >
-                        {active ? (
-                          <Check className="h-4 w-4" aria-hidden="true" />
-                        ) : (
-                          <Backpack className="h-3.5 w-3.5 opacity-90" aria-hidden="true" />
-                        )}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-extrabold text-[#231b0e]">
-                          {acc.label}
-                        </p>
-                        <p className="line-clamp-2 text-[10px] leading-snug text-[#6e5c3e]">
-                          {isSuppressed ? 'Tạm ẩn để tránh xuyên phụ kiện khác' : acc.description}
-                        </p>
-                      </div>
+                        className="h-6 w-6 rounded-full border border-black/15 shadow-inner"
+                        style={{ backgroundColor: skin.swatchColor }}
+                        aria-hidden="true"
+                      />
+                      <span className="text-[11px] font-bold text-[#2b2011]">{skin.label}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
-          )}
-        </div>
+
+            <div>
+              <p className="mb-2 text-xs font-extrabold text-[#3d2d16]">Màu tóc</p>
+              <div className="grid grid-cols-3 gap-2">
+                {HAIR_COLOR_CATALOG.map((hair) => {
+                  const selected = draft.hairColorId === hair.id;
+                  return (
+                    <button
+                      key={hair.id}
+                      type="button"
+                      data-testid={`hair-option-${hair.id}`}
+                      aria-pressed={selected}
+                      onClick={() =>
+                        onChangeDraft((prev) => ({
+                          ...prev,
+                          hairColorId: hair.id as CharacterConfigModel['hairColorId'],
+                        }))
+                      }
+                      className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-2.5 text-center transition ${
+                        selected
+                          ? 'border-[#1d4b3c] bg-[#edf6f2]'
+                          : 'border-[#e6d7b9] bg-white hover:border-[#c9aa73]'
+                      }`}
+                    >
+                      <span
+                        className="h-6 w-6 rounded-full border border-black/20 shadow-inner"
+                        style={{ backgroundColor: hair.swatchColor }}
+                        aria-hidden="true"
+                      />
+                      <span className="text-[11px] font-bold text-[#2b2011]">{hair.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2 text-xs font-extrabold text-[#3d2d16]">Thần thái khuôn mặt</p>
+              <div className="grid grid-cols-3 gap-2">
+                {FACE_EXPRESSION_CATALOG.map((face) => {
+                  const selected = draft.faceId === face.id;
+                  return (
+                    <button
+                      key={face.id}
+                      type="button"
+                      data-testid={`face-option-${face.id}`}
+                      aria-pressed={selected}
+                      onClick={() =>
+                        onChangeDraft((prev) => ({
+                          ...prev,
+                          faceId: face.id as CharacterConfigModel['faceId'],
+                        }))
+                      }
+                      className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-2.5 text-center transition ${
+                        selected
+                          ? 'border-[#1d4b3c] bg-[#edf6f2]'
+                          : 'border-[#e6d7b9] bg-white hover:border-[#c9aa73]'
+                      }`}
+                    >
+                      <span
+                        className="h-3 w-8 rounded-full"
+                        style={{ backgroundColor: face.swatchColor }}
+                        aria-hidden="true"
+                      />
+                      <span className="text-[11px] font-bold text-[#2b2011]">{face.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 03 — OUTFIT SELECTION (5 APPROVED OUTFITS, ZERO UNWANTED LOGOS) */}
+        {activeStep === 3 && (
+          <div className="space-y-2">
+            {OUTFIT_CATALOG.map((outfit) => {
+              const isSelected = draft.outfitId === outfit.id;
+              return (
+                <button
+                  key={outfit.id}
+                  type="button"
+                  data-testid={`outfit-item-${outfit.id}`}
+                  aria-pressed={isSelected}
+                  onClick={() => selectOutfit(outfit.id as CharacterConfigModel['outfitId'])}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 px-3 py-2.5 text-left transition ${
+                    isSelected
+                      ? 'border-[#1d4b3c] bg-[#edf6f2] shadow-xs'
+                      : 'border-[#e5d6b8] bg-white hover:border-[#c9aa73]'
+                  }`}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-black/10"
+                      style={{
+                        backgroundColor: outfit.swatchColor,
+                        color:
+                          outfit.id === 'outfit_white_shirt' ||
+                          outfit.id === 'outfit_ao_dai_white' ||
+                          outfit.id === 'outfit_explorer'
+                            ? '#33281b'
+                            : '#ffffff',
+                      }}
+                    >
+                      <Shirt className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-extrabold text-[#1c2e27]">{outfit.label}</p>
+                      <p className="line-clamp-1 text-[11px] text-[#66553a]">{outfit.description}</p>
+                    </div>
+                  </div>
+
+                  {isSelected ? (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#1d4b3c] px-2 py-1 text-[10px] font-bold text-[#fff8e8]">
+                      <Check className="h-3 w-3" aria-hidden="true" />
+                      Đang mặc
+                    </span>
+                  ) : (
+                    <span className="shrink-0 rounded-lg border border-[#dfd0b1] bg-[#faf4e6] px-2 py-1 text-[10px] font-bold text-[#5a4526]">
+                      Thử đồ
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* STEP 04 — SOCKET-LOCKED ACCESSORIES */}
+        {activeStep === 4 && (
+          <div className="grid grid-cols-2 gap-2">
+            {ACCESSORY_CATALOG.map((acc) => {
+              const active = draft.accessoryIds.includes(acc.id);
+              const isSuppressed = suppressedSet.has(acc.id);
+              return (
+                <button
+                  key={acc.id}
+                  type="button"
+                  data-testid={`accessory-toggle-${acc.id}`}
+                  aria-pressed={active}
+                  onClick={() => toggleAccessory(acc.id)}
+                  className={`flex cursor-pointer items-start gap-2 rounded-xl border-2 p-2.5 text-left transition ${
+                    active
+                      ? isSuppressed
+                        ? 'border-[#d49a3a] bg-[#fff8e6]'
+                        : 'border-[#1d4b3c] bg-[#edf6f2]'
+                      : 'border-[#e6d7b9] bg-white hover:border-[#c9aa73]'
+                  }`}
+                >
+                  <span
+                    className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white"
+                    style={{ backgroundColor: acc.swatchColor }}
+                  >
+                    {active ? (
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Backpack className="h-3.5 w-3.5 opacity-90" aria-hidden="true" />
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-extrabold text-[#1c2e27]">{acc.label}</p>
+                    <p className="line-clamp-2 text-[10px] leading-snug text-[#68573c]">
+                      {isSuppressed ? 'Tạm ẩn để tránh lệch phom' : acc.description}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* STEP 05 — NICKNAME (DISPLAY NAME ONLY, ZERO SENSITIVE ACCOUNT INFO) */}
+        {activeStep === 5 && (
+          <div className="space-y-3">
+            <div>
+              <label
+                htmlFor="character-display-name"
+                className="mb-1.5 flex items-center justify-between text-xs font-extrabold text-[#3d2b14]"
+              >
+                <span>Biệt danh nhà khám phá</span>
+                <span className="font-mono text-[11px] font-medium text-[#8a7554]">
+                  {draft.displayName.trim().length}/28
+                </span>
+              </label>
+              <input
+                id="character-display-name"
+                data-testid="character-name-input"
+                type="text"
+                maxLength={28}
+                value={draft.displayName}
+                onChange={(e) =>
+                  onChangeDraft((prev) => ({ ...prev, displayName: e.target.value }))
+                }
+                placeholder="Ví dụ: Minh Khang, Thảo Vy..."
+                aria-invalid={Boolean(nameError)}
+                className={`w-full rounded-xl border-2 bg-white px-3.5 py-2.5 text-sm font-semibold text-[#1d2e27] outline-none transition ${
+                  nameError
+                    ? 'border-red-400 focus:border-red-500'
+                    : 'border-[#dfd0b1] focus:border-[#1d4b3c]'
+                }`}
+              />
+              {nameError && (
+                <p role="alert" className="mt-1.5 flex items-center gap-1 text-xs font-medium text-red-700">
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{nameError}</span>
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-xl border border-[#e5d6b8] bg-[#f8f1e1] p-3 text-xs leading-relaxed text-[#57452a]">
+              Biệt danh sẽ xuất hiện trên thẻ tên nhân vật, Hộ chiếu Di sản và Trang Sử ký Điện tử — hệ thống không hiển thị email hay thông tin tài khoản nhạy cảm.
+            </div>
+          </div>
+        )}
+
+        {/* STEP 06 — CONFIRMATION SUMMARY & LAUNCH */}
+        {activeStep === 6 && (
+          <div className="space-y-3">
+            <div className="rounded-2xl border border-[#dcd0b6] bg-[#faf4e4] p-4 text-xs space-y-2">
+              <div className="flex items-center gap-1.5 font-extrabold text-[#184f40]">
+                <Sparkles className="h-4 w-4 text-[#d69122]" aria-hidden="true" />
+                <span>Hồ sơ nhân vật đã sẵn sàng</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 pt-1 text-[#2f423a]">
+                <div>
+                  <span className="block text-[10px] font-bold text-[#7c6a4a] uppercase">Biệt danh</span>
+                  <strong className="text-sm text-[#17322b]">{draft.displayName.trim() || 'Chưa đặt'}</strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] font-bold text-[#7c6a4a] uppercase">Nhân vật</span>
+                  <strong>{draft.gender === CharacterGender.FEMALE ? 'Nữ sinh' : 'Nam sinh'}</strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] font-bold text-[#7c6a4a] uppercase">Ngoại hình</span>
+                  <strong>{skinMeta.label} · {hairMeta.label}</strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] font-bold text-[#7c6a4a] uppercase">Thần thái</span>
+                  <strong>{faceMeta.label}</strong>
+                </div>
+                <div className="col-span-2">
+                  <span className="block text-[10px] font-bold text-[#7c6a4a] uppercase">Trang phục & Phụ kiện</span>
+                  <strong>
+                    {outfitMeta.label} ({activeAccessoryIds.length} phụ kiện đồng hành)
+                  </strong>
+                </div>
+              </div>
+            </div>
+
+            {nameError && (
+              <div role="alert" className="flex items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
+                <span>{nameError}</span>
+                <button
+                  type="button"
+                  onClick={() => onSelectStep(5)}
+                  className="shrink-0 cursor-pointer underline"
+                >
+                  Sửa ở Bước 05
+                </button>
+              </div>
+            )}
+
+            <p className="text-xs leading-relaxed text-[#556860]">
+              Nhấn <strong>“Sẵn sàng khám phá”</strong> để lưu nhân vật vào hồ sơ và bước vào khuôn viên <strong>FPT School Huế</strong> gặp giáo viên hướng dẫn.
+            </p>
+          </div>
+        )}
       </div>
 
-      {/* Footer Submit Error + Primary Game CTA */}
-      <div className="mt-4 border-t border-[#ece0c5] pt-3.5">
+      {/* Bottom Step Navigation + Primary Confirm Action */}
+      <div className="space-y-2.5 border-t border-[#ebe0c8] pt-3">
         {submitError && (
           <div
             role="alert"
-            className="mb-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-800"
+            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-800"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{submitError}</span>
           </div>
         )}
 
-        <button
-          type="button"
-          data-testid="character-save-cta"
-          disabled={saving || Boolean(nameError)}
-          onClick={onSubmit}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d9841e] via-[#eb9d2a] to-[#d9841e] px-5 py-3 text-sm font-extrabold tracking-wide text-[#3b1c04] shadow-[0_8px_18px_rgba(181,103,18,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
-        >
-          {saving ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Đang lưu hồ sơ nhân vật...</span>
-            </>
-          ) : (
-            <>
-              <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-              <span>{isEditingExisting ? 'Lưu thay đổi & tiếp tục' : 'Bắt đầu khám phá'}</span>
-            </>
+        <div className="flex items-center gap-2">
+          {activeStep > 1 && (
+            <button
+              type="button"
+              onClick={() => onSelectStep((activeStep - 1) as CharacterStudioStepId)}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#d6c29a] bg-white px-3.5 py-2.5 text-xs font-bold text-[#3f311c] transition hover:bg-[#f4ebd8]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Bước trước</span>
+            </button>
           )}
-        </button>
+
+          {activeStep < 6 ? (
+            <button
+              type="button"
+              data-testid="studio-next-step-btn"
+              onClick={() => onSelectStep((activeStep + 1) as CharacterStudioStepId)}
+              className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#1d4b3c] px-4 py-2.5 text-xs font-extrabold text-[#fff8e8] transition hover:bg-[#245c4a]"
+            >
+              <span>Tiếp theo: {CHARACTER_STUDIO_STEPS[activeStep].label}</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#f2cb72]" aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              data-testid="character-save-cta"
+              disabled={saving || Boolean(nameError)}
+              onClick={onSubmit}
+              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#d89427] to-[#b56f12] px-5 py-3 text-sm font-extrabold tracking-wide text-[#fffcf4] shadow-[0_8px_20px_rgba(148,88,12,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-55"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>Đang lưu nhân vật...</span>
+                </>
+              ) : (
+                <>
+                  <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                  <span>Sẵn sàng khám phá</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
+
+        {/* Fast-save option when editing existing character or when valid on earlier steps */}
+        {activeStep < 6 && (isEditingExisting || !nameError) && (
+          <button
+            type="button"
+            data-testid="character-save-cta"
+            disabled={saving || Boolean(nameError)}
+            onClick={onSubmit}
+            className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#d69a34]/70 bg-[#fff7e2] px-4 py-2 text-xs font-extrabold text-[#70440b] transition hover:bg-[#f9e9c2] disabled:opacity-50"
+          >
+            <span>{saving ? 'Đang lưu...' : 'Lưu & Sẵn sàng khám phá ngay'}</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        )}
       </div>
     </section>
   );

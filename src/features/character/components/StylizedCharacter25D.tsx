@@ -27,6 +27,7 @@ export interface StylizedCharacter25DProps {
   showPedestal?: boolean;
   showShadow?: boolean;
   enableBlink?: boolean;
+  forceBlink?: boolean;
   isTalking?: boolean;
   reducedMotion?: boolean;
   framing?: CharacterFramingMode;
@@ -56,6 +57,7 @@ export function StylizedCharacter25D({
   showPedestal = false,
   showShadow = true,
   enableBlink = true,
+  forceBlink = false,
   isTalking = false,
   reducedMotion = false,
   framing = 'full',
@@ -82,6 +84,10 @@ export function StylizedCharacter25D({
     let lastEmit = 0;
 
     const tick = (now: number) => {
+      if (typeof document !== 'undefined' && document.hidden) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
       if (now - lastEmit >= intervalMs) {
         setTimeSec((now - startTs) / 1000);
         lastEmit = now;
@@ -931,7 +937,7 @@ export function StylizedCharacter25D({
                         strokeLinecap="round"
                       />
 
-                      {isBlinking ? (
+                      {isBlinking || forceBlink ? (
                         <>
                           <path d="M92 62 Q97.5 65.5 103 62" fill="none" stroke="#2d1c12" strokeWidth="2.1" strokeLinecap="round" />
                           <path d="M117 62 Q122.5 65.5 128 62" fill="none" stroke="#2d1c12" strokeWidth="2.1" strokeLinecap="round" />

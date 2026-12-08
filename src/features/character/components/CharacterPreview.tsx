@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 import {
   Backpack,
   BookOpen,
   Box,
   Camera,
+  Compass,
+  Eye,
   Footprints,
-  Gift,
   Hand,
   Info,
+  RefreshCw,
   RotateCcw,
   RotateCw,
   Shirt,
@@ -16,7 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CharacterCustomization } from '../../../components/character';
-import { ROUTES } from '../../../constants/routes';
+import { resolveChibiCharacterId } from '../../../config/chibiCharacter3dConfig';
 import { CharacterGender } from '../../../domain/types/enums';
 import { characterLoader } from '../../../systems/character';
 import { resolveCompatibleAccessories } from '../utils/characterKinematics';
@@ -27,7 +28,6 @@ import {
 } from '../config/characterCatalog';
 import type { CharacterAnimationState, CharacterConfigModel } from '../types/character.types';
 import { CharacterRenderer } from './CharacterRenderer';
-import { getPhase04PlayableAnimations } from './AnimationController';
 import type { CharacterFramingMode } from './StylizedCharacter25D';
 
 interface CharacterPreviewProps {
@@ -37,14 +37,7 @@ interface CharacterPreviewProps {
   reducedMotion: boolean;
 }
 
-const ANIMATION_ICONS: Record<string, typeof Smile> = {
-  IDLE: Smile,
-  WALK: Footprints,
-  WAVE: Hand,
-  HOLD_BOOK: BookOpen,
-  RECEIVE: Gift,
-  CELEBRATE: Sparkles,
-};
+type StudioActionId = 'IDLE' | 'WAVE' | 'WALK' | 'TURN' | 'SMILE' | 'BLINK';
 
 const STUDIO_CAMERA_PRESETS: ReadonlyArray<{ id: CharacterFramingMode; label: string }> = [
   { id: 'full', label: 'Toàn thân' },
@@ -52,24 +45,49 @@ const STUDIO_CAMERA_PRESETS: ReadonlyArray<{ id: CharacterFramingMode; label: st
   { id: 'outfit', label: 'Trang phục' },
 ];
 
+const STUDIO_ANIMATION_ACTIONS: ReadonlyArray<{
+  id: StudioActionId;
+  label: string;
+  icon: typeof Smile;
+}> = [
+  { id: 'IDLE', label: 'Đứng tự nhiên', icon: Sparkles },
+  { id: 'WAVE', label: 'Vẫy tay', icon: Hand },
+  { id: 'WALK', label: 'Đi bộ', icon: Footprints },
+  { id: 'TURN', label: 'Quay người', icon: RefreshCw },
+  { id: 'SMILE', label: 'Mỉm cười', icon: Smile },
+  { id: 'BLINK', label: 'Chớp mắt', icon: Eye },
+];
+
+/**
+ * V4.0 Character Master Preview Stage.
+ * - Dedicated expedition-prep studio room with timber plinth, soft studio lighting, and zero overlapping controls.
+ * - Unobstructed head-to-toe framing + dedicated bottom deck for camera framing, 360° turntable & 6 playable animations.
+ * - Each triggered animation cleanly returns to IDLE after completing.
+ */
 export function CharacterPreview({
   draft,
   animationState,
   onSelectAnimation,
   reducedMotion,
 }: CharacterPreviewProps) {
-  const [yaw, setYaw] = useState<number>(0.22);
+  const [yaw, setYaw] = useState<number>(0.16);
   const [cameraFraming, setCameraFraming] = useState<CharacterFramingMode>('full');
   const [hasCanonicalGlb, setHasCanonicalGlb] = useState(false);
   const [viewMode, setViewMode] = useState<'studio25d' | 'glb3d'>('studio25d');
-  const previewAnimations = getPhase04PlayableAnimations();
+  const [activeAction, setActiveAction] = useState<StudioActionId>('IDLE');
+  const [smileOverride, setSmileOverride] = useState(false);
+  const [forceBlink, setForceBlink] = useState(false);
+
+  const actionTimerRef = useRef<number | null>(null);
+  const turnRafRef = useRef<number | null>(null);
 
   useEffect(() => {
     let active = true;
-    void characterLoader.probeCanonicalMaleAssets().then((result) => {
+    const chibiId = resolveChibiCharacterId(draft.gender);
+    void characterLoader.probeChibiCharacterAssets(chibiId).then((result) => {
       if (!active) return;
       setHasCanonicalGlb(result.anyModelAvailable);
-      if (result.anyModelAvailable && draft.gender === CharacterGender.MALE) {
+      if (result.anyModelAvailable) {
         setViewMode('glb3d');
       }
     });
@@ -78,8 +96,117 @@ export function CharacterPreview({
     };
   }, [draft.gender]);
 
-  const isMale = draft.gender === CharacterGender.MALE;
-  const showing3DGlb = isMale && viewMode === 'glb3d';
+  useEffect(() => {
+    return () => {
+      if (actionTimerRef.current) window.clearTimeout(actionTimerRef.current);
+      if (turnRafRef.current) window.cancelAnimationFrame(turnRafRef.current);
+    };
+  }, []);
+
+  const clearPendingMotion = () => {
+    if (actionTimerRef.current) {
+      window.clearTimeout(actionTimerRef.current);
+      actionTimerRef.current = null;
+    }
+    if (turnRafRef.current) {
+      window.cancelAnimationFrame(turnRafRef.current);
+      turnRafRef.current = null;
+    }
+    setSmileOverride(false);
+    setForceBlink(false);
+  };
+
+  const handleResetCamera = () => {
+    clearPendingMotion();
+    setCameraFraming('full');
+    setYaw(0.16);
+    setActiveAction('IDLE');
+    onSelectAnimation('IDLE');
+  };
+
+  const handleTriggerAction = (action: StudioActionId) => {
+    clearPendingMotion();
+    setActiveAction(action);
+
+    if (action === 'IDLE') {
+      onSelectAnimation('IDLE');
+      return;
+    }
+
+    if (action === 'WAVE') {
+      onSelectAnimation('WAVE');
+      actionTimerRef.current = window.setTimeout(() => {
+        setActiveAction('IDLE');
+        onSelectAnimation('IDLE');
+      }, 2200);
+      return;
+    }
+
+    if (action === 'WALK') {
+      onSelectAnimation('WALK');
+      actionTimerRef.current = window.setTimeout(() => {
+        setActiveAction('IDLE');
+        onSelectAnimation('IDLE');
+      }, 2600);
+      return;
+    }
+
+    if (action === 'SMILE') {
+      setSmileOverride(true);
+      onSelectAnimation('CELEBRATE');
+      actionTimerRef.current = window.setTimeout(() => {
+        setSmileOverride(false);
+        setActiveAction('IDLE');
+        onSelectAnimation('IDLE');
+      }, 1700);
+      return;
+    }
+
+    if (action === 'BLINK') {
+      setForceBlink(true);
+      actionTimerRef.current = window.setTimeout(() => {
+        setForceBlink(false);
+        actionTimerRef.current = window.setTimeout(() => {
+          setForceBlink(true);
+          actionTimerRef.current = window.setTimeout(() => {
+            setForceBlink(false);
+            setActiveAction('IDLE');
+          }, 150);
+        }, 220);
+      }, 160);
+      return;
+    }
+
+    if (action === 'TURN') {
+      onSelectAnimation('TURN');
+      if (reducedMotion) {
+        setYaw((v) => v + Math.PI / 2);
+        actionTimerRef.current = window.setTimeout(() => {
+          setActiveAction('IDLE');
+          onSelectAnimation('IDLE');
+        }, 500);
+        return;
+      }
+      const startYaw = yaw;
+      const startTs = performance.now();
+      const durationMs = 1500;
+      const step = (now: number) => {
+        const p = Math.min(1, (now - startTs) / durationMs);
+        const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        setYaw(startYaw + eased * Math.PI * 2);
+        if (p < 1) {
+          turnRafRef.current = window.requestAnimationFrame(step);
+        } else {
+          setYaw(0.16);
+          setActiveAction('IDLE');
+          onSelectAnimation('IDLE');
+        }
+      };
+      turnRafRef.current = window.requestAnimationFrame(step);
+    }
+  };
+
+  const showing3DGlb = viewMode === 'glb3d';
 
   const faceMeta =
     FACE_EXPRESSION_CATALOG.find((item) => item.id === draft.faceId) ?? FACE_EXPRESSION_CATALOG[0];
@@ -94,206 +221,221 @@ export function CharacterPreview({
     activeAccessoryIds.includes(acc.id),
   );
 
+  const previewConfig: CharacterConfigModel = smileOverride
+    ? { ...draft, faceId: 'face_cheerful' }
+    : draft;
+
   return (
     <section
-      aria-label="Phòng thử trang phục nhân vật"
-      className="relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#dec89c] bg-gradient-to-b from-[#eaf3ef] via-[#f7f1df] to-[#eadbb8] p-4 shadow-[0_18px_40px_rgba(32,24,12,0.12)] sm:p-5"
+      aria-label="Sân khấu xem trước nhân vật"
+      className="relative flex h-full flex-col justify-between overflow-hidden rounded-[26px] border border-[#d6c29a] bg-[#f4ebd8] shadow-[0_14px_34px_rgba(22,36,30,0.12)]"
     >
-      {/* Subtle Studio Architectural Backdrop & Daylight Halo */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_at_50%_18%,rgba(255,253,245,0.85)_0%,transparent_72%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-8 bottom-16 h-24 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(198,166,112,0.22)_0%,transparent_72%)]"
-      />
-
-      {/* Top Info Bar */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 rounded-xl border border-[#dfd0b1] bg-[#fffcf4] px-3 py-1.5 shadow-xs">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#186651]" aria-hidden="true" />
-          <span className="text-xs font-bold text-[#253b31]">
-            {draft.gender === CharacterGender.FEMALE ? 'Nữ sinh' : 'Nam sinh'}
+      {/* Top Compact Status Strip */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#e2d3b5] bg-[#faf3e3] px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d4b3c] px-2.5 py-1 font-bold text-[#fff8e8]">
+            <span>{draft.gender === CharacterGender.FEMALE ? 'Nữ sinh' : 'Nam sinh'}</span>
+          </span>
+          <span className="inline-flex items-center gap-1 font-semibold text-[#47341a]">
+            <Shirt className="h-3.5 w-3.5 text-[#c86a12]" aria-hidden="true" />
+            <span>{outfitMeta.label}</span>
           </span>
           <span className="text-[#c8b388]">·</span>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#5d4727]">
-            <Shirt className="h-3.5 w-3.5 text-[#c86a12]" aria-hidden="true" />
-            {outfitMeta.label}
-          </span>
-          <span className="hidden text-[#c8b388] sm:inline">·</span>
-          <span className="hidden text-xs font-medium text-[#6f5a39] sm:inline">
-            {faceMeta.label}
+          <span className="hidden font-medium text-[#645235] sm:inline">{faceMeta.label}</span>
+          <span className="inline-flex items-center gap-1 rounded-lg border border-[#dfd0b1] bg-white px-2 py-0.5 text-[11px] font-bold text-[#4f3b1f]">
+            <Backpack className="h-3 w-3 text-[#c86a12]" aria-hidden="true" />
+            <span>{equippedAccessories.length} phụ kiện</span>
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {isMale && (
-            <button
-              type="button"
-              data-testid="toggle-character-3d-glb-btn"
-              onClick={() => setViewMode((m) => (m === 'glb3d' ? 'studio25d' : 'glb3d'))}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold shadow-xs transition-colors ${
-                showing3DGlb
-                  ? 'border-[#186651] bg-[#186651] text-white'
-                  : 'border-[#dfd0b1] bg-[#fffcf4] text-[#284E40] hover:bg-[#f2e6cc]'
-              }`}
-            >
-              <Box className="h-3.5 w-3.5 text-[#e5a237]" aria-hidden="true" />
-              <span>{showing3DGlb ? 'Chế độ Studio' : hasCanonicalGlb ? 'Xem 3D GLB' : 'Trình xem 3D'}</span>
-            </button>
-          )}
-
-          <Link
-            to={ROUTES.CHARACTER_TEST}
-            data-testid="character-open-3d-lab-link"
-            className="inline-flex items-center gap-1 rounded-xl border border-[#dfd0b1] bg-[#fffcf4] px-2.5 py-1.5 text-xs font-semibold text-[#4e381c] shadow-xs transition-colors hover:bg-[#f2e6cc]"
-          >
-            <span>Kiểm thử 3D</span>
-          </Link>
-
-          <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#dfd0b1] bg-[#fffcf4] px-3 py-1.5 text-xs font-semibold text-[#4e381c] shadow-xs">
-            <Backpack className="h-3.5 w-3.5 text-[#c86a12]" aria-hidden="true" />
-            <span>{equippedAccessories.length}/8 phụ kiện</span>
-          </div>
-        </div>
+        <button
+          type="button"
+          data-testid="toggle-character-3d-glb-btn"
+          onClick={() => setViewMode((m) => (m === 'glb3d' ? 'studio25d' : 'glb3d'))}
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+            showing3DGlb
+              ? 'border-[#1d4b3c] bg-[#1d4b3c] text-[#fff8e8]'
+              : 'border-[#d6c29a] bg-white text-[#244438] hover:bg-[#f2e7cf]'
+          }`}
+        >
+          <Box className="h-3.5 w-3.5 text-[#d98a26]" aria-hidden="true" />
+          <span>
+            {showing3DGlb
+              ? 'Về Studio 2.5D'
+              : hasCanonicalGlb
+                ? 'Xem 3D GLB'
+                : '3D GLB (Chờ file)'}
+          </span>
+        </button>
       </div>
 
-      {/* Central Interactive Character Studio Stage */}
-      <div className="relative z-10 my-2 flex flex-1 flex-col items-center justify-center">
+      {/* Central Expedition-Prep Studio Stage (Unobstructed Head-to-Toe Framing) */}
+      <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#e4efe9] via-[#f4ecdb] to-[#e4d3b0] px-4 py-4">
+        {/* Warm Architectural Studio Wall & Archway Silhouette */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-2/3 bg-[radial-gradient(ellipse_at_50%_20%,rgba(255,253,246,0.9)_0%,transparent_72%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-10 top-6 bottom-12 rounded-t-[180px] border border-[#cfbc94]/45 bg-[#fffcf4]/30"
+        />
+
+        {/* Subtle Expedition Props (Left: Books & Compass, Right: Wardrobe Rack Silhouette) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-10 left-5 hidden flex-col items-center gap-1.5 rounded-2xl border border-[#d6c39c]/60 bg-[#faf3e2]/75 px-3 py-2.5 text-[#6d532d] sm:flex"
+        >
+          <Compass className="h-5 w-5 text-[#1d4b3c]/75" />
+          <BookOpen className="h-4 w-4 text-[#a8551f]/75" />
+          <span className="text-[9px] font-bold tracking-wider uppercase">Hành trang</span>
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-5 bottom-10 hidden flex-col items-center gap-1.5 rounded-2xl border border-[#d6c39c]/60 bg-[#faf3e2]/75 px-3 py-2.5 text-[#6d532d] sm:flex"
+        >
+          <Shirt className="h-5 w-5 text-[#1d4b3c]/75" />
+          <Backpack className="h-4 w-4 text-[#a8551f]/75" />
+          <span className="text-[9px] font-bold tracking-wider uppercase">Tủ đồ</span>
+        </div>
+
+        {/* Character Stage — 100% Unobstructed */}
         {showing3DGlb ? (
-          <div className="h-[380px] w-full sm:h-[440px]">
+          <div className="relative z-10 h-[370px] w-full sm:h-[430px]">
             <CharacterCustomization draft={draft} animationState={animationState} />
           </div>
         ) : (
-          <div className="relative flex h-[360px] w-full max-w-[460px] items-center justify-center sm:h-[420px]">
+          <div className="relative z-10 flex h-[350px] w-full max-w-[400px] items-center justify-center sm:h-[420px]">
             <CharacterRenderer
-              config={draft}
+              config={previewConfig}
               animationState={animationState}
               reducedMotion={reducedMotion}
               interactiveRotate
               showPedestal={cameraFraming === 'full'}
+              showShadow
+              forceBlink={forceBlink}
               framing={cameraFraming}
               yaw={yaw}
               onYawChange={setYaw}
               size="fill"
               className="h-full w-full"
             />
-
-            {/* Left Camera Framing Presets: Toàn thân / Cận mặt / Trang phục */}
-            <div
-              role="group"
-              aria-label="Góc quan sát nhân vật"
-              className="absolute bottom-2 left-1 flex items-center gap-1 rounded-xl border border-[#dfd0b1] bg-[#fffcf5]/95 p-1 shadow-xs"
-            >
-              <Camera className="mx-1 h-3.5 w-3.5 text-[#8a6530]" aria-hidden="true" />
-              {STUDIO_CAMERA_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  data-testid={`camera-preset-${preset.id}`}
-                  aria-pressed={cameraFraming === preset.id}
-                  onClick={() => setCameraFraming(preset.id)}
-                  className={`cursor-pointer rounded-lg px-2 py-1 text-[11px] font-bold transition ${
-                    cameraFraming === preset.id
-                      ? 'bg-[#284e40] text-[#fffaf0]'
-                      : 'text-[#4b381e] hover:bg-[#f2e6cc]'
-                  }`}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Right 360° Turntable Quick Controls */}
-            <div className="absolute right-1 bottom-2 flex items-center gap-1 rounded-xl border border-[#dfd0b1] bg-[#fffcf5]/95 p-1 shadow-xs">
-              <button
-                type="button"
-                data-testid="rotate-left-btn"
-                onClick={() => setYaw((v) => v - Math.PI / 3)}
-                title="Xoay trái"
-                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#4b381e] transition hover:bg-[#f2e6cc]"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                data-testid="rotate-front-btn"
-                onClick={() => setYaw(0.18)}
-                className="cursor-pointer rounded-lg px-2 py-1 text-[11px] font-bold text-[#3f2e17] transition hover:bg-[#f2e6cc]"
-              >
-                360°
-              </button>
-              <button
-                type="button"
-                data-testid="rotate-right-btn"
-                onClick={() => setYaw((v) => v + Math.PI / 3)}
-                title="Xoay phải"
-                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#4b381e] transition hover:bg-[#f2e6cc]"
-              >
-                <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
           </div>
         )}
 
-        {/* Nameplate */}
-        <div className="relative z-20 mt-1 flex flex-col items-center">
-          <div
-            data-testid="character-preview-nameplate"
-            className="rounded-xl border border-[#c8a35a] bg-[#fffaf0] px-5 py-1.5 text-center shadow-xs"
+        {/* Crisp Nameplate Sitting Cleanly Below Pedestal */}
+        <div
+          data-testid="character-preview-nameplate"
+          className="relative z-10 mt-1 rounded-xl border border-[#c9a864] bg-[#fffcf4]/95 px-5 py-1.5 text-center shadow-xs"
+        >
+          <p
+            className="text-base font-bold tracking-tight text-[#1e342b] sm:text-lg"
+            style={{ fontFamily: "'Lora', Georgia, serif" }}
           >
-            <p
-              className="text-base font-bold tracking-tight text-[#2b1f10] sm:text-lg"
-              style={{ fontFamily: "'Lora', Georgia, serif" }}
-            >
-              {draft.displayName.trim() || 'Nhà khám phá trẻ'}
-            </p>
-          </div>
-          <p className="mt-1 text-[11px] font-medium text-[#645032]">
-            {showing3DGlb
-              ? 'Trình xem Three.js PBR 3D (GLB) · Kéo xoay 360° hoặc nạp tệp .glb trực tiếp'
-              : 'Kéo ngang để xoay góc trước · nghiêng · sau · Chọn Toàn thân / Cận mặt / Trang phục'}
+            {draft.displayName.trim() || 'Nhà khám phá trẻ'}
           </p>
         </div>
 
-        {/* Compatibility Notice if an accessory auto-yielded to avoid clipping */}
         {suppressed.length > 0 && (
           <div
-            role="status"
-            className="mt-2 flex items-center gap-1.5 rounded-xl border border-[#e3c88b] bg-[#fff7e2] px-3 py-1.5 text-[11px] font-medium text-[#6c4c17]"
+            data-testid="accessory-compatibility-note"
+            className="relative z-10 mt-2 inline-flex max-w-md items-center gap-1.5 rounded-lg border border-[#d9ba7b] bg-[#fff7e2] px-2.5 py-1 text-[11px] font-semibold text-[#6f4b18]"
           >
-            <Info className="h-3.5 w-3.5 shrink-0 text-[#b47418]" aria-hidden="true" />
-            <span>{suppressed[0].reason}</span>
+            <Info className="h-3.5 w-3.5 shrink-0 text-[#b06d12]" aria-hidden="true" />
+            <span>
+              Tạm ẩn{' '}
+              {suppressed
+                .map((item) => ACCESSORY_CATALOG.find((a) => a.id === item.id)?.label ?? item.id)
+                .join(', ')}{' '}
+              để giữ phom {outfitMeta.label}.
+            </span>
           </div>
         )}
       </div>
 
-      {/* Bottom Interactive Animation Controls */}
-      <div className="relative z-10 flex flex-col gap-2">
-        <div
-          role="group"
-          aria-label="Xem thử chuyển động nhân vật"
-          className="flex flex-wrap items-center justify-center gap-1.5 rounded-xl border border-[#dfd0b1] bg-[#fffcf5] p-1.5 shadow-xs"
-        >
-          {previewAnimations.map((anim) => {
-            const Icon = ANIMATION_ICONS[anim.state] ?? Smile;
-            const isActive = animationState === anim.state;
-            return (
+      {/* Dedicated Bottom Control Deck (Camera + 360° Turntable + 6 Animation Previews — ZERO overlap!) */}
+      <div className="relative z-10 space-y-2.5 border-t border-[#e2d3b5] bg-[#faf3e3] px-4 py-3">
+        {/* Row 1: Framing Presets + 360° Rotate + Reset Camera */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div
+            role="group"
+            aria-label="Góc quan sát nhân vật"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#dfd0b1] bg-white p-1"
+          >
+            <Camera className="mx-1.5 h-3.5 w-3.5 text-[#7a5a2c]" aria-hidden="true" />
+            {STUDIO_CAMERA_PRESETS.map((preset) => (
               <button
-                key={anim.state}
+                key={preset.id}
                 type="button"
-                data-testid={`anim-btn-${anim.state.toLowerCase()}`}
-                aria-pressed={isActive}
-                onClick={() => onSelectAnimation(anim.state)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
-                  isActive
-                    ? 'bg-[#186651] text-white shadow-xs'
-                    : 'text-[#4d371a] hover:bg-[#f2e4c7]'
+                data-testid={`camera-preset-${preset.id}`}
+                aria-pressed={cameraFraming === preset.id}
+                onClick={() => setCameraFraming(preset.id)}
+                className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                  cameraFraming === preset.id
+                    ? 'bg-[#1d4b3c] text-[#fff8e8]'
+                    : 'text-[#4c3a20] hover:bg-[#f2e7cf]'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{anim.label}</span>
+                {preset.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="inline-flex items-center gap-1 rounded-xl border border-[#dfd0b1] bg-white p-1">
+            <button
+              type="button"
+              data-testid="rotate-left-btn"
+              onClick={() => setYaw((v) => v - Math.PI / 3)}
+              title="Xoay trái"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#4b381e] transition hover:bg-[#f2e7cf]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              data-testid="rotate-front-btn"
+              onClick={handleResetCamera}
+              className="cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-bold text-[#2b4238] transition hover:bg-[#f2e7cf]"
+            >
+              Đặt lại góc nhìn
+            </button>
+            <button
+              type="button"
+              data-testid="rotate-right-btn"
+              onClick={() => setYaw((v) => v + Math.PI / 3)}
+              title="Xoay phải"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#4b381e] transition hover:bg-[#f2e7cf]"
+            >
+              <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Row 2: 6 Natural Animation Preview Buttons (2x3 / 3x2 — zero label truncation) */}
+        <div
+          role="group"
+          aria-label="Thử chuyển động nhân vật"
+          className="grid grid-cols-2 gap-1.5 sm:grid-cols-3"
+        >
+          {STUDIO_ANIMATION_ACTIONS.map((act) => {
+            const Icon = act.icon;
+            const isActive = activeAction === act.id;
+            return (
+              <button
+                key={act.id}
+                type="button"
+                data-testid={`studio-anim-${act.id.toLowerCase()}`}
+                aria-pressed={isActive}
+                onClick={() => handleTriggerAction(act.id)}
+                className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-[11px] font-bold transition ${
+                  isActive
+                    ? 'border-[#1d4b3c] bg-[#1d4b3c] text-[#fff8e8] shadow-xs'
+                    : 'border-[#dfd0b1] bg-white text-[#3f311c] hover:border-[#bfa065] hover:bg-[#f6edda]'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{act.label}</span>
               </button>
             );
           })}
