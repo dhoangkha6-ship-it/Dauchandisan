@@ -519,7 +519,7 @@ export function SustainableCityBuilderGame({
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#9c2824] px-4 py-2.5 font-extrabold text-[#fff8e8] disabled:opacity-45 cursor-pointer"
             >
               <CheckCircle2 className="h-4 w-4" />
-              <span>Nộp bản quy hoạch cho giáo viên (pending_review)</span>
+              <span>Gửi bản quy hoạch cho thầy cô</span>
             </button>
           </div>
         </div>

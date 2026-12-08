@@ -4,18 +4,19 @@
  * ============================================================================ */
 
 :root {
-  /* Core V2.0 Bright Daylight Surfaces */
+  /* Core V5.0 Bright Daylight Surfaces */
   --color-cream: #FFF8E8;
   --color-ivory: #FFFCF5;
-  --color-sky: #87CEEB;
+  --color-sky: #A3DCF2;
   --color-sky-soft: #DFF3FF;
   --color-sand: #EBD9B5;
 
-  /* Brand Heritage & Adventure Accents */
+  /* Brand Heritage & Adventure Accents (V5.0 Official Palette) */
   --color-heritage-green: #28584C;
-  --color-nature-green: #559B72;
-  --color-sunshine-gold: #F5BF53;
-  --color-warm-coral: #E98B59;
+  --color-nature-green: #79B98A;
+  --color-sunshine-gold: #F8CC65;
+  --color-warm-coral: #F09B78;
+  --color-hue-violet: #B9A1DC;
 
   /* Semantic Aliases (preserved for full backward compatibility) */
   --color-bg-paper: #FFF8E8;
@@ -31,14 +32,14 @@
 
   --color-imperial-red: #B83D32;
   --color-imperial-red-hover: #9E3026;
-  --color-imperial-gold: #F5BF53;
+  --color-imperial-gold: #F8CC65;
   --color-imperial-gold-soft: #FDF1CF;
-  --color-ochre: #E98B59;
+  --color-ochre: #F09B78;
 
   /* High-Contrast Daylight Text Hierarchy */
   --color-text-primary: #243A36;
-  --color-text-secondary: #48635C;
-  --color-text-muted: #667F78;
+  --color-text-secondary: #3E5953;
+  --color-text-muted: #58726B;
   --color-text-on-dark: #FFF8E8;
 
   /* Warm Sand & Subtle Borders */
@@ -48,23 +49,33 @@
   /* Semantic Feedback */
   --color-success: #2F7D57;
   --color-success-bg: #E7F6EE;
-  --color-warning: #C27A1A;
+  --color-warning: #B77014;
   --color-warning-bg: #FFF4DC;
   --color-danger: #C5392F;
   --color-danger-bg: #FDECEC;
   --color-info: #257099;
   --color-info-bg: #E5F4FC;
 
-  /* Typography */
+  /* Typography — Max 3 Vietnamese-Ready Fonts */
   --font-display: 'Lora', Georgia, 'Times New Roman', serif;
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* V5.0 Classroom-Readable Educational Type Scale */
+  --text-mission-title: clamp(1.625rem, 2.2vw, 2.125rem); /* 26–34px */
+  --text-activity-title: clamp(1.375rem, 1.8vw, 1.75rem); /* 22–28px */
+  --text-question: clamp(1.25rem, 1.5vw, 1.5rem); /* 20–24px */
+  --text-learning-body: clamp(1.0625rem, 1.25vw, 1.25rem); /* 17–20px */
+  --text-npc-dialogue: clamp(1.1875rem, 1.4vw, 1.375rem); /* 19–22px */
+  --text-answer-option: clamp(1.0625rem, 1.25vw, 1.25rem); /* 17–20px */
+  --text-game-button: clamp(1rem, 1.15vw, 1.125rem); /* 16–18px */
+  --text-source-caption: 0.9375rem; /* 15px */
 
   /* Elevation & Depth (soft warm daylight shadows) */
   --shadow-sm: 0 2px 6px rgba(36, 58, 54, 0.06);
   --shadow-md: 0 10px 26px -6px rgba(36, 58, 54, 0.11);
   --shadow-lg: 0 20px 44px -12px rgba(36, 58, 54, 0.16);
-  --shadow-glow-gold: 0 8px 24px rgba(245, 191, 83, 0.42);
+  --shadow-glow-gold: 0 8px 24px rgba(248, 204, 101, 0.44);
 
   /* Radii */
   --radius-sm: 8px;

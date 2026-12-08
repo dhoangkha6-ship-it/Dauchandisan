@@ -25,7 +25,7 @@ import {
   SKIN_TONE_CATALOG,
 } from '../config/characterCatalog';
 import type { CharacterConfigModel } from '../types/character.types';
-import { CharacterRenderer } from './CharacterRenderer';
+import { ChibiSprite2D } from '../../../components/character2d/ChibiSprite2D';
 
 export type CharacterStudioStepId = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -185,21 +185,17 @@ export function CustomizationPanel({
                         <Check className="h-3 w-3" aria-hidden="true" />
                       </span>
                     )}
-                    <div className="mb-2 h-[126px] w-[104px] overflow-hidden rounded-xl bg-gradient-to-b from-[#e8f2ee] to-[#f4ead2]">
-                      <CharacterRenderer
-                        config={{
-                          ...draft,
-                          gender,
-                          outfitId: draft.outfitId,
-                        }}
-                        rigOverride={gender === CharacterGender.FEMALE ? 'girl' : 'boy'}
-                        framing="bust"
-                        animationState="IDLE"
+                    <div className="mb-2 flex h-[132px] w-[112px] items-end justify-center overflow-hidden rounded-xl bg-gradient-to-b from-[#DFF3FF] to-[#FFF6DE] pb-1">
+                      <ChibiSprite2D
+                        gender={gender}
+                        outfitId={draft.outfitId}
+                        accessoryIds={draft.accessoryIds}
+                        skinToneId={draft.skinToneId}
+                        hairColorId={draft.hairColorId}
+                        faceId={draft.faceId}
+                        sizePx={92}
                         reducedMotion={reducedMotion}
-                        enableBlink={false}
-                        showShadow={false}
-                        size="fill"
-                        className="h-full w-full"
+                        showGroundShadow={false}
                       />
                     </div>
                     <span className="text-sm font-extrabold text-[#17322b]">
@@ -207,8 +203,8 @@ export function CustomizationPanel({
                     </span>
                     <span className="mt-0.5 text-[11px] leading-snug text-[#64543a]">
                       {gender === CharacterGender.MALE
-                        ? 'Áo polo viền cam · Quần navy'
-                        : 'Áo polo viền cam · Váy xếp ly'}
+                        ? 'Áo polo cam FPT · Quần navy'
+                        : 'Áo polo cam FPT · Váy xếp ly'}
                     </span>
                   </button>
                 );

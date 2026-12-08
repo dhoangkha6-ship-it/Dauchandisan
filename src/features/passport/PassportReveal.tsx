@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, FastForward, Sparkles } from 'lucide-react';
-import { CharacterRenderer } from '../../components/game/CharacterRenderer';
+import { ChibiSprite2D } from '../../components/character2d/ChibiSprite2D';
 import type { CharacterConfigModel } from '../character/types/character.types';
 import { formatPassportDateVi, PASSPORT_REVEAL_COPY } from './PassportConfig';
 import { PassportCover } from './PassportCover';
@@ -145,16 +145,16 @@ export function PassportReveal({
               {/* Right: Live 3D Personalized Character Bust */}
               <div className="passport-paper-page flex items-center gap-3 rounded-xl border border-[#d6ba84] p-3">
                 <div className="flex h-32 w-26 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-[#c89e4c] bg-gradient-to-b from-[#fdf5e1] to-[#ebd29d]">
-                  <div className="h-full w-full">
-                    <CharacterRenderer
-                      config={character}
-                      animationState="WAVE"
-                      framing="bust"
-                      yaw={0.2}
-                      enableBlink={!reducedMotion}
-                      showAura={false}
+                  <div className="flex h-full w-full items-end justify-center pb-1">
+                    <ChibiSprite2D
+                      gender={character.gender}
+                      outfitId={character.outfitId}
+                      accessoryIds={character.accessoryIds}
+                      skinToneId={character.skinToneId}
+                      hairColorId={character.hairColorId}
+                      sizePx={84}
                       reducedMotion={reducedMotion}
-                      size="fill"
+                      showGroundShadow={false}
                     />
                   </div>
                 </div>

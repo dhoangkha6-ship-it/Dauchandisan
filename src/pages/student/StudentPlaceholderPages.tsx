@@ -343,7 +343,7 @@ export function StudentJournalPage() {
                       {r.teacherReview.feedbackNote ? ` — “${r.teacherReview.feedbackNote}”` : ''}
                     </div>
                   ) : (
-                    <p className="text-[11px] italic text-[#7c5817]">Trạng thái: pending_review (chờ giáo viên duyệt)</p>
+                    <p className="text-[11px] italic text-[#7c5817]">Đã gửi bài — đang chờ thầy cô nhận xét</p>
                   )}
                 </div>
               ))}

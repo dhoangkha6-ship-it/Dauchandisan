@@ -30,6 +30,9 @@ import { heritageProgressService } from '../../../core/progress/HeritageProgress
 import { QuestEngine } from '../../../core/quests/QuestEngine';
 import { HeritageGameplayHUD } from '../../../shared/components/HeritageGameplayHUD';
 import { StampRewardCinematic } from '../../../shared/components/StampRewardCinematic';
+import { getArtifactById } from '../../../core/artifacts/artifactCatalog';
+import { HeritageArtifactViewerModal } from '../../../core/artifacts/HeritageArtifactViewerModal';
+import { ArrivalStationBanner } from '../../../core/journey/GuidedJourneyUI';
 import type {
   AiCompanionResponse,
   AudioChannelSettings,
@@ -164,6 +167,7 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
 
   // React UI state
   const [cinematicActive, setCinematicActive] = useState(searchParams.get('autostart') !== '1');
+  const [arrivalVisible, setArrivalVisible] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
   const reducedMotionRef = useRef(false);
   reducedMotionRef.current = reducedMotion;
@@ -201,6 +205,7 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
   const [reflectionOpen, setReflectionOpen] = useState(false);
   const [passportOpen, setPassportOpen] = useState(false);
   const [stampCinematicOpen, setStampCinematicOpen] = useState(false);
+  const [artifactViewerId, setArtifactViewerId] = useState<string | null>(null);
   const [inventoryToast, setInventoryToast] = useState<string | null>(null);
   const [audioSettings, setAudioSettings] = useState<AudioChannelSettings>(() =>
     audioRef.current!.getSettings(),
@@ -853,21 +858,53 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
         className="block h-full w-full cursor-pointer touch-none"
       />
 
-      {/* Arrival Cinematic Banner (4.5s, skippable anytime — §10) */}
+      {!cinematicActive && (
+        <ArrivalStationBanner
+          stationNumber="01"
+          title="Mật mã vùng đất cổ"
+          subtitle="Khám phá Tháp Phú Diên cùng Nhà khảo cổ học"
+          visible={arrivalVisible}
+          onDismiss={() => setArrivalVisible(false)}
+        />
+      )}
+
+      {/* Compact 3D Artifact Inspection Trigger (Lazy Three.js Modal Only) */}
+      {!cinematicActive && !activeMinigame && (
+        <div className="fixed left-4 top-20 z-25 flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-testid="hue01-open-3d-artifact-btn"
+            onClick={() => setArtifactViewerId('ART_SA_HUYNH_JAR')}
+            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#F8CC65] bg-[#FFFCF5]/95 px-3.5 py-2 text-sm font-extrabold text-[#243A36] shadow-md transition hover:bg-[#FFF3D1] cursor-pointer"
+          >
+            <Sparkles className="h-4 w-4 text-[#C86A12]" />
+            <span>Quan sát Mộ chum 3D</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setArtifactViewerId('ART_PRIMITIVE_STONE_TOOLS')}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD0B1] bg-[#FFFCF5]/95 px-3.5 py-2 text-sm font-bold text-[#28584C] shadow-md transition hover:bg-[#EDF8F3] cursor-pointer"
+          >
+            <span>Ảnh Công cụ đá cổ</span>
+          </button>
+        </div>
+      )}
+
+      {/* Arrival Sunlit Banner (brief, skippable anytime — V5.0 Bright Daylight) */}
       {cinematicActive && (
         <div
           data-testid="hue01-arrival-cinematic"
-          className="pointer-events-none fixed inset-0 z-40 flex flex-col items-center justify-between bg-gradient-to-b from-[#172c25]/55 via-transparent to-[#172c25]/65 p-6 text-[#fff9ea]"
+          className="pointer-events-none fixed inset-x-0 top-20 bottom-6 z-40 flex flex-col items-center justify-between px-4"
         >
-          <div className="mt-12 rounded-2xl border border-[#e3b95d]/80 bg-[#18382e]/92 px-6 py-4 text-center shadow-2xl">
-            <p className="font-mono text-xs font-extrabold tracking-widest text-[#f5d285]">
+          <div className="rounded-3xl border-2 border-[#F8CC65] bg-[#FFFCF5]/97 px-7 py-5 text-center text-[#243A36] shadow-2xl">
+            <p className="font-mono text-sm font-black tracking-widest text-[#28584C]">
               TRẠM DI SẢN 01 · THÁP PHÚ DIÊN · HUẾ
             </p>
-            <h1 className="mt-1 font-display text-2xl font-black tracking-wide sm:text-3xl">
+            <h1 className="v5-mission-title mt-1.5 text-[#243A36]">
               MẬT MÃ VÙNG ĐẤT CỔ
             </h1>
-            <p className="mt-1 text-xs text-[#dfd8c3]">
-              Không gian di tích đại diện & khu trải nghiệm khảo cổ mô phỏng · Tài liệu GDĐP lớp 6
+            <p className="mt-1.5 text-base font-semibold text-[#4B635B]">
+              Không gian di tích đại diện &amp; khu trải nghiệm khảo cổ mô phỏng · Tài liệu GDĐP lớp 6
             </p>
           </div>
 
@@ -878,10 +915,10 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
               cinematicActiveRef.current = false;
               setCinematicActive(false);
             }}
-            className="pointer-events-auto mb-10 inline-flex items-center gap-2 rounded-2xl border border-[#e3b95d] bg-[#18382e]/95 px-5 py-2.5 text-xs font-extrabold text-[#fff8e6] shadow-lg hover:bg-[#235243] cursor-pointer"
+            className="v5-game-btn pointer-events-auto mb-6 inline-flex items-center gap-2 rounded-2xl border-2 border-[#F8CC65] bg-[#28584C] px-6 py-3 text-[#FFF8E8] shadow-xl hover:bg-[#1E473D] cursor-pointer"
           >
-            <SkipForward className="h-4 w-4 text-[#f5d285]" />
-            <span>Bỏ qua giới thiệu & Tự do khám phá</span>
+            <SkipForward className="h-5 w-5 text-[#F8CC65]" />
+            <span>Bắt đầu khám phá ngay</span>
           </button>
         </div>
       )}
@@ -890,38 +927,38 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
       {!cinematicActive && !activeMinigame && !dialogueQueue && nearestZone && (
         <div
           data-testid="hue01-zone-prompt"
-          className="fixed bottom-[184px] inset-x-3 z-30 rounded-2xl border-2 border-[#d4a446] bg-[#fcf6e8]/96 p-3 sm:inset-x-auto sm:bottom-20 sm:right-4 sm:w-[320px] sm:p-3.5 text-[#1a332b] shadow-xl"
+          className="fixed bottom-[184px] inset-x-3 z-30 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFCF5]/97 p-4 sm:inset-x-auto sm:bottom-20 sm:right-4 sm:w-[360px] text-[#243A36] shadow-xl"
         >
           <div className="flex items-start justify-between gap-2">
             <div>
-              <span className="inline-block rounded-md bg-[#f2e4c3] px-2 py-0.5 text-[10px] font-extrabold text-[#7a4b12]">
+              <span className="inline-block rounded-lg bg-[#FFF3D1] px-2.5 py-0.5 text-xs font-extrabold text-[#7A4B12]">
                 {nearestZone.classificationLabel}
               </span>
-              <h2 className="mt-1 font-display text-sm font-black">{nearestZone.title}</h2>
+              <h2 className="mt-1 font-display text-lg font-black text-[#243A36]">{nearestZone.title}</h2>
             </div>
-            <MapPin className="h-4 w-4 shrink-0 text-[#9c3424]" />
+            <MapPin className="h-5 w-5 shrink-0 text-[#9C3424]" />
           </div>
-          <p className="mt-1 line-clamp-2 sm:line-clamp-none text-[11px] leading-relaxed text-[#455a52]">
+          <p className="mt-1.5 line-clamp-2 sm:line-clamp-none text-sm leading-relaxed text-[#3E5850]">
             {nearestZone.description}
           </p>
-          <div className="mt-2 sm:mt-2.5 flex items-center justify-between gap-2">
-            <span className="text-[10px] font-bold text-[#6e5c44]">
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#6E5C44]">
               Phím [E] hoặc nhấn nút bên cạnh
             </span>
             <button
               type="button"
               data-testid="hue01-zone-interact-btn"
               onClick={() => openZoneInteraction(nearestZone)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#9b3424] px-3.5 py-1.5 text-xs font-extrabold text-[#fff8ea] shadow-sm hover:bg-[#b23d2b] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#9B3424] px-4 py-2 text-sm font-extrabold text-[#FFF8EA] shadow-sm hover:bg-[#B23D2B] cursor-pointer"
             >
               {nearestZone.isMainGuideZone ? (
                 <>
-                  <MessageSquare className="h-3.5 w-3.5" />
+                  <MessageSquare className="h-4 w-4" />
                   <span>Trò chuyện</span>
                 </>
               ) : (
                 <>
-                  <Play className="h-3.5 w-3.5" />
+                  <Play className="h-4 w-4" />
                   <span>
                     {nearestZone.associatedMissionId &&
                     completedMissionIds.includes(nearestZone.associatedMissionId)
@@ -939,13 +976,13 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
       {!cinematicActive && !activeMinigame && completionEval.allMandatoryMissionsDone && !stampGranted && (
         <div
           data-testid="hue01-ready-for-stamp-banner"
-          className="fixed left-4 top-20 z-30 max-w-xs rounded-2xl border-2 border-[#d4a446] bg-[#184638]/96 p-3.5 text-[#fff8e8] shadow-xl"
+          className="fixed left-4 top-36 z-30 max-w-sm rounded-2xl border-2 border-[#F8CC65] bg-[#FFFCF5]/97 p-4 text-[#243A36] shadow-xl"
         >
-          <div className="flex items-center gap-2 text-xs font-extrabold text-[#f7dca0]">
-            <Award className="h-4 w-4" />
+          <div className="flex items-center gap-2 text-base font-black text-[#28584C]">
+            <Award className="h-5 w-5 text-[#C86A12]" />
             <span>Hoàn thành 5/5 nhiệm vụ Trạm 01!</span>
           </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-[#e1ece6]">
+          <p className="mt-1.5 text-sm leading-relaxed text-[#3E5850]">
             {completionEval.hasReflection
               ? 'Em đã hoàn tất phản tư và sẵn sàng xác thực máy chủ để khắc con dấu NHÀ KHẢO CỔ NHÍ!'
               : 'Ghi chép phản tư ngắn (K4) để khắc con dấu NHÀ KHẢO CỔ NHÍ vào Hộ chiếu Di sản.'}
@@ -960,7 +997,7 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
                 setReflectionOpen(true);
               }
             }}
-            className="mt-2.5 w-full rounded-xl bg-[#d4a446] px-3 py-1.5 text-xs font-black text-[#17322b] hover:bg-[#e5b85c] cursor-pointer"
+            className="mt-3 w-full rounded-xl bg-[#F8CC65] px-4 py-2.5 text-sm font-black text-[#243A36] hover:bg-[#F5BF53] cursor-pointer"
           >
             {completionEval.hasReflection ? 'Khắc con dấu NHÀ KHẢO CỔ NHÍ' : 'Mở Phản tư & Nhận con dấu'}
           </button>
@@ -1052,19 +1089,19 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
             </button>
           </div>
 
-          <p className="mt-3 text-sm leading-relaxed font-medium text-[#223831]">
+          <p className="v5-npc-dialogue mt-3 text-[#243A36]">
             “{activeDialogue.text}”
           </p>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[10px] font-semibold text-[#7b674c]">
+            <span className="text-xs font-semibold text-[#7B674C]">
               {HUE01_ASSET_DISCLOSURE_LABEL}
             </span>
-            <div className="flex gap-2">
+            <div className="flex gap-2.5">
               <button
                 type="button"
                 onClick={() => setDialogueQueue(null)}
-                className="rounded-xl border border-[#cbb78c] bg-white px-3.5 py-2 text-xs font-bold text-[#354c44] hover:bg-[#f4ecd8] cursor-pointer"
+                className="rounded-xl border border-[#CBB78C] bg-white px-4 py-2.5 text-base font-bold text-[#354C44] hover:bg-[#F4ECD8] cursor-pointer"
               >
                 Khám phá tiếp
               </button>
@@ -1072,7 +1109,7 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
                 type="button"
                 data-testid="hue01-dialogue-primary-btn"
                 onClick={handleDialoguePrimary}
-                className="rounded-xl bg-[#18594b] px-4 py-2 text-xs font-extrabold text-[#fff8e8] hover:bg-[#1f6d5c] cursor-pointer"
+                className="rounded-xl bg-[#28584C] px-5 py-2.5 text-base font-extrabold text-[#FFF8E8] hover:bg-[#1E473D] cursor-pointer"
               >
                 {activeDialogue.primaryActionLabel || 'Tiếp tục'}
               </button>
@@ -1335,6 +1372,14 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
             setPassportOpen(false);
             navigate(ROUTES.STUDENT_MAP_HUE);
           }}
+        />
+      )}
+      {/* Dedicated Lazy-Loaded 3D / High-Res Heritage Artifact Viewer */}
+      {artifactViewerId && (
+        <HeritageArtifactViewerModal
+          artifact={getArtifactById(artifactViewerId) ?? null}
+          reducedMotion={reducedMotion}
+          onClose={() => setArtifactViewerId(null)}
         />
       )}
     </main>

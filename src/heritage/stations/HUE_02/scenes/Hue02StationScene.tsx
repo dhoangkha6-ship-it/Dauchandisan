@@ -7,6 +7,8 @@ import {
   CheckCircle2,
   FileText,
   GraduationCap,
+  Maximize2,
+  Minimize2,
   ScrollText,
   Sparkles,
   UserCheck,
@@ -27,6 +29,16 @@ import { GameplayEventBus } from '../../../core/gameplay/GameplayEventBus';
 import { heritageProgressService } from '../../../core/progress/HeritageProgressService';
 import { HeritageGameplayHUD } from '../../../shared/components/HeritageGameplayHUD';
 import { StampRewardCinematic } from '../../../shared/components/StampRewardCinematic';
+import {
+  ArrivalStationBanner,
+  NpcGuideDialogue,
+} from '../../../core/journey/GuidedJourneyUI';
+import { findNextRequiredMissionId } from '../../../core/journey/missionSequenceController';
+import {
+  loadOrCreateMissionAttempt,
+  shuffleItemsDeterministic,
+  shuffleQuestionOptions,
+} from '../../../core/quiz/randomizedAnswerEngine';
 import type {
   AiCompanionResponse,
   AudioChannelSettings,
@@ -96,7 +108,9 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const [activeMission, setActiveMission] = useState<Hue02MissionId | null>(null);
-  const [guideOpen, setGuideOpen] = useState(true);
+  const [arrivalVisible, setArrivalVisible] = useState(true);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [passportOpen, setPassportOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
   const [reflectionOpen, setReflectionOpen] = useState(false);
@@ -525,11 +539,42 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
         className="h-full w-full cursor-pointer block"
       />
 
-      {/* Grade 7 / Grade 8 Track Selector & Mission Quick-Dock */}
-      <aside className="pointer-events-auto fixed left-3 top-20 z-20 w-[300px] max-w-[calc(100vw-24px)] rounded-2xl border-2 border-[#c69943] bg-[#fdf8ec]/95 p-3 shadow-lg backdrop-blur-sm">
+      {/* Brief Auto-Collapsing Arrival Banner */}
+      <ArrivalStationBanner
+        stationNumber="02"
+        title="Theo dòng lịch sử"
+        subtitle="Gặp Người giữ sử liệu để khôi phục dòng sử Thuận Hóa – Phú Xuân"
+        visible={arrivalVisible}
+        onDismiss={() => setArrivalVisible(false)}
+      />
+
+      {/* Compact Top-Left Guided Controls (No permanent mission sidebar blocking scene!) */}
+      <div className="pointer-events-auto fixed left-3 top-20 z-25 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          data-testid="hue02-toggle-drawer-btn"
+          onClick={() => setDrawerOpen((v) => !v)}
+          className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFCF5]/96 px-4 py-2 text-sm font-extrabold text-[#243A36] shadow-md hover:bg-[#FFF3D1] cursor-pointer"
+        >
+          <GraduationCap className="h-4 w-4 text-[#28584C]" />
+          <span>{drawerOpen ? 'Thu gọn lộ trình' : `Lộ trình ${gradeBand === 'GRADE_7' ? 'Lớp 7' : 'Lớp 8'} (${requiredDoneCount}/${policy.requiredMissionIds.length})`}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setGuideOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-2xl border border-[#28584C] bg-[#28584C] px-4 py-2 text-sm font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#1E473D] cursor-pointer"
+        >
+          <Sparkles className="h-4 w-4 text-[#F8CC65]" />
+          <span>Gặp Người giữ sử liệu</span>
+        </button>
+      </div>
+
+      {/* Collapsible Grade 7 / Grade 8 Track Selector & Mission Drawer */}
+      {drawerOpen && (
+      <aside className="pointer-events-auto fixed left-3 top-34 z-30 w-[330px] max-w-[calc(100vw-24px)] rounded-2xl border-2 border-[#C69943] bg-[#FDF8EC]/98 p-4 shadow-2xl">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide text-[#8f2521]">
-            <GraduationCap className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wide text-[#8F2521]">
+            <GraduationCap className="h-4 w-4" />
             Phân hóa Lớp 7 / Lớp 8
           </span>
           <span className="rounded-md bg-[#f5e7c6] px-1.5 py-0.5 text-[10px] font-bold text-[#6c4812]">
@@ -628,6 +673,7 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
           </button>
         )}
       </aside>
+      )}
 
       {/* Proximity Action Pill (bottom-center, zero floating "Lối vào/Lối ra" clutter) */}
       {nearestZone && !activeMission && (
@@ -653,35 +699,43 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
         </div>
       )}
 
-      {/* Guide NPC Dialogue Card */}
-      {guideOpen && !activeMission && (
-        <div
-          data-testid="hue02-guide-dialogue"
-          className="fixed bottom-20 left-1/2 z-30 w-[560px] max-w-[calc(100vw-24px)] -translate-x-1/2 rounded-3xl border-2 border-[#c69943] bg-[#fdf8ec] p-4 shadow-2xl"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <span className="rounded-lg bg-[#9c2824] px-2.5 py-0.5 text-[10px] font-black uppercase text-[#fff7e8]">
-                {HUE02_STATION_CONFIG.mainGuideName}
-              </span>
-              <p className="mt-2 text-sm font-semibold leading-relaxed text-[#22342e]">
-                “{HUE02_STATION_CONFIG.mainGuideOpeningLine}”
-              </p>
-              <p className="mt-1 text-[11px] text-[#556b63]">
-                Di chuyển bằng chuột hoặc phím WASD/Mũi tên đến 5 bàn tư liệu, hoặc chọn trực tiếp ở bảng nhiệm vụ bên trái. Không gian mô phỏng sư phạm lấy cảm hứng Núi Bân.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setGuideOpen(false)}
-              aria-label="Đóng hội thoại"
-              className="rounded-xl p-1 text-[#5e6e67] hover:bg-[#efe4cc] cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Guided 2D NPC Dialogue Card (Large 20–24px Instant Dialogue) */}
+      {guideOpen && !activeMission && (() => {
+        const nextMid = findNextRequiredMissionId(
+          policy.requiredMissionIds,
+          Array.from(completedMissions),
+        ) as Hue02MissionId | null;
+        const nextZone = nextMid ? HUE02_ZONES.find((z) => z.missionId === nextMid) : null;
+        return (
+          <NpcGuideDialogue
+            guideArchetype="GUIDE_HISTORIAN"
+            guideName={HUE02_STATION_CONFIG.mainGuideName}
+            guideRole={`Hướng dẫn viên Trạm 02 · Tuyến ${gradeBand === 'GRADE_7' ? 'Lớp 7' : 'Lớp 8'}`}
+            message={
+              nextZone
+                ? `${HUE02_STATION_CONFIG.mainGuideOpeningLine} Thử thách tiếp theo dành cho em là "${nextZone.label}".`
+                : 'Tuyệt vời! Em đã hoàn tất các bàn tư liệu chính khóa của Trạm 02. Hãy ghi phản tư ngắn để khắc con dấu nhé!'
+            }
+            stepLabel={
+              nextZone
+                ? `Nhiệm vụ ${requiredDoneCount + 1}/${policy.requiredMissionIds.length}`
+                : 'Hoàn thành tuyến học tập'
+            }
+            primaryActionLabel={nextZone ? `Bắt đầu: ${nextZone.shortLabel}` : 'Ghi phản tư & Khắc dấu'}
+            secondaryActionLabel="Khám phá không gian"
+            onPrimaryAction={() => {
+              setGuideOpen(false);
+              if (nextMid) {
+                setActiveMission(nextMid);
+              } else {
+                setReflectionOpen(true);
+              }
+            }}
+            onSecondaryAction={() => setGuideOpen(false)}
+            onClose={() => setGuideOpen(false)}
+          />
+        );
+      })()}
 
       {/* 16:9 Interactive Learning Mini-game Workbench Modal */}
       {activeMission && (
@@ -837,21 +891,26 @@ function Hue02MissionModal({
   ) => Promise<void>;
 }) {
   const meta = HUE02_COMPETENCY_MAPPINGS[missionId];
+  const [expanded, setExpanded] = useState(false);
   return (
     <div
       data-testid={`hue02-modal-${missionId}`}
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-[#243A36]/45 p-3 sm:p-5 backdrop-blur-xs"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-[#243A36]/52 p-3 sm:p-5"
     >
-      <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border-2 border-[#F5BF53] bg-[#FFFCF5] text-[#243A36] shadow-2xl">
+      <div
+        className={`flex flex-col overflow-hidden rounded-3xl border-2 border-[#F5BF53] bg-[#FFFCF5] text-[#243A36] shadow-2xl transition-all ${
+          expanded ? 'h-[94vh] w-[96vw] max-w-6xl' : 'max-h-[92vh] w-full max-w-5xl'
+        }`}
+      >
         {/* Header */}
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBD9B5] bg-[#28584C] px-5 py-3 text-[#FFF8E8]">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBD9B5] bg-[#28584C] px-5 py-4 text-[#FFF8E8]">
           <div>
-            <p className="font-mono text-[11px] font-bold text-[#f4d482]">
+            <p className="font-mono text-xs font-bold text-[#F8CC65]">
               TRẠM 02 · {missionId} · {gradeBand === 'GRADE_7' ? 'LỚP 7' : 'LỚP 8'} · NGUỒN: {meta.sourcePages}
             </p>
-            <h2 className="font-display text-lg font-black">
+            <h2 className="v5-activity-title mt-0.5 text-[#FFF8E8]">
               {missionId === 'H02_M01' && 'H02_M01 · Cỗ máy thời gian'}
               {missionId === 'H02_M02' && 'H02_M02 · Mảnh ghép Thuận Hóa'}
               {missionId === 'H02_M03' && 'H02_M03 · Nhân vật bí ẩn'}
@@ -863,23 +922,31 @@ function Hue02MissionModal({
             <button
               type="button"
               onClick={onRequestHint}
-              className="rounded-xl border border-[#f4d482]/60 bg-[#216654] px-3 py-1.5 text-xs font-bold text-[#fff8e8] hover:bg-[#2a7a65] cursor-pointer"
+              className="rounded-xl border border-[#F8CC65]/70 bg-[#216654] px-3.5 py-2 text-sm font-bold text-[#FFF8E8] hover:bg-[#2A7A65] cursor-pointer"
             >
               Gợi ý Robot DẤU
             </button>
             <button
               type="button"
+              onClick={() => setExpanded((v) => !v)}
+              aria-label={expanded ? 'Thu nhỏ khung nhiệm vụ' : 'Mở rộng khung nhiệm vụ'}
+              className="rounded-xl bg-white/15 p-2 text-white hover:bg-white/25 cursor-pointer"
+            >
+              {expanded ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
+            </button>
+            <button
+              type="button"
               onClick={onClose}
               aria-label="Đóng nhiệm vụ"
-              className="rounded-xl bg-white/15 p-1.5 text-white hover:bg-white/25 cursor-pointer"
+              className="rounded-xl bg-white/15 p-2 text-white hover:bg-white/25 cursor-pointer"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5" />
             </button>
           </div>
         </header>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6">
           {missionId === 'H02_M01' && (
             <M01TimelineGame gradeBand={gradeBand} onComplete={onComplete} />
           )}
@@ -916,9 +983,10 @@ function M01TimelineGame({
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  const [attempt] = useState(() => loadOrCreateMissionAttempt('student', `H02_M01_${gradeBand}`));
   const shuffled = useMemo(
-    () => [milestones[2], milestones[0], milestones[3], milestones[1]],
-    [milestones],
+    () => shuffleItemsDeterministic(milestones, `${attempt.attemptId}::H02_M01_${gradeBand}`),
+    [milestones, attempt.attemptId, gradeBand],
   );
 
   const handlePlace = (slotIdx: number) => {
@@ -949,8 +1017,8 @@ function M01TimelineGame({
   };
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-[#354c45]">
+    <div className="space-y-5 text-base">
+      <p className="v5-learning-body font-semibold text-[#2E4D44]">
         Chọn một thẻ sự kiện ở hàng dưới rồi nhấn vào ô mốc năm tương ứng trên trục thời gian (1 → 4).
       </p>
 
@@ -964,22 +1032,22 @@ function M01TimelineGame({
               type="button"
               data-testid={`m01-slot-${idx}`}
               onClick={() => handlePlace(idx)}
-              className={`flex min-h-[140px] flex-col justify-between rounded-2xl border-2 p-3 text-left transition cursor-pointer ${
+              className={`flex min-h-[156px] flex-col justify-between rounded-2xl border-2 p-3.5 text-left transition cursor-pointer ${
                 placed
-                  ? 'border-[#18594b] bg-[#effaf6]'
-                  : 'border-dashed border-[#c69943] bg-[#fffaf0] hover:bg-[#fbf1da]'
+                  ? 'border-[#28584C] bg-[#EFFAF6]'
+                  : 'border-dashed border-[#C69943] bg-[#FFFDF7] hover:bg-[#FBF1DA]'
               }`}
             >
-              <span className="inline-flex w-fit rounded-lg bg-[#9c2824] px-2.5 py-0.5 font-mono text-xs font-black text-[#fff7e8]">
-                Mốc {idx + 1} · Năm {m.year}
+              <span className="inline-flex w-fit rounded-lg bg-[#9C2824] px-3 py-1 font-mono text-sm font-black text-[#FFF7E8]">
+                Mốc {idx + 1} · {m.year}
               </span>
               {placed ? (
-                <div className="mt-2">
-                  <p className="text-xs font-extrabold text-[#17322b]">{placed.eventTitle}</p>
-                  <p className="mt-1 text-[11px] text-[#4b6159]">{placed.eventDetail}</p>
+                <div className="mt-2.5">
+                  <p className="text-base font-extrabold text-[#17322B]">{placed.eventTitle}</p>
+                  <p className="mt-1 text-sm leading-snug text-[#465E56]">{placed.eventDetail}</p>
                 </div>
               ) : (
-                <p className="mt-4 text-xs italic text-[#7a6d59]">
+                <p className="mt-4 text-sm italic text-[#7A6D59]">
                   {selectedCardId ? 'Nhấn để đặt thẻ vào mốc này' : 'Chưa đặt sự kiện'}
                 </p>
               )}
@@ -989,9 +1057,9 @@ function M01TimelineGame({
       </div>
 
       {/* Unplaced Cards */}
-      <div className="rounded-2xl border border-[#e0cfa9] bg-white p-3">
-        <p className="mb-2 text-xs font-extrabold text-[#184f40]">Kho thẻ sự kiện cần ghép:</p>
-        <div className="grid gap-2 sm:grid-cols-2">
+      <div className="rounded-2xl border-2 border-[#E0CFA9] bg-white p-4">
+        <p className="mb-3 text-base font-extrabold text-[#28584C]">Kho thẻ sự kiện cần ghép:</p>
+        <div className="grid gap-3 sm:grid-cols-2">
           {shuffled.map((card) => {
             const isPlaced = slots.includes(card.id);
             const isSelected = selectedCardId === card.id;
@@ -1001,16 +1069,16 @@ function M01TimelineGame({
                 type="button"
                 data-testid={`m01-card-${card.id}`}
                 onClick={() => setSelectedCardId(card.id)}
-                className={`rounded-xl border p-2.5 text-left text-xs transition cursor-pointer ${
+                className={`rounded-2xl border-2 p-3.5 text-left transition cursor-pointer ${
                   isSelected
-                    ? 'border-[#9c2824] bg-[#fff3ed] ring-2 ring-[#9c2824]/30'
+                    ? 'border-[#9C2824] bg-[#FFF3ED] ring-2 ring-[#9C2824]/30'
                     : isPlaced
-                      ? 'border-[#c5ddd4] bg-[#f4faf7] opacity-75'
-                      : 'border-[#d6c5a3] bg-[#fdfaf2] hover:border-[#b48332]'
+                      ? 'border-[#C5DDD4] bg-[#F4FAF7] opacity-75'
+                      : 'border-[#D6C5A3] bg-[#FDFAF2] hover:border-[#B48332]'
                 }`}
               >
-                <p className="font-extrabold text-[#1b332c]">{card.eventTitle}</p>
-                <p className="mt-0.5 text-[11px] text-[#526860]">{card.eventDetail}</p>
+                <p className="text-base font-extrabold text-[#1B332C]">{card.eventTitle}</p>
+                <p className="mt-1 text-sm leading-snug text-[#4D645C]">{card.eventDetail}</p>
               </button>
             );
           })}
@@ -1018,19 +1086,19 @@ function M01TimelineGame({
       </div>
 
       {feedback && (
-        <p className="rounded-xl border border-[#d4a446] bg-[#fff6df] px-3 py-2 text-xs font-bold text-[#6e460d]">
+        <p className="rounded-2xl border-2 border-[#F8CC65] bg-[#FFF6DF] px-4 py-3 text-base font-bold text-[#6E460D]">
           {feedback}
         </p>
       )}
 
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-3">
         <button
           type="button"
           onClick={() => {
             setSlots([null, null, null, null]);
             setFeedback(null);
           }}
-          className="rounded-xl border border-[#cdb891] bg-white px-4 py-2 text-xs font-bold text-[#354c45] cursor-pointer"
+          className="rounded-2xl border-2 border-[#CDB891] bg-white px-5 py-2.5 text-base font-bold text-[#354C45] cursor-pointer"
         >
           Làm lại
         </button>
@@ -1038,7 +1106,7 @@ function M01TimelineGame({
           type="button"
           data-testid="m01-submit-btn"
           onClick={() => void handleVerify()}
-          className="rounded-xl bg-[#18594b] px-5 py-2 text-xs font-extrabold text-[#fff8e8] hover:bg-[#1f6d5c] cursor-pointer"
+          className="v5-game-btn rounded-2xl bg-[#28584C] px-6 py-2.5 text-[#FFF8E8] hover:bg-[#1E473D] cursor-pointer"
         >
           Kiểm tra 4 mốc thời gian
         </button>
@@ -1053,9 +1121,16 @@ function M02ThuanHoaGame({
 }: {
   onComplete: (t: string, s: string, m?: Record<string, string | number | boolean>) => Promise<void>;
 }) {
-  const [order, setOrder] = useState<string[]>(['TH_03', 'TH_01', 'TH_04', 'TH_02']);
+  const [attempt] = useState(() => loadOrCreateMissionAttempt('student', 'H02_M02'));
+  const [order, setOrder] = useState<string[]>(() =>
+    shuffleItemsDeterministic(['TH_01', 'TH_02', 'TH_03', 'TH_04'], `${attempt.attemptId}::H02_M02_CARDS`),
+  );
   const [selectedOpt, setSelectedOpt] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const shuffledOptions = useMemo(
+    () => shuffleQuestionOptions('H02_M02_Q1', H02_M02_INFERENCE_QUESTION.options, attempt.attemptId).options,
+    [attempt.attemptId],
+  );
 
   const moveCard = (index: number, delta: -1 | 1) => {
     const target = index + delta;
@@ -1091,39 +1166,41 @@ function M02ThuanHoaGame({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl border border-[#e0cfa9] bg-white p-4">
-        <p className="text-xs font-extrabold text-[#184f40]">
-          Bước 1: Sắp xếp 4 mảnh ghép theo đúng tiến trình lịch sử vùng đất Thuận Hóa (không vẽ ranh giới giả):
+    <div className="space-y-5 text-base">
+      <div className="rounded-2xl border-2 border-[#E0CFA9] bg-white p-4">
+        <p className="text-base font-extrabold text-[#28584C]">
+          Bước 1: Sắp xếp 4 mảnh ghép theo đúng tiến trình lịch sử vùng đất Thuận Hóa:
         </p>
-        <div className="mt-3 space-y-2">
+        <div className="mt-3 space-y-2.5">
           {order.map((id, idx) => {
             const card = H02_M02_THUAN_HOA_CARDS.find((c) => c.id === id)!;
             return (
               <div
                 key={id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-[#d6c5a3] bg-[#fdfaf2] p-3"
+                className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[#D6C5A3] bg-[#FDFAF2] p-3.5"
               >
                 <div>
-                  <span className="rounded-md bg-[#0f766e] px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+                  <span className="rounded-lg bg-[#0F766E] px-2.5 py-0.5 font-mono text-xs font-bold text-white">
                     Chặng {idx + 1} · {card.periodTag}
                   </span>
-                  <p className="mt-1 text-xs font-semibold text-[#1e342d]">{card.summary}</p>
+                  <p className="mt-1.5 text-base font-semibold leading-snug text-[#1E342D]">{card.summary}</p>
                 </div>
-                <div className="flex shrink-0 gap-1">
+                <div className="flex shrink-0 gap-1.5">
                   <button
                     type="button"
+                    aria-label={`Đưa chặng ${idx + 1} lên`}
                     onClick={() => moveCard(idx, -1)}
                     disabled={idx === 0}
-                    className="rounded-lg border border-[#c7b38b] bg-white px-2 py-1 text-xs font-bold disabled:opacity-40 cursor-pointer"
+                    className="rounded-xl border-2 border-[#C7B38B] bg-white px-3 py-1.5 text-base font-black disabled:opacity-40 cursor-pointer"
                   >
                     ↑
                   </button>
                   <button
                     type="button"
+                    aria-label={`Đưa chặng ${idx + 1} xuống`}
                     onClick={() => moveCard(idx, 1)}
                     disabled={idx === order.length - 1}
-                    className="rounded-lg border border-[#c7b38b] bg-white px-2 py-1 text-xs font-bold disabled:opacity-40 cursor-pointer"
+                    className="rounded-xl border-2 border-[#C7B38B] bg-white px-3 py-1.5 text-base font-black disabled:opacity-40 cursor-pointer"
                   >
                     ↓
                   </button>
@@ -1134,21 +1211,22 @@ function M02ThuanHoaGame({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#e0cfa9] bg-white p-4">
-        <p className="text-xs font-extrabold text-[#184f40]">
+      <div className="rounded-2xl border-2 border-[#E0CFA9] bg-white p-4">
+        <p className="v5-question-text text-[#243A36]">
           Bước 2: {H02_M02_INFERENCE_QUESTION.prompt}
         </p>
-        <div className="mt-2.5 space-y-2">
-          {H02_M02_INFERENCE_QUESTION.options.map((opt) => (
+        <div className="mt-3 space-y-2.5">
+          {shuffledOptions.map((opt) => (
             <button
               key={opt.id}
               type="button"
               data-testid={`m02-opt-${opt.id}`}
+              data-option-id={opt.id}
               onClick={() => setSelectedOpt(opt.id)}
-              className={`block w-full rounded-xl border p-3 text-left text-xs font-semibold transition cursor-pointer ${
+              className={`v5-answer-option block w-full rounded-2xl border-2 p-3.5 text-left transition cursor-pointer ${
                 selectedOpt === opt.id
-                  ? 'border-[#18594b] bg-[#ecf8f4] text-[#14473b]'
-                  : 'border-[#dfd0b1] bg-[#fdfaf2] hover:border-[#c69943]'
+                  ? 'border-[#28584C] bg-[#ECF8F4] text-[#14473B]'
+                  : 'border-[#DFD0B1] bg-[#FDFAF2] hover:border-[#C69943]'
               }`}
             >
               {opt.label}
@@ -1158,7 +1236,7 @@ function M02ThuanHoaGame({
       </div>
 
       {feedback && (
-        <p className="rounded-xl border border-[#d4a446] bg-[#fff6df] px-3 py-2 text-xs font-bold text-[#6e460d]">
+        <p className="rounded-2xl border-2 border-[#F8CC65] bg-[#FFF6DF] px-4 py-3 text-base font-bold text-[#6E460D]">
           {feedback}
         </p>
       )}
@@ -1168,9 +1246,9 @@ function M02ThuanHoaGame({
           type="button"
           data-testid="m02-submit-btn"
           onClick={() => void handleSubmit()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#18594b] px-5 py-2 text-xs font-extrabold text-[#fff8e8] hover:bg-[#1f6d5c] cursor-pointer"
+          className="v5-game-btn inline-flex items-center gap-2 rounded-2xl bg-[#28584C] px-6 py-3 text-[#FFF8E8] hover:bg-[#1E473D] cursor-pointer"
         >
-          <ArrowUpDown className="h-3.5 w-3.5" />
+          <ArrowUpDown className="h-4 w-4" />
           <span>Xác nhận Mảnh ghép Thuận Hóa</span>
         </button>
       </div>
@@ -1190,9 +1268,14 @@ function M03MysteryFigureGame({
   const [matches, setMatches] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  const [attempt] = useState(() => loadOrCreateMissionAttempt('student', `H02_M03_${gradeBand}`));
   const eventChoices = useMemo(
-    () => [figures[1], figures[2], figures[0]].map((f) => ({ id: f.correctEventId, label: f.eventLabel })),
-    [figures],
+    () =>
+      shuffleItemsDeterministic(
+        figures.map((f) => ({ id: f.correctEventId, label: f.eventLabel })),
+        `${attempt.attemptId}::H02_M03_${gradeBand}`,
+      ),
+    [figures, attempt.attemptId, gradeBand],
   );
 
   const handleSubmit = async () => {
@@ -1209,30 +1292,30 @@ function M03MysteryFigureGame({
   };
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-[#354c45]">
-        Mở từng hồ sơ chữ viết trong tủ lưu trữ và ghép mỗi nhân vật lịch sử với đúng sự kiện tiêu biểu (tuyệt đối không đoán khuôn mặt).
+    <div className="space-y-5 text-base">
+      <p className="v5-learning-body font-semibold text-[#2E4D44]">
+        Mở từng hồ sơ chữ viết trong tủ lưu trữ và ghép mỗi nhân vật lịch sử với đúng sự kiện tiêu biểu.
       </p>
 
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3.5 md:grid-cols-3">
         {figures.map((fig) => (
-          <div key={fig.id} className="flex flex-col justify-between rounded-2xl border-2 border-[#d4be93] bg-white p-4">
+          <div key={fig.id} className="flex flex-col justify-between rounded-2xl border-2 border-[#D4BE93] bg-white p-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 rounded-lg bg-[#7c2d12] px-2.5 py-1 text-xs font-black text-[#fff7e8]">
-                <UserCheck className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C2D12] px-3 py-1.5 text-sm font-black text-[#FFF7E8]">
+                <UserCheck className="h-4 w-4" />
                 <span>{fig.figureName}</span>
               </div>
-              <p className="mt-2 text-xs text-[#4b6058]">{fig.roleHint}</p>
-              <p className="mt-1 text-[10px] italic text-[#7a6c5a]">{fig.sourceLabel}</p>
+              <p className="mt-2.5 text-base leading-relaxed text-[#395048]">{fig.roleHint}</p>
+              <p className="mt-1.5 text-xs italic text-[#7A6C5A]">{fig.sourceLabel}</p>
             </div>
 
-            <div className="mt-3">
-              <label className="block text-[11px] font-bold text-[#184f40]">Chọn sự kiện gắn liền:</label>
+            <div className="mt-4">
+              <label className="block text-sm font-extrabold text-[#28584C]">Chọn sự kiện gắn liền:</label>
               <select
                 data-testid={`m03-select-${fig.id}`}
                 value={matches[fig.id] ?? ''}
                 onChange={(e) => setMatches((prev) => ({ ...prev, [fig.id]: e.target.value }))}
-                className="mt-1 w-full rounded-xl border border-[#cdb891] bg-[#fdfaf2] p-2 text-xs font-semibold text-[#1c322c]"
+                className="mt-1.5 w-full rounded-xl border-2 border-[#CDB891] bg-[#FDFAF2] p-2.5 text-sm font-bold text-[#1C322C]"
               >
                 <option value="">-- Chọn sự kiện --</option>
                 {eventChoices.map((ev) => (
@@ -1247,7 +1330,7 @@ function M03MysteryFigureGame({
       </div>
 
       {feedback && (
-        <p className="rounded-xl border border-[#d4a446] bg-[#fff6df] px-3 py-2 text-xs font-bold text-[#6e460d]">
+        <p className="rounded-2xl border-2 border-[#F8CC65] bg-[#FFF6DF] px-4 py-3 text-base font-bold text-[#6E460D]">
           {feedback}
         </p>
       )}
@@ -1257,7 +1340,7 @@ function M03MysteryFigureGame({
           type="button"
           data-testid="m03-submit-btn"
           onClick={() => void handleSubmit()}
-          className="rounded-xl bg-[#18594b] px-5 py-2 text-xs font-extrabold text-[#fff8e8] hover:bg-[#1f6d5c] cursor-pointer"
+          className="v5-game-btn rounded-2xl bg-[#28584C] px-6 py-3 text-[#FFF8E8] hover:bg-[#1E473D] cursor-pointer"
         >
           Kiểm tra Tủ hồ sơ (3/3)
         </button>
@@ -1275,6 +1358,11 @@ function M04SpeakingSourcesGame({
   onComplete: (t: string, s: string, m?: Record<string, string | number | boolean>) => Promise<void>;
 }) {
   const task = H02_M04_EVIDENCE_BY_GRADE[gradeBand];
+  const [attempt] = useState(() => loadOrCreateMissionAttempt('student', `H02_M04_${gradeBand}`));
+  const shuffledCards = useMemo(
+    () => shuffleItemsDeterministic(task.cards, `${attempt.attemptId}::H02_M04_${gradeBand}`),
+    [task.cards, attempt.attemptId, gradeBand],
+  );
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [explanation, setExplanation] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -1316,13 +1404,13 @@ function M04SpeakingSourcesGame({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl border-2 border-[#1d4ed8]/30 bg-[#eff6ff] p-3.5 text-sm font-extrabold text-[#1e3a8a]">
+    <div className="space-y-5 text-base">
+      <div className="rounded-2xl border-2 border-[#1D4ED8]/30 bg-[#EFF6FF] p-4 v5-question-text text-[#1E3A8A]">
         {task.statement}
       </div>
 
-      <div className="grid gap-2.5 sm:grid-cols-2">
-        {task.cards.map((card) => {
+      <div className="grid gap-3 sm:grid-cols-2">
+        {shuffledCards.map((card) => {
           const active = selectedIds.includes(card.id);
           return (
             <button
@@ -1330,35 +1418,35 @@ function M04SpeakingSourcesGame({
               type="button"
               data-testid={`m04-card-${card.id}`}
               onClick={() => toggleCard(card.id)}
-              className={`rounded-2xl border-2 p-3 text-left transition cursor-pointer ${
+              className={`rounded-2xl border-2 p-4 text-left transition cursor-pointer ${
                 active
-                  ? 'border-[#1d4ed8] bg-[#e0ecff]'
-                  : 'border-[#dccaa5] bg-white hover:border-[#93b4f6]'
+                  ? 'border-[#1D4ED8] bg-[#E0ECFF]'
+                  : 'border-[#DCCAA5] bg-white hover:border-[#93B4F6]'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <p className="text-xs font-bold text-[#182e29]">{card.text}</p>
-                {active && <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1d4ed8]" />}
+                <p className="text-base font-bold leading-snug text-[#182E29]">{card.text}</p>
+                {active && <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1D4ED8]" />}
               </div>
-              <p className="mt-1 text-[10px] italic text-[#5f7069]">{card.paraphraseNote}</p>
+              <p className="mt-1.5 text-sm italic text-[#556B63]">{card.paraphraseNote}</p>
             </button>
           );
         })}
       </div>
 
-      <div className="rounded-2xl border border-[#dfd0b1] bg-white p-4">
-        <label className="block text-xs font-extrabold text-[#184f40]">{task.explanationPrompt}</label>
+      <div className="rounded-2xl border-2 border-[#DFD0B1] bg-white p-4">
+        <label className="block text-base font-extrabold text-[#28584C]">{task.explanationPrompt}</label>
         <textarea
           data-testid="m04-explanation-input"
           rows={3}
           value={explanation}
           onChange={(e) => setExplanation(e.target.value)}
           placeholder="Ví dụ: Hai bằng chứng trên cho thấy..."
-          className="mt-2 w-full rounded-xl border border-[#cdb891] bg-[#fdfaf2] p-2.5 text-xs text-[#1c322c]"
+          className="mt-2.5 w-full rounded-xl border-2 border-[#CDB891] bg-[#FDFAF2] p-3 text-base text-[#1C322C]"
         />
-        <div className="mt-2 rounded-xl bg-[#faf3e0] p-2.5 text-[11px] text-[#5e4c36]">
+        <div className="mt-3 rounded-xl bg-[#FAF3E0] p-3.5 text-sm text-[#5E4C36]">
           <p className="font-extrabold">Tiêu chí Rubric 0–2 (Giáo viên duyệt, không chấm từ khóa cứng):</p>
-          <ul className="mt-1 space-y-0.5">
+          <ul className="mt-1.5 space-y-1">
             {task.rubricLevels.map((r) => (
               <li key={r.score}>• {r.description}</li>
             ))}
@@ -1367,7 +1455,7 @@ function M04SpeakingSourcesGame({
       </div>
 
       {feedback && (
-        <p className="rounded-xl border border-[#d4a446] bg-[#fff6df] px-3 py-2 text-xs font-bold text-[#6e460d]">
+        <p className="rounded-2xl border-2 border-[#F8CC65] bg-[#FFF6DF] px-4 py-3 text-base font-bold text-[#6E460D]">
           {feedback}
         </p>
       )}
@@ -1377,10 +1465,10 @@ function M04SpeakingSourcesGame({
           type="button"
           data-testid="m04-submit-btn"
           onClick={() => void handleSubmit()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#18594b] px-5 py-2 text-xs font-extrabold text-[#fff8e8] hover:bg-[#1f6d5c] cursor-pointer"
+          className="v5-game-btn inline-flex items-center gap-2 rounded-2xl bg-[#28584C] px-6 py-3 text-[#FFF8E8] hover:bg-[#1E473D] cursor-pointer"
         >
-          <FileText className="h-3.5 w-3.5" />
-          <span>Nộp lập luận (pending_review)</span>
+          <FileText className="h-4 w-4" />
+          <span>Gửi lập luận cho thầy cô</span>
         </button>
       </div>
     </div>
@@ -1401,9 +1489,14 @@ function M05ChronicleRestoreGame({
   const [selectedSig, setSelectedSig] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  const [attempt] = useState(() => loadOrCreateMissionAttempt('student', `H02_M05_${gradeBand}`));
   const sigChoices = useMemo(
-    () => [rows[3], rows[1], rows[0], rows[2]].map((r) => r.historicalSignificance),
-    [rows],
+    () =>
+      shuffleItemsDeterministic(
+        rows.map((r) => r.historicalSignificance),
+        `${attempt.attemptId}::H02_M05_${gradeBand}`,
+      ),
+    [rows, attempt.attemptId, gradeBand],
   );
 
   const handleSubmit = async () => {
@@ -1423,26 +1516,26 @@ function M05ChronicleRestoreGame({
   };
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-[#354c45]">
+    <div className="space-y-5 text-base">
+      <p className="v5-learning-body font-semibold text-[#2E4D44]">
         Ghép đủ 4 dòng <strong>Mốc năm – Sự kiện – Ý nghĩa lịch sử</strong> để khôi phục trọn vẹn Trang Sử ký Điện tử của Trạm 02.
       </p>
 
-      <div className="space-y-2.5">
+      <div className="space-y-3">
         {rows.map((r) => (
           <div
             key={r.id}
-            className="grid gap-2.5 rounded-2xl border border-[#d6c5a3] bg-white p-3 md:grid-cols-[72px_1fr_1fr] md:items-center"
+            className="grid gap-3 rounded-2xl border-2 border-[#D6C5A3] bg-white p-4 md:grid-cols-[88px_1fr_1.15fr] md:items-center"
           >
-            <span className="inline-flex justify-center rounded-xl bg-[#9c2824] px-2.5 py-1.5 font-mono text-xs font-black text-[#fff7e8]">
+            <span className="inline-flex justify-center rounded-xl bg-[#9C2824] px-3 py-2 font-mono text-sm font-black text-[#FFF7E8]">
               {r.year}
             </span>
-            <p className="text-xs font-extrabold text-[#1a312b]">{r.eventTitle}</p>
+            <p className="text-base font-extrabold text-[#1A312B]">{r.eventTitle}</p>
             <select
               data-testid={`m05-select-${r.id}`}
               value={selectedSig[r.id] ?? ''}
               onChange={(e) => setSelectedSig((prev) => ({ ...prev, [r.id]: e.target.value }))}
-              className="rounded-xl border border-[#cdb891] bg-[#fdfaf2] p-2 text-xs font-semibold text-[#1c322c]"
+              className="rounded-xl border-2 border-[#CDB891] bg-[#FDFAF2] p-2.5 text-sm font-bold text-[#1C322C]"
             >
               <option value="">-- Chọn ý nghĩa lịch sử --</option>
               {sigChoices.map((sig) => (
@@ -1456,7 +1549,7 @@ function M05ChronicleRestoreGame({
       </div>
 
       {feedback && (
-        <p className="rounded-xl border border-[#d4a446] bg-[#fff6df] px-3 py-2 text-xs font-bold text-[#6e460d]">
+        <p className="rounded-2xl border-2 border-[#F8CC65] bg-[#FFF6DF] px-4 py-3 text-base font-bold text-[#6E460D]">
           {feedback}
         </p>
       )}
@@ -1466,9 +1559,9 @@ function M05ChronicleRestoreGame({
           type="button"
           data-testid="m05-submit-btn"
           onClick={() => void handleSubmit()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#9c2824] px-5 py-2 text-xs font-extrabold text-[#fff8e8] hover:bg-[#b5322e] cursor-pointer"
+          className="v5-game-btn inline-flex items-center gap-2 rounded-2xl bg-[#9C2824] px-6 py-3 text-[#FFF8E8] hover:bg-[#B5322E] cursor-pointer"
         >
-          <BookOpen className="h-3.5 w-3.5" />
+          <BookOpen className="h-4 w-4" />
           <span>Lưu Trang Sử ký Điện tử (4/4)</span>
         </button>
       </div>

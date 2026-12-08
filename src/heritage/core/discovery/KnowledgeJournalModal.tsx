@@ -226,11 +226,11 @@ export function KnowledgeJournalModal({
                   <div className="flex items-start gap-2.5">
                     <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#9c6311]" />
                     <div>
-                      <p className="font-extrabold uppercase tracking-wide text-[#8b5508]">
-                        CONTENT REQUIRED · Tư liệu GDĐP đang chờ tích hợp
+                      <p className="font-extrabold text-[#8b5508]">
+                        Hoạt động và tư liệu đang được chuẩn bị
                       </p>
                       <p className="mt-1 leading-relaxed">
-                        Hệ thống không tự tạo nội dung lịch sử hoặc trích dẫn khi chưa được cung cấp bộ tài liệu Giáo dục địa phương lớp 6–7–8 chính thức. Ở Phase 10+, nguồn tư liệu đã phê duyệt sẽ tự động hiển thị tại mục này.
+                        Các tư liệu khám phá cho chặng này đang được thầy cô hoàn thiện và sẽ sớm xuất hiện tại đây.
                       </p>
                     </div>
                   </div>

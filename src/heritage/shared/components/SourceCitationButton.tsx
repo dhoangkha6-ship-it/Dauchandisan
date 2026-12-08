@@ -11,26 +11,35 @@ import {
   type CurriculumGradeLevel,
   type SourceCitationRecord,
 } from '../../curriculum/curriculumTypes';
+import { useSessionStore } from '../../../stores/sessionStore';
 
 export interface SourceCitationButtonProps {
   stationId: string;
   missionId?: string;
   label?: string;
   compact?: boolean;
+  /** Optional explicit override used only inside Teacher/Admin preview screens */
+  forceVisibleForRole?: boolean;
 }
 
 /**
- * Compact "Nguồn kiến thức" button + modal showing verified GDĐP 6–7–8 source citations
- * (document title, grade level, topic, printed page, PDF page, knowledge excerpt, version).
- * Zero full PDF bundled into frontend.
+ * Compact "Nguồn kiến thức" button + modal showing verified GDĐP 6–7–8 source citations.
+ * Strictly hidden from Student views (V7.0 Part F) — visible ONLY to TEACHER and SUPER_ADMIN roles.
  */
 export function SourceCitationButton({
   stationId,
   missionId,
   label = 'Nguồn kiến thức',
   compact = true,
+  forceVisibleForRole = false,
 }: SourceCitationButtonProps) {
+  const userRole = useSessionStore((s) => s.role);
+  const canViewInternalSourceMeta =
+    forceVisibleForRole || userRole === 'TEACHER' || userRole === 'SUPER_ADMIN';
+
   const [open, setOpen] = useState(false);
+
+  if (!canViewInternalSourceMeta) return null;
 
   const citations: SourceCitationRecord[] = missionId
     ? getMissionCitations(missionId)

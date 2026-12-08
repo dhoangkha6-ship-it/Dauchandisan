@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { HeritageSuspenseScreen } from '../../../components/transitions/HeritageJourneyTransition';
 import {
   AlertTriangle,
   BookOpen,
@@ -14,11 +15,11 @@ import hue04ArchiveGallery from '../../../assets/images/hue04_archive_gallery_v2
 import { ROUTES } from '../../../constants/routes';
 import { PassportStatus } from '../../../domain/types/enums';
 import {
-  CharacterRenderer,
   characterService,
   createDefaultCharacterDraft,
   type CharacterConfigModel,
 } from '../../../features/character';
+import { ChibiSprite2D } from '../../../components/character2d/ChibiSprite2D';
 import { getHeritageStationById } from '../../../features/maps/hue/HeritageStationRegistry';
 import { passportService, PassportViewer } from '../../../features/passport';
 import { useCharacterStore } from '../../../stores/characterStore';
@@ -41,6 +42,10 @@ import { HeritageGameplayHUD } from './HeritageGameplayHUD';
 import { GameplaySandboxScene } from '../../sandbox/GameplaySandboxScene';
 import { GradeLearningBadge, SourceCitationButton } from './SourceCitationButton';
 import { inferStudentGradeFromClassCode } from '../../curriculum/curriculumRepository';
+import {
+  ArrivalStationBanner,
+  NpcGuideDialogue,
+} from '../../core/journey/GuidedJourneyUI';
 
 const Hue01StationSceneLazy = lazy(() =>
   import('../../stations/HUE_01/scenes/Hue01StationScene').then((m) => ({
@@ -215,9 +220,16 @@ function OfficialHeritageStationView({
   const [dauResponse, setDauResponse] = useState<AiCompanionResponse | null>(null);
   const [infoNotice, setInfoNotice] = useState<string | null>(null);
   const [selectedExhibitId, setSelectedExhibitId] = useState<string>(HUE04_ARCHIVE_EXHIBITS[0].id);
+  const [arrivalVisible, setArrivalVisible] = useState(true);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [audioSettings, setAudioSettings] = useState<AudioChannelSettings>(() =>
     audioRef.current!.getSettings(),
   );
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setArrivalVisible(false), 2400);
+    return () => window.clearTimeout(t);
+  }, [station?.stationId]);
 
   // Hydrate character & passport from server on direct URL visit or reload so Passport Guard never false-blocks
   useEffect(() => {
@@ -263,16 +275,11 @@ function OfficialHeritageStationView({
 
   if (hydratingPassport) {
     return (
-      <main
-        data-testid="heritage-station-loading"
-        className="flex min-h-screen items-center justify-center bg-[#efe6d2] px-4 py-10 text-[#18342d]"
-      >
-        <div className="rounded-3xl border-2 border-[#d4a446] bg-[#fbf6ea] px-6 py-5 text-center shadow-md">
-          <p className="font-display text-sm font-black text-[#18594b]">
-            Đang đồng bộ Hộ chiếu Di sản & dữ liệu trạm...
-          </p>
-        </div>
-      </main>
+      <HeritageSuspenseScreen
+        title="Đang mở Hộ chiếu Di sản & dữ liệu trạm"
+        subtitle="Đồng bộ hành trình khám phá Cố đô Huế..."
+        testId="heritage-station-loading"
+      />
     );
   }
 
@@ -340,13 +347,10 @@ function OfficialHeritageStationView({
         </div>
         <Suspense
           fallback={
-            <main className="flex min-h-screen items-center justify-center bg-[#efe6d2] px-4 py-10 text-[#18342d]">
-              <div className="rounded-3xl border-2 border-[#d4a446] bg-[#fbf6ea] px-6 py-5 text-center shadow-md">
-                <p className="font-display text-sm font-black text-[#18594b]">
-                  Đang tải không gian 2.5D Trạm 01 · Mật mã vùng đất cổ...
-                </p>
-              </div>
-            </main>
+            <HeritageSuspenseScreen
+              title="Trạm 01 · Mật mã vùng đất cổ"
+              subtitle="Đang mở không gian khảo cổ Sa Huỳnh – Chăm Pa..."
+            />
           }
         >
           <Hue01StationSceneLazy playerConfig={playerConfig} />
@@ -365,13 +369,10 @@ function OfficialHeritageStationView({
         </div>
         <Suspense
           fallback={
-            <main className="flex min-h-screen items-center justify-center bg-[#efe6d2] px-4 py-10 text-[#18342d]">
-              <div className="rounded-3xl border-2 border-[#d4a446] bg-[#fbf6ea] px-6 py-5 text-center shadow-md">
-                <p className="font-display text-sm font-black text-[#18594b]">
-                  Đang tải không gian 2.5D Trạm 02 · Theo dòng lịch sử...
-                </p>
-              </div>
-            </main>
+            <HeritageSuspenseScreen
+              title="Trạm 02 · Theo dòng lịch sử"
+              subtitle="Đang mở không gian Thuận Hóa – Phú Xuân..."
+            />
           }
         >
           <Hue02StationSceneLazy playerConfig={playerConfig} />
@@ -380,7 +381,7 @@ function OfficialHeritageStationView({
     );
   }
 
-  // Phase 12: Official Published Station 03 — Giải mã Hoàng thành (Đại Nội Huế, lazy-loaded)
+  // Phase 12 / V4.0: Official Published Station 03 — Giải mã Hoàng thành (True 3D Đại Nội Huế, lazy-loaded)
   if (station.stationId === 'HUE-03') {
     return (
       <div className="relative">
@@ -390,13 +391,10 @@ function OfficialHeritageStationView({
         </div>
         <Suspense
           fallback={
-            <main className="flex min-h-screen items-center justify-center bg-[#efe6d2] px-4 py-10 text-[#18342d]">
-              <div className="rounded-3xl border-2 border-[#d4a446] bg-[#fbf6ea] px-6 py-5 text-center shadow-md">
-                <p className="font-display text-sm font-black text-[#18594b]">
-                  Đang tải không gian 2.5D Trạm 03 · Giải mã Hoàng thành...
-                </p>
-              </div>
-            </main>
+            <HeritageSuspenseScreen
+              title="Trạm 03 · Giải mã Hoàng thành"
+              subtitle="Đang mở không gian 2D Ngọ Môn – Lầu Ngũ Phụng – Đại Nội Huế..."
+            />
           }
         >
           <Hue03StationSceneLazy playerConfig={playerConfig} />
@@ -417,13 +415,10 @@ function OfficialHeritageStationView({
     return (
       <Suspense
         fallback={
-          <main className="flex min-h-screen items-center justify-center bg-[#efe6d2] px-4 py-10 text-[#18342d]">
-            <div className="rounded-3xl border-2 border-[#d4a446] bg-[#fbf6ea] px-6 py-5 text-center shadow-md">
-              <p className="font-display text-sm font-black text-[#18594b]">
-                Đang tải không gian 2.5D {entry.label}...
-              </p>
-            </div>
-          </main>
+          <HeritageSuspenseScreen
+            title={entry.label}
+            subtitle="Đang mở không gian trải nghiệm di sản Huế..."
+          />
         }
       >
         {entry.node}
@@ -474,64 +469,83 @@ function OfficialHeritageStationView({
       data-station-id={station.stationId}
       className="min-h-screen bg-gradient-to-b from-[#DFF3FF] via-[#FFF8E8] to-[#F3E7CE] px-4 pb-28 pt-24 text-[#243A36]"
     >
+      <ArrivalStationBanner
+        visible={arrivalVisible}
+        stationNumber={station.stationNumber}
+        title={station.stationTitle}
+        subtitle="Không gian Trưng bày & Lưu trữ Tư liệu Huế · Học liệu GDĐP lớp 6–7–8"
+        onDismiss={() => setArrivalVisible(false)}
+      />
+
       <div className="mx-auto max-w-5xl space-y-5">
         {/* Station Hero Card */}
-        <section className="overflow-hidden rounded-3xl border-2 border-[#d4a446] bg-[#fffcf4] shadow-lg">
-          <div className="grid gap-5 p-6 md:grid-cols-[1fr_210px] md:items-center">
+        <section className="overflow-hidden rounded-3xl border-2 border-[#F8CC65] bg-[#FFFCF5] shadow-lg">
+          <div className="grid gap-5 p-6 md:grid-cols-[1fr_220px] md:items-center">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-xl bg-[#18594b] px-3 py-1 font-mono text-xs font-black text-[#fff8e6]">
-                  <MapPin className="h-3.5 w-3.5 text-[#f4d482]" />
+                <span className="inline-flex items-center gap-1 rounded-xl bg-[#28584C] px-3 py-1 font-mono text-sm font-black text-[#FFF8E6]">
+                  <MapPin className="h-4 w-4 text-[#F8CC65]" />
                   <span>TRẠM {station.stationNumber} · {station.stationId}</span>
                 </span>
-                <span className="rounded-xl border border-[#d4a446] bg-[#fff5d8] px-2.5 py-1 text-[11px] font-extrabold text-[#7d4e0b]">
+                <span className="rounded-xl border border-[#F8CC65] bg-[#FFF5D8] px-3 py-1 text-xs font-extrabold text-[#7D4E0B]">
                   NỀN TẢNG GDĐP ĐÃ NẠP · Chờ GV xuất bản nhiệm vụ
                 </span>
                 <GradeLearningBadge stationId={station.stationId} studentGrade={studentGrade} />
                 <SourceCitationButton stationId={station.stationId} />
               </div>
 
-              <h1 className="font-display text-2xl font-black text-[#17322b]">
+              <h1 className="v5-mission-title text-[#243A36]">
                 {station.stationTitle}
               </h1>
-              <p className="text-sm leading-relaxed text-[#38534a]">
+              <p className="v5-learning-body text-[#38534A]">
                 {station.stationDescription}
               </p>
 
-              <div className="flex flex-wrap gap-2 pt-1">
+              <div className="flex flex-wrap gap-2.5 pt-1">
+                {station.stationId === 'HUE-04' && (
+                  <button
+                    type="button"
+                    data-testid="hue04-talk-guide-btn"
+                    onClick={() => setGuideOpen(true)}
+                    className="v5-game-btn inline-flex items-center gap-2 rounded-2xl bg-[#28584C] px-5 py-2.5 text-[#FFF8E8] shadow-sm hover:bg-[#1E473D] cursor-pointer"
+                  >
+                    <Sparkles className="h-4 w-4 text-[#F8CC65]" />
+                    <span>Gặp Cô Thảo Nguyên (Bảo tàng)</span>
+                  </button>
+                )}
                 <Link
                   to="/student/heritage/sandbox"
                   data-testid="open-sandbox-from-station-btn"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#18594b] px-4 py-2.5 text-xs font-extrabold text-[#fff8e8] shadow-sm hover:bg-[#1f6d5c]"
+                  className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#28584C]/30 bg-[#EEF8F3] px-4 py-2.5 text-sm font-extrabold text-[#1E5346] shadow-sm hover:bg-[#DFF3EA]"
                 >
-                  <FlaskConical className="h-4 w-4 text-[#f4d482]" />
-                  <span>Trải nghiệm Phòng Kiểm thử Engine (Sandbox Phase 09)</span>
+                  <FlaskConical className="h-4 w-4 text-[#28584C]" />
+                  <span>Phòng Kiểm thử Engine (Sandbox)</span>
                 </Link>
                 <Link
                   to={ROUTES.STUDENT_MAP_HUE}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#cbb78c] bg-white px-4 py-2.5 text-xs font-extrabold text-[#244139] hover:bg-[#f4ecd8]"
+                  className="inline-flex items-center gap-1.5 rounded-2xl border-2 border-[#DFD0B1] bg-white px-4 py-2.5 text-sm font-extrabold text-[#244139] hover:bg-[#F4ECD8]"
                 >
                   <Compass className="h-4 w-4" />
-                  <span>Chọn trạm khác trên Bản đồ Huế</span>
+                  <span>Về Bản đồ Huế</span>
                 </Link>
               </div>
             </div>
 
-            {/* Explorer Companion Preview */}
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-[#e3d6b8] bg-[#f7efe0] p-3">
-              <div className="h-44 w-28">
-                <CharacterRenderer
-                  config={playerConfig}
-                  animationState="IDLE"
-                  reducedMotion={reducedMotion}
-                  size="fill"
-                />
-              </div>
-              <p className="mt-1 text-xs font-extrabold text-[#184f40]">
+            {/* Explorer 2D Chibi Companion Preview */}
+            <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-[#E3D6B8] bg-[#FFF8E8] p-3.5">
+              <ChibiSprite2D
+                gender={playerConfig.gender}
+                outfitId={playerConfig.outfitId}
+                accessoryIds={playerConfig.accessoryIds}
+                sizePx={116}
+                reducedMotion={reducedMotion}
+                label={playerConfig.displayName}
+              />
+              <p className="mt-1.5 text-base font-extrabold text-[#28584C]">
                 {playerConfig.displayName}
               </p>
-              <p className="text-[11px] text-[#556e66]">
-                Trạng thái trạm: {progress?.stampGranted ? 'Đã khắc dấu' : 'Chờ gói nội dung'}
+              <p className="text-sm font-semibold text-[#556E66]">
+                {progress?.stampGranted ? 'Đã khắc dấu' : 'Sẵn sàng khám phá tư liệu'}
               </p>
             </div>
           </div>
@@ -543,7 +557,7 @@ function OfficialHeritageStationView({
             aria-label="Phòng Lưu trữ & Trưng bày Tư liệu Huế"
             className="overflow-hidden rounded-3xl border-2 border-[#EBD9B5] bg-[#FFFCF5] shadow-lg"
           >
-            <div className="relative aspect-[16/9] min-h-[300px] w-full overflow-hidden">
+            <div className="relative aspect-[16/9] min-h-[340px] w-full overflow-hidden">
               <img
                 src={hue04ArchiveGallery}
                 alt="Không gian Phòng Lưu trữ Di sản Huế tràn ngập ánh sáng"
@@ -551,7 +565,7 @@ function OfficialHeritageStationView({
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#243A36]/35 via-transparent to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#243A36]/30 via-transparent to-transparent"
               />
 
               {HUE04_ARCHIVE_EXHIBITS.map((ex) => {
@@ -560,34 +574,35 @@ function OfficialHeritageStationView({
                   <button
                     key={ex.id}
                     type="button"
+                    data-testid={`hue04-exhibit-pin-${ex.id}`}
                     onClick={() => setSelectedExhibitId(ex.id)}
                     style={{ left: `${ex.pinPos.x}%`, top: `${ex.pinPos.y}%` }}
-                    className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 rounded-2xl border-2 px-3 py-1.5 text-left shadow-lg transition hover:scale-105 cursor-pointer ${
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 rounded-2xl border-2 px-4 py-2 text-left shadow-lg transition hover:scale-105 cursor-pointer ${
                       active
                         ? 'border-[#F5BF53] bg-[#28584C] text-[#FFF8E8]'
-                        : 'border-[#F5BF53] bg-[#FFFCF5]/95 text-[#243A36]'
+                        : 'border-[#F5BF53] bg-[#FFFCF5]/97 text-[#243A36]'
                     }`}
                   >
-                    <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#F5BF53]" />
-                    <span className="text-[11px] font-extrabold whitespace-nowrap">{ex.id}</span>
+                    <BookOpen className="h-4 w-4 shrink-0 text-[#F5BF53]" />
+                    <span className="text-sm font-extrabold whitespace-nowrap">{ex.id}</span>
                   </button>
                 );
               })}
 
-              <div className="absolute bottom-3 left-3 right-3 rounded-2xl border border-[#EBD9B5] bg-[#FFFCF5]/95 p-3.5 shadow-md">
+              <div className="absolute bottom-3 left-3 right-3 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFCF5]/97 p-4 shadow-md">
                 {HUE04_ARCHIVE_EXHIBITS.filter((e) => e.id === selectedExhibitId).map((ex) => (
-                  <div key={ex.id} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                  <div key={ex.id} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5 text-[#D69A2B]" />
-                        <span className="font-mono text-[10px] font-black uppercase text-[#28584C]">
+                        <Sparkles className="h-4 w-4 text-[#D69A2B]" />
+                        <span className="font-mono text-sm font-black uppercase text-[#28584C]">
                           {ex.code}
                         </span>
                       </div>
-                      <h2 className="mt-0.5 font-display text-sm sm:text-base font-black text-[#243A36]">
+                      <h2 className="mt-1 font-display text-xl font-black text-[#243A36]">
                         {ex.title}
                       </h2>
-                      <p className="mt-0.5 text-xs leading-relaxed text-[#425E56]">{ex.summary}</p>
+                      <p className="mt-1 text-base leading-relaxed text-[#38524A]">{ex.summary}</p>
                     </div>
                   </div>
                 ))}
@@ -689,6 +704,24 @@ function OfficialHeritageStationView({
           reflections={progress?.reflections ?? []}
           resources={discoveryRef.current!.listApprovedResources(station.stationId)}
           onClose={() => setJournalOpen(false)}
+        />
+      )}
+
+      {guideOpen && station.stationId === 'HUE-04' && (
+        <NpcGuideDialogue
+          guideArchetype="GUIDE_LIBRARIAN"
+          guideName="Cô Thảo Nguyên"
+          guideRole="Nhân viên Bảo tàng & Lưu trữ Tư liệu Huế"
+          stepLabel="Trạm 04 · Không gian Lưu trữ"
+          message="Chào em đến với Phòng Lưu trữ Trạm 04 – Dấu chân người đi trước! Em hãy nhấn chọn từng tủ tư liệu (H04_M01, H04_M02, H04_M03) trên bức tranh trưng bày để đọc khái quát về văn học Huế, phong trào yêu nước và tuổi trẻ Nguyễn Tất Thành tại Huế nhé."
+          primaryActionLabel="Xem Tủ tư liệu 01"
+          secondaryActionLabel="Đóng lời giới thiệu"
+          onPrimaryAction={() => {
+            setSelectedExhibitId('H04_M01');
+            setGuideOpen(false);
+          }}
+          onSecondaryAction={() => setGuideOpen(false)}
+          onClose={() => setGuideOpen(false)}
         />
       )}
 

@@ -1,154 +1,32 @@
 /* ============================================================================
- * DẤU CHÂN DI SẢN — V2.0 BRIGHT VIETNAMESE HERITAGE ADVENTURE WELCOME SCENE
- * Crisp daylight sky, multi-layer parallax, transparent chibi duo grounding,
- * zero dark veil, accessible reduced-motion support.
+ * DẤU CHÂN DI SẢN — Static Hand-Painted Welcome Homepage Layout (V6.0 / V7.0)
+ * Strictly ZERO floating animations, ZERO parallax, responsive grounded anchor.
  * ============================================================================ */
 
-.welcome-viewport {
-  position: relative;
-  min-height: 100vh;
-  width: 100%;
-  overflow-x: hidden;
-  background: #FFF8E8;
-  color: #243A36;
+.welcome-page-root {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
 }
 
-/* Multi-layer parallax canvas container */
-.welcome-stage {
-  position: relative;
-  min-height: 100vh;
-  width: 100%;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+/* Position characters squarely onto the sunlit cream-stone foreground terrace on desktop */
+.welcome-characters-anchor {
+  transform: translate(6%, 10%);
 }
 
-.welcome-landscape-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 48%;
-  transition: transform 0.25s ease-out;
-  will-change: transform;
-}
-
-/* Drifting sunlit clouds */
-@keyframes welcomeCloudDrift {
-  0% {
-    transform: translateX(-4%);
-  }
-  50% {
-    transform: translateX(4%);
-  }
-  100% {
-    transform: translateX(-4%);
+@media (max-width: 1279px) {
+  .welcome-characters-anchor {
+    transform: translate(3%, 6%);
   }
 }
 
-.welcome-cloud-drift-slow {
-  animation: welcomeCloudDrift 26s ease-in-out infinite;
-}
-
-.welcome-cloud-drift-fast {
-  animation: welcomeCloudDrift 19s ease-in-out infinite reverse;
-}
-
-/* Warm morning sunbeam shimmer */
-@keyframes welcomeSunGlow {
-  0%, 100% {
-    opacity: 0.42;
-    transform: scale(1);
+@media (max-width: 1023px) {
+  .welcome-characters-anchor {
+    transform: translate(0, 0);
+    margin-top: 0.5rem;
   }
-  50% {
-    opacity: 0.62;
-    transform: scale(1.04);
-  }
-}
 
-.welcome-sun-glow {
-  animation: welcomeSunGlow 7s ease-in-out infinite;
-}
-
-/* Water sparkle over Ha Long / Hoan Kiem */
-@keyframes welcomeWaterShimmer {
-  0%, 100% {
-    opacity: 0.26;
-    transform: translateX(0px);
-  }
-  50% {
-    opacity: 0.52;
-    transform: translateX(8px);
-  }
-}
-
-.welcome-water-shimmer {
-  animation: welcomeWaterShimmer 4.5s ease-in-out infinite;
-}
-
-/* Exact chibi boy & girl gentle idle breathing — zero distortion */
-@keyframes welcomeChibiBreathe {
-  0%, 100% {
-    transform: translateY(0px) scale(1);
-  }
-  50% {
-    transform: translateY(-5px) scale(1.012);
-  }
-}
-
-.welcome-chibi-duo {
-  animation: welcomeChibiBreathe 3.8s ease-in-out infinite;
-  transform-origin: center bottom;
-  filter: drop-shadow(0 14px 16px rgba(36, 58, 54, 0.22));
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
-}
-
-.welcome-chibi-duo:hover {
-  filter: drop-shadow(0 18px 22px rgba(40, 88, 76, 0.28));
-}
-
-/* Warm daylight title legibility halo — NO dark box */
-.welcome-hero-title {
-  color: #1D463C;
-  text-shadow:
-    0 2px 0 rgba(255, 252, 245, 0.96),
-    0 6px 22px rgba(255, 248, 232, 0.92),
-    0 12px 34px rgba(135, 206, 235, 0.45);
-}
-
-.welcome-hero-subtitle {
-  color: #243A36;
-  text-shadow: 0 1px 10px rgba(255, 252, 245, 0.95);
-}
-
-/* Sunshine Gold primary CTA */
-.welcome-cta-primary {
-  background: linear-gradient(135deg, #F5BF53 0%, #E98B59 100%);
-  color: #243A36;
-  box-shadow:
-    0 10px 26px rgba(233, 139, 89, 0.36),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
-}
-
-.welcome-cta-primary:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.04);
-  box-shadow:
-    0 14px 32px rgba(233, 139, 89, 0.46),
-    inset 0 1px 0 rgba(255, 255, 255, 0.78);
-}
-
-.welcome-cta-primary:active {
-  transform: translateY(0px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .welcome-cloud-drift-slow,
-  .welcome-cloud-drift-fast,
-  .welcome-sun-glow,
-  .welcome-water-shimmer,
-  .welcome-chibi-duo {
-    animation: none !important;
+  .welcome-chibi-boy,
+  .welcome-chibi-girl {
+    max-height: 176px !important;
+    width: auto !important;
   }
 }

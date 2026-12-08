@@ -292,7 +292,7 @@ export const H02_M04_EVIDENCE_BY_GRADE: Record<Hue02GradeBand, EvidenceTaskConfi
         paraphraseNote: 'Dữ kiện thuộc thời kỳ cổ đại (Trạm 01), không thuộc giai đoạn chính quyền Phú Xuân thế kỷ XVII–XVIII.',
       },
     ],
-    explanationPrompt: 'Viết 1–2 câu giải thích mối liên hệ giữa 2 bằng chứng em chọn và nhận định trên (lưu trạng thái pending_review để giáo viên đánh giá theo Rubric 0–2):',
+    explanationPrompt: 'Viết 1–2 câu giải thích mối liên hệ giữa 2 bằng chứng em chọn và nhận định trên để thầy cô đọc và nhận xét:',
     rubricLevels: [
       { score: 0, description: '0 điểm: Câu trả lời chưa phù hợp hoặc lạc đề.' },
       { score: 1, description: '1 điểm: Có nhắc chính sách hoặc đời sống nhưng chưa lập luận mối quan hệ.' },

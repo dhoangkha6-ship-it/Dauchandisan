@@ -1,0 +1,1337 @@
+# DẤU CHÂN DI SẢN
+## MASTER PROMPT V5.0 – GLOBAL 2D EDUCATIONAL ADVENTURE GAME TRANSFORMATION
+### 2D VISUAL OVERHAUL – GUIDED JOURNEY – INTERACTIVE GAMEPLAY – 3D ARTIFACT VIEWER
+
+---
+
+## I. VAI TRÒ VÀ NHIỆM VỤ
+
+Bạn là Senior Game Developer, 2D Game Artist, Educational Game Designer, UI/UX Designer và Full-Stack Developer.
+
+Bạn đang tiếp tục phát triển website DẤU CHÂN DI SẢN – sản phẩm giáo dục tham gia AI Educamp 2027.
+
+Phiên bản website hiện tại có những hạn chế nghiêm trọng:
+
+1. Đồ họa 3D chưa đạt chất lượng.
+2. Công trình được mô phỏng bằng các khối hộp thiếu tính thẩm mỹ.
+3. Đồ họa thay đổi quá nhiều so với hình ảnh thực tế.
+4. Trạm số 3 – Giải mã Hoàng thành chưa có đầy đủ nội dung và gameplay.
+5. Khi mở các trạm, quá nhiều văn bản, danh sách nhiệm vụ và hướng dẫn xuất hiện cùng lúc.
+6. Học sinh chưa được dẫn dắt qua một hành trình học tập tự nhiên.
+7. Gameplay còn đơn điệu và thiếu hấp dẫn.
+8. Chữ quá nhỏ, khó quan sát.
+9. Hình ảnh và văn bản chưa cân đối.
+10. Các đáp án trắc nghiệm chưa được xáo trộn hợp lý.
+
+Hãy nâng cấp toàn diện sản phẩm theo định hướng mới:
+
+**Một thế giới trò chơi giáo dục 2D vẽ tay, tươi sáng, sinh động, có nhân vật hướng dẫn, có hành trình học tập tuần tự và có các mini-game thực sự hấp dẫn.**
+
+Công nghệ 3D chỉ được giữ lại cho chức năng quan sát hiện vật cần thiết.
+
+---
+
+## II. GLOBAL ARCHITECTURE LOCK
+
+Không xây dựng website mới.
+
+Không làm lại những chức năng đã hoạt động tốt.
+
+Trước khi sửa, tạo checkpoint có thể phục hồi.
+
+Giữ nguyên:
+
+- Tên website DẤU CHÂN DI SẢN.
+- Hệ thống đăng nhập và đăng ký.
+- Lựa chọn vai trò.
+- Phân quyền.
+- Mã truy cập.
+- Khôi phục mật khẩu.
+- Quản trị viên.
+- Cổng giáo viên.
+- Cơ sở dữ liệu.
+- Tài khoản.
+- Tiến độ học tập.
+- Hộ chiếu di sản.
+- Túi đồ.
+- Trang phục.
+- Con dấu.
+- Bản đồ Việt Nam.
+- Bản đồ Huế.
+- 8 trạm di sản.
+- 45 nhiệm vụ.
+- Nội dung giáo dục địa phương lớp 6, 7 và 8.
+- Mô hình học tập 5K.
+
+Không reset dữ liệu.
+
+Không thay đổi Mission ID và Station ID.
+
+Nếu một chức năng đang sử dụng 3D, chỉ thay đổi lớp hiển thị sang 2D, giữ nguyên logic hoạt động phía sau.
+
+Không xóa hệ thống hiện tại trước khi phiên bản thay thế được kiểm tra.
+
+---
+
+# PART A – CHUYỂN ĐỔI TOÀN BỘ ĐỒ HỌA SANG 2D
+
+## III. PHONG CÁCH THIẾT KẾ CHÍNH THỨC
+
+Áp dụng:
+
+**Premium Hand-painted 2D Illustrated Adventure Game.**
+
+Đặc trưng:
+
+- 2D Digital Illustration.
+- Cartoon Adventure.
+- Hand-painted Environment.
+- Detailed Sprite Characters.
+- Top-down hoặc góc nhìn chéo 2D.
+- Soft Natural Lighting.
+- Environmental Storytelling.
+- Playful Learning Experience.
+
+Đồ họa phải:
+
+- Tươi sáng.
+- Dễ thương.
+- Sắc nét.
+- Nhiều chi tiết.
+- Có tính nhận diện văn hóa Việt Nam.
+- Dễ quan sát.
+- Phù hợp với học sinh THCS.
+- Có sự trưởng thành nhất định, không quá trẻ con.
+
+Không biến sản phẩm thành giao diện PowerPoint.
+
+Không sử dụng phong cách hình khối thô sơ.
+
+Không dùng emoji thay cho nhân vật hoặc hiện vật.
+
+Không dựng các công trình bằng những hình chữ nhật, hình tam giác ghép lại.
+
+Không sử dụng mô hình 3D toàn cảnh cho trang chủ, trường học, thư viện, bản đồ hoặc các trạm di sản.
+
+---
+
+## IV. BẢNG MÀU
+
+Sử dụng bảng màu sáng:
+
+- Nền kem: #FFF8E8.
+- Trắng ngà: #FFFCF5.
+- Xanh bầu trời: #A3DCF2.
+- Xanh thiên nhiên: #79B98A.
+- Vàng ánh nắng: #F8CC65.
+- Cam san hô: #F09B78.
+- Tím Huế nhẹ: #B9A1DC.
+- Xanh di sản: #28584C.
+- Chữ chính: #243A36.
+
+Điều chỉnh màu sắc theo từng trạm nhưng phải giữ nhận diện đồng nhất.
+
+Không sử dụng:
+
+- Nền đen toàn màn hình.
+- Lớp phủ đen.
+- Nâu sẫm làm màu chủ đạo.
+- Màu neon.
+- Hiệu ứng quá chói.
+- Texture tối làm giảm khả năng đọc.
+
+---
+
+## V. QUY ĐỊNH ĐỒ HỌA THEO PHÂN CẢNH
+
+### Trang chủ
+
+- Ảnh minh họa 2D tĩnh.
+- Phong cảnh và địa danh Việt Nam.
+- Hai học sinh đúng hình ảnh đã được cung cấp.
+- Không animation nhân vật.
+- Không animation môi trường.
+- Không bổ sung lại section giới thiệu tính năng đã yêu cầu loại bỏ.
+
+### Trang chọn vai trò và đăng nhập
+
+- Ảnh minh họa học sinh và giáo viên tĩnh.
+- Không sử dụng mô hình 3D.
+- Không sử dụng nhân vật hình khối.
+
+### Trang thiết lập nhân vật
+
+- Nhân vật 2D chất lượng cao.
+- Xem trước trang phục và phụ kiện.
+- Có thể sử dụng sprite với nhiều hướng nhìn.
+- Phụ kiện và trang phục phải khớp với cơ thể nhân vật.
+
+### Trường học và thư viện
+
+- 2D Hand-painted Game Environment.
+- Bám sát ảnh thực tế và sơ đồ đã cung cấp.
+- Nhân vật di chuyển trong môi trường 2D.
+- Có NPC.
+- Có lớp che khuất và bóng đổ.
+- Không tự thay đổi bố cục trường.
+
+### Bản đồ Việt Nam và Huế
+
+- Bản đồ minh họa 2D.
+- Có địa hình, cảnh quan và điểm đánh dấu.
+- Không thay đổi hình dạng bản đồ đã được duyệt.
+- Giữ nguyên tám điểm đánh số trên bản đồ Huế.
+
+### Tám trạm di sản
+
+- Mỗi trạm có bối cảnh 2D riêng.
+- Nhân vật 2D.
+- Đường di chuyển.
+- NPC.
+- Vật thể tương tác.
+- Các mini-game theo nội dung.
+
+### Hiện vật
+
+- Cho phép sử dụng mô hình 3D thực sự trong cửa sổ quan sát chuyên biệt.
+- Không biến toàn bộ môi trường thành 3D.
+
+### Giáo viên và quản trị
+
+- Giao diện quản lý sáng, rõ ràng, chuyên nghiệp.
+- Không thay đổi nghiệp vụ.
+
+---
+
+## VI. HỆ THỐNG NHÂN VẬT 2D
+
+Sử dụng hình ảnh nhân vật chibi nam và nữ người dùng đã cung cấp làm nguồn nhận diện bắt buộc.
+
+Tạo hoặc tích hợp sprite nhân vật phù hợp với artwork của dự án.
+
+Các trạng thái cần thiết:
+
+- Idle.
+- Walk.
+- Run nếu phù hợp.
+- Wave.
+- Talk.
+- Look.
+- Pick Up.
+- Celebrate.
+
+Ưu tiên sprite sheet có đầy đủ các khung hình hoặc animation 2D có hệ thống rig phù hợp.
+
+Không xoay các mảnh ảnh tay chân một cách cơ học.
+
+Không tạo nhân vật bằng các khối hình học.
+
+Không để nhân vật bị méo khi đổi góc nhìn.
+
+Các hướng di chuyển tối thiểu cần có:
+
+- Trước.
+- Sau.
+- Trái.
+- Phải.
+
+Nếu có asset phù hợp, bổ sung bốn hướng chéo.
+
+Đảm bảo:
+
+- Bước chân khớp với tốc độ di chuyển.
+- Nhân vật không trượt.
+- Không xuyên qua vật thể.
+- Bóng tiếp xúc mặt đất.
+- Tỷ lệ hợp lý với môi trường.
+- Trang phục và phụ kiện hoạt động đồng bộ.
+
+---
+
+## VII. HỆ THỐNG BẢN ĐỒ 2D
+
+Tái sử dụng dữ liệu scene và collision hiện có nếu phù hợp.
+
+Có thể sử dụng engine Canvas 2D, Phaser, PixiJS hoặc hệ thống render 2D đang tồn tại trong dự án.
+
+Không cài thêm nhiều framework cùng lúc.
+
+Mỗi bản đồ gồm:
+
+1. Background Layer.
+2. Ground Layer.
+3. Architecture Layer.
+4. Environment Objects.
+5. NPC Layer.
+6. Player Layer.
+7. Foreground Layer.
+8. Collision Layer.
+9. Interaction Layer.
+
+Thực hiện depth sorting để nhân vật có thể đi trước hoặc sau cây, bàn, kệ sách và các vật thể.
+
+Ảnh nền phải có đường di chuyển hợp lý.
+
+Không sử dụng ảnh nền có phối cảnh không phù hợp với hệ thống di chuyển của nhân vật.
+
+Các bối cảnh có thể sử dụng ảnh vẽ tay nhiều lớp để tạo chiều sâu, nhưng vẫn phải là môi trường 2D.
+
+---
+
+# PART B – THIẾT KẾ LẠI TIẾN TRÌNH TẠI CÁC TRẠM
+
+## VIII. LOẠI BỎ GIAO DIỆN HIỂN THỊ TOÀN BỘ NỘI DUNG
+
+Hiện tại, nhiều trạm đang hiển thị:
+
+- Tên toàn bộ nhiệm vụ.
+- Danh sách hoạt động.
+- Kiến thức.
+- Mục tiêu.
+- Hướng dẫn.
+- Nút bắt đầu.
+- Nút chuyển nhiệm vụ.
+- Các đoạn văn dài.
+- Các nhãn vai trò trên đầu nhân vật.
+
+Điều này khiến học sinh bị rối mắt.
+
+Hãy loại bỏ cách tổ chức trên khỏi màn hình khám phá mặc định của trạm.
+
+Không hiển thị toàn bộ nội dung học tập ngay khi người chơi vừa đến địa điểm.
+
+Không đặt một bảng nhiệm vụ lớn che bối cảnh.
+
+Không hiển thị các hoạt động chưa đến lượt.
+
+Không hiển thị đáp án trước.
+
+Không đặt hàng loạt nút tương tác trên màn hình.
+
+Chỉ hiển thị một HUD tối giản gồm:
+
+- Biểu tượng hộ chiếu hoặc túi đồ.
+- Tiến trình hoạt động.
+- Nút hỗ trợ.
+- Nút tạm dừng hoặc thoát an toàn.
+
+Tên địa điểm có thể xuất hiện ngắn khi người chơi vừa đến rồi tự thu gọn.
+
+---
+
+## IX. GUIDED HERITAGE JOURNEY
+
+Thiết lập tiến trình học tập tuần tự bên trong từng trạm.
+
+Luồng bắt buộc:
+
+### Bước 1 – Arrival
+
+Nhân vật xuất hiện tại địa điểm.
+
+Màn hình chủ yếu là bối cảnh và nhân vật.
+
+Không hiển thị bài học hoặc danh sách nhiệm vụ.
+
+### Bước 2 – Exploration
+
+Học sinh tự di chuyển.
+
+Người hướng dẫn xuất hiện trong môi trường.
+
+Có thể sử dụng dấu hiệu tương tác nhỏ hoặc hiệu ứng nhẹ để học sinh nhận biết nhân vật cần gặp.
+
+Không đặt đoạn hướng dẫn dài lên màn hình.
+
+### Bước 3 – Meet the Guide
+
+Khi đến gần hoặc chủ động tương tác với người hướng dẫn, hộp thoại mới xuất hiện.
+
+Người hướng dẫn giới thiệu ngắn về địa điểm.
+
+Ví dụ:
+
+“Chào mừng em đến Hoàng thành Huế! Hôm nay, chúng ta sẽ cùng khám phá những bí mật của kinh đô xưa.”
+
+### Bước 4 – Activity Introduction
+
+Người hướng dẫn giới thiệu duy nhất hoạt động hiện tại.
+
+Không liệt kê các hoạt động tiếp theo.
+
+Ví dụ:
+
+“Trước tiên, em hãy giúp cô tìm hiểu cấu trúc của kinh thành nhé!”
+
+### Bước 5 – Start Activity
+
+Chỉ khi học sinh đồng ý bắt đầu hoặc tiếp cận vật thể nhiệm vụ, giao diện mini-game mới được mở.
+
+### Bước 6 – Interactive Learning
+
+Học sinh:
+
+- Quan sát.
+- Thao tác.
+- Khám phá.
+- Phân tích.
+- Thực hành.
+- Trả lời câu hỏi nếu cần.
+
+### Bước 7 – Activity Completion
+
+Khi hoàn thành, hiện kết quả ngắn gọn.
+
+Người hướng dẫn nhận xét và giới thiệu hoạt động tiếp theo.
+
+### Bước 8 – Next Activity
+
+Nhân vật tiếp tục di chuyển hoặc chuyển đến khu vực học tập tiếp theo.
+
+Chỉ mở hoạt động tiếp theo khi đáp ứng điều kiện theo tuyến học.
+
+### Bước 9 – Station Completion
+
+Khi hoàn thành đầy đủ các hoạt động bắt buộc:
+
+- Tổng kết hành trình.
+- Hiển thị kiến thức đã khám phá.
+- Lưu sản phẩm.
+- Kiểm tra điều kiện cấp con dấu.
+- Cấp dấu nếu đủ điều kiện.
+- Quay về bản đồ Huế.
+
+Không tự động cấp dấu khi người chơi vừa đến trạm.
+
+---
+
+## X. MISSION SEQUENCE CONTROLLER
+
+Tạo hoặc nâng cấp hệ thống điều khiển tiến trình dùng chung.
+
+Các trạng thái tương đương:
+
+- ARRIVAL.
+- EXPLORE.
+- MEET_GUIDE.
+- INTRODUCTION.
+- OBSERVATION.
+- ACTIVE_MISSION.
+- FEEDBACK.
+- COMPLETED_ACTIVITY.
+- NEXT_ACTIVITY.
+- STATION_COMPLETED.
+
+Mỗi trạm có một danh sách hoạt động theo cấu hình.
+
+Mỗi học sinh có một tuyến hoạt động phù hợp với khối lớp.
+
+Không ép học sinh lớp 6, lớp 7 và lớp 8 thực hiện toàn bộ nội dung giống nhau.
+
+Học sinh vẫn được tự do lựa chọn trạm trên bản đồ Huế.
+
+Tiến trình tuần tự chỉ áp dụng bên trong trạm đã lựa chọn.
+
+Nếu thoát giữa chừng:
+
+- Lưu trạng thái.
+- Lưu hoạt động hiện tại.
+- Lưu kết quả đã đạt.
+- Khi quay lại, tiếp tục đúng vị trí hoặc hoạt động đang thực hiện.
+
+Không yêu cầu học sinh làm lại các nhiệm vụ đã hoàn thành.
+
+Các hoạt động đã hoàn thành vẫn có thể được chơi lại mà không làm mất tiến độ hoặc cấp trùng con dấu.
+
+---
+
+## XI. HỆ THỐNG NPC HƯỚNG DẪN
+
+Mỗi trạm có nhân vật hướng dẫn phù hợp với nội dung.
+
+Ví dụ:
+
+- Nhà khảo cổ.
+- Người kể chuyện lịch sử.
+- Hướng dẫn viên Hoàng thành.
+- Nhân viên bảo tàng.
+- Nghệ nhân.
+- Người am hiểu văn hóa Huế.
+- Nhà nghiên cứu địa lí.
+- Người hướng dẫn quy hoạch đô thị.
+
+NPC phải là hình minh họa 2D chất lượng cao.
+
+Khi hội thoại:
+
+- Hiển thị chân dung đẹp.
+- Tên người hướng dẫn.
+- Nội dung ngắn.
+- Chữ lớn.
+- Nút tiếp tục.
+
+Không sử dụng hội thoại dài hơn mức cần thiết.
+
+Mỗi lượt thoại ưu tiên từ một đến ba câu.
+
+Tắt hiệu ứng chữ chạy quá chậm hoặc cho phép hiện toàn bộ nội dung ngay lập tức.
+
+Không buộc học sinh phải chờ đọc xong từng chữ.
+
+Robot AI chỉ hỗ trợ khi cần.
+
+---
+
+# PART C – KHẮC PHỤC TRẠM SỐ 3
+
+## XII. HUE_03 – GIẢI MÃ HOÀNG THÀNH
+
+Station ID: HUE_03.
+
+Con dấu: NGƯỜI GÌN GIỮ CỐ ĐÔ.
+
+Hiện trạm số 3 chưa có nội dung hoàn chỉnh.
+
+Không tiếp tục xây dựng môi trường Hoàng thành 3D.
+
+Thay thế bằng bối cảnh 2D chất lượng cao dựa trên các hình ảnh thực tế đã được người dùng cung cấp.
+
+Không sử dụng một tập hợp khối hộp để minh họa Ngọ Môn.
+
+Tạo các không gian 2D tương ứng với những góc tham chiếu cần thiết:
+
+- Toàn cảnh Ngọ Môn.
+- Lối tiếp cận.
+- Hào nước.
+- Sân.
+- Kiến trúc lầu Ngũ Phụng.
+- Khu vực quan sát hoa văn.
+- Không gian trưng bày hiện vật.
+- Không gian văn hóa cung đình.
+
+Nếu bố cục yêu cầu nhiều góc nhìn, sử dụng các scene 2D liên kết với nhau thông qua đường di chuyển.
+
+Mỗi scene phải giữ đúng đặc điểm kiến trúc theo ảnh tham chiếu.
+
+Không tuyên bố hình minh họa là ảnh chụp hoặc bản phục dựng chính xác tuyệt đối.
+
+---
+
+## XIII. HUE_03 – TIẾN TRÌNH KHỞI ĐẦU
+
+Khi học sinh chọn trạm số 3:
+
+1. Xuất hiện chuyển cảnh sáng với hình minh họa Ngọ Môn.
+2. Hiện tên GIẢI MÃ HOÀNG THÀNH trong thời gian ngắn.
+3. Nhân vật xuất hiện tại khu vực tham quan.
+4. Học sinh di chuyển đến hướng dẫn viên.
+5. Hướng dẫn viên giới thiệu địa điểm.
+6. Bắt đầu hoạt động đầu tiên phù hợp với khối lớp.
+7. Hoàn thành từng hoạt động đến cuối hành trình.
+8. Tổng kết và xét cấp con dấu.
+
+Không hiển thị sáu ô nhiệm vụ ngay khi vừa vào trạm.
+
+---
+
+## XIV. PHỤC HỒI ĐẦY ĐỦ SÁU NHIỆM VỤ HUE_03
+
+Sử dụng bộ 45 nhiệm vụ gốc và tài liệu GDĐP đã được cung cấp.
+
+Các dữ liệu dưới đây là cấu hình định hướng từ master prompt gốc; phải đối chiếu PDF trước khi xuất bản.
+
+### H03_M01 – Kiến trúc sư kinh đô
+
+Khối lớp: 7.
+
+Nguồn: GDĐP lớp 7, trang 44–51.
+
+Thiết kế mini-game xây dựng sơ đồ kinh đô.
+
+Học sinh nhận các mảnh sơ đồ và sắp xếp ba vòng thành:
+
+- Kinh thành.
+- Hoàng thành.
+- Tử Cấm Thành.
+
+Sau đó đặt công trình hoặc chức năng vào khu vực tương ứng.
+
+Sử dụng sơ đồ trong tài liệu làm căn cứ.
+
+Học sinh quan sát kết quả sơ đồ sau mỗi thao tác.
+
+Không chỉ hỏi tên các vòng thành bằng trắc nghiệm.
+
+### H03_M02 – Truy tìm hoa văn
+
+Khối lớp: 7.
+
+Nguồn: GDĐP lớp 7, trang 44–54.
+
+Tạo game tìm kiếm chi tiết trong một bức tranh kiến trúc hoặc hình ảnh chi tiết đã được xác minh.
+
+Học sinh dùng kính lúp để tìm:
+
+- Hình tượng rồng.
+- Hình tượng phụng.
+- Hoa, lá hoặc quả.
+
+Bổ sung thẻ quan sát tượng quan văn, quan võ trong khu vực trưng bày phù hợp, không tự gắn tượng vào công trình sai vị trí.
+
+Sau khi phát hiện, học sinh phân loại hình tượng theo nội dung:
+
+- Động vật.
+- Thực vật.
+- Con người.
+
+Mỗi chi tiết tìm được xuất hiện trong bộ sưu tập.
+
+### H03_M03 – Giám định hiện vật
+
+Khối lớp: 7.
+
+Nguồn: GDĐP lớp 7, trang 52–54; lớp 8, trang 13–14.
+
+Tạo bàn giám định hiện vật.
+
+Học sinh được quan sát ảnh hoặc mô hình 3D của hiện vật như:
+
+- Tượng quan.
+- Phù điêu.
+- Cửu Đỉnh.
+- Mảng trang trí khảm.
+- Các hiện vật phù hợp với học liệu.
+
+Cho phép:
+
+- Xoay hiện vật 3D nếu có mô hình hợp lệ.
+- Phóng to.
+- Quan sát chất liệu.
+- Quan sát hoa văn.
+- Đối chiếu thông tin.
+- Gắn nhãn giám định.
+
+Đây là nhiệm vụ cần ưu tiên tích hợp 3D Artifact Viewer.
+
+Không gọi ảnh minh họa hoặc mô hình suy đoán là hiện vật thật.
+
+### H03_M04 – Sắp xếp bộ máy triều đình
+
+Khối lớp: 8.
+
+Nguồn: GDĐP lớp 8, trang 11–13.
+
+Tạo mini-game sắp xếp các thẻ trên bàn thư tịch.
+
+Các thành phần theo học liệu:
+
+- Vua.
+- Lục bộ.
+- Quốc sử quán.
+- Quốc Tử Giám.
+
+Học sinh ghép chức năng phù hợp và hoàn thiện sơ đồ tổ chức.
+
+Bổ sung hoạt động sắp xếp ba mốc lịch sử theo master prompt gốc.
+
+Không tự tạo thêm chức vụ hoặc cơ quan chưa được xác minh.
+
+### H03_M05 – Người nhạc công cung đình
+
+Khối lớp: 6.
+
+Nguồn: GDĐP lớp 6, trang 58–61.
+
+Thiết kế sân khấu âm nhạc 2D.
+
+Học sinh tìm hiểu và phân loại các nhạc cụ vào:
+
+- Đại nhạc.
+- Tiểu nhạc.
+
+Sử dụng ảnh hoặc mô hình nhạc cụ phù hợp.
+
+Có thể bổ sung chức năng quan sát nhạc cụ 3D nếu có asset hợp lệ.
+
+Nếu có âm thanh được cấp quyền, cho phép nghe thử.
+
+Không tạo âm thanh AI rồi gắn nhãn Nhã nhạc cung đình thực tế.
+
+### H03_M06 – Bảo vệ di sản
+
+Khối lớp: 6, 7, 8.
+
+Nguồn: GDĐP lớp 7, trang 44–54 và tình huống sư phạm.
+
+Thiết kế mini-game tình huống tham quan di tích.
+
+Học sinh lựa chọn cách ứng xử khi:
+
+- Thấy bạn định khắc tên lên di tích.
+- Phát hiện rác.
+- Gặp hiện vật không được phép chạm.
+- Gặp thông tin chưa chính xác.
+
+Mỗi lựa chọn dẫn đến phản hồi trực quan và lời giải thích.
+
+Lớp 7 và lớp 8 bổ sung cam kết bảo vệ di sản theo nhiệm vụ gốc.
+
+Không chỉ hiển thị bốn câu hỏi trên một trang.
+
+---
+
+## XV. TUYẾN HOẠT ĐỘNG HUE_03
+
+Tích hợp đúng cấu hình khối lớp:
+
+### Lớp 6
+
+H03_M05 → H03_M06.
+
+### Lớp 7
+
+H03_M01 → H03_M02 → H03_M03 → H03_M06.
+
+### Lớp 8
+
+H03_M04 → H03_M06.
+
+Nếu dự án đã có cấu hình chương trình được giáo viên phê duyệt khác, đối chiếu trước khi thay đổi và giữ các quyền khám phá mở rộng hiện có.
+
+Học sinh chỉ thấy hoạt động đang đến lượt.
+
+Không xóa quyền tiếp cận nhiệm vụ mở rộng.
+
+Không yêu cầu mỗi học sinh hoàn thành cả sáu nhiệm vụ bất kể khối lớp.
+
+---
+
+# PART D – NÂNG CẤP GAMEPLAY TOÀN BỘ 45 NHIỆM VỤ
+
+## XVI. THAY ĐỔI CƠ CHẾ CHƠI
+
+Rà soát toàn bộ 45 nhiệm vụ.
+
+Mỗi nhiệm vụ cần có ít nhất một cơ chế tương tác phù hợp với mục tiêu giáo dục.
+
+Ưu tiên:
+
+### 1. Hidden Object Game
+
+Tìm kiếm hiện vật hoặc chi tiết ẩn trong bối cảnh.
+
+### 2. Excavation Game
+
+Sử dụng dụng cụ mô phỏng để phát hiện hiện vật khảo cổ.
+
+### 3. Puzzle Restoration
+
+Ghép các mảnh hiện vật hoặc cấu kiện.
+
+### 4. Memory Matching
+
+Ghép các cặp hình ảnh và kiến thức phù hợp.
+
+### 5. Interactive Timeline
+
+Sắp xếp sự kiện trên dòng thời gian có hình minh họa.
+
+### 6. Detective Game
+
+Thu thập bằng chứng và giải quyết câu chuyện lịch sử.
+
+### 7. Creative Workshop
+
+Thực hành làm tranh, tô màu hoặc tạo sản phẩm.
+
+### 8. Instrument Discovery
+
+Khám phá và phân loại nhạc cụ.
+
+### 9. Map Challenge
+
+Tìm kiếm vị trí, địa danh hoặc đặc điểm địa hình.
+
+### 10. Environmental Simulation
+
+Mô phỏng tương tác thiên nhiên, dòng chảy hoặc tình huống thiên tai.
+
+### 11. Story Branching
+
+Lựa chọn hành động và quan sát hệ quả.
+
+### 12. City Builder 2D
+
+Xây dựng đô thị bằng các tài nguyên hình ảnh 2D.
+
+Không sử dụng cùng một kiểu gameplay cho toàn bộ nhiệm vụ.
+
+Không cần tạo 45 game engine riêng.
+
+Tái sử dụng các cơ chế dùng chung để tiết kiệm tài nguyên.
+
+---
+
+## XVII. ĐỊNH HƯỚNG GAMEPLAY CHO TÁM TRẠM
+
+### HUE_01 – Mật mã vùng đất cổ
+
+- Tìm hiện vật.
+- Khai quật.
+- Quét đất.
+- Ghép mảnh vỡ.
+- Quan sát hiện vật bằng kính lúp hoặc mô hình 3D.
+
+### HUE_02 – Theo dòng lịch sử
+
+- Du hành qua các mốc thời gian.
+- Thu thập thẻ sự kiện.
+- Khám phá bản đồ.
+- Sắp xếp và đối chiếu bằng chứng.
+
+### HUE_03 – Giải mã Hoàng thành
+
+- Lắp ghép sơ đồ.
+- Tìm hoa văn.
+- Quan sát hiện vật.
+- Sắp xếp bộ máy triều đình.
+- Khám phá nhạc cụ.
+- Bảo vệ di sản.
+
+### HUE_04 – Dấu chân người đi trước
+
+- Điều tra các câu chuyện lịch sử.
+- Khám phá tư liệu.
+- Tìm dữ kiện.
+- Giải mã bằng chứng.
+
+### HUE_05 – Đôi tay giữ hồn di sản
+
+- Lựa chọn vật liệu.
+- In tranh.
+- Tô màu.
+- Phơi tranh.
+- Tạo sản phẩm thực hành.
+
+### HUE_06 – Thanh âm xứ Huế
+
+- Khám phá sách.
+- Ghép tiếng Huế.
+- Tìm hiểu văn học.
+- Nhận diện âm nhạc.
+- Phân loại nhạc cụ.
+- Tạo thẻ văn hóa.
+
+### HUE_07 – Huế, bản hòa ca thiên nhiên
+
+- Thám hiểm địa hình.
+- Đặt tên địa điểm.
+- Quan sát dòng chảy.
+- Khám phá hệ sinh thái.
+- Tương tác biểu đồ.
+- Xử lý tình huống thiên tai.
+
+### HUE_08 – Huế hôm nay, Huế ngày mai
+
+- Khám phá đời sống.
+- Tìm hiểu nghề nghiệp.
+- Giải quyết tình huống cộng đồng.
+- Lựa chọn dự án.
+- Xây dựng đô thị 2D.
+
+Mọi cơ chế phải dựa trên nội dung nhiệm vụ gốc, không thêm hoặc thay thế kiến thức tùy tiện.
+
+---
+
+# PART E – 3D ARTIFACT VIEWER
+
+## XVIII. GIỮ CÔNG NGHỆ 3D RIÊNG CHO HIỆN VẬT
+
+Toàn bộ website chuyển sang 2D.
+
+Ngoại lệ duy nhất là chức năng quan sát 3D đối với đồ vật, hiện vật, công cụ, nhạc cụ và các đối tượng cần quan sát nhiều góc.
+
+Tên module:
+
+**Heritage Artifact Viewer.**
+
+Tích hợp dưới dạng cửa sổ hoặc màn hình quan sát chuyên biệt.
+
+Không tải hệ thống 3D khi người chơi chỉ đang di chuyển trong bản đồ 2D.
+
+Khi học sinh chọn một hiện vật, mở trình quan sát với:
+
+- Mô hình 3D.
+- Tên hiện vật.
+- Chất liệu.
+- Đặc điểm.
+- Thông tin nguồn.
+- Công cụ xoay.
+- Công cụ phóng to.
+- Nút đặt lại góc nhìn.
+- Hotspot chi tiết nếu có.
+
+Học sinh có thể:
+
+- Xoay 360 độ quanh hiện vật.
+- Quan sát mặt trước.
+- Quan sát mặt sau.
+- Quan sát mặt bên.
+- Quan sát mặt trên.
+- Phóng to hoa văn hoặc dấu tích.
+
+Ưu tiên hiện vật:
+
+- Công cụ đá.
+- Đồ gốm.
+- Hiện vật đồng.
+- Cửu Đỉnh.
+- Phù điêu.
+- Đồ dùng truyền thống.
+- Dụng cụ làm tranh.
+- Nhạc cụ.
+
+Chỉ tích hợp mô hình có nguồn gốc rõ ràng.
+
+Ưu tiên:
+
+- Bản số hóa 3D từ hiện vật thật.
+- Mô hình được cung cấp từ nguồn đáng tin cậy.
+- Mô hình phục dựng đã được kiểm tra.
+
+Phải phân biệt:
+
+- Bản quét 3D của hiện vật thật.
+- Mô hình 3D phục dựng.
+- Hình minh họa 3D.
+
+Không trình bày mô hình tự tạo như bản số hóa của một hiện vật thật.
+
+Nếu chưa có mô hình 3D, sử dụng ảnh độ phân giải cao hoặc bộ ảnh nhiều góc để học sinh vẫn có thể quan sát.
+
+Ghi rõ đây là chế độ xem ảnh, không phải 3D.
+
+Tạo danh sách hiện vật cần bổ sung mô hình, không làm hiện vật giả bằng khối hộp.
+
+---
+
+# PART F – CÂN ĐỐI HÌNH ẢNH VÀ VĂN BẢN
+
+## XIX. TYPOGRAPHY SYSTEM
+
+Hiện chữ trong game quá nhỏ.
+
+Phải chuẩn hóa kích thước chữ trên toàn bộ website.
+
+Kích thước tham khảo trên desktop:
+
+- Tiêu đề nhiệm vụ: 28–36px.
+- Tiêu đề hoạt động: 24–30px.
+- Câu hỏi: 22–26px.
+- Nội dung học tập: 18–22px.
+- Hội thoại NPC: 20–24px.
+- Đáp án: 18–22px.
+- Nút bấm: 18–20px.
+- Chú thích nguồn: 14–16px.
+
+Không sử dụng chữ 10–12px cho nội dung học tập chính.
+
+Sử dụng font chữ hỗ trợ đầy đủ tiếng Việt.
+
+Có thể sử dụng:
+
+- Be Vietnam Pro.
+- Nunito.
+- Lora cho tiêu đề.
+- Noto Sans.
+
+Không sử dụng quá ba font trên toàn hệ thống.
+
+Nội dung học tập ưu tiên sans-serif rõ ràng.
+
+Dùng line-height khoảng 1.4–1.6 cho đoạn văn.
+
+Hỗ trợ người dùng phóng to chữ mà không làm vỡ bố cục.
+
+---
+
+## XX. IMAGE-TEXT BALANCE
+
+Trong khung mini-game desktop, ưu tiên tỷ lệ:
+
+- Ảnh và không gian tương tác: khoảng 65–75%.
+- Nội dung hướng dẫn và câu hỏi: khoảng 25–35%.
+
+Đây là tỷ lệ định hướng, được điều chỉnh tùy từng hoạt động.
+
+Đối với trò chơi quan sát hiện vật, ưu tiên hiện vật kích thước lớn.
+
+Đối với câu hỏi đọc tư liệu, cho phép tăng không gian văn bản phù hợp, không ép chữ vào vùng quá nhỏ.
+
+Không hiển thị quá nhiều văn bản cùng lúc.
+
+Các câu hỏi xuất hiện theo từng lượt.
+
+Các đáp án có chiều cao và khoảng cách đủ lớn.
+
+Bố cục cần phù hợp khi trình chiếu trong lớp học.
+
+Desktop ưu tiên khung 16:9 và chế độ toàn màn hình.
+
+Mobile sử dụng bố cục thích nghi, không thu nhỏ nguyên màn hình desktop.
+
+Nếu nội dung dài, chia thành các phần có thể đọc tuần tự thay vì giảm kích thước chữ.
+
+---
+
+# PART G – RANDOMIZED ANSWER SYSTEM
+
+## XXI. XÁO TRỘN THỨ TỰ ĐÁP ÁN
+
+Toàn bộ câu hỏi ở cả tám trạm phải được rà soát.
+
+Không được để đáp án đúng luôn nằm ở vị trí A, B hoặc vị trí đầu tiên.
+
+Xây dựng hệ thống Randomized Answer Engine dùng chung.
+
+Yêu cầu:
+
+1. Xáo trộn các phương án khi bắt đầu một lượt chơi mới.
+2. Xáo trộn thứ tự thẻ ghép, vật phẩm phân loại hoặc đối tượng lựa chọn nếu phù hợp.
+3. Không dùng vị trí của đáp án để xác định đúng sai.
+4. Mỗi phương án có một Option ID cố định.
+5. Đáp án đúng được chấm theo Option ID.
+6. Có thể xáo trộn thứ tự câu hỏi trong cùng một nhóm khi không ảnh hưởng trình tự học tập.
+7. Không thay đổi thứ tự của các hoạt động tuần tự trong trạm.
+8. Không thay đổi thứ tự logic của câu hỏi có dữ kiện phụ thuộc vào câu trước.
+
+Sử dụng Fisher–Yates Shuffle hoặc thuật toán xáo trộn tương đương.
+
+Ví dụ cấu trúc:
+
+- Question ID.
+- Option ID.
+- Option Content.
+- Correct Option ID.
+- Explanation.
+- Source Reference.
+- Attempt ID.
+
+Không sử dụng correctIndex cố định sau khi shuffle.
+
+Không xáo trộn lại mỗi lần React render.
+
+Khi tải lại trang hoặc tiếp tục lượt chơi đang dang dở, giữ đúng thứ tự phương án của lượt đó.
+
+Khi bắt đầu lượt chơi mới, tạo thứ tự ngẫu nhiên mới.
+
+Lưu thứ tự phương án hoặc seed tương ứng với Attempt ID.
+
+Không làm lộ answer key trước khi học sinh trả lời.
+
+Các câu có phương án dạng “Tất cả các đáp án trên” hoặc “Cả A và B” cần được rà soát, không xáo trộn một cách máy móc khiến nội dung câu hỏi sai.
+
+Đối với nhiệm vụ thực hành sáng tạo, giữ nguyên rubric; không áp dụng logic một đáp án đúng cho mọi sản phẩm.
+
+---
+
+# PART H – CẢM GIÁC TRÒ CHƠI
+
+## XXII. GAME FEEDBACK SYSTEM
+
+Khi học sinh tương tác, phải có phản hồi trực quan.
+
+Ví dụ:
+
+- Tìm thấy vật thể: hiện vật xuất hiện với hiệu ứng nhẹ.
+- Ghép đúng: mảnh ghép khớp vào vị trí.
+- Điều tra đúng: bằng chứng được lưu vào sổ.
+- Tô màu: vùng tranh đổi màu ngay lập tức.
+- Trả lời đúng: hiệu ứng xác nhận ngắn.
+- Trả lời chưa đúng: gợi ý và cho phép thử lại.
+- Hoàn thành: nhân vật vui mừng, nhận xét tích cực.
+- Nhận con dấu: hiệu ứng đóng dấu hộ chiếu.
+
+Có thể tích hợp:
+
+- Âm thanh phản hồi.
+- Animation nhỏ.
+- Hạt sáng nhẹ.
+- Hiệu ứng mở hộp hiện vật.
+- Hiệu ứng ghép vật phẩm.
+
+Âm thanh không tự động phát khi chưa có thiết lập phù hợp.
+
+Không dùng đồng hồ đếm ngược gây áp lực cho mọi nhiệm vụ.
+
+Không trừ điểm mang tính trừng phạt khi học sinh yêu cầu gợi ý.
+
+Không sử dụng loot box, phần thưởng ngẫu nhiên hoặc cơ chế gây nghiện.
+
+Tập trung vào cảm giác khám phá và hoàn thành sản phẩm.
+
+---
+
+## XXIII. CHUYỂN CẢNH 2D
+
+Giữ định hướng chuyển cảnh sáng đã được xây dựng.
+
+Sử dụng:
+
+- Cloud Reveal.
+- Soft Fade.
+- Passport Page Turn.
+- Journey Footprints.
+- Illustrated Scene Reveal.
+
+Không sử dụng camera bay trong môi trường 3D nữa.
+
+Nếu cần cảm giác tiến gần địa điểm, sử dụng chuyển động giữa các lớp ảnh 2D hoặc các phân cảnh minh họa theo đúng ảnh tham chiếu.
+
+Không làm méo ảnh để giả lập phối cảnh.
+
+Không bật lại animation trang chủ.
+
+Không sử dụng nền đen khi tải.
+
+Hiệu ứng ngắn, mượt, có thể bỏ qua nếu là cinematic.
+
+---
+
+# PART I – BẢO TOÀN DỮ LIỆU VÀ TỐI ƯU
+
+## XXIV. DATA INTEGRATION
+
+Giữ nguyên dữ liệu nhiệm vụ và tiến độ.
+
+Mỗi nhiệm vụ cần tiếp tục lưu:
+
+- User ID.
+- Mission ID.
+- Station ID.
+- Grade.
+- Attempt ID.
+- Trạng thái hoạt động.
+- Thứ tự đáp án của lượt chơi.
+- Kết quả.
+- Sản phẩm.
+- Trạng thái đánh giá.
+- Tiến độ hoàn thành.
+
+Không mất dữ liệu khi chuyển renderer từ 3D sang 2D.
+
+Điều kiện cấp dấu phải được kiểm tra theo quy tắc hiện có và không tạo bản ghi trùng.
+
+Không sử dụng dữ liệu giả để báo hoàn thành.
+
+---
+
+## XXV. CREDIT OPTIMIZED DEVELOPMENT
+
+- Tái sử dụng engine hiện có nếu phù hợp.
+- Chỉ bổ sung một hệ thống render 2D dùng chung.
+- Một bộ nhân vật 2D thống nhất.
+- Tám bối cảnh chính, có các phân cảnh nhỏ khi cần.
+- Tái sử dụng mini-game engine.
+- Không tạo 45 bộ code riêng.
+- Không đọc lại toàn bộ tài liệu nếu nội dung đã được kiểm chứng.
+- Không tải mô hình 3D trước khi người dùng mở trình xem hiện vật.
+- Lazy loading.
+- Nén ảnh.
+- Sprite atlas.
+- Chỉ chạy animation khi scene đang hoạt động.
+- Giải phóng tài nguyên khi rời scene.
+- Không sử dụng AI API cho việc shuffle hoặc chấm câu hỏi cố định.
+- Không tạo asset trả phí nếu chưa được cho phép.
+
+Tiết kiệm credits bằng cách giảm trùng lặp, không giảm chất lượng hình ảnh.
+
+---
+
+# PART J – TRIỂN KHAI VÀ NGHIỆM THU
+
+## XXVI. THỨ TỰ THỰC HIỆN
+
+### BATCH 01 – Visual Foundation
+
+- Tạo checkpoint.
+- Rà soát đồ họa.
+- Thiết lập renderer 2D.
+- Thiết lập sprite.
+- Chuẩn hóa màu sắc và typography.
+
+### BATCH 02 – Guided Journey System
+
+- Loại bỏ bảng nội dung hiện sẵn tại các trạm.
+- Tạo NPC dẫn dắt.
+- Tạo Mission Sequence Controller.
+- Tích hợp tuyến hoạt động theo khối lớp.
+- Kiểm tra lưu và khôi phục tiến độ.
+
+### BATCH 03 – HUE_03 Recovery
+
+Ưu tiên hoàn thiện trạm số 3 đang bị thiếu nội dung.
+
+- Tạo bối cảnh Hoàng thành 2D.
+- Tích hợp sáu nhiệm vụ.
+- Tạo người hướng dẫn.
+- Xây dựng tiến trình tuần tự.
+- Tích hợp quan sát hiện vật.
+- Kiểm tra con dấu.
+
+### BATCH 04 – Full 2D Migration
+
+- Chuyển đổi trường học.
+- Chuyển đổi thư viện.
+- Chuyển đổi bản đồ.
+- Chuyển đổi nhân vật.
+- Chuyển đổi bảy trạm còn lại.
+- Giữ nguyên các màn hình 2D tĩnh đã đạt yêu cầu.
+
+### BATCH 05 – Gameplay Upgrade
+
+- Rà soát toàn bộ 45 nhiệm vụ.
+- Nâng cấp cơ chế chơi phù hợp.
+- Bổ sung hình ảnh.
+- Cân đối kích thước chữ.
+- Tích hợp hiệu ứng phản hồi.
+- Xáo trộn đáp án.
+
+### BATCH 06 – Artifact Viewer
+
+- Tích hợp trình xem 3D dùng chung.
+- Nhập mô hình hiện vật hợp lệ.
+- Kiểm tra xoay và phóng to.
+- Ghi danh sách tài nguyên còn thiếu.
+
+### BATCH 07 – Validation
+
+- Kiểm tra toàn bộ luồng học sinh.
+- Kiểm tra dữ liệu.
+- Kiểm tra giáo viên.
+- Kiểm tra con dấu.
+- Kiểm tra trình chiếu và mobile.
+- Chạy build và test.
+
+Tự động thực hiện tiếp các batch nếu batch trước ổn định.
+
+Không dừng ở việc mô tả kế hoạch.
+
+---
+
+## XXVII. ACCEPTANCE CHECKLIST
+
+### Đồ họa
+
+- [ ] Website sử dụng phong cách 2D thống nhất.
+- [ ] Không còn môi trường 3D dạng khối hộp.
+- [ ] Nhân vật 2D đẹp và tự nhiên.
+- [ ] Màu sắc sáng, phù hợp học sinh THCS.
+- [ ] Hình ảnh bám sát tham chiếu thực tế.
+- [ ] Trang chủ vẫn là ảnh tĩnh.
+
+### Tiến trình
+
+- [ ] Không hiển thị toàn bộ nội dung khi vừa vào trạm.
+- [ ] Học sinh di chuyển đến gặp NPC.
+- [ ] NPC giới thiệu từng hoạt động.
+- [ ] Chỉ hiển thị hoạt động khi bắt đầu.
+- [ ] Các hoạt động diễn ra đúng thứ tự.
+- [ ] Tuyến học đúng khối lớp.
+- [ ] Có thể tiếp tục sau khi thoát giữa chừng.
+
+### Trạm 3
+
+- [ ] Có bối cảnh Hoàng thành 2D.
+- [ ] Có người hướng dẫn.
+- [ ] Có đầy đủ sáu nhiệm vụ.
+- [ ] Có hoạt động quan sát kiến trúc.
+- [ ] Có hoạt động quan sát hiện vật.
+- [ ] Có hệ thống hoàn thành và cấp dấu đúng điều kiện.
+
+### Gameplay
+
+- [ ] 45 nhiệm vụ được rà soát.
+- [ ] Các nhiệm vụ có cơ chế tương tác phù hợp.
+- [ ] Không chỉ là trắc nghiệm.
+- [ ] Có phản hồi trực quan.
+- [ ] Có gợi ý và thực hiện lại.
+
+### Hình ảnh và chữ
+
+- [ ] Chữ lớn, dễ đọc.
+- [ ] Hình ảnh rõ nét.
+- [ ] Cân đối bố cục chữ và hình.
+- [ ] Có chế độ toàn màn hình.
+- [ ] Phù hợp khi trình chiếu.
+
+### Hiện vật
+
+- [ ] Có trình xem hiện vật 3D dùng chung.
+- [ ] Mô hình có thể xoay và phóng to.
+- [ ] Hiện vật có nguồn rõ ràng.
+- [ ] Không dùng mô hình giả.
+- [ ] Có chế độ xem ảnh khi thiếu mô hình 3D.
+
+### Đáp án
+
+- [ ] Tất cả câu hỏi phù hợp được xáo trộn đáp án.
+- [ ] Không có đáp án đúng cố định ở vị trí đầu.
+- [ ] Chấm điểm theo Option ID.
+- [ ] Không xáo trộn lại giữa lượt chơi.
+- [ ] Không mất đáp án khi tải lại trang.
+
+### Hệ thống
+
+- [ ] Không mất tài khoản.
+- [ ] Không mất tiến độ.
+- [ ] Không cấp trùng dấu.
+- [ ] Giáo viên xem được kết quả.
+- [ ] Bộ chức năng cũ vẫn hoạt động.
+- [ ] Build thành công.
+
+Chỉ đánh dấu PASS khi có bằng chứng kiểm thử.
+
+Ghi BLOCKED khi thực sự thiếu tài nguyên hoặc mô hình.
+
+Không tuyên bố hoàn thành nếu chỉ đơn giản đổi nền hoặc thay đổi CSS.
+
+---
+
+## XXVIII. FINAL EXECUTION COMMAND
+
+START GLOBAL 2D GAME TRANSFORMATION NOW.
+
+CONVERT ALL WEBSITE ENVIRONMENTS AND CHARACTERS INTO HIGH-QUALITY HAND-PAINTED 2D GRAPHICS.
+
+KEEP THE HOMEPAGE STATIC.
+
+REMOVE ALL PRIMITIVE BLOCK-BASED 3D ENVIRONMENTS.
+
+KEEP REAL 3D ONLY FOR EDUCATIONAL ARTIFACT INSPECTION.
+
+RESTORE ALL SIX MISSING HUE_03 MISSIONS.
+
+CREATE A BEAUTIFUL 2D IMPERIAL CITY ENVIRONMENT BASED ON PROVIDED REFERENCE IMAGES.
+
+REMOVE PERMANENT MISSION LISTS AND LONG TEXT PANELS FROM STATION SCENES.
+
+LET STUDENTS WALK TO NPC GUIDES AND DISCOVER EACH ACTIVITY SEQUENTIALLY.
+
+DISPLAY ONLY THE CURRENT ACTIVE LEARNING ACTIVITY.
+
+REDESIGN THE FORTY-FIVE MISSIONS INTO FUN AND MEANINGFUL INTERACTIVE LEARNING EXPERIENCES.
+
+INCREASE FONT SIZES.
+
+BALANCE IMAGES AND TEXT.
+
+RANDOMIZE ANSWER OPTIONS SAFELY USING STABLE OPTION IDS.
+
+PRESERVE ALL EXISTING FUNCTIONS, EDUCATIONAL CONTENT AND USER DATA.
+
+REUSE SHARED COMPONENTS AND OPTIMIZE CREDIT CONSUMPTION.
+
+IMPLEMENT, TEST AND VERIFY THE ACTUAL APPLICATION.
+
+DELIVER A BEAUTIFUL, PLAYFUL, ACCESSIBLE AND EDUCATIONALLY ACCURATE 2D HERITAGE ADVENTURE GAME.

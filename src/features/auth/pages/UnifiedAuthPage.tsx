@@ -22,10 +22,13 @@ import {
 import { BrandIdentity } from '../../../components/brand/BrandIdentity';
 import { Modal } from '../../../components/ui/Modal';
 import { ROUTES } from '../../../constants/routes';
-import { CharacterGender, UserRole } from '../../../domain/types/enums';
+import { UserRole } from '../../../domain/types/enums';
 import scenicVietnamBackdrop from '../../../assets/images/vietnam_heritage_hero_v2_1796725436901.jpg';
-import { CharacterRenderer } from '../../character/components/CharacterRenderer';
 import { useSessionStore } from '../../../stores/sessionStore';
+
+const STATIC_STUDENT_ILLUSTRATION =
+  '/assets/aistudio/_Pngtree_cute_chibi_school_boy_and_24333656_2ee538e2.png';
+const STATIC_TEACHER_ILLUSTRATION = '/assets/library/librarian-npc.png';
 import { useUIStore } from '../../../stores/uiStore';
 import { AUTH_CONFIG, parseAuthPortalRole } from '../config/auth.config';
 import { authService } from '../services/auth.service';
@@ -719,36 +722,6 @@ export function UnifiedAuthPage({
       : 'Đăng ký tài khoản'
     : 'Đăng nhập';
 
-  const authBoyConfig = {
-    gender: CharacterGender.MALE,
-    skinToneId: 'skin_natural' as const,
-    hairColorId: 'hair_dark_espresso' as const,
-    faceId: 'face_cheerful' as const,
-    outfitId: 'uniform_default' as const,
-    accessoryIds: ['acc_backpack'],
-    displayName: 'Nam sinh',
-  };
-
-  const authGirlConfig = {
-    gender: CharacterGender.FEMALE,
-    skinToneId: 'skin_bright' as const,
-    hairColorId: 'hair_dark_espresso' as const,
-    faceId: 'face_curious' as const,
-    outfitId: 'uniform_default' as const,
-    accessoryIds: ['acc_crossbody_bag'],
-    displayName: 'Nữ sinh',
-  };
-
-  const authTeacherConfig = {
-    gender: CharacterGender.FEMALE,
-    skinToneId: 'skin_natural' as const,
-    hairColorId: 'hair_dark_espresso' as const,
-    faceId: 'face_cheerful' as const,
-    outfitId: 'outfit_ao_dai_white' as const,
-    accessoryIds: ['acc_glasses'],
-    displayName: 'Giáo viên',
-  };
-
   return (
     <main
       id="unified-auth-scene"
@@ -815,53 +788,29 @@ export function UnifiedAuthPage({
             </p>
           </div>
 
-          {/* Unified Articulated Character Showcase (100% Art-Consistent with Welcome & Character Studio) */}
-          <div className="relative z-10 my-2 flex flex-1 items-end justify-center">
-            <div className="relative flex h-[240px] w-full max-w-[380px] items-end justify-center sm:h-[290px]">
+          {/* Crisp Static Semi-Chibi Character Illustration (Zero Block/Procedural Avatars) */}
+          <div className="relative z-10 my-3 flex flex-1 items-end justify-center">
+            <div className="relative flex h-[230px] w-full max-w-[390px] items-end justify-center sm:h-[300px]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-2 h-7 w-52 rounded-[100%] bg-[#28584C]/22 blur-md"
+                className="pointer-events-none absolute bottom-1 h-7 w-56 rounded-full bg-[#243A36]/20 blur-md"
               />
               {isTeacher ? (
-                <div className="relative z-10 h-[245px] w-[178px] sm:h-[285px] sm:w-[205px]">
-                  <CharacterRenderer
-                    config={authTeacherConfig}
-                    rigOverride="teacher"
-                    animationState={isRegister ? 'WAVE' : 'IDLE'}
-                    yaw={-0.16}
-                    reducedMotion={reducedMotion}
-                    showShadow
-                    size="fill"
-                    className="h-full w-full"
-                  />
-                </div>
+                <img
+                  src={STATIC_TEACHER_ILLUSTRATION}
+                  alt="Minh họa tĩnh cô giáo Việt Nam đồng hành cùng học sinh"
+                  data-testid="auth-teacher-illustration"
+                  className="relative z-10 h-full w-auto max-w-full select-none object-contain drop-shadow-[0_12px_16px_rgba(36,58,54,0.2)]"
+                  draggable={false}
+                />
               ) : (
-                <div className="relative z-10 flex items-end justify-center">
-                  <div className="-mr-8 h-[230px] w-[154px] sm:-mr-9 sm:h-[275px] sm:w-[182px]">
-                    <CharacterRenderer
-                      config={authBoyConfig}
-                      rigOverride="boy"
-                      animationState={isRegister ? 'WAVE' : 'IDLE'}
-                      yaw={0.22}
-                      reducedMotion={reducedMotion}
-                      showShadow
-                      size="fill"
-                      className="h-full w-full"
-                    />
-                  </div>
-                  <div className="-ml-3 h-[222px] w-[148px] sm:h-[264px] sm:w-[174px]">
-                    <CharacterRenderer
-                      config={authGirlConfig}
-                      rigOverride="girl"
-                      animationState={isRegister ? 'IDLE' : 'WAVE'}
-                      yaw={-0.2}
-                      reducedMotion={reducedMotion}
-                      showShadow
-                      size="fill"
-                      className="h-full w-full"
-                    />
-                  </div>
-                </div>
+                <img
+                  src={STATIC_STUDENT_ILLUSTRATION}
+                  alt="Minh họa tĩnh hai bạn nhỏ học sinh khám phá Dấu Chân Di Sản"
+                  data-testid="auth-student-illustration"
+                  className="relative z-10 h-full w-auto max-w-full select-none object-contain drop-shadow-[0_12px_16px_rgba(36,58,54,0.2)]"
+                  draggable={false}
+                />
               )}
             </div>
           </div>

@@ -675,7 +675,7 @@ export function createHeritageGameplayRouter(
       res.status(422).json({
         ok: false,
         code: 'STATION_CONTENT_NOT_PUBLISHED',
-        message: 'Trạm di sản này chưa phát hành bộ nhiệm vụ chính thức (CONTENT REQUIRED) nên chưa thể cấp con dấu.',
+        message: 'Hoạt động tại trạm này đang được chuẩn bị và sẽ mở khóa nhận con dấu khi sẵn sàng.',
       });
       return;
     }

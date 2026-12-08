@@ -200,8 +200,37 @@ export function createCurriculumRouter(db: DatabaseSync): Router {
     res.json({ ok: true, registry });
   });
 
-  // 2. Public-safe Citations by stationId or missionId
+  const isActiveTeacherOrAdmin = (req: Request): boolean => {
+    const auth = authenticateBearerRequest(db, req);
+    return (
+      auth.ok &&
+      (auth.context.user.role === 'TEACHER' || auth.context.user.role === 'SUPER_ADMIN') &&
+      auth.context.user.account_status === 'ACTIVE'
+    );
+  };
+
+  const sanitizeStudentRecord = (item: unknown): unknown => {
+    if (!item || typeof item !== 'object') return item;
+    const record = item as Record<string, unknown>;
+    const {
+      reviewStatus: _rs,
+      review_status: _rs2,
+      reviewNotes: _rn,
+      review_notes: _rn2,
+      teacherApproved: _ta,
+      teacher_approved: _ta2,
+      displayStatus: _ds,
+      display_status: _ds2,
+      reviewedBy: _rb,
+      reviewedAt: _ra,
+      ...studentSafe
+    } = record;
+    return studentSafe;
+  };
+
+  // 2. Citations by stationId or missionId (role-sanitized for students)
   router.get('/citations', (req: Request, res: Response) => {
+    const teacherOrAdmin = isActiveTeacherOrAdmin(req);
     const stationId = typeof req.query.stationId === 'string' ? req.query.stationId.trim() : '';
     const missionId = typeof req.query.missionId === 'string' ? req.query.missionId.trim() : '';
     const citations = loadJsonFile<{
@@ -209,24 +238,35 @@ export function createCurriculumRouter(db: DatabaseSync): Router {
       byMission: Record<string, unknown[]>;
     }>('source-references/citations.json', { byStation: {}, byMission: {} });
 
+    const transformList = (list: unknown[]) =>
+      teacherOrAdmin ? list : list.map(sanitizeStudentRecord);
+
     if (missionId) {
-      res.json({ ok: true, missionId, citations: citations.byMission[missionId] ?? [] });
+      res.json({ ok: true, missionId, citations: transformList(citations.byMission[missionId] ?? []) });
       return;
     }
     if (stationId) {
-      res.json({ ok: true, stationId, citations: citations.byStation[stationId] ?? [] });
+      res.json({ ok: true, stationId, citations: transformList(citations.byStation[stationId] ?? []) });
       return;
     }
-    res.json({ ok: true, citations });
+    if (teacherOrAdmin) {
+      res.json({ ok: true, citations });
+      return;
+    }
+    const safeByStation: Record<string, unknown[]> = {};
+    for (const [k, v] of Object.entries(citations.byStation)) {
+      safeByStation[k] = transformList(v);
+    }
+    const safeByMission: Record<string, unknown[]> = {};
+    for (const [k, v] of Object.entries(citations.byMission)) {
+      safeByMission[k] = transformList(v);
+    }
+    res.json({ ok: true, citations: { byStation: safeByStation, byMission: safeByMission } });
   });
 
-  // 3. Grounded Question Bank — STRICTLY strips answerKey for students / non-teachers!
+  // 3. Grounded Question Bank — STRICTLY strips answerKey & internal review metadata for students!
   router.get('/questions', (req: Request, res: Response) => {
-    const auth = authenticateBearerRequest(db, req);
-    const isTeacherOrAdmin =
-      auth.ok &&
-      (auth.context.user.role === 'TEACHER' || auth.context.user.role === 'SUPER_ADMIN') &&
-      auth.context.user.account_status === 'ACTIVE';
+    const isTeacherOrAdmin = isActiveTeacherOrAdmin(req);
 
     const stationId = typeof req.query.stationId === 'string' ? req.query.stationId.trim() : '';
     const missionId = typeof req.query.missionId === 'string' ? req.query.missionId.trim() : '';
@@ -243,9 +283,9 @@ export function createCurriculumRouter(db: DatabaseSync): Router {
 
     const sanitized = filtered.map((q) => {
       if (isTeacherOrAdmin) return q;
-      // Strip answerKey and explanation before student submission
+      // Strip answerKey, explanation, and internal review metadata before student submission
       const { answerKey: _omitKey, explanation: _omitExp, ...studentSafe } = q;
-      return studentSafe;
+      return sanitizeStudentRecord(studentSafe);
     });
 
     res.json({ ok: true, questions: sanitized, includesAnswerKey: isTeacherOrAdmin });
@@ -317,26 +357,29 @@ export function createCurriculumRouter(db: DatabaseSync): Router {
       return;
     }
 
+    const teacherOrAdmin = isActiveTeacherOrAdmin(req);
     const top = scored[0].item;
     const answer = isEvaluating
-      ? `Gợi mở theo ${top.sourceId} (trang in ${top.printedPage}, PDF ${top.pdfPage}): ${top.contentSummary} Em hãy tự đối chiếu để hoàn thành thử thách nhé!`
-      : `Theo ${top.sourceId} (${top.lessonTitle}, trang in ${top.printedPage}, PDF ${top.pdfPage}): ${top.contentSummary}`;
+      ? `Gợi mở theo ${top.sourceId}: ${top.contentSummary} Em hãy tự đối chiếu để hoàn thành thử thách nhé!`
+      : `Theo ${top.sourceId} (${top.lessonTitle}): ${top.contentSummary}`;
 
     res.json({
       ok: true,
       matched: true,
       answer,
-      citations: scored.map((s) => ({
-        knowledgeId: s.item.knowledgeId,
-        sourceId: s.item.sourceId,
-        gradeLevel: s.item.gradeLevel,
-        topic: s.item.topic,
-        lessonTitle: s.item.lessonTitle,
-        printedPage: s.item.printedPage,
-        pdfPage: s.item.pdfPage,
-        teacherApproved: s.item.teacherApproved,
-        version: s.item.version,
-      })),
+      citations: scored.map((s) => {
+        const base = {
+          knowledgeId: s.item.knowledgeId,
+          sourceId: s.item.sourceId,
+          gradeLevel: s.item.gradeLevel,
+          topic: s.item.topic,
+          lessonTitle: s.item.lessonTitle,
+          printedPage: s.item.printedPage,
+          pdfPage: s.item.pdfPage,
+          version: s.item.version,
+        };
+        return teacherOrAdmin ? { ...base, teacherApproved: s.item.teacherApproved } : base;
+      }),
     });
   });
 

@@ -9,7 +9,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { CharacterRenderer } from '../../components/game/CharacterRenderer';
+import { ChibiSprite2D } from '../../components/character2d/ChibiSprite2D';
 import { ROUTES } from '../../constants/routes';
 import type { CharacterConfigModel } from '../character/types/character.types';
 import { LibraryMission } from './LibraryMission';
@@ -60,17 +60,17 @@ export function LibraryHUD({
           data-testid="library-hud-player"
           className="pointer-events-auto flex min-w-0 max-w-[56%] items-center gap-1.5 rounded-2xl border-2 border-[#c69d54] bg-[#fffaf0] px-2 py-1.5 shadow-[0_6px_18px_rgba(32,19,6,0.24)] sm:max-w-none sm:gap-2.5 sm:px-2.5"
         >
-          <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-[#d6b87c] bg-gradient-to-b from-[#d8f1fe] to-[#f8eccf] sm:h-11 sm:w-11">
-            <div className="h-[74px] w-[54px] -translate-x-[9px] -translate-y-[3px] sm:h-[86px] sm:w-[64px] sm:-translate-x-[10px] sm:-translate-y-[4px]">
-              <CharacterRenderer
-                config={character}
-                animationState="IDLE"
-                enableBlink={false}
-                showAura={false}
-                reducedMotion
-                size="fill"
-              />
-            </div>
+          <div className="relative flex h-10 w-10 shrink-0 items-end justify-center overflow-hidden rounded-xl border border-[#d6b87c] bg-gradient-to-b from-[#d8f1fe] to-[#f8eccf] sm:h-11 sm:w-11">
+            <ChibiSprite2D
+              gender={character.gender}
+              outfitId={character.outfitId}
+              accessoryIds={character.accessoryIds}
+              skinToneId={character.skinToneId}
+              hairColorId={character.hairColorId}
+              sizePx={38}
+              reducedMotion
+              showGroundShadow={false}
+            />
           </div>
 
           <div className="min-w-0 flex-1 pr-0.5 sm:pr-1">

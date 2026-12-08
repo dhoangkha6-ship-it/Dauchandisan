@@ -10,8 +10,6 @@ import {
   ChevronUp,
   Compass,
   Eye,
-  Layers,
-  Map,
   MapPin,
   Minus,
   Plus,
@@ -45,7 +43,6 @@ import {
   type LibraryProgressModel,
 } from '../../library/LibrarySceneConfig';
 import { PassportReveal, passportService, PassportViewer } from '../../passport';
-import { FptHueWorld3DScene } from '../components/FptHueWorld3DScene';
 import { DEFAULT_SCHOOL_PROGRESS, type SchoolProgressModel } from '../config/schoolSceneConfig';
 import { schoolService } from '../services/school.service';
 import {
@@ -238,20 +235,7 @@ function getPhase066DauGuidance(params: {
   };
 }
 
-interface QuickDestination {
-  id: string;
-  label: string;
-  point: FloorPoint;
-  interactOnArrival?: IsoInteractionTargetId;
-}
-
-const QUICK_DESTINATIONS: readonly QuickDestination[] = [
-  { id: 'entrance', label: 'Cổng chính', point: { x: 70, y: 106 } },
-  { id: 'nov20', label: 'Sảnh 20/11', point: { x: 70, y: 36 }, interactOnArrival: 'nov20_stage' },
-  { id: 'library_door', label: 'Vào Thư viện', point: { x: 32.5, y: 70 } },
-  { id: 'librarian', label: 'Quầy Thủ thư', point: { x: 26.2, y: 76.5 }, interactOnArrival: 'librarian' },
-  { id: 'fstar', label: 'F-STAR', point: { x: 29, y: 26 }, interactOnArrival: 'fstar_corner' },
-];
+// Natural walking & click-to-walk navigation (V7.0 Part C: no shortcut teleport buttons)
 
 /**
  * Phase 06.6 — Authoritative 2.5D Hand-Painted Isometric Game Map for FPT School Huế
@@ -273,9 +257,6 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
   const passportState = usePassportStore();
   const sessionDisplayName = useSessionStore((s) => s.displayName ?? '');
   const reducedMotion = useUIStore((s) => s.reducedMotion);
-
-  // Preserved legacy 3D fallback toggle (§03 Protection Lock)
-  const [useLegacy3D, setUseLegacy3D] = useState(false);
 
   // Canvas & Renderer Refs
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -649,7 +630,6 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
 
   // Main High-DPI 2.5D Isometric Render & Simulation Loop
   useEffect(() => {
-    if (useLegacy3D) return;
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
@@ -877,11 +857,10 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
       window.cancelAnimationFrame(rafId);
       ro.disconnect();
     };
-  }, [useLegacy3D]);
+  }, []);
 
   // Keyboard Controls (WASD / Arrows / E / H / V / Escape)
   useEffect(() => {
-    if (useLegacy3D) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
 
@@ -945,7 +924,7 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [applyOverviewMode, isModalOpen, useLegacy3D]);
+  }, [applyOverviewMode, isModalOpen]);
 
   // QA & Automated Walkthrough Bridge (`window.__FPT_ISO_WORLD__`)
   useEffect(() => {
@@ -1276,23 +1255,6 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
     }
   };
 
-  // Preserved legacy 3D toggle fallback (§03 Protection Lock)
-  if (useLegacy3D) {
-    return (
-      <div className="relative h-full w-full">
-        <FptHueWorld3DScene initialZone={initialArea === 'library' ? 'library' : 'courtyard'} />
-        <button
-          type="button"
-          onClick={() => setUseLegacy3D(false)}
-          className="fixed top-4 right-4 z-50 inline-flex items-center gap-1.5 rounded-xl border border-[#d6b36b] bg-[#284e40] px-3 py-1.5 text-xs font-bold text-[#f8f1dd] shadow-lg hover:bg-[#346553] cursor-pointer"
-        >
-          <Map className="h-3.5 w-3.5 text-[#f0cb75]" aria-hidden="true" />
-          <span>Quay lại Bản đồ 2.5D Isometric</span>
-        </button>
-      </div>
-    );
-  }
-
   const zoneMeta = getFloorZoneDisplayMeta(zone);
   const dauGuidance = getPhase066DauGuidance({
     zone,
@@ -1399,16 +1361,6 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
           <Shirt className="h-3.5 w-3.5 text-[#b45309]" aria-hidden="true" />
           <span>Tủ đồ</span>
         </button>
-
-        <button
-          type="button"
-          onClick={() => setUseLegacy3D(true)}
-          title="Chuyển sang không gian 3D Three.js trước đó"
-          className="hidden items-center gap-1 rounded-xl border border-[#dec9a0] bg-[#fcf9f2]/88 px-2.5 py-1.5 text-[11px] font-semibold text-[#5e4a2d] shadow-sm hover:bg-[#f3e9d2] md:inline-flex cursor-pointer"
-        >
-          <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>3D cũ</span>
-        </button>
       </div>
 
       {/* ==================== TOAST NOTIFICATION ==================== */}
@@ -1500,20 +1452,6 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
 
           {dockExpanded && (
             <>
-              <div className="flex items-center gap-1 border-r border-[#e4d5b6] pr-2">
-                {QUICK_DESTINATIONS.map((dest) => (
-                  <button
-                    key={dest.id}
-                    type="button"
-                    data-testid={`iso-quickwalk-${dest.id}`}
-                    onClick={() => walkToPoint(dest.point, dest.interactOnArrival)}
-                    className="rounded-lg border border-[#e5d6b7] bg-white px-2.5 py-1 text-[11px] font-bold text-[#2b4c3f] hover:border-[#d97706] hover:bg-[#fdf3de] cursor-pointer"
-                  >
-                    {dest.label}
-                  </button>
-                ))}
-              </div>
-
               <div className="flex items-center gap-1 border-r border-[#e4d5b6] pr-2">
                 <button
                   type="button"

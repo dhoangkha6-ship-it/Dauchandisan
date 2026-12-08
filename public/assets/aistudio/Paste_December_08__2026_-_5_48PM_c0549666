@@ -1,0 +1,1143 @@
+# DẤU CHÂN DI SẢN
+## MASTER PROMPT V4.0 – HOMEPAGE REFINEMENT, AUTH REDESIGN, CINEMATIC TRANSITIONS & IMPERIAL CITY 3D RECONSTRUCTION
+
+---
+
+## I. VAI TRÒ VÀ NHIỆM VỤ
+
+Bạn là Senior Game Developer, UI/UX Design Director, Digital Illustrator, 3D Environment Artist, Architectural Visualization Specialist và Cinematic Designer.
+
+Bạn đang tiếp tục hoàn thiện website DẤU CHÂN DI SẢN – sản phẩm giáo dục tham gia AI Educamp 2027.
+
+Website hiện tại đã có tương đối đầy đủ chức năng, tuy nhiên còn những vấn đề về mỹ thuật và trải nghiệm:
+
+1. Trang chủ chứa quá nhiều nội dung giới thiệu, khiến bố cục dài và rườm rà.
+2. Ảnh nền trang chủ là ảnh tĩnh nhưng hai nhân vật học sinh lại chuyển động theo phong cách không đồng nhất.
+3. Hình ảnh học sinh và giáo viên tại trang chọn vai trò, đăng nhập chưa đẹp, đang mang hình dạng các khối hình học.
+4. Các màn hình chuyển cảnh còn tối, đơn điệu.
+5. Phân cảnh Hoàng thành Huế chưa đạt chất lượng 3D, công trình được tạo từ các khối hộp sơ sài.
+6. Góc máy và cách di chuyển trong Hoàng thành chưa bám sát hình ảnh tham chiếu.
+7. Chất lượng đồ họa giữa các trang chưa thống nhất.
+
+Hãy triển khai đồng thời toàn bộ các yêu cầu dưới đây trong một quy trình hiệu chỉnh thống nhất.
+
+Không xây dựng lại website từ đầu.
+
+Không chỉ trả lời bằng kế hoạch.
+
+Thực hiện trực tiếp trên mã nguồn hiện có, kiểm thử và bảo toàn các chức năng đang hoạt động.
+
+---
+
+## II. SYSTEM ARCHITECTURE LOCK
+
+Trước khi triển khai, tạo checkpoint có thể phục hồi.
+
+Không tự ý thay đổi:
+
+- Hệ thống tài khoản.
+- Đăng nhập và đăng ký.
+- Lựa chọn vai trò.
+- Mã truy cập.
+- Khôi phục mật khẩu.
+- Cổng giáo viên.
+- Quản trị hệ thống.
+- Cơ sở dữ liệu.
+- Hệ thống phân quyền.
+- Phòng thiết lập nhân vật.
+- Trang phục và phụ kiện.
+- Robot AI.
+- Trường FPT School Huế.
+- Sảnh và thư viện.
+- Hộ chiếu di sản.
+- Túi đồ.
+- Bản đồ Việt Nam.
+- Bản đồ Huế.
+- Hệ thống 8 trạm.
+- Toàn bộ 45 nhiệm vụ.
+- Nội dung giáo dục địa phương.
+- Mô hình học tập 5K.
+- Điểm số, con dấu và tiến độ học tập.
+
+Không reset dữ liệu.
+
+Không đổi route hoặc ID nhiệm vụ đang hoạt động.
+
+Không triển khai lại những chức năng đã hoàn thành.
+
+Chỉ chỉnh sửa các module liên quan đến phạm vi yêu cầu.
+
+---
+
+# PART A – TINH GIẢN VÀ THIẾT KẾ LẠI TRANG CHỦ
+
+## III. LOẠI BỎ HOÀN TOÀN KHỐI GIỚI THIỆU TÍNH NĂNG
+
+Người dùng đã cung cấp ảnh chụp màn hình chính xác của khu vực cần loại bỏ.
+
+Tìm và xóa khỏi trang chủ toàn bộ section chứa tiêu đề:
+
+“Khám phá di sản theo cách sống động nhất”.
+
+Bao gồm các nội dung:
+
+- Hành trình học tập tương tác.
+- 8 trạm di sản – 45 nhiệm vụ.
+- Hành trình khám phá Cố đô Huế.
+- Điểm khởi hành thực tế.
+- FPT School Huế & Thư viện Di sản.
+- Bản đồ Việt Nam & Huế 3D.
+- Bản đồ tương tác tươi sáng.
+- Hộ chiếu Di sản & Sổ tay khám phá.
+- Đồng hành lớp học.
+- Cổng Giáo viên & Quản trị lớp học.
+- Khung nội dung chi tiết bên phải.
+- Hình ảnh hiện vật đi kèm.
+- Nút “Trải nghiệm ngay” nằm trong section này.
+- Các đoạn văn, danh sách và nút chuyển tab thuộc section.
+
+Yêu cầu:
+
+1. Loại bỏ toàn bộ section khỏi cấu trúc render của trang chủ.
+2. Không chỉ dùng CSS để ẩn nội dung.
+3. Loại bỏ khoảng trắng thừa sau khi xóa.
+4. Không tạo section tương tự để thay thế.
+5. Không tạo thêm các thẻ tính năng ở vị trí khác trên trang chủ.
+6. Không ảnh hưởng đến các trang Giới thiệu, Hướng dẫn hoặc chức năng thực tế.
+7. Nếu component được sử dụng ở trang khác, chỉ gỡ component khỏi trang chủ, không xóa module dùng chung.
+8. Không xóa bất kỳ dữ liệu nhiệm vụ hoặc chức năng nào chỉ vì nó từng được giới thiệu trong section.
+
+Trang chủ phải trở nên ngắn gọn, tập trung vào hình ảnh và hành động bắt đầu hành trình.
+
+---
+
+## IV. STATIC HOMEPAGE DESIGN
+
+Chuyển toàn bộ trang chủ sang phong cách:
+
+**STATIC CINEMATIC HERITAGE LANDING PAGE.**
+
+Trang chủ là màn hình mở đầu của game, không phải một phân cảnh gameplay.
+
+Vì vậy, trang chủ không cần animation môi trường hoặc animation nhân vật.
+
+Loại bỏ tại trang chủ:
+
+- Animation chớp mắt.
+- Animation vẫy tay.
+- Animation thở.
+- Animation nhún người.
+- Animation tóc.
+- Mây trôi.
+- Chim bay.
+- Mặt nước chuyển động.
+- Cây cối chuyển động.
+- Parallax.
+- Camera tự động di chuyển.
+- Hiệu ứng hạt sáng.
+- Video nền.
+- Canvas 3D không cần thiết.
+- Vòng lặp animation hoặc render loop phục vụ trang chủ.
+
+Cho phép giữ lại hiệu ứng giao diện đơn giản khi rê chuột, nhấn nút hoặc chuyển trang.
+
+Không xóa animation của hệ thống nhân vật ở những phân cảnh gameplay khác.
+
+Trang chủ cần mang cảm giác như một bức tranh minh họa hoàn chỉnh, tĩnh, sắc nét và có bố cục nghệ thuật.
+
+---
+
+## V. THIẾT KẾ ẢNH NỀN TRANG CHỦ
+
+Chủ đề:
+
+**VIỆT NAM – HÀNH TRÌNH KHÁM PHÁ DI SẢN.**
+
+Phong cách:
+
+- Premium digital illustration.
+- Hand-painted landscape.
+- Storybook adventure.
+- Bright daylight.
+- Rich environmental details.
+- Soft natural colors.
+
+Tạo hoặc tích hợp một ảnh nền tĩnh có chất lượng cao, thể hiện vẻ đẹp thiên nhiên và di sản Việt Nam.
+
+Có thể sử dụng các địa danh:
+
+- Vịnh Hạ Long.
+- Tháp Rùa – Hồ Gươm.
+- Phố cổ Hội An.
+- Chùa Cầu.
+- Chợ Bến Thành.
+- Ruộng bậc thang Tây Bắc.
+
+Chỉ chọn những địa danh phù hợp với bố cục.
+
+Không nhồi nhét quá nhiều địa danh.
+
+Không dùng Đại Nội Huế làm bối cảnh chính của trang chủ. Đại Nội chỉ xuất hiện như một không gian khám phá chuyên biệt tại trạm HUE_03.
+
+Các địa danh trên trang chủ được thể hiện dưới dạng tranh tổng hợp biểu tượng về Việt Nam, không phải một vị trí địa lý có thật.
+
+Yêu cầu về bố cục:
+
+- Bầu trời xanh trong.
+- Ánh sáng ban ngày.
+- Cây xanh.
+- Mặt nước.
+- Con đường khám phá ở tiền cảnh.
+- Công trình và địa danh ở trung cảnh.
+- Núi non và thiên nhiên ở hậu cảnh.
+- Khoảng trống hợp lý dành cho tiêu đề.
+
+Không sử dụng nền đen hoặc lớp phủ tối.
+
+Không tạo nền bằng các khối hình học sơ sài.
+
+Không dùng ảnh panorama bị méo.
+
+Không tạo ảnh có chữ hoặc nút bấm được ghi trực tiếp vào hình.
+
+---
+
+## VI. THAY THẾ HAI HỌC SINH TRANG CHỦ
+
+Sử dụng đúng hình ảnh cặp học sinh chibi nam và nữ mà người dùng đã cung cấp trước đó.
+
+Nhân vật nam:
+
+- Tóc nâu.
+- Mắt to màu nâu.
+- Má hồng.
+- Áo sơ mi trắng.
+- Cà vạt đỏ.
+- Quần short xanh navy.
+- Balo xanh dương.
+- Giày xanh dương.
+
+Nhân vật nữ:
+
+- Tóc nâu.
+- Hai búi tóc có dây buộc màu hồng.
+- Mắt to.
+- Má hồng.
+- Áo sơ mi trắng.
+- Cà vạt đỏ.
+- Váy xếp ly xanh navy.
+- Balo hồng.
+- Giày hồng.
+
+Hai nhân vật phải là hình minh họa tĩnh, không còn animation.
+
+Cho phép điều chỉnh tạo dáng nhẹ để phù hợp với bố cục, nhưng phải giữ nguyên nhận diện, gương mặt và trang phục của hình mẫu.
+
+Ưu tiên tích hợp trực tiếp hình ảnh đã được cung cấp nếu chất lượng phù hợp.
+
+Không tạo lại nhân vật bằng CSS, SVG hình học hoặc Three.js primitive.
+
+Không tách cánh tay, chân hoặc tóc thành các mảnh ảnh.
+
+Không tạo ảnh học sinh khác phong cách so với nền.
+
+Đồng bộ:
+
+- Hướng ánh sáng.
+- Màu sắc.
+- Tỷ lệ.
+- Phối cảnh.
+- Bóng tiếp xúc mặt đất.
+- Độ sắc nét.
+- Phong cách minh họa.
+
+Không để hai nhân vật trông như sticker được dán lên một bức ảnh phong cảnh không liên quan.
+
+Giữ nhân vật đầy đủ và không có nền đen hoặc viền cắt lỗi. Tôn trọng quyền sử dụng hình ảnh được cung cấp.
+
+---
+
+## VII. BỐ CỤC TRANG CHỦ CUỐI CÙNG
+
+Trang chủ chỉ cần ba khu vực chính:
+
+### 1. Navigation
+
+Thanh điều hướng đơn giản:
+
+- Logo DẤU CHÂN DI SẢN.
+- Trang chủ.
+- Giới thiệu.
+- Hướng dẫn.
+- Các chức năng đăng nhập hiện có.
+
+Không bổ sung các mục không cần thiết.
+
+### 2. Hero Section
+
+Khung hình chính ưu tiên tỷ lệ 16:9, chiếm gần toàn bộ màn hình đầu tiên.
+
+Bao gồm:
+
+- Phong cảnh Việt Nam.
+- Hai học sinh chibi tĩnh.
+- Tên website.
+- Tagline.
+- Nút bắt đầu.
+
+Tiêu đề:
+
+**DẤU CHÂN DI SẢN**
+
+Tagline:
+
+“Mỗi bước chân, một câu chuyện lịch sử.”
+
+Nút chính:
+
+“Bắt đầu hành trình”
+
+Tiêu đề phải lớn, sắc nét, sử dụng font chữ hỗ trợ tiếng Việt đầy đủ và có nét văn hóa.
+
+Ưu tiên chữ xanh di sản đậm hoặc màu phù hợp với độ tương phản của ảnh nền sáng.
+
+Nút bắt đầu sử dụng vàng ánh nắng hoặc xanh di sản, có độ nổi vừa phải.
+
+Không dùng bảng trắng lớn che phần lớn ảnh nền.
+
+Không hiển thị danh sách 8 trạm và 45 nhiệm vụ tại khu vực Hero.
+
+### 3. Footer
+
+Footer nhỏ gọn.
+
+Giữ thông tin dự án và đường dẫn Quản trị hệ thống hiện có.
+
+Không loại bỏ lối truy cập quản trị.
+
+---
+
+# PART B – THIẾT KẾ LẠI TRANG CHỌN VAI TRÒ VÀ ĐĂNG NHẬP
+
+## VIII. STATIC CHARACTER ILLUSTRATION
+
+Hiện tại, hình ảnh giáo viên và học sinh chưa đạt yêu cầu vì được mô phỏng bằng các khối hình học.
+
+Hãy loại bỏ cách hiển thị nhân vật dạng khối tại:
+
+- Trang lựa chọn vai trò.
+- Trang đăng nhập học sinh.
+- Trang đăng nhập giáo viên.
+- Trang đăng ký học sinh.
+- Trang đăng ký giáo viên.
+
+Thay thế bằng các tệp ảnh minh họa tĩnh thông thường có chất lượng cao.
+
+Định dạng ưu tiên:
+
+- WebP.
+- PNG.
+- AVIF.
+
+Không sử dụng mô hình 3D tại các màn hình xác thực nếu không cần thiết.
+
+Không sử dụng hình người được dựng từ hình tròn, khối hộp hoặc CSS.
+
+Không làm thay đổi hệ thống mô hình 3D được sử dụng trong gameplay.
+
+---
+
+## IX. HÌNH MINH HỌA VAI TRÒ HỌC SINH
+
+Sử dụng hình ảnh hai học sinh chibi đã được duyệt hoặc hình minh họa cùng phong cách.
+
+Bối cảnh:
+
+- Trường học.
+- Sách.
+- Balo.
+- Hộ chiếu di sản.
+- Bản đồ.
+- Không gian khám phá.
+
+Yêu cầu:
+
+- Gương mặt tự nhiên.
+- Tạo hình dễ thương.
+- Trang phục đẹp.
+- Đường nét rõ ràng.
+- Màu sắc sáng.
+- Phù hợp với học sinh THCS.
+- Không xuất hiện các chi tiết đồ họa bị lỗi.
+
+Sử dụng ảnh tĩnh hoàn chỉnh.
+
+---
+
+## X. HÌNH MINH HỌA VAI TRÒ GIÁO VIÊN
+
+Tạo hoặc sử dụng ảnh minh họa giáo viên Việt Nam có tạo hình đẹp, trưởng thành và thân thiện.
+
+Có thể sử dụng hình ảnh:
+
+- Giáo viên nữ mặc áo dài hoặc trang phục công sở lịch sự.
+- Giáo viên cầm sách, sổ tay hoặc máy tính bảng.
+- Giáo viên hướng dẫn học sinh khám phá.
+- Không gian thư viện hoặc lớp học sáng sủa.
+
+Phong cách semi-chibi hoặc stylized digital illustration.
+
+Gương mặt, bàn tay, trang phục và tỷ lệ cơ thể phải hoàn chỉnh.
+
+Không dùng hình người dạng robot khối hộp.
+
+Không dùng emoji giáo viên.
+
+Không thiết kế giáo viên giống một nhân vật học sinh được kéo cao.
+
+Giáo viên và học sinh cần thống nhất phong cách minh họa nhưng có đặc điểm nhận diện độ tuổi và vai trò phù hợp.
+
+---
+
+## XI. BỐ CỤC CHỌN VAI TRÒ VÀ XÁC THỰC
+
+Trang chọn vai trò gồm hai lựa chọn rõ ràng:
+
+- Học sinh.
+- Giáo viên.
+
+Mỗi lựa chọn có hình minh họa lớn với nội dung ngắn gọn.
+
+Không tạo quá nhiều thẻ tính năng bên trong từng lựa chọn.
+
+Khi người dùng chọn vai trò, chuyển đến trang đăng nhập hoặc đăng ký tương ứng.
+
+Trang đăng nhập sử dụng bố cục hai vùng:
+
+- Một vùng minh họa đẹp, tĩnh.
+- Một vùng biểu mẫu đăng nhập.
+
+Trên điện thoại, tự động thu gọn vùng minh họa để không gây khó khăn khi nhập thông tin.
+
+Giữ nguyên:
+
+- Các trường nhập liệu.
+- Xác thực tài khoản.
+- Mã truy cập.
+- Quên mật khẩu.
+- Đăng ký.
+- Trạng thái phê duyệt giáo viên.
+- Phân quyền.
+- Điều hướng sau đăng nhập.
+
+Không thay đổi backend trong quá trình thiết kế lại giao diện.
+
+---
+
+# PART C – BRIGHT HERITAGE JOURNEY TRANSITIONS
+
+## XII. THAY THẾ MÀN HÌNH CHUYỂN CẢNH TỐI
+
+Loại bỏ toàn bộ loading screen màu đen hoặc tối đơn điệu giữa các chặng.
+
+Không để màn hình nháy đen trong quá trình chuyển route hoặc khởi tạo scene 3D.
+
+Xây dựng hệ thống chuyển cảnh dùng chung với tên:
+
+**HeritageJourneyTransition.**
+
+Sử dụng:
+
+- Nền kem sáng.
+- Bầu trời xanh.
+- Mây trắng.
+- Ánh sáng vàng.
+- Họa tiết di sản.
+- Hình ảnh minh họa điểm đến.
+- Dấu chân hành trình.
+- Hộ chiếu.
+
+Lưu ý quan trọng:
+
+Trang chủ phải tĩnh hoàn toàn.
+
+Các hiệu ứng chuyển động chỉ được kích hoạt trong thời gian chuyển cảnh hoặc khi người dùng đã vào không gian gameplay.
+
+Không tự động bật lại animation trang chủ khi triển khai hệ thống này.
+
+---
+
+## XIII. CÁC LOẠI HIỆU ỨNG CHUYỂN CẢNH
+
+### 1. Cloud Reveal
+
+Mây trắng che nhẹ cảnh cũ, sau đó tách sang hai bên để hé mở cảnh mới.
+
+### 2. Passport Page Turn
+
+Hiệu ứng lật trang hộ chiếu hoặc sổ tay hành trình.
+
+### 3. Journey Footprints
+
+Các dấu chân xuất hiện lần lượt trên đường dẫn tới điểm khám phá.
+
+### 4. Cinematic Arrival
+
+Camera tiến từ xa đến gần địa điểm trong một môi trường 3D thực sự.
+
+### 5. Soft Dissolve
+
+Chuyển cảnh nhẹ, sử dụng opacity và transform đối với các thao tác thông thường.
+
+### 6. Scene Reveal
+
+Hình ảnh đại diện của chặng khám phá xuất hiện ngắn, sau đó chuyển mượt vào không gian gameplay.
+
+Không sử dụng quá nhiều transition trong cùng một lần chuyển cảnh.
+
+Không thực hiện tất cả hiệu ứng đồng thời nếu không cần thiết.
+
+---
+
+## XIV. ÁP DỤNG VÀO CÁC CHẶNG
+
+### Trang chủ → Chọn vai trò
+
+Hiệu ứng fade nhẹ.
+
+### Chọn vai trò → Đăng nhập
+
+Chuyển tiếp nhanh, không có cinematic.
+
+### Đăng nhập → Thiết lập nhân vật
+
+Sử dụng Soft Dissolve.
+
+### Thiết lập nhân vật → FPT School Huế
+
+Sử dụng Cloud Reveal kết hợp góc nhìn từ xa đến gần theo phân cảnh đã duyệt.
+
+### Trường học → Sảnh → Thư viện
+
+Ưu tiên chuyển cảnh tự nhiên thông qua việc di chuyển của nhân vật.
+
+Không thay đổi sơ đồ thư viện.
+
+### Nhận hộ chiếu → Bản đồ Việt Nam
+
+Sử dụng hiệu ứng mở trang hộ chiếu.
+
+### Bản đồ Việt Nam → Bản đồ Huế
+
+Sử dụng dấu chân hoặc hiệu ứng zoom theo bản đồ.
+
+### Bản đồ Huế → Trạm di sản
+
+Sử dụng hình ảnh minh họa riêng của trạm tương ứng.
+
+### Trạm → Nhiệm vụ
+
+Chuyển nhanh, không phát lại cinematic dài.
+
+### Hoàn thành trạm
+
+Sử dụng hiệu ứng đóng dấu hộ chiếu sau khi backend xác nhận đủ điều kiện.
+
+---
+
+## XV. QUY ĐỊNH THỜI LƯỢNG
+
+- Chuyển trang: 150–350ms.
+- Chuyển nhiệm vụ: 300–700ms.
+- Mở trạm: khoảng 800–1500ms nếu tài nguyên đã sẵn sàng.
+- Cinematic lần đầu đến địa điểm: có thể dài hơn nếu thực sự cần thiết, bắt buộc có nút bỏ qua.
+
+Không cố tình kéo dài loading.
+
+Không tạo phần trăm tải giả.
+
+Khi tài nguyên đã sẵn sàng, cho phép người chơi tiếp tục.
+
+Nếu xảy ra lỗi tải, cung cấp nút thử lại hoặc quay về.
+
+Hỗ trợ prefers-reduced-motion.
+
+---
+
+# PART D – HUE_03 TRUE 3D IMPERIAL CITY RECONSTRUCTION
+
+## XVI. LOẠI BỎ MÔ HÌNH HOÀNG THÀNH DẠNG KHỐI HỘP
+
+Trạm HUE_03 – GIẢI MÃ HOÀNG THÀNH phải được thay thế bằng mô hình kiến trúc 3D thực sự.
+
+Đây là phân cảnh trọng tâm cần đầu tư chất lượng đồ họa cao.
+
+Không chấp nhận:
+
+- Công trình làm từ các khối hộp.
+- Mái nhà hình tam giác đơn giản.
+- Tường thành là các hình chữ nhật không có chi tiết.
+- Cổng dựng bằng một vài hình học cơ bản.
+- Kiến trúc không giống Hoàng thành Huế.
+- Ảnh 2D được phóng to để giả lập camera 3D.
+- Slideshow nhiều góc ảnh.
+- Video được dùng thay thế toàn bộ không gian gameplay.
+- Mô hình giả hoặc đường dẫn asset không tồn tại.
+
+Sử dụng phong cách:
+
+**HIGH-FIDELITY STYLIZED 3D ARCHITECTURAL RECONSTRUCTION.**
+
+Kiến trúc phải có chiều sâu thực sự, mô hình mesh, vật liệu và cấu kiện rõ ràng.
+
+---
+
+## XVII. REFERENCE IMAGE LOCK
+
+Sử dụng toàn bộ ảnh tham chiếu Đại Nội Huế và Ngọ Môn do người dùng cung cấp.
+
+Trước khi tạo mô hình, phân tích:
+
+- Hình dáng công trình.
+- Tỷ lệ.
+- Kết cấu đài cổng.
+- Hệ mái.
+- Lầu Ngũ Phụng.
+- Hệ thống cột.
+- Cửa.
+- Lan can.
+- Tường thành.
+- Cầu.
+- Hào nước.
+- Sân.
+- Cảnh quan.
+- Góc camera.
+- Hướng di chuyển.
+
+Tạo Reference Manifest.
+
+Mỗi ảnh tham chiếu phải được liên kết với:
+
+- Mã ảnh.
+- Góc nhìn.
+- Vị trí camera.
+- Hướng camera.
+- Các chi tiết kiến trúc.
+- Mô hình tương ứng.
+- Đoạn camera chuyển động.
+
+Không tự ý thay đổi thứ tự ảnh hoặc đảo vị trí trái, phải.
+
+Nếu chưa đủ dữ liệu để tái dựng một khu vực, giới hạn phạm vi mô phỏng hoặc ghi rõ khu vực đó là minh họa, không tuyên bố đã phục dựng chính xác toàn bộ Đại Nội.
+
+---
+
+## XVIII. XÂY DỰNG MÔ HÌNH 3D THẬT
+
+Ưu tiên tích hợp:
+
+- GLB.
+- GLTF.
+- Detailed architectural meshes.
+- PBR materials.
+- Texture maps.
+- Normal maps.
+- Roughness maps.
+
+Sử dụng mô hình có thể quan sát trong một hệ tọa độ XYZ thống nhất.
+
+Tái sử dụng mô hình đã có nếu đạt chất lượng.
+
+Nếu chưa có mô hình, kiểm tra khả năng tạo hoặc nhập mô hình 3D từ công cụ thực sự khả dụng.
+
+Không tự tạo tệp GLB rỗng hoặc giả.
+
+Không dùng geometry thô sơ để thay thế kiến trúc chi tiết.
+
+Các primitive chỉ được sử dụng cho collision, hitbox hoặc thành phần hỗ trợ kỹ thuật không ảnh hưởng đến đồ họa thành phẩm.
+
+Nếu môi trường không có khả năng tạo mô hình kiến trúc chất lượng cao, hãy hoàn thiện phần tích hợp asset, camera, vật liệu, navigation và interaction, đồng thời ghi rõ MODEL ASSET REQUIRED.
+
+Không ghi nhận HUE_03 đạt yêu cầu 3D cho đến khi có mô hình thật được tích hợp và kiểm chứng.
+
+---
+
+## XIX. CHI TIẾT KIẾN TRÚC NGỌ MÔN
+
+Mô hình cần thể hiện đầy đủ những cấu kiện quan sát được trong ảnh:
+
+### Đài cổng
+
+- Hình dạng tổng thể.
+- Hệ thống lối cổng.
+- Tường xây.
+- Chất liệu gạch đá.
+- Cấu trúc nền.
+- Chi tiết đường viền.
+
+### Lầu Ngũ Phụng
+
+- Hệ mái nhiều lớp.
+- Mái cong.
+- Ngói vàng và xanh theo tư liệu.
+- Cột gỗ.
+- Lan can.
+- Hành lang.
+- Chi tiết đầu mái.
+- Họa tiết kiến trúc.
+
+### Không gian xung quanh
+
+- Hào nước.
+- Cầu hoặc lối tiếp cận theo ảnh.
+- Tường thành.
+- Sân.
+- Cây cối.
+- Thảm cỏ.
+- Công trình phụ có trong phạm vi tham chiếu.
+
+Không tự ý thêm bớt cấu kiện làm sai đặc điểm nhận diện của công trình.
+
+Không dựng kiến trúc nước ngoài rồi gắn tên Ngọ Môn.
+
+---
+
+## XX. LIGHTING & ENVIRONMENT
+
+Không gian Hoàng thành sử dụng ánh sáng ban ngày.
+
+Bối cảnh:
+
+- Bầu trời xanh.
+- Mây trắng.
+- Ánh sáng tự nhiên.
+- Bóng đổ mềm.
+- Cây xanh.
+- Mặt nước.
+- Mái ngói có màu sắc tự nhiên.
+- Tường thành có texture rõ ràng.
+
+Sử dụng ánh sáng môi trường, Directional Light, Hemisphere Light hoặc HDRI phù hợp với engine hiện tại.
+
+Không dùng ambient occlusion quá mạnh.
+
+Không áp dụng lớp phủ tối.
+
+Không làm công trình trông như trò chơi kinh dị hoặc phim cổ trang u ám.
+
+Mặt nước cần có:
+
+- Gợn nhẹ.
+- Phản xạ ánh sáng.
+- Chuyển động tự nhiên.
+- Màu sắc hợp lý.
+
+Khác với trang chủ tĩnh, phân cảnh Hoàng thành được phép có chuyển động môi trường, nước, nhân vật và camera.
+
+---
+
+## XXI. CAMERA PATH THEO HÌNH ẢNH THAM CHIẾU
+
+Mọi góc máy phải thuộc cùng một môi trường 3D.
+
+Mỗi ảnh tham chiếu tương ứng với camera keyframe hoặc camera segment.
+
+Xác định:
+
+- Position.
+- Target.
+- Rotation.
+- Field of View.
+- Camera Height.
+- Duration.
+- Easing.
+- Collision boundaries.
+
+Không chuyển giữa các ảnh tĩnh để giả lập chuyển động camera.
+
+Không sử dụng hiệu ứng zoom đơn thuần thay cho việc di chuyển trong không gian.
+
+Camera path phải tạo ra sự thay đổi phối cảnh thực sự.
+
+---
+
+## XXII. KỊCH BẢN CINEMATIC HOÀNG THÀNH
+
+Điều chỉnh trình tự dưới đây dựa trên thứ tự ảnh người dùng đã cung cấp. Bộ ảnh thực tế có quyền ưu tiên cao hơn kịch bản gợi ý.
+
+### SCENE 01 – Panorama
+
+Góc nhìn toàn cảnh từ xa.
+
+Nhìn thấy công trình và không gian xung quanh.
+
+### SCENE 02 – Approach
+
+Camera tiến về phía Ngọ Môn.
+
+Kiến trúc dần hiện rõ.
+
+### SCENE 03 – Entrance View
+
+Camera tiếp cận lối đi, hào nước hoặc cổng theo đúng ảnh tham chiếu.
+
+### SCENE 04 – Architectural Details
+
+Camera quan sát các chi tiết:
+
+- Mái.
+- Cột.
+- Tường.
+- Lan can.
+- Hoa văn.
+- Lầu Ngũ Phụng.
+
+### SCENE 05 – Ground Level
+
+Camera hạ xuống độ cao phù hợp với nhân vật học sinh.
+
+### SCENE 06 – Gameplay Handoff
+
+Nhân vật xuất hiện ở vị trí bắt đầu hành trình.
+
+Robot AI giới thiệu ngắn.
+
+Camera chuyển sang chế độ theo dõi nhân vật.
+
+Học sinh bắt đầu tự điều khiển và khám phá.
+
+Cinematic không được thay thế gameplay.
+
+Cung cấp nút bỏ qua.
+
+Khi quay lại trạm, sử dụng phiên bản chuyển cảnh ngắn.
+
+---
+
+## XXIII. CAMERA KHÁM PHÁ
+
+Tích hợp các chức năng phù hợp với engine hiện tại:
+
+### Third-Person Camera
+
+Camera theo sau hoặc chéo phía sau nhân vật.
+
+### Orbit Camera
+
+Cho phép xoay góc nhìn quanh nhân vật hoặc đối tượng.
+
+### Architectural Inspection Camera
+
+Quan sát chi tiết kiến trúc ở khoảng cách gần.
+
+### Zoom Control
+
+Cho phép thay đổi khoảng cách quan sát trong giới hạn hợp lý.
+
+Camera phải:
+
+- Mượt mà.
+- Có damping.
+- Không xuyên tường.
+- Không đi xuyên mái.
+- Không gây chóng mặt.
+- Không thay đổi vị trí đột ngột.
+
+---
+
+## XXIV. NHÂN VẬT, NPC VÀ DI CHUYỂN
+
+Sử dụng bộ nhân vật 3D đã được duyệt của website.
+
+Không thay thế bằng khối hộp.
+
+Có thể bổ sung một số NPC:
+
+- Hướng dẫn viên.
+- Học sinh tham quan.
+- Khách tham quan mô phỏng.
+
+NPC di chuyển tự nhiên nếu có asset animation phù hợp.
+
+Tạo:
+
+- Navigation Mesh hoặc hệ thống pathfinding tương đương.
+- Collision Mesh.
+- Walkable Areas.
+- Player Controller.
+- Spawn Point.
+- Interaction Trigger.
+- Camera Collision.
+
+Học sinh được di chuyển bằng chuột, bàn phím hoặc cảm ứng theo hệ thống hiện có.
+
+Không để nhân vật:
+
+- Xuyên tường.
+- Xuyên cột.
+- Rơi khỏi bản đồ.
+- Di chuyển xuống hào nước không đúng thiết kế.
+- Đi xuyên cửa đóng.
+- Leo lên mái nhà.
+
+Không hiển thị các nút “Lối vào”, “Lối ra” tràn lan.
+
+Học sinh trực tiếp di chuyển để khám phá.
+
+---
+
+## XXV. TÍCH HỢP NHIỆM VỤ HOÀNG THÀNH
+
+Giữ nguyên sáu nhiệm vụ của HUE_03 theo master prompt gốc.
+
+Không thay đổi kiến thức và đáp án.
+
+Tích hợp điểm tương tác với các vật thể thực tế trong mô hình 3D.
+
+Có thể:
+
+- Tiếp cận công trình.
+- Quan sát chi tiết.
+- Mở thông tin.
+- So sánh ảnh tư liệu.
+- Xoay mô hình.
+- Khám phá cấu kiện.
+- Nhận diện kiến trúc.
+- Thực hiện nhiệm vụ mô phỏng.
+
+Không biến môi trường 3D thành ảnh nền cho một bảng câu hỏi.
+
+Mỗi hotspot phải gắn với vị trí hoặc đối tượng phù hợp.
+
+Giữ nguyên hệ thống lưu tiến độ và điều kiện cấp con dấu.
+
+---
+
+# PART E – ĐỒNG BỘ HÌNH ẢNH WEBSITE
+
+## XXVI. IMAGE ASSET QUALITY CONTROL
+
+Rà soát hình ảnh ở những module được chỉnh sửa.
+
+Ưu tiên:
+
+- Hình ảnh đã được người dùng cung cấp.
+- Tài nguyên có sẵn.
+- Hình minh họa có quyền sử dụng phù hợp.
+- Asset thực sự có thể tạo hoặc nhập được.
+
+Không tạo ảnh bằng hình học sơ sài để thay thế hình minh họa.
+
+Không để ảnh quá nhỏ, mờ hoặc bị kéo méo.
+
+Không tạo URL giả.
+
+Không dẫn đến tệp không tồn tại.
+
+Phân biệt rõ:
+
+- Ảnh tĩnh dùng cho trang chủ và trang xác thực.
+- Hình ảnh 2.5D dùng cho môi trường phù hợp.
+- Mô hình 3D thực sự dùng cho Hoàng thành và gameplay cần 3D.
+
+Không sử dụng một phương pháp đồ họa duy nhất cho tất cả các màn hình.
+
+---
+
+## XXVII. BẢNG MÀU ĐỒNG NHẤT
+
+Tiếp tục sử dụng Bright Adventure Edition:
+
+- Cream: #FFF8E8.
+- Ivory: #FFFCF5.
+- Sky Blue: #87CEEB.
+- Heritage Green: #28584C.
+- Nature Green: #559B72.
+- Sunshine Gold: #F5BF53.
+- Warm Coral: #E98B59.
+- Primary Text: #243A36.
+
+Không phủ filter tăng sáng lên toàn website.
+
+Điều chỉnh màu nền, vật liệu, hình ảnh và ánh sáng theo từng phân cảnh.
+
+---
+
+# PART F – TỐI ƯU VÀ THỰC THI
+
+## XXVIII. CREDIT OPTIMIZED MODE
+
+Thực hiện một lần theo từng batch, không tạo lại toàn bộ website.
+
+- Chỉ đọc module liên quan.
+- Tái sử dụng asset đạt yêu cầu.
+- Không tạo lại nhân vật gameplay.
+- Không viết lại 45 nhiệm vụ.
+- Không thay đổi bảy trạm còn lại nếu không có lỗi trực tiếp liên quan.
+- Tái sử dụng engine và animation library.
+- Dùng ảnh tĩnh tại trang chủ và trang xác thực để giảm tải.
+- Chỉ tải mô hình Hoàng thành khi người chơi vào HUE_03.
+- Tối ưu texture và mesh.
+- Giảm hiệu ứng nặng trên thiết bị yếu.
+- Không gọi AI API liên tục trong gameplay.
+- Không sử dụng dịch vụ tạo asset trả phí khi chưa được cho phép.
+
+---
+
+## XXIX. THỨ TỰ TRIỂN KHAI
+
+### BATCH 01 – Homepage Cleanup
+
+- Xóa section theo ảnh chụp màn hình.
+- Loại bỏ toàn bộ animation trang chủ.
+- Đồng bộ ảnh nền và hai học sinh.
+- Kiểm tra bố cục.
+
+### BATCH 02 – Authentication Visuals
+
+- Thay hình ảnh giáo viên.
+- Thay hình ảnh học sinh.
+- Tích hợp ảnh tĩnh.
+- Kiểm tra đăng nhập và đăng ký.
+
+### BATCH 03 – Transition System
+
+- Thay loading screen tối.
+- Tích hợp chuyển cảnh sáng.
+- Kiểm tra cơ chế bỏ qua.
+- Kiểm tra thời gian tải.
+
+### BATCH 04 – Imperial City Reconstruction
+
+- Phân tích ảnh tham chiếu.
+- Kiểm tra mô hình 3D.
+- Dựng hoặc tích hợp mesh kiến trúc.
+- Hoàn thiện vật liệu.
+- Xây dựng cảnh quan.
+- Tích hợp camera keyframe.
+
+### BATCH 05 – Gameplay Integration
+
+- Character Controller.
+- NPC.
+- Camera Controller.
+- Navigation.
+- Collision.
+- Hotspot.
+- Nhiệm vụ HUE_03.
+
+### BATCH 06 – Final Validation
+
+- Kiểm tra từng nhóm thay đổi.
+- Kiểm tra hồi quy.
+- Chạy build và test phù hợp.
+- Sửa lỗi phát sinh.
+
+Tự động thực hiện các batch tiếp theo khi batch trước ổn định.
+
+Nếu thiếu asset 3D, không dừng những công việc độc lập khác. Hoàn thành trang chủ, trang đăng nhập và chuyển cảnh trước, đồng thời báo chính xác tài nguyên cần bổ sung cho HUE_03.
+
+Không phá hỏng phiên bản đang hoạt động để thay thế bằng một mô hình chưa hoàn chỉnh.
+
+---
+
+## XXX. ACCEPTANCE CHECKLIST
+
+### Trang chủ
+
+- [ ] Đã loại bỏ toàn bộ section trong ảnh chụp màn hình.
+- [ ] Không có section tương tự thay thế.
+- [ ] Không còn khoảng trắng thừa.
+- [ ] Trang chủ là ảnh tĩnh.
+- [ ] Hai học sinh không còn animation.
+- [ ] Hai nhân vật đúng hình ảnh tham chiếu.
+- [ ] Nhân vật và nền đồng nhất phong cách.
+- [ ] Có phong cảnh và địa danh Việt Nam.
+- [ ] Không lấy Đại Nội làm nền chính.
+- [ ] Tiêu đề đẹp và rõ ràng.
+- [ ] Nút bắt đầu hoạt động.
+- [ ] Lối truy cập quản trị vẫn còn.
+
+### Trang xác thực
+
+- [ ] Hình học sinh đẹp và sắc nét.
+- [ ] Hình giáo viên phù hợp.
+- [ ] Không còn nhân vật dạng khối.
+- [ ] Sử dụng ảnh tĩnh.
+- [ ] Chọn vai trò trước khi đăng nhập.
+- [ ] Đăng nhập và đăng ký vẫn hoạt động.
+
+### Chuyển cảnh
+
+- [ ] Không còn loading screen tối đơn điệu.
+- [ ] Chuyển cảnh sáng và đẹp.
+- [ ] Không nháy màn hình đen.
+- [ ] Không kéo dài thời gian tải giả tạo.
+- [ ] Cinematic có thể bỏ qua.
+- [ ] Trang chủ không bị bật lại animation.
+
+### Hoàng thành
+
+- [ ] Có mô hình kiến trúc 3D thực sự.
+- [ ] Không còn công trình dạng khối hộp sơ sài.
+- [ ] Ngọ Môn đúng hình ảnh tham chiếu.
+- [ ] Có chi tiết lầu Ngũ Phụng.
+- [ ] Camera khớp bộ ảnh cung cấp.
+- [ ] Camera di chuyển trong không gian XYZ.
+- [ ] Mặt nước và ánh sáng tự nhiên.
+- [ ] Nhân vật có thể tự do khám phá khu vực hợp lệ.
+- [ ] Không xuyên vật thể.
+- [ ] Sáu nhiệm vụ HUE_03 vẫn hoạt động.
+
+### Hệ thống
+
+- [ ] Không mất dữ liệu người dùng.
+- [ ] Không mất tiến độ.
+- [ ] Không thay đổi điều kiện cấp con dấu.
+- [ ] Không ảnh hưởng các trạm còn lại.
+- [ ] Không lỗi nghiêm trọng.
+- [ ] Build thành công.
+
+Chỉ đánh dấu PASS khi đã kiểm tra thực tế.
+
+Sử dụng BLOCKED đối với phần thiếu tài nguyên hoặc khả năng kỹ thuật, không báo cáo hoàn thành giả.
+
+---
+
+## XXXI. FINAL EXECUTION COMMAND
+
+START IMPLEMENTATION NOW.
+
+REMOVE THE ENTIRE UNWANTED HOMEPAGE FEATURE SHOWCASE SECTION.
+
+KEEP THE HOMEPAGE FULLY STATIC.
+
+USE THE EXACT PROVIDED STUDENT CHARACTER REFERENCES.
+
+MATCH STATIC CHARACTERS WITH A BEAUTIFUL STATIC VIETNAMESE LANDSCAPE.
+
+REPLACE BLOCK-BASED STUDENT AND TEACHER GRAPHICS WITH HIGH-QUALITY STATIC ILLUSTRATIONS.
+
+PRESERVE ALL AUTHENTICATION FUNCTIONALITIES.
+
+REPLACE DARK TRANSITION SCREENS WITH BRIGHT CINEMATIC JOURNEY TRANSITIONS.
+
+KEEP HOMEPAGE STATIC WHILE ALLOWING ANIMATION IN GAMEPLAY.
+
+RECONSTRUCT HUE_03 USING REAL DETAILED 3D ARCHITECTURAL MESHES.
+
+MATCH NGO MON AND NGU PHUNG ARCHITECTURAL REFERENCES.
+
+FOLLOW THE USER-PROVIDED CAMERA REFERENCE IMAGES.
+
+ALLOW REAL CAMERA MOVEMENT AND PLAYER EXPLORATION IN THREE-DIMENSIONAL SPACE.
+
+DO NOT USE PRIMITIVE BOXES AS FINISHED ARCHITECTURE.
+
+DO NOT CREATE FAKE ASSETS.
+
+PRESERVE ALL EXISTING FUNCTIONS, MISSIONS AND USER DATA.
+
+EXECUTE ALL BATCHES IN ONE OPTIMIZED WORKFLOW.
+
+IMPLEMENT, TEST AND VERIFY THE ACTUAL WEBSITE.

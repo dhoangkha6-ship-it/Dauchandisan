@@ -26,6 +26,7 @@ import { HueMapScene, VietnamMapScene } from '../../features/maps';
 import { PassportPage } from '../../features/passport';
 import { SchoolScene } from '../../features/school';
 import { SceneErrorBoundary } from '../../components/common/SceneErrorBoundary';
+import { HeritageJourneyTransition } from '../../components/transitions/HeritageJourneyTransition';
 import {
   AdminAccessCodesPage,
   AdminAccessSettingsPage,
@@ -82,7 +83,9 @@ export function AppRouter() {
   useRouteTracker();
 
   return (
-    <Routes>
+    <>
+      <HeritageJourneyTransition />
+      <Routes>
       {/* SC-01: Fullscreen Cinematic Welcome Screen (P00) */}
       <Route
         path={ROUTES.HOME}
@@ -373,6 +376,7 @@ export function AppRouter() {
       <Route element={<PublicLayout />}>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-    </Routes>
+      </Routes>
+    </>
   );
 }

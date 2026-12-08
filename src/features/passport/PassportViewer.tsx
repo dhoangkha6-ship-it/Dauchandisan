@@ -47,9 +47,8 @@ const MOBILE_PAGES = [
 ] as const;
 
 /**
- * Shared Heritage Passport Book Viewer (Module 09).
- * Used identically inside the 3D Library overlay AND on standalone `/student/passport`.
- * Desktop renders an authentic 2-page spread; mobile renders single-page tactile book view.
+ * Shared Heritage Passport Illustrated Travel Journal Viewer (V7.0 Part A).
+ * Bright sunlit Jade/Mint/Cream palette replacing dark rosewood/crimson styling.
  */
 export function PassportViewer({
   mode,
@@ -152,13 +151,13 @@ export function PassportViewer({
               type="button"
               data-testid="passport-return-btn"
               onClick={onReturnBack}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#d6b676] bg-[#fbf4e2] px-3 py-1.5 text-xs font-bold text-[#4e2e18] shadow-xs transition hover:bg-[#f2e2be] cursor-pointer"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#BBDAD0] bg-[#FFF8E8] px-3 py-1.5 text-xs font-bold text-[#254037] shadow-xs transition hover:bg-[#D9EFE5]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Quay lại phân cảnh</span>
             </button>
           ) : null}
-          <span className="rounded-xl border border-[#d6b46e] bg-[#fbf4e2] px-3 py-1.5 font-display text-xs font-bold text-[#7a1c1c]">
+          <span className="rounded-xl border border-[#BBDAD0] bg-[#FFF8E8] px-3 py-1.5 font-display text-xs font-extrabold text-[#2E6F5B]">
             Hộ chiếu Di sản · {activeLabel}
           </span>
         </div>
@@ -169,9 +168,9 @@ export function PassportViewer({
               type="button"
               data-testid="passport-goto-worldmap-btn"
               onClick={onGoToWorldMap}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#124c3c] bg-[#186651] px-3.5 py-1.5 text-xs font-extrabold text-[#fff7e2] shadow-xs transition hover:bg-[#1f7d64] cursor-pointer"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#357D68] px-3.5 py-1.5 text-xs font-extrabold text-[#FFF8E8] shadow-xs transition hover:bg-[#296554]"
             >
-              <Compass className="h-3.5 w-3.5 text-[#f6d37b]" aria-hidden="true" />
+              <Compass className="h-3.5 w-3.5 text-[#F4C76A]" aria-hidden="true" />
               <span>Mở bản đồ khám phá</span>
             </button>
           ) : null}
@@ -182,7 +181,7 @@ export function PassportViewer({
               data-testid="passport-close-btn"
               onClick={onClose}
               aria-label="Đóng hộ chiếu"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#d4b270] bg-[#fbf4e2] text-[#4e2e18] shadow-xs transition hover:bg-[#f0dec0] cursor-pointer"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-[#BBDAD0] bg-[#FFF8E8] text-[#254037] shadow-xs transition hover:bg-[#D9EFE5]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -190,8 +189,8 @@ export function PassportViewer({
         </div>
       </div>
 
-      {/* Main Rosewood Collector Desk Stage */}
-      <div className="relative rounded-3xl border-2 border-[#c89e4c]/65 bg-[#331a10]/95 p-3 shadow-[0_24px_54px_rgba(20,8,4,0.52)] sm:p-5">
+      {/* Sunlit Mint & Parchment Travel Journal Desk Stage (NO dark rosewood!) */}
+      <div className="relative rounded-3xl border-2 border-[#BBDAD0] bg-gradient-to-br from-[#D9EFE5] via-[#EBF6F0] to-[#F7F1DE] p-3 shadow-[0_20px_48px_rgba(37,77,64,0.18)] sm:p-5">
         <PassportPageTransition
           pageKey={`${isMobile ? 'm' : 'd'}-${currentIndex}`}
           reducedMotion={reducedMotion}
@@ -205,8 +204,8 @@ export function PassportViewer({
               />
             </div>
           ) : !isMobile ? (
-            /* Desktop 2-Page Collectible Book Spread */
-            <div className="relative grid min-h-[460px] grid-cols-2 gap-0 overflow-hidden rounded-2xl border-2 border-[#c89e4c] bg-[#efe0be] shadow-[inset_0_0_24px_rgba(78,46,24,0.16)]">
+            /* Desktop 2-Page Travel Journal Spread */
+            <div className="relative grid min-h-[460px] grid-cols-2 gap-0 overflow-hidden rounded-2xl border-2 border-[#357D68]/35 bg-[#F4EBD3] shadow-[0_12px_28px_rgba(37,77,64,0.14)]">
               <div className="p-2.5 sm:p-3">
                 {desktopIndex === 1 ? (
                   <PassportIdentityPage
@@ -233,6 +232,7 @@ export function PassportViewer({
                     regions={regions}
                     summary={summary}
                     worldMapUnlocked={worldMapUnlocked}
+                    onGoToWorldMap={onGoToWorldMap}
                   />
                 ) : (
                   <PassportStampPage pageNumber={4} slots={hueSlotsPage4} />
@@ -240,8 +240,8 @@ export function PassportViewer({
               </div>
             </div>
           ) : (
-            /* Mobile Single-Page Collectible Book View */
-            <div className="min-h-[430px] rounded-2xl border-2 border-[#c89e4c] bg-[#efe0be] p-2">
+            /* Mobile Single-Page Travel Journal View */
+            <div className="min-h-[430px] rounded-2xl border-2 border-[#357D68]/35 bg-[#F4EBD3] p-2">
               {mobileIndex === 1 && (
                 <PassportIdentityPage
                   character={character}
@@ -256,6 +256,7 @@ export function PassportViewer({
                   regions={regions}
                   summary={summary}
                   worldMapUnlocked={worldMapUnlocked}
+                  onGoToWorldMap={onGoToWorldMap}
                 />
               )}
               {mobileIndex === 3 && <PassportStampPage pageNumber={3} slots={hueSlotsPage3} />}
@@ -271,7 +272,7 @@ export function PassportViewer({
             data-testid="passport-prev-page-btn"
             disabled={currentIndex <= 0}
             onClick={goPrev}
-            className="inline-flex items-center gap-1 rounded-xl border border-[#d6b673]/75 bg-[#fbf4e2] px-3.5 py-2 text-xs font-extrabold text-[#4e2e18] transition hover:bg-[#f2e2be] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#BBDAD0] bg-[#FFF8E8] px-3.5 py-2 text-xs font-extrabold text-[#254037] transition hover:bg-[#FFFFFF] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             <span>Trang trước</span>
@@ -288,10 +289,10 @@ export function PassportViewer({
                 aria-label={p.label}
                 data-testid={`passport-tab-${p.id}`}
                 onClick={() => (isMobile ? setMobileIndex(idx) : setDesktopIndex(idx))}
-                className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                className={`h-2.5 cursor-pointer rounded-full transition-all ${
                   idx === currentIndex
-                    ? 'w-7 bg-[#e4bc67]'
-                    : 'w-2.5 bg-[#fbf4e2]/45 hover:bg-[#fbf4e2]/80'
+                    ? 'w-7 bg-[#357D68]'
+                    : 'w-2.5 bg-[#357D68]/30 hover:bg-[#357D68]/55'
                 }`}
               />
             ))}
@@ -302,7 +303,7 @@ export function PassportViewer({
             data-testid="passport-next-page-btn"
             disabled={currentIndex >= maxIndex}
             onClick={goNext}
-            className="inline-flex items-center gap-1 rounded-xl border border-[#d6b673]/75 bg-[#fbf4e2] px-3.5 py-2 text-xs font-extrabold text-[#4e2e18] transition hover:bg-[#f2e2be] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#BBDAD0] bg-[#FFF8E8] px-3.5 py-2 text-xs font-extrabold text-[#254037] transition hover:bg-[#FFFFFF] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <span>Trang sau</span>
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -322,7 +323,7 @@ export function PassportViewer({
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose?.();
         }}
-        className="fixed inset-0 z-[135] flex items-center justify-center overflow-y-auto bg-[#1b0e0a]/84 p-3 sm:p-5"
+        className="fixed inset-0 z-[135] flex items-center justify-center overflow-y-auto bg-[#20453A]/45 p-3 sm:p-5"
       >
         {bookContent}
       </div>

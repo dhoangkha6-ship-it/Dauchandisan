@@ -1,21 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
-  Backpack,
-  BookOpen,
-  ClipboardList,
   Compass,
   GraduationCap,
-  ScrollText,
   ShieldCheck,
 } from 'lucide-react';
 import { BrandIdentity } from '../../../components/brand/BrandIdentity';
 import { ROUTES } from '../../../constants/routes';
-import { CharacterGender } from '../../../domain/types/enums';
 import scenicVietnamBackdrop from '../../../assets/images/vietnam_heritage_hero_v2_1796725436901.jpg';
-import { CharacterRenderer } from '../../character/components/CharacterRenderer';
 import { useSessionStore } from '../../../stores/sessionStore';
 import { useUIStore } from '../../../stores/uiStore';
 import { resolvePostAuthRedirect } from '../validation/auth.validation';
@@ -24,41 +18,15 @@ interface RouteLocationState {
   from?: string;
 }
 
-const PORTAL_BOY = {
-  gender: CharacterGender.MALE,
-  skinToneId: 'skin_natural' as const,
-  hairColorId: 'hair_dark_espresso' as const,
-  faceId: 'face_cheerful' as const,
-  outfitId: 'uniform_default' as const,
-  accessoryIds: ['acc_backpack'],
-  displayName: 'Nam sinh',
-};
-
-const PORTAL_GIRL = {
-  gender: CharacterGender.FEMALE,
-  skinToneId: 'skin_bright' as const,
-  hairColorId: 'hair_dark_espresso' as const,
-  faceId: 'face_curious' as const,
-  outfitId: 'uniform_default' as const,
-  accessoryIds: ['acc_crossbody_bag'],
-  displayName: 'Nữ sinh',
-};
-
-const PORTAL_TEACHER = {
-  gender: CharacterGender.FEMALE,
-  skinToneId: 'skin_natural' as const,
-  hairColorId: 'hair_dark_espresso' as const,
-  faceId: 'face_cheerful' as const,
-  outfitId: 'outfit_ao_dai_white' as const,
-  accessoryIds: ['acc_glasses'],
-  displayName: 'Giáo viên',
-};
+const STATIC_STUDENT_ILLUSTRATION =
+  '/assets/aistudio/_Pngtree_cute_chibi_school_boy_and_24333656_2ee538e2.png';
+const STATIC_TEACHER_ILLUSTRATION = '/assets/library/librarian-npc.png';
 
 /**
- * SC-02A — V4.0 Adventure Path Role Selection Screen.
- * - Brand-left header with clean back-to-home button on the right.
- * - Balanced dual adventure portals (HỌC SINH vs GIÁO VIÊN) with unified lighting, scale, and role-specific props.
- * - Zero inline login form; subtle hover/focus character greeting without distortion.
+ * SC-02A — V4.0 Clean Role Selection Screen with High-Quality Static Character Illustrations.
+ * - Replaces block/procedural CharacterRenderer avatars with crisp static semi-chibi illustrations.
+ * - Balanced dual role portals (HỌC SINH vs GIÁO VIÊN) on warm daylight Cream/Ivory surfaces.
+ * - Preserves all routes, redirects, query parameters, accessibility, and Admin Portal footer link.
  */
 export function RoleSelectionPage() {
   const navigate = useNavigate();
@@ -68,7 +36,6 @@ export function RoleSelectionPage() {
   const authStatus = useSessionStore((s) => s.authStatus);
   const currentRole = useSessionStore((s) => s.role);
   const currentAccountStatus = useSessionStore((s) => s.accountStatus);
-  const [hoveredPortal, setHoveredPortal] = useState<'student' | 'teacher' | null>(null);
 
   const locationState = (location.state as RouteLocationState | null) ?? null;
 
@@ -102,7 +69,7 @@ export function RoleSelectionPage() {
     <main
       data-testid="role-selection-page"
       data-scene-id="SC-02A"
-      data-render-tech="PURE_HTML_ILLUSTRATED"
+      data-render-tech="STATIC_CHARACTER_ILLUSTRATIONS"
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
       className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-hidden bg-[#FFF8E8] text-[#243A36]"
     >
@@ -111,21 +78,22 @@ export function RoleSelectionPage() {
         <img
           src={scenicVietnamBackdrop}
           alt=""
-          className="h-full w-full scale-105 object-cover opacity-55"
+          className="h-full w-full object-cover opacity-50"
+          draggable={false}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#DFF3FF]/78 via-[#FFF8E8]/80 to-[#FFF8E8]/94" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#DFF3FF]/82 via-[#FFF8E8]/84 to-[#FFF8E8]/96" />
       </div>
 
-      {/* Top Navigation Bar: Brand LEFT, Back-to-Home RIGHT */}
-      <header className="relative z-10 mx-auto w-full max-w-[1220px] px-4 pt-4 sm:px-8 sm:pt-5">
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#EBD9B5] bg-[#FFFCF5]/94 px-4 py-2.5 shadow-[0_8px_22px_rgba(36,58,54,0.09)] sm:px-5">
+      {/* Top Navigation Bar */}
+      <header className="relative z-10 mx-auto w-full max-w-[1160px] px-4 pt-4 sm:px-8 sm:pt-5">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#EBD9B5] bg-[#FFFCF5]/95 px-4 py-2.5 shadow-[0_8px_22px_rgba(36,58,54,0.08)] sm:px-5">
           <Link to={ROUTES.HOME} className="transition-opacity hover:opacity-95">
             <BrandIdentity variant="compact" tone="dark" />
           </Link>
 
           <Link
             to={ROUTES.HOME}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] px-3.5 py-2 text-xs font-bold text-[#28584C] transition hover:border-[#28584C] hover:bg-[#E5F3EC]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] px-3.5 py-2 text-xs font-bold text-[#28584C] transition-colors hover:border-[#28584C] hover:bg-[#E5F3EC]"
           >
             <ArrowLeft className="h-3.5 w-3.5 text-[#E98B59]" aria-hidden="true" />
             <span>Quay lại trang chủ</span>
@@ -133,11 +101,11 @@ export function RoleSelectionPage() {
         </div>
       </header>
 
-      {/* Main Adventure Path Selection Stage */}
-      <section className="relative z-10 mx-auto flex w-full max-w-[1120px] flex-1 flex-col items-center justify-center px-4 py-6 sm:px-8">
+      {/* Main Role Selection Stage */}
+      <section className="relative z-10 mx-auto flex w-full max-w-[1040px] flex-1 flex-col items-center justify-center px-4 py-6 sm:px-8">
         <div className="mb-6 text-center">
           <p className="text-[11px] font-extrabold tracking-[0.18em] text-[#28584C] uppercase">
-            Lựa chọn con đường trải nghiệm
+            Lựa chọn vai trò hành trình
           </p>
           <h1
             className="mt-2 text-2xl font-bold tracking-tight text-[#243A36] sm:text-4xl"
@@ -147,185 +115,103 @@ export function RoleSelectionPage() {
           </h1>
         </div>
 
-        <div className="grid w-full max-w-[1020px] grid-cols-1 gap-6 md:grid-cols-2 lg:gap-7">
-          {/* PATH 01 — HỌC SINH */}
+        <div className="grid w-full grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
+          {/* CARD 01 — HỌC SINH */}
           <button
             type="button"
             data-testid="select-role-student"
             onClick={() => handleChooseRole(ROUTES.AUTH_STUDENT)}
-            onMouseEnter={() => setHoveredPortal('student')}
-            onMouseLeave={() => setHoveredPortal((curr) => (curr === 'student' ? null : curr))}
-            onFocus={() => setHoveredPortal('student')}
-            onBlur={() => setHoveredPortal((curr) => (curr === 'student' ? null : curr))}
-            className="group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[26px] border border-[#dfc286]/65 bg-gradient-to-b from-[#f6f1e4] via-[#f2e8d2] to-[#e4d3b0] p-6 text-left text-[#1f2c26] shadow-[0_20px_46px_rgba(7,18,14,0.42)] transition duration-200 hover:-translate-y-1 hover:border-[#f0c05a] focus-visible:outline-2 focus-visible:outline-[#f0c05a]"
+            className="group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[26px] border border-[#EBD9B5] bg-gradient-to-b from-[#FFFCF5] via-[#FFF8E8] to-[#F6EBD4] p-6 text-left text-[#243A36] shadow-[0_16px_38px_rgba(36,58,54,0.12)] transition duration-200 hover:-translate-y-1 hover:border-[#F5BF53] hover:shadow-[0_22px_44px_rgba(36,58,54,0.16)] focus-visible:outline-2 focus-visible:outline-[#F5BF53]"
           >
-            {/* Subtle Directional Daylight Accent on Hover */}
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_at_50%_15%,rgba(255,250,235,0.92)_0%,transparent_72%)] transition-opacity duration-200 ${
-                hoveredPortal === 'student' ? 'opacity-100' : 'opacity-65'
-              }`}
-            />
-
-            {/* Top Role Tag & Expedition Props */}
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#1d4b3c] px-3 py-1 text-xs font-extrabold tracking-wide text-[#fff8e8]">
-                <Compass className="h-3.5 w-3.5 text-[#f2cb72]" aria-hidden="true" />
+            <div className="relative z-10 flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#28584C] px-3 py-1 text-xs font-extrabold tracking-wide text-[#FFF8E8]">
+                <Compass className="h-3.5 w-3.5 text-[#F5BF53]" aria-hidden="true" />
                 <span>HỌC SINH</span>
               </span>
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#634c29]">
-                <span className="inline-flex items-center gap-1 rounded-lg border border-[#d6c29a] bg-[#fffcf4]/85 px-2 py-0.5">
-                  <Backpack className="h-3 w-3 text-[#c86a12]" aria-hidden="true" />
-                  Balo
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-lg border border-[#d6c29a] bg-[#fffcf4]/85 px-2 py-0.5">
-                  <BookOpen className="h-3 w-3 text-[#1d4b3c]" aria-hidden="true" />
-                  Sổ tay
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-lg border border-[#d6c29a] bg-[#fffcf4]/85 px-2 py-0.5">
-                  <Compass className="h-3 w-3 text-[#9c2824]" aria-hidden="true" />
-                  La bàn
-                </span>
-              </div>
+              <span className="text-xs font-semibold text-[#559B72]">THCS Lớp 6 · 7 · 8</span>
             </div>
 
-            {/* Grounded Character Stage */}
-            <div className="relative z-10 my-3 flex h-[230px] w-full items-end justify-center sm:h-[250px]">
+            {/* Static Semi-Chibi Student Illustration */}
+            <div className="relative z-10 my-4 flex h-[230px] w-full items-end justify-center sm:h-[255px]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-2 h-6 w-56 rounded-[100%] bg-[#705832]/26 blur-md"
+                className="pointer-events-none absolute bottom-1 h-6 w-56 rounded-full bg-[#243A36]/20 blur-md"
               />
-              <div className="relative -mr-9 h-[222px] w-[146px] sm:-mr-10 sm:h-[244px] sm:w-[162px]">
-                <CharacterRenderer
-                  config={PORTAL_BOY}
-                  rigOverride="boy"
-                  animationState={hoveredPortal === 'student' ? 'WAVE' : 'IDLE'}
-                  yaw={hoveredPortal === 'student' ? 0.1 : 0.22}
-                  reducedMotion={reducedMotion}
-                  showShadow
-                  size="fill"
-                  className="h-full w-full"
-                />
-              </div>
-              <div className="relative z-10 -ml-2 h-[214px] w-[142px] sm:h-[236px] sm:w-[156px]">
-                <CharacterRenderer
-                  config={PORTAL_GIRL}
-                  rigOverride="girl"
-                  animationState={hoveredPortal === 'student' ? 'WAVE' : 'IDLE'}
-                  yaw={hoveredPortal === 'student' ? -0.08 : -0.2}
-                  reducedMotion={reducedMotion}
-                  showShadow
-                  size="fill"
-                  className="h-full w-full"
-                />
-              </div>
+              <img
+                src={STATIC_STUDENT_ILLUSTRATION}
+                alt="Minh họa tĩnh hai bạn học sinh khám phá di sản Việt Nam"
+                data-testid="role-student-illustration"
+                className="relative z-10 h-full w-auto max-w-full select-none object-contain drop-shadow-[0_10px_14px_rgba(36,58,54,0.18)]"
+                draggable={false}
+              />
             </div>
 
             {/* Description & CTA */}
-            <div className="relative z-10 border-t border-[#d8c49a] pt-4">
+            <div className="relative z-10 border-t border-[#EBD9B5] pt-4">
               <h2
-                className="text-xl font-bold tracking-wide text-[#17322b] sm:text-2xl"
+                className="text-xl font-bold tracking-wide text-[#243A36] sm:text-2xl"
                 style={{ fontFamily: "'Lora', Georgia, serif" }}
               >
                 HỌC SINH
               </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#4f422d]">
-                Khám phá di sản, hoàn thành nhiệm vụ và tích lũy những dấu chân của riêng mình.
+              <p className="mt-1.5 text-sm leading-relaxed text-[#48635C]">
+                Khám phá di sản Việt Nam và Cố đô Huế, hoàn thành nhiệm vụ và sưu tầm dấu Hộ chiếu Di sản.
               </p>
-              <div className="mt-4 inline-flex w-full items-center justify-between rounded-2xl bg-[#1d4b3c] px-4 py-3 text-sm font-extrabold text-[#fff8e8] transition group-hover:bg-[#245c4a]">
+              <div className="mt-4 inline-flex w-full items-center justify-between rounded-2xl bg-[#28584C] px-4 py-3 text-sm font-extrabold text-[#FFF8E8] transition-colors group-hover:bg-[#1E473D]">
                 <span>Bắt đầu khám phá</span>
                 <ArrowRight
-                  className="h-4 w-4 text-[#f2cb72] transition-transform group-hover:translate-x-1"
+                  className="h-4 w-4 text-[#F5BF53] transition-transform group-hover:translate-x-1"
                   aria-hidden="true"
                 />
               </div>
             </div>
           </button>
 
-          {/* PATH 02 — GIÁO VIÊN */}
+          {/* CARD 02 — GIÁO VIÊN */}
           <button
             type="button"
             data-testid="select-role-teacher"
             onClick={() => handleChooseRole(ROUTES.AUTH_TEACHER)}
-            onMouseEnter={() => setHoveredPortal('teacher')}
-            onMouseLeave={() => setHoveredPortal((curr) => (curr === 'teacher' ? null : curr))}
-            onFocus={() => setHoveredPortal('teacher')}
-            onBlur={() => setHoveredPortal((curr) => (curr === 'teacher' ? null : curr))}
-            className="group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[26px] border border-[#dfc286]/65 bg-gradient-to-b from-[#f6f1e4] via-[#edf1e8] to-[#dbe4db] p-6 text-left text-[#1f2c26] shadow-[0_20px_46px_rgba(7,18,14,0.42)] transition duration-200 hover:-translate-y-1 hover:border-[#f0c05a] focus-visible:outline-2 focus-visible:outline-[#f0c05a]"
+            className="group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[26px] border border-[#EBD9B5] bg-gradient-to-b from-[#FFFCF5] via-[#F4F8F4] to-[#E5EFE9] p-6 text-left text-[#243A36] shadow-[0_16px_38px_rgba(36,58,54,0.12)] transition duration-200 hover:-translate-y-1 hover:border-[#F5BF53] hover:shadow-[0_22px_44px_rgba(36,58,54,0.16)] focus-visible:outline-2 focus-visible:outline-[#F5BF53]"
           >
-            {/* Matching Directional Daylight Accent on Hover */}
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_at_50%_15%,rgba(255,252,242,0.92)_0%,transparent_72%)] transition-opacity duration-200 ${
-                hoveredPortal === 'teacher' ? 'opacity-100' : 'opacity-65'
-              }`}
-            />
-
-            {/* Top Role Tag & Teaching Props */}
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#7b3a1d] px-3 py-1 text-xs font-extrabold tracking-wide text-[#fff8e8]">
-                <GraduationCap className="h-3.5 w-3.5 text-[#f2cb72]" aria-hidden="true" />
+            <div className="relative z-10 flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#8F3A22] px-3 py-1 text-xs font-extrabold tracking-wide text-[#FFF8E8]">
+                <GraduationCap className="h-3.5 w-3.5 text-[#F5BF53]" aria-hidden="true" />
                 <span>GIÁO VIÊN</span>
               </span>
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#324d43]">
-                <span className="inline-flex items-center gap-1 rounded-lg border border-[#c3d3ca] bg-[#fffcf4]/85 px-2 py-0.5">
-                  <BookOpen className="h-3 w-3 text-[#1d4b3c]" aria-hidden="true" />
-                  Sách
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-lg border border-[#c3d3ca] bg-[#fffcf4]/85 px-2 py-0.5">
-                  <ScrollText className="h-3 w-3 text-[#9c2824]" aria-hidden="true" />
-                  Học liệu
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-lg border border-[#c3d3ca] bg-[#fffcf4]/85 px-2 py-0.5">
-                  <ClipboardList className="h-3 w-3 text-[#7b3a1d]" aria-hidden="true" />
-                  Sổ theo dõi
-                </span>
-              </div>
+              <span className="text-xs font-semibold text-[#8F3A22]">Quản lý lớp · LMS 5K</span>
             </div>
 
-            {/* Grounded Teacher Stage with Heritage Study Prop Vignette for Balanced Composition */}
-            <div className="relative z-10 my-3 flex h-[230px] w-full items-end justify-center gap-3 sm:h-[250px]">
+            {/* Static Semi-Chibi Teacher Illustration */}
+            <div className="relative z-10 my-4 flex h-[230px] w-full items-end justify-center sm:h-[255px]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-2 h-6 w-56 rounded-[100%] bg-[#2d4d42]/24 blur-md"
+                className="pointer-events-none absolute bottom-1 h-6 w-40 rounded-full bg-[#243A36]/20 blur-md"
               />
-              <div className="relative z-10 h-[230px] w-[166px] sm:h-[250px] sm:w-[180px]">
-                <CharacterRenderer
-                  config={PORTAL_TEACHER}
-                  rigOverride="teacher"
-                  animationState={hoveredPortal === 'teacher' ? 'WAVE' : 'IDLE'}
-                  yaw={hoveredPortal === 'teacher' ? -0.06 : -0.18}
-                  reducedMotion={reducedMotion}
-                  showShadow
-                  size="fill"
-                  className="h-full w-full"
-                />
-              </div>
-              <div className="mb-4 hidden w-[138px] rounded-2xl border border-[#c4d4cb] bg-[#fffcf5]/90 p-3 text-left shadow-xs sm:block">
-                <p className="text-[10px] font-extrabold tracking-wider text-[#1d4b3c] uppercase">
-                  Hồ sơ giảng dạy
-                </p>
-                <p className="mt-1 text-[11px] leading-snug text-[#465b53]">
-                  Giao hành trình di sản, chấm Rubric 0–2 và theo dõi tiến độ từng lớp học.
-                </p>
-              </div>
+              <img
+                src={STATIC_TEACHER_ILLUSTRATION}
+                alt="Minh họa tĩnh cô giáo Việt Nam cầm sách đồng hành cùng học sinh"
+                data-testid="role-teacher-illustration"
+                className="relative z-10 h-full w-auto max-w-full select-none object-contain drop-shadow-[0_10px_14px_rgba(36,58,54,0.18)]"
+                draggable={false}
+              />
             </div>
 
             {/* Description & CTA */}
-            <div className="relative z-10 border-t border-[#c4d3c9] pt-4">
+            <div className="relative z-10 border-t border-[#D6E3DC] pt-4">
               <h2
-                className="text-xl font-bold tracking-wide text-[#17322b] sm:text-2xl"
+                className="text-xl font-bold tracking-wide text-[#243A36] sm:text-2xl"
                 style={{ fontFamily: "'Lora', Georgia, serif" }}
               >
                 GIÁO VIÊN
               </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#3a5047]">
-                Tổ chức hoạt động, đồng hành và theo dõi hành trình khám phá của học sinh.
+              <p className="mt-1.5 text-sm leading-relaxed text-[#48635C]">
+                Tổ chức hoạt động giáo dục địa phương, chấm Rubric 0–2 và theo dõi hành trình của từng lớp học.
               </p>
-              <div className="mt-4 inline-flex w-full items-center justify-between rounded-2xl bg-[#7b3a1d] px-4 py-3 text-sm font-extrabold text-[#fff8e8] transition group-hover:bg-[#914624]">
+              <div className="mt-4 inline-flex w-full items-center justify-between rounded-2xl bg-[#8F3A22] px-4 py-3 text-sm font-extrabold text-[#FFF8E8] transition-colors group-hover:bg-[#752E1A]">
                 <span>Không gian giáo viên</span>
                 <ArrowRight
-                  className="h-4 w-4 text-[#f2cb72] transition-transform group-hover:translate-x-1"
+                  className="h-4 w-4 text-[#F5BF53] transition-transform group-hover:translate-x-1"
                   aria-hidden="true"
                 />
               </div>
@@ -334,10 +220,10 @@ export function RoleSelectionPage() {
         </div>
       </section>
 
-      {/* Subtle Separate Admin Access Footer (Never mixed into Student/Teacher choices) */}
-      <footer className="relative z-10 border-t border-[#EBD9B5] bg-[#FFFCF5]/90 px-4 py-2.5 text-center sm:px-8">
-        <div className="mx-auto flex w-full max-w-[1220px] flex-wrap items-center justify-between gap-2 text-[11px] text-[#48635C]">
-          <span>Chọn đúng vai trò để tiếp tục hành trình đăng nhập hoặc tạo tài khoản mới.</span>
+      {/* Subtle Separate Admin Access Footer */}
+      <footer className="relative z-10 border-t border-[#EBD9B5] bg-[#FFFCF5]/95 px-4 py-3 text-center sm:px-8">
+        <div className="mx-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-2 text-xs text-[#48635C]">
+          <span>Chọn đúng vai trò để đăng nhập hoặc đăng ký tài khoản mới.</span>
           <Link
             to={ROUTES.ADMIN_LOGIN}
             className="inline-flex items-center gap-1 font-semibold text-[#28584C] hover:underline"

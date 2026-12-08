@@ -88,8 +88,8 @@ export function MapHUD({
               <p className="font-display text-xs font-extrabold tracking-wider text-[#243A36] sm:text-sm">
                 DẤU CHÂN DI SẢN
               </p>
-              <p className="text-[10px] font-semibold text-[#559B72]">
-                Bản đồ 3D Cố đô Huế · Minh họa giáo dục
+              <p className="text-[11px] font-semibold text-[#28584C]">
+                Bản đồ 2D Cố đô Huế · Minh họa giáo dục
               </p>
             </div>
           </div>
@@ -150,8 +150,8 @@ export function MapHUD({
             <div className="flex items-center justify-between border-b border-[#EBD9B5] pb-2">
               <div className="flex items-center gap-1.5">
                 <SlidersHorizontal className="h-3.5 w-3.5 text-[#E98B59]" aria-hidden="true" />
-                <span className="font-display text-xs font-extrabold tracking-wide">
-                  Cài đặt hiển thị 3D
+                <span className="font-display text-sm font-extrabold tracking-wide">
+                  Cài đặt hiển thị bản đồ
                 </span>
               </div>
               <button
@@ -227,7 +227,7 @@ export function MapHUD({
           ) : (
             <>
               <ChevronDown className="h-3 w-3" aria-hidden="true" />
-              <span>Thu gọn để ngắm toàn cảnh 3D</span>
+              <span>Thu gọn để ngắm toàn cảnh bản đồ</span>
             </>
           )}
         </button>
@@ -354,11 +354,11 @@ export function MapHUD({
               <button
                 type="button"
                 data-testid="hue-tilt-btn"
-                aria-label="Đổi góc nghiêng 3D"
+                aria-label="Phóng to nhanh"
                 onClick={onTiltToggle}
-                className="rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] px-2 py-1.5 text-[11px] font-bold text-[#28584C] transition hover:bg-[#E5F3EC] cursor-pointer"
+                className="rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] px-2.5 py-1.5 text-xs font-bold text-[#28584C] transition hover:bg-[#E5F3EC] cursor-pointer"
               >
-                Góc 3D
+                Thu phóng
               </button>
               <button
                 type="button"

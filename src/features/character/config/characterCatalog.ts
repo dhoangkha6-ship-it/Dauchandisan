@@ -1,224 +1,231 @@
 import { CharacterGender } from '../../../domain/types/enums';
-import type { CharacterAssetOption, CharacterConfigModel } from '../types/character.types';
+import type {
+  CharacterAssetOption,
+  CharacterConfigModel,
+} from '../types/character.types';
 
-/**
- * Shared Character Asset Registry, Outfit Catalog, Accessory Catalog & Ownership Policy.
- * Aligned with official Character Master Reference (`turnaround.png` & `additional-views.png`):
- * white polo with orange collar & sleeve cuffs (no logo), navy trousers/pleated skirt,
- * white sneakers, and orange-navy explorer backpack.
- */
-export const BASE_CHARACTER_CATALOG: readonly CharacterAssetOption[] = [
+export const BASE_CHARACTER_CATALOG: ReadonlyArray<CharacterAssetOption> = [
   {
     id: 'student_boy_default',
-    label: 'Nam sinh khám phá',
-    description: 'Nhân vật nam học sinh THCS với áo polo trắng viền cổ/tay cam không logo, quần xanh navy.',
+    label: 'Nam sinh Huế',
+    description: 'Đồng phục cam FPT School Huế (áo polo cam không logo, quần navy, giày thể thao)',
     layerSlot: 'BASE_BODY',
     available: true,
     unlockedByDefault: true,
-    spritePath: '/assets/characters/boy-base.png',
+    swatchColor: '#F58220',
+    spritePath: '/assets/characters/student-boy.png',
   },
   {
     id: 'student_girl_default',
-    label: 'Nữ sinh khám phá',
-    description: 'Nhân vật nữ học sinh THCS với áo polo trắng viền cổ/tay cam không logo, váy xếp ly xanh navy.',
+    label: 'Nữ sinh Huế',
+    description: 'Đồng phục cam FPT School Huế (áo polo cam không logo, váy xếp ly navy, giày thể thao)',
     layerSlot: 'BASE_BODY',
     available: true,
     unlockedByDefault: true,
-    spritePath: '/assets/characters/girl-base.png',
+    swatchColor: '#F58220',
+    spritePath: '/assets/characters/student-girl.png',
   },
-] as const;
+];
 
-export const SKIN_TONE_CATALOG: readonly CharacterAssetOption[] = [
+export const SKIN_TONE_CATALOG: ReadonlyArray<CharacterAssetOption> = [
   {
     id: 'skin_natural',
     label: 'Tự nhiên',
-    description: 'Tông sáng hài hòa chuẩn ánh nắng ban mai.',
+    description: 'Tông da hồng hào ấm áp tự nhiên',
     layerSlot: 'SKIN',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#f5cfa8',
-    filterCss: 'brightness(1) saturate(1)',
+    swatchColor: '#FADAC0',
+    filterCss: 'none',
   },
   {
     id: 'skin_warm',
-    label: 'Ấm áp nắng Huế',
-    description: 'Sắc ấm khỏe khoắn, ánh nắng chiều nhẹ.',
+    label: 'Nắng ấm',
+    description: 'Tông da khỏe khoắn rạng rỡ dưới nắng Huế',
     layerSlot: 'SKIN',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#e4b282',
-    filterCss: 'brightness(0.96) sepia(0.14) saturate(1.08)',
+    swatchColor: '#EFC097',
+    filterCss: 'sepia(0.08) saturate(1.06)',
   },
   {
     id: 'skin_bright',
-    label: 'Tươi sáng',
-    description: 'Tông da sáng trong trẻo, dịu mắt.',
+    label: 'Sáng nhẹ',
+    description: 'Tông da sáng trong trẻo',
     layerSlot: 'SKIN',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#fce0c5',
-    filterCss: 'brightness(1.06) contrast(0.98) saturate(0.96)',
+    swatchColor: '#FFE8D6',
+    filterCss: 'brightness(1.04)',
   },
-] as const;
+];
 
-export const HAIR_COLOR_CATALOG: readonly CharacterAssetOption[] = [
+export const HAIR_STYLE_CATALOG: ReadonlyArray<CharacterAssetOption> = [
+  {
+    id: 'hair_default',
+    label: 'Kiểu tóc học sinh chuẩn',
+    description: 'Giữ nguyên dáng tóc chibi thân thiện theo nhân vật Nam/Nữ',
+    layerSlot: 'FRONT_HAIR',
+    available: true,
+    unlockedByDefault: true,
+    swatchColor: '#8A5434',
+  },
+];
+
+export const HAIR_COLOR_CATALOG: ReadonlyArray<CharacterAssetOption> = [
   {
     id: 'hair_chestnut',
     label: 'Nâu hạt dẻ',
-    description: 'Tông nâu ấm áp, tự nhiên dưới nắng.',
+    description: 'Tông nâu ấm mềm mại tự nhiên',
     layerSlot: 'FRONT_HAIR',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#6d3e24',
+    swatchColor: '#8C5634',
   },
   {
     id: 'hair_dark_espresso',
-    label: 'Đen trầm',
-    description: 'Màu tóc đen dày tự nhiên chuẩn mẫu nhân vật gốc.',
+    label: 'Nâu đen truyền thống',
+    description: 'Tóc tối màu cổ điển, sắc nét',
     layerSlot: 'FRONT_HAIR',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#261a14',
+    swatchColor: '#3B261C',
   },
   {
     id: 'hair_warm_amber',
-    label: 'Nâu ánh nắng',
-    description: 'Ánh nâu mật ong rực rỡ dưới nắng.',
+    label: 'Nâu hổ phách',
+    description: 'Sắc nâu ánh nắng dịu nhẹ',
     layerSlot: 'FRONT_HAIR',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#9c5a27',
+    swatchColor: '#B57435',
   },
-] as const;
+];
 
-export const FACE_EXPRESSION_CATALOG: readonly CharacterAssetOption[] = [
+export const FACE_EXPRESSION_CATALOG: ReadonlyArray<CharacterAssetOption> = [
   {
     id: 'face_cheerful',
-    label: 'Hào hứng',
-    description: 'Tinh thần tươi vui, sẵn sàng khám phá di sản.',
+    label: 'Tươi cười',
+    description: 'Ánh mắt long lanh và nụ cười rạng rỡ',
     layerSlot: 'FACE',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#f59e0b',
+    swatchColor: '#F4A261',
   },
   {
     id: 'face_curious',
-    label: 'Tò mò học hỏi',
-    description: 'Tập trung quan sát từng chi tiết lịch sử.',
+    label: 'Ham khám phá',
+    description: 'Ánh nhìn tò mò, háo hức tìm hiểu di sản',
     layerSlot: 'FACE',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#0ea5e9',
+    swatchColor: '#2E8B78',
   },
   {
     id: 'face_determined',
-    label: 'Tự tin bền bỉ',
-    description: 'Quyết tâm chinh phục mọi chặng hành trình 5K.',
+    label: 'Tự tin',
+    description: 'Thần thái bản lĩnh, sẵn sàng vượt thử thách',
     layerSlot: 'FACE',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#16a34a',
+    swatchColor: '#D48C29',
   },
-] as const;
+];
 
-export const OUTFIT_CATALOG: readonly CharacterAssetOption[] = [
+/**
+ * V6.0 Approved Outfit Catalog:
+ * - Default outfit (`uniform_default`) is Đồng phục FPT School Huế (orange polo #F58220, ZERO logo).
+ * - Preserves all 5 existing Outfit IDs so existing saved accounts keep working seamlessly.
+ */
+export const OUTFIT_CATALOG: ReadonlyArray<CharacterAssetOption> = [
   {
     id: 'uniform_default',
-    label: 'Đồng phục học sinh',
-    description: 'Áo polo trắng cổ cam viền tay cam (không logo), quần/váy xanh navy và giày thể thao trắng.',
+    label: 'Đồng phục FPT School Huế',
+    description: 'Áo polo màu cam đặc trưng (không logo), quần/váy navy và giày thể thao năng động',
     layerSlot: 'OUTFIT',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#f4f2f6',
+    swatchColor: '#F58220',
   },
   {
     id: 'outfit_white_shirt',
-    label: 'Đồng phục sơ mi',
-    description: 'Áo sơ mi trắng thanh lịch, quần dài đen và giày học sinh gọn gàng.',
+    label: 'Sơ mi trắng & cà vạt đỏ',
+    description: 'Áo sơ mi học sinh trắng tinh khôi phối cà vạt đỏ và quần/váy xanh navy',
     layerSlot: 'OUTFIT',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#f1f5f9',
+    swatchColor: '#F6F5F1',
   },
   {
     id: 'outfit_ao_dai_white',
-    label: 'Áo dài trắng',
-    description: 'Áo dài truyền thống hai tà kín đáo, quần dài trắng với tà áo chuyển động mềm.',
+    label: 'Áo dài trắng học sinh',
+    description: 'Áo dài truyền thống thanh lịch, giữ trọn nét duyên dáng học trò xứ Huế',
     layerSlot: 'OUTFIT',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#faf6ed',
+    swatchColor: '#FAF9F5',
   },
   {
     id: 'outfit_ao_dai_hue',
-    label: 'Áo dài truyền thống Huế',
-    description: 'Áo dài ngũ thân nam sắc chàm & áo dài tím Huế viền vàng đồng trang nhã.',
+    label: 'Áo dài tím Huế truyền thống',
+    description: 'Áo dài sắc tím mộng mơ điểm viền vàng di sản, đậm bản sắc Cố đô',
     layerSlot: 'OUTFIT',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#6f3982',
+    swatchColor: '#6D4C9E',
   },
   {
     id: 'outfit_explorer',
-    label: 'Trang phục khám phá di sản',
-    description: 'Áo sáng màu điền dã, quần kaki dài và giày đi bộ bền bỉ cho hành trình.',
+    label: 'Trang phục nhà khám phá',
+    description: 'Áo kaki túi hộp dã ngoại phối khăn cổ xanh ngọc cho hành trình thực địa',
     layerSlot: 'OUTFIT',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#d4c39c',
+    swatchColor: '#C9A86C',
   },
-] as const;
+];
 
-export const ACCESSORY_CATALOG: readonly CharacterAssetOption[] = [
-  {
-    id: 'acc_glasses',
-    label: 'Kính trí thức',
-    description: 'Gọng kính mảnh nhẹ gắn khớp khuôn mặt phong cách nhà nghiên cứu trẻ.',
-    layerSlot: 'FRONT_ACCESSORIES',
-    available: true,
-    unlockedByDefault: true,
-    swatchColor: '#5c4028',
-  },
-  {
-    id: 'acc_pith_hat',
-    label: 'Mũ khám phá',
-    description: 'Mũ rộng vành che nắng gắn khớp đỉnh đầu cho hành trình ngoài trời.',
-    layerSlot: 'FRONT_ACCESSORIES',
-    available: true,
-    unlockedByDefault: true,
-    swatchColor: '#d9b574',
-  },
+export const ACCESSORY_CATALOG: ReadonlyArray<CharacterAssetOption> = [
   {
     id: 'acc_backpack',
-    label: 'Ba lô hành trình',
-    description: 'Ba lô cam phối xanh navy gắn khớp lưng cùng hai quai đeo ôm vai tự nhiên.',
+    label: 'Balo khám phá',
+    description: 'Balo học sinh nhẹ nhàng đeo gọn sau vai khi di chuyển',
     layerSlot: 'REAR_ACCESSORIES',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#e86f1c',
+    swatchColor: '#2B6CB0',
+  },
+  {
+    id: 'acc_glasses',
+    label: 'Kính mắt tri thức',
+    description: 'Gọng kính tròn thanh mảnh tạo vẻ thông minh, gần gũi',
+    layerSlot: 'FRONT_ACCESSORIES',
+    available: true,
+    unlockedByDefault: true,
+    swatchColor: '#4A5568',
+  },
+  {
+    id: 'acc_pith_hat',
+    label: 'Mũ khám phá di sản',
+    description: 'Mũ rộng vành che nắng cho các chuyến đi thực địa',
+    layerSlot: 'FRONT_ACCESSORIES',
+    available: true,
+    unlockedByDefault: true,
+    swatchColor: '#8B7344',
   },
   {
     id: 'acc_crossbody_bag',
-    label: 'Túi đeo chéo',
-    description: 'Túi vải xanh ngọc đeo chéo gọn gàng bên hông cho chuyến điền dã.',
+    label: 'Túi đeo chéo dã ngoại',
+    description: 'Túi vải đeo chéo đựng sổ tay ghi chép di sản',
     layerSlot: 'FRONT_ACCESSORIES',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#1d6352',
-  },
-  {
-    id: 'acc_hair_ribbon',
-    label: 'Phụ kiện tóc',
-    description: 'Nơ lụa đỏ gắn gọn trên tóc (tự động nhường vị trí khi đội mũ).',
-    layerSlot: 'FRONT_ACCESSORIES',
-    available: true,
-    unlockedByDefault: true,
-    swatchColor: '#d93f4c',
+    swatchColor: '#9C5E35',
   },
   {
     id: 'acc_camera',
-    label: 'Máy ảnh di sản',
-    description: 'Máy ảnh lưu giữ khung hình kiến trúc và hiện vật lịch sử.',
+    label: 'Máy ảnh tư liệu',
+    description: 'Máy ảnh du khảo nhỏ gọn đeo trước ngực',
     layerSlot: 'FRONT_ACCESSORIES',
     available: true,
     unlockedByDefault: true,
@@ -227,36 +234,103 @@ export const ACCESSORY_CATALOG: readonly CharacterAssetOption[] = [
   {
     id: 'acc_compass',
     label: 'La bàn định hướng',
-    description: 'La bàn đồng nhỏ đeo bên hông giúp định vị bản đồ di sản.',
+    description: 'La bàn đồng cổ điển dành cho nhà khám phá trẻ',
     layerSlot: 'FRONT_ACCESSORIES',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#c58b2b',
+    swatchColor: '#C58B2B',
+  },
+  {
+    id: 'acc_hair_ribbon',
+    label: 'Nơ di sản',
+    description: 'Chiếc nơ lụa duyên dáng gắn gọn gàng trên tóc',
+    layerSlot: 'FRONT_ACCESSORIES',
+    available: true,
+    unlockedByDefault: true,
+    swatchColor: '#D95D78',
   },
   {
     id: 'acc_scarf',
     label: 'Khăn quàng đỏ',
-    description: 'Khăn quàng đỏ tươi gọn gàng trên cổ áo học sinh THCS.',
+    description: 'Khăn quàng đỏ tươi gọn gàng trên cổ áo học sinh',
     layerSlot: 'FRONT_ACCESSORIES',
     available: true,
     unlockedByDefault: true,
-    swatchColor: '#dc2626',
+    swatchColor: '#C9302C',
   },
-] as const;
+];
 
+const ALLOWED_OUTFIT_IDS = new Set(OUTFIT_CATALOG.map((item) => item.id));
+const ALLOWED_ACCESSORY_IDS = new Set(ACCESSORY_CATALOG.map((item) => item.id));
+
+export function getBaseSpritePath(genderOrBaseId: CharacterGender | string): string {
+  const isFemale =
+    genderOrBaseId === CharacterGender.FEMALE || genderOrBaseId === 'student_girl_default';
+  return isFemale ? '/assets/characters/student-girl.png' : '/assets/characters/student-boy.png';
+}
+
+export function isOutfitAllowedInPhase04(outfitId: string): boolean {
+  return ALLOWED_OUTFIT_IDS.has(outfitId);
+}
+
+export function isAccessoryAllowedInPhase04(accessoryId: string): boolean {
+  return ALLOWED_ACCESSORY_IDS.has(accessoryId);
+}
+
+const DISALLOWED_NAME_PATTERNS = [
+  /[<>`{}[\]\\]/,
+  /(?:script|javascript:|onerror|onload)/i,
+  /\b(?:admin|super\s*admin|root|system)\b/i,
+];
+
+export function validateCharacterDisplayNameClient(raw: string): string | null {
+  const cleaned = raw.trim().replace(/\s+/g, ' ');
+  if (cleaned.length < 2 || cleaned.length > 28) {
+    return 'Tên nhân vật cần có độ dài từ 2 đến 28 ký tự.';
+  }
+  for (const pattern of DISALLOWED_NAME_PATTERNS) {
+    if (pattern.test(cleaned)) {
+      return 'Tên nhân vật chứa ký tự hoặc từ khóa không phù hợp.';
+    }
+  }
+  return null;
+}
+
+/**
+ * Creates a default student character draft wearing Đồng phục FPT School Huế (`uniform_default`).
+ * Supports both existing call signatures across the codebase & tests:
+ *  - `createDefaultCharacterDraft(userId: string | null, displayName?: string)`
+ *  - `createDefaultCharacterDraft(gender: CharacterGender, displayName?: string)`
+ */
 export function createDefaultCharacterDraft(
-  userId: string | null = null,
-  fallbackDisplayName = '',
+  userIdOrGender: string | CharacterGender | null = null,
+  displayNameOrGender: string | CharacterGender = '',
 ): CharacterConfigModel {
+  const isFirstGender =
+    userIdOrGender === CharacterGender.MALE || userIdOrGender === CharacterGender.FEMALE;
+
+  const gender: CharacterGender = isFirstGender
+    ? userIdOrGender
+    : displayNameOrGender === CharacterGender.FEMALE
+      ? CharacterGender.FEMALE
+      : CharacterGender.MALE;
+
+  const userId: string | null = isFirstGender ? null : (userIdOrGender ?? null);
+  const displayName: string =
+    displayNameOrGender === CharacterGender.MALE || displayNameOrGender === CharacterGender.FEMALE
+      ? ''
+      : displayNameOrGender;
+
   return {
     id: null,
     userId,
-    displayName: fallbackDisplayName.slice(0, 28),
-    baseCharacterId: 'student_boy_default',
-    gender: CharacterGender.MALE,
+    displayName,
+    baseCharacterId:
+      gender === CharacterGender.FEMALE ? 'student_girl_default' : 'student_boy_default',
+    gender,
     skinToneId: 'skin_natural',
     hairStyleId: 'hair_default',
-    hairColorId: 'hair_dark_espresso',
+    hairColorId: 'hair_chestnut',
     faceId: 'face_cheerful',
     outfitId: 'uniform_default',
     accessoryIds: ['acc_backpack'],
@@ -265,40 +339,4 @@ export function createDefaultCharacterDraft(
     updatedAt: null,
     version: 1,
   };
-}
-
-/**
- * Ownership policy shared between Phase 04 Character Creation and Phase 12 Inventory.
- */
-export function isOutfitAllowedInPhase04(outfitId: string): boolean {
-  const found = OUTFIT_CATALOG.find((item) => item.id === outfitId);
-  return Boolean(found && found.available && found.unlockedByDefault);
-}
-
-export function isAccessoryAllowedInPhase04(accessoryId: string): boolean {
-  const found = ACCESSORY_CATALOG.find((item) => item.id === accessoryId);
-  return Boolean(found && found.available && found.unlockedByDefault);
-}
-
-export function getBaseSpritePath(gender: CharacterGender): string {
-  return gender === CharacterGender.FEMALE
-    ? '/assets/characters/girl-base.png'
-    : '/assets/characters/boy-base.png';
-}
-
-export function validateCharacterDisplayNameClient(raw: string): string | null {
-  const cleaned = raw.trim().replace(/\s+/g, ' ');
-  if (cleaned.length < 2) {
-    return 'Tên nhân vật cần tối thiểu 2 ký tự (có thể dùng biệt danh thân thiện).';
-  }
-  if (cleaned.length > 28) {
-    return 'Tên nhân vật tối đa 28 ký tự.';
-  }
-  if (/[<>`{}[\]\\]/.test(cleaned)) {
-    return 'Tên nhân vật không được chứa ký tự đặc biệt không hợp lệ.';
-  }
-  if (/\b(?:admin|super\s*admin|root|system)\b/i.test(cleaned)) {
-    return 'Vui lòng chọn biệt danh học sinh phù hợp, không dùng từ khóa quản trị.';
-  }
-  return null;
 }

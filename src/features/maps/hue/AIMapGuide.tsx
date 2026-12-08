@@ -34,7 +34,7 @@ export function AIMapGuide({
       role="region"
       aria-label="Hướng dẫn từ Robot DẤU"
       data-testid="hue-dau-guide"
-      className="pointer-events-auto fixed bottom-24 left-3 z-40 w-[min(360px,calc(100vw-24px))] rounded-2xl border-2 border-[#d5a64a] bg-[#fbf6ea]/97 p-3.5 text-[#1c322c] shadow-[0_14px_34px_rgba(12,24,20,0.4)] sm:left-5"
+      className="pointer-events-auto fixed top-20 left-3 z-40 w-[min(340px,calc(100vw-24px))] rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/97 p-3.5 text-[#243A36] shadow-[0_14px_34px_rgba(36,58,54,0.22)] sm:left-5"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">

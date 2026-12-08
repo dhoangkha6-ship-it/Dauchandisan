@@ -249,7 +249,7 @@ export function CulturalCardEditorGame({
           className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#6c3483] py-2.5 font-extrabold text-[#fff8e8] disabled:opacity-45 cursor-pointer"
         >
           <CheckCircle2 className="h-4 w-4" />
-          <span>Nộp thẻ cho giáo viên (pending_review)</span>
+          <span>Gửi thẻ cho thầy cô nhận xét</span>
         </button>
       </div>
     </div>

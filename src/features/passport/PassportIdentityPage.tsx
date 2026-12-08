@@ -1,9 +1,9 @@
-import { CalendarDays, Compass, Hash, ShieldCheck } from 'lucide-react';
-import { CharacterRenderer } from '../../components/game/CharacterRenderer';
+import { Calendar, GraduationCap, Hash, Sparkles } from 'lucide-react';
+import { ChibiSprite2D } from '../../components/character2d/ChibiSprite2D';
+import { OUTFIT_CATALOG } from '../character/config/characterCatalog';
 import type { CharacterConfigModel } from '../character/types/character.types';
-import { formatPassportDateVi } from './PassportConfig';
 
-export interface PassportIdentityPageProps {
+interface PassportIdentityPageProps {
   character: CharacterConfigModel;
   explorerDisplayName: string;
   explorerCode: string | null;
@@ -11,11 +11,20 @@ export interface PassportIdentityPageProps {
   reducedMotion?: boolean;
 }
 
+function formatIssuedDate(iso: string | null): string {
+  if (!iso) return 'Đang cập nhật';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Đang cập nhật';
+  return d.toLocaleDateString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+}
+
 /**
- * Page 01 – Hồ sơ nhà khám phá (Module 09).
- * Antique cream parchment (#fbf4e2) with warm rosewood (#4e2e18) & crimson-lacquer trim.
- * Displays live 2.5D articulated character bust portrait, explorer name, explorer code, and journey start date.
- * Strictly displays ZERO PII (no email, password, phone, address, or real photo).
+ * Page 01 — Explorer Identity Spread (V7.0 Part A).
+ * Live unified ChibiSprite2D portrait synced automatically to student's current outfit, gender & accessories.
  */
 export function PassportIdentityPage({
   character,
@@ -24,102 +33,110 @@ export function PassportIdentityPage({
   issuedAt,
   reducedMotion = false,
 }: PassportIdentityPageProps) {
-  const displayName = character.displayName || explorerDisplayName || 'Nhà khám phá trẻ';
+  const displayName = character.displayName?.trim() || explorerDisplayName || 'Nhà khám phá Huế';
+  const outfitLabel =
+    OUTFIT_CATALOG.find((o) => o.id === character.outfitId)?.label ?? 'Đồng phục FPT School Huế';
 
   return (
-    <section
-      data-testid="passport-page-identity"
-      aria-label="Trang 01 – Hồ sơ nhà khám phá"
-      className="passport-paper-page relative flex h-full flex-col justify-between rounded-2xl border border-[#d4b679] p-4 sm:p-5"
+    <article
+      data-testid="passport-identity-page"
+      className="passport-journal-page flex h-full min-h-[430px] flex-col justify-between rounded-2xl border border-[#CBE2D8] p-4 text-[#254037] sm:p-5"
     >
-      {/* Header Strip */}
-      <div className="flex items-center justify-between border-b border-[#dcc491] pb-2">
+      {/* Page Header */}
+      <header className="flex items-center justify-between border-b border-dashed border-[#B7D6C9] pb-2.5">
         <div>
-          <p className="text-[10px] font-bold tracking-[0.18em] text-[#7a1c1c] uppercase">
-            Trang 01 · Hồ sơ định danh
+          <p className="text-[10px] font-extrabold tracking-[0.2em] text-[#357D68] uppercase">
+            Trang 01 · Hồ sơ cá nhân
           </p>
-          <h3 className="font-display text-base font-bold text-[#4e2e18] sm:text-lg">
-            Hồ sơ nhà khám phá
+          <h3
+            className="text-base font-black text-[#1F4237]"
+            style={{ fontFamily: "'Lora', Georgia, serif" }}
+          >
+            Chứng nhận Nhà khám phá
           </h3>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-lg border border-[#d6b267] bg-[#f7ebd0] px-2 py-0.5 text-[10px] font-bold text-[#7a1c1c]">
-          <ShieldCheck className="h-3 w-3 text-[#7a1c1c]" aria-hidden="true" />
-          <span>Đã xác thực</span>
+        <span className="rounded-xl bg-[#D9EFE5] px-2.5 py-1 font-mono text-[10px] font-extrabold text-[#235D4C]">
+          VNM · HUẾ
         </span>
-      </div>
+      </header>
 
-      {/* Live 3D Character Bust Portrait + Identity Fields */}
-      <div className="my-3 flex flex-col items-center gap-3.5 sm:flex-row sm:items-stretch">
-        <div
-          data-testid="passport-character-avatar"
-          className="relative flex h-44 w-36 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#c89e4c] bg-gradient-to-b from-[#fdf5e1] via-[#f5e7c4] to-[#e9d19c] shadow-inner"
-        >
-          <div className="h-full w-full">
-            <CharacterRenderer
-              config={character}
-              animationState="IDLE"
-              framing="bust"
-              yaw={0.2}
-              enableBlink={!reducedMotion}
-              showAura={false}
+      {/* Main Profile Layout: Live Unified Chibi Portrait + Printed Journal Details */}
+      <div className="my-3.5 grid grid-cols-1 items-center gap-3.5 sm:grid-cols-12">
+        {/* Live Chibi Portrait Card */}
+        <div className="flex flex-col items-center sm:col-span-5">
+          <div className="relative flex h-[176px] w-[144px] flex-col items-center justify-end overflow-hidden rounded-2xl border-2 border-[#357D68]/35 bg-gradient-to-b from-[#DFF3FF] via-[#FFF9EC] to-[#D9EFE5] pb-1 shadow-xs">
+            <ChibiSprite2D
+              gender={character.gender}
+              outfitId={character.outfitId}
+              accessoryIds={character.accessoryIds}
+              skinToneId={character.skinToneId}
+              hairColorId={character.hairColorId}
+              faceId={character.faceId}
+              pose="smile"
+              direction="front"
+              sizePx={148}
               reducedMotion={reducedMotion}
-              size="fill"
+              showGroundShadow={false}
             />
           </div>
-          <span className="pointer-events-none absolute right-1.5 bottom-1.5 rounded-md border border-[#e4bc67]/60 bg-[#7a1c1c]/92 px-1.5 py-0.5 text-[9px] font-bold text-[#fdf0cb]">
-            {character.gender === 'FEMALE' ? 'Nữ sinh' : 'Nam sinh'}
+          <span className="mt-1.5 rounded-full bg-[#FFF0D2] px-2.5 py-0.5 text-[10px] font-bold text-[#8A5A12]">
+            Ảnh chân dung trực tiếp
           </span>
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col justify-center space-y-2.5">
-          <div className="rounded-xl border border-[#e1cba0] bg-[#fffdf6] px-3 py-2">
-            <p className="text-[10px] font-bold tracking-[0.12em] text-[#8a6432] uppercase">
-              Tên nhà khám phá
-            </p>
-            <p
-              data-testid="passport-explorer-name"
-              className="mt-0.5 truncate font-display text-base font-bold text-[#4e2e18]"
-            >
-              {displayName}
-            </p>
+        {/* Printed Travel Journal Fields */}
+        <div className="space-y-2.5 sm:col-span-7">
+          <div className="rounded-xl border border-[#D8E9E1] bg-white/90 px-3 py-2">
+            <span className="block text-[10px] font-bold tracking-wider text-[#5A7B70] uppercase">
+              Họ tên / Biệt danh
+            </span>
+            <p className="truncate text-sm font-black text-[#1F4237]">{displayName}</p>
           </div>
 
-          <div className="rounded-xl border border-[#e1cba0] bg-[#fffdf6] px-3 py-2">
-            <p className="flex items-center gap-1 text-[10px] font-bold tracking-[0.12em] text-[#8a6432] uppercase">
-              <Hash className="h-3 w-3 text-[#7a1c1c]" aria-hidden="true" />
-              <span>Mã nhà khám phá</span>
-            </p>
-            <p
-              data-testid="passport-explorer-code"
-              className="mt-0.5 font-mono text-sm font-extrabold tracking-wider text-[#7a1c1c]"
-            >
-              {explorerCode || 'Chưa cấp mã'}
-            </p>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-xl border border-[#D8E9E1] bg-white/90 px-2.5 py-2">
+              <span className="flex items-center gap-1 text-[10px] font-bold text-[#5A7B70]">
+                <Hash className="h-3 w-3 text-[#357D68]" aria-hidden="true" />
+                Mã Hộ chiếu
+              </span>
+              <p className="mt-0.5 truncate font-mono text-xs font-extrabold text-[#245B4B]">
+                {explorerCode || 'DCDS-HUE'}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-[#D8E9E1] bg-white/90 px-2.5 py-2">
+              <span className="flex items-center gap-1 text-[10px] font-bold text-[#5A7B70]">
+                <Calendar className="h-3 w-3 text-[#E9996F]" aria-hidden="true" />
+                Ngày cấp
+              </span>
+              <p className="mt-0.5 text-xs font-extrabold text-[#1F4237]">
+                {formatIssuedDate(issuedAt)}
+              </p>
+            </div>
           </div>
 
-          <div className="rounded-xl border border-[#e1cba0] bg-[#fffdf6] px-3 py-2">
-            <p className="flex items-center gap-1 text-[10px] font-bold tracking-[0.12em] text-[#8a6432] uppercase">
-              <CalendarDays className="h-3 w-3 text-[#186651]" aria-hidden="true" />
-              <span>Ngày bắt đầu hành trình</span>
-            </p>
-            <p
-              data-testid="passport-issued-date"
-              className="mt-0.5 text-xs font-bold text-[#4e2e18]"
-            >
-              {formatPassportDateVi(issuedAt)}
-            </p>
+          <div className="rounded-xl border border-[#D8E9E1] bg-white/90 px-3 py-2">
+            <span className="flex items-center gap-1 text-[10px] font-bold text-[#5A7B70]">
+              <GraduationCap className="h-3.5 w-3.5 text-[#357D68]" aria-hidden="true" />
+              Đơn vị đồng hành
+            </span>
+            <p className="mt-0.5 text-xs font-extrabold text-[#1F4237]">FPT School Huế</p>
+          </div>
+
+          <div className="rounded-xl border border-[#F4C76A]/60 bg-[#FFF7E2] px-3 py-2">
+            <span className="flex items-center gap-1 text-[10px] font-bold text-[#946217]">
+              <Sparkles className="h-3 w-3 text-[#E9996F]" aria-hidden="true" />
+              Trang phục hiện tại
+            </span>
+            <p className="mt-0.5 truncate text-xs font-extrabold text-[#573A0E]">{outfitLabel}</p>
           </div>
         </div>
       </div>
 
-      {/* Footer Seal */}
-      <div className="flex items-center justify-between border-t border-[#e1cda2] pt-2 text-[11px] text-[#6d4e2a]">
-        <span className="inline-flex items-center gap-1 font-semibold">
-          <Compass className="h-3.5 w-3.5 text-[#186651]" aria-hidden="true" />
-          <span>Cấp tại Thư viện FPT School Huế</span>
-        </span>
-        <span className="font-mono text-[10px] font-bold text-[#8a6432]">01</span>
-      </div>
-    </section>
+      {/* Bottom Motto */}
+      <footer className="rounded-xl border border-[#D9EFE5] bg-[#EAF6F0] px-3.5 py-2 text-center text-[11px] font-semibold italic text-[#2B5C4D]">
+        “Mỗi bước chân, một câu chuyện lịch sử — giữ gìn ký ức đẹp của mảnh đất Cố đô.”
+      </footer>
+    </article>
   );
 }
