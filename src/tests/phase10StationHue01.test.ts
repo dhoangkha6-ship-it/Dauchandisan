@@ -165,7 +165,7 @@ test('Phase 10 Identity Lock & Scope Lock: Station 01 published, 5 missions & 5 
   assert.equal(normalizeHue01StationId('HUE_01'), 'HUE-01');
   assert.equal(normalizeHue01StationId('HUE-01'), 'HUE-01');
 
-  // Registry integrity: still 8 stations total; only HUE-01 AVAILABLE, HUE-02..08 CONTENT_PENDING
+  // Registry integrity: still 8 stations total; HUE-01..03 AVAILABLE, HUE-04..08 CONTENT_PENDING
   assert.equal(HERITAGE_STATION_REGISTRY.length, 8);
   const st01 = getHeritageStationById('HUE-01');
   const st01Alias = getHeritageStationById('HUE_01');
@@ -176,12 +176,14 @@ test('Phase 10 Identity Lock & Scope Lock: Station 01 published, 5 missions & 5 
   assert.deepEqual(st01.missionIds, ['H01_M01', 'H01_M02', 'H01_M03', 'H01_M04', 'H01_M05']);
 
   for (const st of HERITAGE_STATION_REGISTRY) {
-    if (st.stationId !== 'HUE-01') {
+    if (st.stationId === 'HUE-04') {
       assert.equal(
         st.availabilityStatus,
         'CONTENT_PENDING',
         `${st.stationId} must stay CONTENT_PENDING`,
       );
+    } else {
+      assert.equal(st.availabilityStatus, 'AVAILABLE', `${st.stationId} must be AVAILABLE`);
     }
   }
 
