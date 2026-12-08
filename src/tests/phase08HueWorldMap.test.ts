@@ -138,10 +138,10 @@ test('Phase 08 Eight-Station System: exact 01..08 stations, FPT School excluded,
     assert.equal(st.prerequisiteStationIds.length, 0);
     assert.equal(isStationSelectableNonLinear(st, true), true);
     assert.equal(isStationSelectableNonLinear(st, false), false);
-    if (st.stationId === 'HUE-01') {
-      assert.equal(st.availabilityStatus, 'AVAILABLE');
-    } else {
+    if (st.stationId === 'HUE-04') {
       assert.equal(st.availabilityStatus, 'CONTENT_PENDING');
+    } else {
+      assert.equal(st.availabilityStatus, 'AVAILABLE');
     }
   }
 
@@ -174,8 +174,12 @@ test('Phase 08 Eight-Station System: exact 01..08 stations, FPT School excluded,
     'PASSPORT_REQUIRED',
   );
   assert.equal(
-    evaluateStationTransitionReadiness({ stationId: 'HUE-05', passportIssued: true }).reason,
+    evaluateStationTransitionReadiness({ stationId: 'HUE-04', passportIssued: true }).reason,
     'CONTENT_PENDING',
+  );
+  assert.equal(
+    evaluateStationTransitionReadiness({ stationId: 'HUE-05', passportIssued: true }).reason,
+    'READY',
   );
 
   // Honest ASSET_REQUIRED disclosure for external .glb models

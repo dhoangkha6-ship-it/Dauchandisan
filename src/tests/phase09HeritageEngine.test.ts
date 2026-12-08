@@ -318,7 +318,10 @@ test('Phase 09 — InteractionEngine, DialogueEngine, DiscoverySystem, Assessmen
     },
     'Năm nào xây dựng công trình X?',
   );
-  assert.ok(unknownAnswer.message.includes('chưa có trong bộ tài liệu'));
+  assert.ok(
+    unknownAnswer.message.includes('chưa có trong kho học liệu đã được kiểm chứng') ||
+      unknownAnswer.message.includes('chưa có trong bộ tài liệu'),
+  );
 
   // DialogueEngine branching + InteractionEngine proximity
   const script: DialogueScript = {
