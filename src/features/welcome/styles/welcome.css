@@ -1,32 +1,66 @@
 /* ============================================================================
- * DẤU CHÂN DI SẢN — Static Hand-Painted Welcome Homepage Layout (V6.0 / V7.0)
- * Strictly ZERO floating animations, ZERO parallax, responsive grounded anchor.
+ * DẤU CHÂN DI SẢN — Static Hand-Painted 2D Game Key Art Homepage (V8.0)
+ * Strictly 100% STATIC: zero idle animations, zero parallax, zero camera zoom.
+ * Only subtle interactive button hover/focus/active transitions are allowed.
  * ============================================================================ */
 
 .welcome-page-root {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
 }
 
-/* Position characters squarely onto the sunlit cream-stone foreground terrace on desktop */
-.welcome-characters-anchor {
-  transform: translate(6%, 10%);
+.welcome-brand-serif {
+  font-family: 'Lora', 'Be Vietnam Pro', serif;
 }
 
-@media (max-width: 1279px) {
-  .welcome-characters-anchor {
-    transform: translate(3%, 6%);
-  }
+.welcome-wordmark-line-jade {
+  font-family: 'Lora', 'Be Vietnam Pro', serif;
+  color: #164b3c;
+  text-shadow:
+    0 2px 14px rgba(255, 253, 246, 0.92),
+    0 1px 0 rgba(255, 253, 246, 0.65),
+    0 4px 12px rgba(15, 53, 42, 0.14);
 }
 
-@media (max-width: 1023px) {
-  .welcome-characters-anchor {
-    transform: translate(0, 0);
-    margin-top: 0.5rem;
-  }
+.welcome-wordmark-line-gold {
+  font-family: 'Lora', 'Be Vietnam Pro', serif;
+  color: #c27812;
+  text-shadow:
+    0 2px 14px rgba(255, 253, 246, 0.94),
+    0 1px 0 rgba(255, 253, 246, 0.7),
+    0 4px 12px rgba(120, 68, 8, 0.16);
+}
 
-  .welcome-chibi-boy,
-  .welcome-chibi-girl {
-    max-height: 176px !important;
-    width: auto !important;
-  }
+.welcome-slogan-text {
+  text-shadow:
+    0 1px 12px rgba(255, 253, 246, 0.96),
+    0 0 22px rgba(255, 253, 246, 0.88);
+}
+
+.welcome-cta-btn {
+  transition:
+    filter 180ms ease,
+    box-shadow 180ms ease,
+    transform 160ms ease;
+}
+
+.welcome-cta-btn:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 14px 30px rgba(142, 78, 8, 0.34);
+}
+
+.welcome-cta-btn:active {
+  transform: translateY(1px);
+  filter: brightness(0.98);
+}
+
+.welcome-cta-btn:focus-visible {
+  outline: 3px solid #1b5746;
+  outline-offset: 3px;
+}
+
+.welcome-nav-link {
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
 }

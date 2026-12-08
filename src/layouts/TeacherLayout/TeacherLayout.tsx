@@ -7,9 +7,11 @@ import {
   LayoutDashboard,
   ListChecks,
   LogOut,
+  MessageSquareWarning,
   Send,
   Settings,
   Sparkles,
+  Trophy,
   Users,
 } from 'lucide-react';
 import { APP_CONFIG } from '../../app/config/appConfig';
@@ -25,8 +27,10 @@ const TEACHER_SIDEBAR_ITEMS = [
   { code: 'T04', label: 'Kho di sản', to: ROUTES.TEACHER_HERITAGES, icon: FolderKanban },
   { code: 'T06', label: 'Ngân hàng câu hỏi', to: ROUTES.TEACHER_MISSIONS, icon: ListChecks },
   { code: 'T08', label: 'Giao hành trình', to: ROUTES.TEACHER_ASSIGNMENTS, icon: Send },
-  { code: 'T09', label: 'Đánh giá Rubric', to: ROUTES.TEACHER_ASSESSMENT, icon: CheckSquare },
-  { code: 'T10', label: 'Heatmap & Báo cáo', to: ROUTES.TEACHER_REPORTS, icon: BarChart3 },
+  { code: 'T09', label: 'Đánh giá 5K & Rubric', to: ROUTES.TEACHER_ASSESSMENT, icon: CheckSquare },
+  { code: 'T13', label: 'Giám sát tương tác', to: ROUTES.TEACHER_SUPERVISION, icon: MessageSquareWarning },
+  { code: 'T14', label: 'Đấu trường Trí tuệ', to: ROUTES.TEACHER_ARENA, icon: Trophy },
+  { code: 'T10', label: 'Báo cáo & Thống kê', to: ROUTES.TEACHER_REPORTS, icon: BarChart3 },
   { code: 'T11', label: 'Trợ lý AI Sư phạm', to: ROUTES.TEACHER_AI_ASSISTANT, icon: Sparkles },
   { code: 'T12', label: 'Cài đặt', to: ROUTES.TEACHER_SETTINGS, icon: Settings },
 ];

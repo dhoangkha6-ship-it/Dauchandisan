@@ -61,14 +61,15 @@
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* V5.0 Classroom-Readable Educational Type Scale */
-  --text-mission-title: clamp(1.625rem, 2.2vw, 2.125rem); /* 26–34px */
-  --text-activity-title: clamp(1.375rem, 1.8vw, 1.75rem); /* 22–28px */
-  --text-question: clamp(1.25rem, 1.5vw, 1.5rem); /* 20–24px */
-  --text-learning-body: clamp(1.0625rem, 1.25vw, 1.25rem); /* 17–20px */
-  --text-npc-dialogue: clamp(1.1875rem, 1.4vw, 1.375rem); /* 19–22px */
-  --text-answer-option: clamp(1.0625rem, 1.25vw, 1.25rem); /* 17–20px */
-  --text-game-button: clamp(1rem, 1.15vw, 1.125rem); /* 16–18px */
+  /* V9.0 Classroom & Projector-Readable Educational Type Scale */
+  --text-station-title: clamp(1.875rem, 2.6vw, 2.75rem); /* 30–44px */
+  --text-mission-title: clamp(1.75rem, 2.25vw, 2.25rem); /* 28–36px */
+  --text-activity-title: clamp(1.625rem, 2.1vw, 2.25rem); /* 26–36px */
+  --text-question: clamp(1.375rem, 1.75vw, 1.75rem); /* 22–28px */
+  --text-learning-body: clamp(1.125rem, 1.35vw, 1.375rem); /* 18–22px */
+  --text-npc-dialogue: clamp(1.125rem, 1.35vw, 1.375rem); /* 18–22px */
+  --text-answer-option: clamp(1.125rem, 1.45vw, 1.5rem); /* 18–24px */
+  --text-game-button: clamp(1.0625rem, 1.25vw, 1.25rem); /* 17–20px */
   --text-source-caption: 0.9375rem; /* 15px */
 
   /* Elevation & Depth (soft warm daylight shadows) */
