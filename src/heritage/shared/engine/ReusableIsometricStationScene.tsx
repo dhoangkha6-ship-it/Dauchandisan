@@ -42,7 +42,9 @@ import {
 import { findNextRequiredMissionId } from '../../core/journey/missionSequenceController';
 import { heritageProgressService } from '../../core/progress/HeritageProgressService';
 import { HeritageGameplayHUD } from '../components/HeritageGameplayHUD';
+import { FullscreenMissionPlayer } from '../components/FullscreenMissionPlayer';
 import { GradeLearningBadge, SourceCitationButton } from '../components/SourceCitationButton';
+import { SocialAndPresenceOverlay } from '../../../features/social/SocialAndPresenceOverlay';
 import type {
   AiCompanionResponse,
   AudioChannelSettings,
@@ -621,10 +623,11 @@ export function ReusableIsometricStationScene({
             </svg>
           )}
 
-          {/* 2D Hand-Painted Guide NPC (Primary Guided Journey Entry!) */}
+          {/* 2D Hand-Painted Guide NPC (Clean Game World: subtle icon only, no persistent text nameplate) */}
           <button
             type="button"
             data-testid={`npc-guide-${spec.stationId}`}
+            aria-label={`Trò chuyện với ${spec.npc.name}`}
             onClick={(e) => {
               e.stopPropagation();
               walkTo(spec.npc.x, Math.min(86, spec.npc.y + 8), () => {
@@ -635,8 +638,11 @@ export function ReusableIsometricStationScene({
             style={{ left: `${spec.npc.x}%`, top: `${spec.npc.y}%` }}
             className="group absolute z-15 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer"
           >
-            <span className="mb-1 rounded-full border-2 border-[#F8CC65] bg-[#28584C] px-3 py-1 text-xs font-extrabold text-[#FFF8E8] shadow-md transition group-hover:scale-105">
-              Trò chuyện · {spec.npc.name}
+            <span
+              aria-hidden="true"
+              className="mb-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#F8CC65] bg-[#28584C] text-[#FFF8E8] shadow-md transition group-hover:scale-110"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#F8CC65]" />
             </span>
             <ChibiSprite2D
               archetype={palette.guideArchetype}
@@ -649,12 +655,10 @@ export function ReusableIsometricStationScene({
             />
           </button>
 
-          {/* Guided Active Hotspot(s): Highlight Current Active Mission Clearly */}
+          {/* Guided Active Hotspot(s): Clean Icon Marker Only (no floating text clutter) */}
           {spec.missions.map((m) => {
             const done = Boolean(completedMissions[m.missionId]);
             const isActiveNext = nextGuidedMission?.missionId === m.missionId;
-            // Keep screen calm: render the active guided hotspot prominently + completed checkmarks softly;
-            // all remaining missions remain accessible via the collapsible Lộ trình & Mở rộng drawer.
             if (!isActiveNext && !done) return null;
             const cue = getMissionVisualCue(m.missionId, spec.stationId);
             return (
@@ -662,36 +666,33 @@ export function ReusableIsometricStationScene({
                 key={m.missionId}
                 type="button"
                 data-testid={`zone-pin-${m.missionId}`}
+                aria-label={done ? `Đã hoàn thành: ${m.zoneLabel}` : `Khám phá: ${m.zoneLabel}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   walkTo(m.zonePos.x, Math.min(86, m.zonePos.y + 6), () => setActiveMission(m));
                 }}
                 style={{ left: `${m.zonePos.x}%`, top: `${m.zonePos.y}%` }}
-                className={`absolute z-15 -translate-x-1/2 -translate-y-1/2 flex items-center gap-2.5 rounded-2xl border-2 px-3.5 py-2 text-left shadow-lg transition hover:scale-105 cursor-pointer ${
+                className={`absolute z-15 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-2xl border-2 p-2 shadow-lg transition hover:scale-110 cursor-pointer ${
                   done
                     ? 'border-[#79B98A] bg-[#EEFAF2]/95 text-[#1E4738]'
                     : 'border-[#F8CC65] bg-[#FFFCF5]/98 text-[#243A36] ring-4 ring-[#F8CC65]/45'
                 }`}
               >
-                <div className="shrink-0 rounded-xl bg-white p-1 shadow-xs">
+                <div className="relative shrink-0 rounded-xl bg-white p-1 shadow-xs">
                   <HeritageMotifIcon motif={cue.motif} className="h-8 w-8" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#28584C]">
+                  <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow">
                     {done ? (
-                      <CheckCircle2 className="h-4 w-4 text-[#559B72]" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#559B72]" />
                     ) : (
-                      <Sparkles className="h-4 w-4 text-[#D69A2B]" />
+                      <Sparkles className="h-3.5 w-3.5 text-[#D69A2B]" />
                     )}
-                    <span>{done ? 'Đã hoàn thành' : 'Nhiệm vụ tiếp theo'}</span>
-                  </div>
-                  <p className="text-sm font-black whitespace-nowrap">{m.zoneLabel}</p>
+                  </span>
                 </div>
               </button>
             );
           })}
 
-          {/* Student's Unified 2D Chibi Avatar */}
+          {/* Student's Unified 2D Chibi Avatar (Clean Game World: zero persistent overhead nameplate) */}
           <div
             style={{
               left: `${playerPos.x}%`,
@@ -711,10 +712,10 @@ export function ReusableIsometricStationScene({
               reducedMotion={reducedMotion}
               label={playerConfig.displayName}
             />
-            <span className="mt-0.5 rounded-lg border border-[#F8CC65]/80 bg-[#28584C]/95 px-2.5 py-0.5 text-xs font-extrabold text-[#FFF8E8] whitespace-nowrap shadow">
-              {playerConfig.displayName}
-            </span>
           </div>
+
+          {/* Real Multiplayer Peers, Friend Interaction, Moderated Chat & Temporary Bubbles (V9.0 §12–§16) */}
+          <SocialAndPresenceOverlay roomId={`station_${spec.stationId}`} playerPos={playerPos} />
 
           {/* Minimal Bottom Helper Prompt */}
           <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
@@ -748,8 +749,8 @@ export function ReusableIsometricStationScene({
         >
           <div className="flex items-center justify-between border-b border-[#E7DCC3] pb-3">
             <div>
-              <h2 className="font-display text-lg font-black">Lộ trình & Mở rộng</h2>
-              <p className="text-sm text-[#566A62]">{spec.disclaimerBanner}</p>
+              <h2 className="font-display text-lg font-black">Lộ trình khám phá</h2>
+              <p className="text-sm text-[#566A62]">Hoàn thành lần lượt các nhiệm vụ theo khối lớp của em.</p>
             </div>
             <button
               type="button"
@@ -880,60 +881,31 @@ export function ReusableIsometricStationScene({
         />
       )}
 
-      {/* Active Mission Modal (Large Readable Classroom Scale) */}
+      {/* Active Mission — Fullscreen Immersive MissionPlayer (V9.0 §06) */}
       {activeMission && (
-        <div
-          data-testid={`mission-modal-${activeMission.missionId}`}
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#243A36]/52 p-3 sm:p-5"
+        <FullscreenMissionPlayer
+          testId={`mission-modal-${activeMission.missionId}`}
+          title={activeMission.title}
+          stationSubtitle={`Trạm ${spec.stationNumber} · ${spec.stationTitle}`}
+          progressLabel={`${GRADE_LABELS[studentGrade]} · ${requiredCompletedCount}/${requiredForGrade.length}`}
+          npcSpeaker={spec.npc.name}
+          npcIntro={activeMission.npcIntro}
+          muted={audioSettings.muted}
+          onToggleMute={() => {
+            const next = { ...audioSettings, muted: !audioSettings.muted };
+            setAudioSettings(next);
+          }}
+          onRequestHint={() => handleRequestHint('HINT_L1')}
+          sourceSlot={
+            <SourceCitationButton stationId={spec.stationId} missionId={activeMission.missionId} />
+          }
+          onExit={() => {
+            setModalExpanded(false);
+            setActiveMission(null);
+          }}
         >
-          <div
-            className={`flex flex-col overflow-hidden rounded-3xl border-2 border-[#F8CC65] bg-[#FFFCF5] shadow-2xl transition-all ${
-              modalExpanded ? 'h-[94vh] w-[96vw] max-w-6xl' : 'max-h-[92vh] w-full max-w-5xl'
-            }`}
-          >
-            <header className="flex flex-wrap items-center justify-between gap-2 bg-[#28584C] px-5 py-4 text-[#FFF8E8]">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-lg bg-[#F8CC65] px-2.5 py-0.5 font-mono text-xs font-black text-[#243A36]">
-                    {activeMission.missionId}
-                  </span>
-                </div>
-                <h2 className="v5-activity-title mt-1 text-[#FFF8E8]">
-                  {activeMission.title}
-                </h2>
-              </div>
-              <div className="flex items-center gap-2">
-                <SourceCitationButton stationId={spec.stationId} missionId={activeMission.missionId} />
-                <button
-                  type="button"
-                  onClick={() => setModalExpanded((v) => !v)}
-                  aria-label={modalExpanded ? 'Thu nhỏ khung nhiệm vụ' : 'Mở rộng khung nhiệm vụ'}
-                  className="rounded-xl bg-white/15 p-2 hover:bg-white/25 cursor-pointer"
-                >
-                  {modalExpanded ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setModalExpanded(false);
-                    setActiveMission(null);
-                  }}
-                  aria-label="Đóng nhiệm vụ"
-                  className="rounded-xl bg-white/15 p-2 hover:bg-white/25 cursor-pointer"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-            </header>
-
-            <div className="space-y-4 overflow-y-auto p-5">
-              <p className="rounded-2xl bg-[#EEF8F3] px-4 py-3 text-base font-semibold leading-relaxed text-[#1E5346]">
-                <strong>{spec.npc.name}:</strong> “{activeMission.npcIntro}”
-              </p>
-
-              <MissionStaticHintBar hints={activeMission.staticHints} />
+          <div className="space-y-4">
+            <MissionStaticHintBar hints={activeMission.staticHints} />
 
               {activeMission.gameType === 'HOTSPOT_MATCH' && (
                 <HotspotMatchingGame
@@ -989,9 +961,8 @@ export function ReusableIsometricStationScene({
                   onComplete={(r) => void handleMissionComplete(r)}
                 />
               )}
-            </div>
           </div>
-        </div>
+        </FullscreenMissionPlayer>
       )}
 
       {/* K4–K5 Station Reflection & Server-Verified Stamp Modal */}

@@ -14,10 +14,12 @@ import {
   LogOut,
   Mail,
   Menu,
+  MessageSquareWarning,
   School,
   Settings,
   ShieldCheck,
   Sparkles,
+  Trophy,
   UserCheck,
   Users,
   X,
@@ -42,7 +44,9 @@ const ROADMAP_NAV = [
   { label: 'Lớp học', to: ROUTES.ADMIN_CLASSES, icon: School },
   { label: 'Kho di sản', to: ROUTES.ADMIN_HERITAGES, icon: Compass },
   { label: 'Nhiệm vụ 5K', to: ROUTES.ADMIN_MISSIONS, icon: BookOpenCheck },
-  { label: 'Tài nguyên', to: ROUTES.ADMIN_ASSETS, icon: FolderKanban },
+  { label: 'Tài nguyên học liệu', to: ROUTES.ADMIN_ASSETS, icon: FolderKanban },
+  { label: 'Kiểm duyệt tương tác', to: ROUTES.ADMIN_MODERATION, icon: MessageSquareWarning },
+  { label: 'Giải đấu trí tuệ', to: ROUTES.ADMIN_TOURNAMENTS, icon: Trophy },
   { label: 'Báo cáo Educamp', to: ROUTES.ADMIN_REPORTS, icon: BarChart3 },
   { label: 'Cài đặt hệ thống', to: ROUTES.ADMIN_SETTINGS, icon: Settings },
 ] as const;
@@ -60,9 +64,11 @@ const ROUTE_TITLES: Record<string, string> = {
   [ROUTES.ADMIN_CLASSES]: 'Quản lý lớp học toàn hệ thống',
   [ROUTES.ADMIN_HERITAGES]: 'Quản lý kho di sản Huế',
   [ROUTES.ADMIN_MISSIONS]: 'Quản lý nhiệm vụ 5K & AI Logs',
-  [ROUTES.ADMIN_ASSETS]: 'Quản lý tài nguyên học thuật',
+  [ROUTES.ADMIN_ASSETS]: 'Quản lý tài nguyên học liệu',
+  [ROUTES.ADMIN_MODERATION]: 'Trung tâm Kiểm duyệt Tương tác',
+  [ROUTES.ADMIN_TOURNAMENTS]: 'Quản lý Giải đấu Đấu trường Trí tuệ',
   [ROUTES.ADMIN_REPORTS]: 'Báo cáo minh chứng AI Educamp 2027',
-  [ROUTES.ADMIN_SETTINGS]: 'Cài đặt hệ thống',
+  [ROUTES.ADMIN_SETTINGS]: 'Cài đặt & Feature Flags hệ thống',
 };
 
 export function AdminLayout() {

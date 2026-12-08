@@ -104,12 +104,13 @@ export function CanvasMinigameHost({
   return (
     <div
       data-testid="canvas-minigame-host"
+      data-mission-mode="FULLSCREEN_IMMERSIVE"
       role="dialog"
       aria-modal="true"
       aria-label={module.gameTitle}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#12221c]/88 p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#faf4e4] text-[#17322b]"
     >
-      <div className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-2 border-[#d4a446] bg-[#faf4e4] text-[#17322b] shadow-2xl">
+      <div className="flex h-full w-full flex-col overflow-hidden">
         {/* Top Bar */}
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfd1b2] bg-[#18382e] px-5 py-3 text-[#fbf5e6]">
           <div className="min-w-0">

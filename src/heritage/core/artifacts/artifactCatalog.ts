@@ -289,3 +289,65 @@ export function getArtifactById(id: string): HeritageArtifactSpec | undefined {
 export function getArtifactsForStation(stationId: string): HeritageArtifactSpec[] {
   return HERITAGE_ARTIFACT_CATALOG.filter((a) => a.stationId === stationId);
 }
+
+export type EducationalAssetCategory =
+  | 'STONE_TOOL'
+  | 'CERAMIC'
+  | 'ARCHAEOLOGY'
+  | 'COURT_ARCHITECTURE'
+  | 'TRADITIONAL_PATTERN'
+  | 'MUSICAL_INSTRUMENT'
+  | 'NGUYEN_ARTIFACT'
+  | 'CRAFT_PRODUCT'
+  | 'FOLK_ART'
+  | 'HISTORICAL_MAP'
+  | 'NATURAL_LANDSCAPE';
+
+export interface EducationalAssetRecord {
+  assetId: string;
+  name: string;
+  category: EducationalAssetCategory;
+  imageUrl: string;
+  source: string;
+  license: string;
+  description: string;
+  verifiedEra: string | null;
+  stationId: string;
+  gradeLevels: readonly (6 | 7 | 8)[];
+  model3D: { available: boolean; mode: ArtifactProvenanceType; profile?: Artifact3DProfile };
+  verificationStatus: 'VERIFIED_CURRICULUM' | 'PENDING_MUSEUM_SCAN';
+}
+
+function inferAssetCategory(spec: HeritageArtifactSpec): EducationalAssetCategory {
+  if (spec.id.includes('STONE')) return 'STONE_TOOL';
+  if (spec.id.includes('JAR') || spec.id.includes('CERAMIC')) return 'CERAMIC';
+  if (spec.id.includes('DRUM')) return 'MUSICAL_INSTRUMENT';
+  if (spec.id.includes('CUU_DINH')) return 'NGUYEN_ARTIFACT';
+  if (spec.id.includes('PHU_DIEU')) return 'TRADITIONAL_PATTERN';
+  return 'ARCHAEOLOGY';
+}
+
+export const EDUCATIONAL_ASSET_REGISTRY: readonly EducationalAssetRecord[] =
+  HERITAGE_ARTIFACT_CATALOG.map((spec) => ({
+    assetId: spec.id,
+    name: spec.name,
+    category: inferAssetCategory(spec),
+    imageUrl: spec.photoUrl,
+    source: spec.sourceReference,
+    license: 'Tư liệu giáo dục địa phương nội bộ — FPT School Huế',
+    description: spec.summary,
+    verifiedEra: spec.era || null,
+    stationId: spec.stationId,
+    gradeLevels: spec.stationId === 'HUE-01' || spec.stationId === 'HUE-06'
+      ? [6, 7]
+      : spec.stationId === 'HUE-08'
+        ? [8]
+        : [6, 7, 8],
+    model3D: {
+      available: spec.supports3DModel,
+      mode: spec.provenanceType,
+      profile: spec.model3DProfile,
+    },
+    verificationStatus:
+      spec.provenanceType === 'REAL_3D_SCAN' ? 'VERIFIED_CURRICULUM' : 'PENDING_MUSEUM_SCAN',
+  }));
