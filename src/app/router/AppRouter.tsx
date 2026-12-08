@@ -25,6 +25,15 @@ import { LibraryScene } from '../../features/library';
 import { HueMapScene, VietnamMapScene } from '../../features/maps';
 import { PassportPage } from '../../features/passport';
 import { SchoolScene } from '../../features/school';
+import { ClassSelectionPage } from '../../features/grade/ClassSelectionPage';
+import { HeritageArenaPage } from '../../features/arena/HeritageArenaPage';
+import { TeacherSupervisionPage } from '../../features/teacher/TeacherSupervisionPage';
+import { TeacherArenaManagementPage } from '../../features/teacher/TeacherArenaManagementPage';
+import {
+  AdminAssetLibraryPage,
+  AdminModerationCenterPage,
+  AdminTournamentsPage,
+} from '../../features/admin/pages/AdminV9ManagementPages';
 import { SceneErrorBoundary } from '../../components/common/SceneErrorBoundary';
 import { HeritageJourneyTransition } from '../../components/transitions/HeritageJourneyTransition';
 import {
@@ -180,6 +189,22 @@ export function AppRouter() {
         }
       />
 
+      {/* B0A. STUDENT CLASS SELECTION (V9.0 §11) */}
+      <Route
+        path={ROUTES.STUDENT_SELECT_CLASS}
+        element={
+          <ProtectedRoute>
+            <AccountStatusGuard>
+              <RoleGuard allowedRoles={[UserRole.STUDENT]}>
+                <SceneErrorBoundary sceneId="SC-04B" sceneName="Chọn lớp học">
+                  <ClassSelectionPage />
+                </SceneErrorBoundary>
+              </RoleGuard>
+            </AccountStatusGuard>
+          </ProtectedRoute>
+        }
+      />
+
       {/* B0B. STUDENT FPT SCHOOL HUẾ 2.5D SCENE — FULLSCREEN (SC-05..SC-08) */}
       <Route
         path={ROUTES.STUDENT_SCHOOL}
@@ -205,6 +230,22 @@ export function AppRouter() {
               <RoleGuard allowedRoles={[UserRole.STUDENT]}>
                 <SceneErrorBoundary sceneId="SC-09" sceneName="Thư viện FPT School Huế">
                   <LibraryScene />
+                </SceneErrorBoundary>
+              </RoleGuard>
+            </AccountStatusGuard>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* B0E. HERITAGE ARENA — ĐẤU TRƯỜNG TRÍ TUỆ (V9.0 §18) */}
+      <Route
+        path={ROUTES.STUDENT_ARENA}
+        element={
+          <ProtectedRoute>
+            <AccountStatusGuard>
+              <RoleGuard allowedRoles={[UserRole.STUDENT]}>
+                <SceneErrorBoundary sceneId="SC-ARENA" sceneName="Đấu trường Trí tuệ">
+                  <HeritageArenaPage />
                 </SceneErrorBoundary>
               </RoleGuard>
             </AccountStatusGuard>
@@ -338,6 +379,8 @@ export function AppRouter() {
         <Route path={ROUTES.TEACHER_MISSION_CREATE} element={<TeacherMissionCreatePage />} />
         <Route path={ROUTES.TEACHER_ASSIGNMENTS} element={<TeacherAssignmentsPage />} />
         <Route path={ROUTES.TEACHER_ASSESSMENT} element={<TeacherAssessmentPage />} />
+        <Route path={ROUTES.TEACHER_SUPERVISION} element={<TeacherSupervisionPage />} />
+        <Route path={ROUTES.TEACHER_ARENA} element={<TeacherArenaManagementPage />} />
         <Route path={ROUTES.TEACHER_REPORTS} element={<TeacherReportsPage />} />
         <Route path={ROUTES.TEACHER_AI_ASSISTANT} element={<TeacherAIAssistantPage />} />
         <Route path={ROUTES.TEACHER_SETTINGS} element={<TeacherSettingsPage />} />
@@ -366,7 +409,9 @@ export function AppRouter() {
         <Route path={ROUTES.ADMIN_ACTIVITY} element={<AdminActivityPage />} />
         <Route path={ROUTES.ADMIN_HERITAGES} element={<AdminHeritagesPage />} />
         <Route path={ROUTES.ADMIN_MISSIONS} element={<AdminMissionsPage />} />
-        <Route path={ROUTES.ADMIN_ASSETS} element={<AdminAssetsPage />} />
+        <Route path={ROUTES.ADMIN_ASSETS} element={<AdminAssetLibraryPage />} />
+        <Route path={ROUTES.ADMIN_MODERATION} element={<AdminModerationCenterPage />} />
+        <Route path={ROUTES.ADMIN_TOURNAMENTS} element={<AdminTournamentsPage />} />
         <Route path={ROUTES.ADMIN_REPORTS} element={<AdminReportsPage />} />
         <Route path={ROUTES.ADMIN_SETTINGS} element={<AdminSettingsPage />} />
         <Route path={ROUTES.ADMIN_SECURITY} element={<AdminSecurityPage />} />

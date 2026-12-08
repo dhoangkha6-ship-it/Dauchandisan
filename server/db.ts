@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { generateId, hashPassword, isStrongPassword, isValidEmail, normalizeIdentifier } from './security.ts';
+import { runV9Migrations } from './v9Schema.ts';
 
 export type ServerUserRole = 'STUDENT' | 'TEACHER' | 'SUPER_ADMIN';
 export type ServerAccountStatus = 'ACTIVE' | 'PENDING_VERIFICATION' | 'SUSPENDED' | 'REJECTED';
@@ -817,6 +818,8 @@ export function runMigrations(
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
   `);
+
+  runV9Migrations(db);
 }
 
 export function getSetting(db: DatabaseSync, key: string): string {

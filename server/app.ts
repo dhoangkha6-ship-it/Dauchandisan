@@ -12,6 +12,9 @@ import { createPlatformRouter } from './platformRoutes.ts';
 import { createSchoolRouter } from './schoolRoutes.ts';
 import { createTeacherRouter } from './teacherRoutes.ts';
 import { createCurriculumRouter } from './curriculumRoutes.ts';
+import { createGradeAccessRouter } from './gradeAccessRoutes.ts';
+import { createSocialRouter } from './socialRoutes.ts';
+import { createArenaRouter } from './arenaRoutes.ts';
 import { SlidingWindowRateLimiter } from './security.ts';
 
 export interface CreateApiAppOptions {
@@ -97,6 +100,9 @@ export function createApiApp(db: DatabaseSync, options: CreateApiAppOptions = {}
   app.use('/api/maps/hue', createHueMapRouter(db));
   app.use('/api/heritage', createHeritageGameplayRouter(db));
   app.use('/api/curriculum', createCurriculumRouter(db));
+  app.use('/api/grade-access', createGradeAccessRouter(db));
+  app.use('/api/social', createSocialRouter(db));
+  app.use('/api/arena', createArenaRouter(db));
   app.use('/api/teacher', createTeacherRouter(db));
   app.use('/api/platform', createPlatformRouter(db));
   app.use('/api/admin', createAdminRouter(db));

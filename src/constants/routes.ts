@@ -17,7 +17,8 @@ export const ROUTES = {
   GUIDE: '/guide',
   CHARACTER_TEST: '/character-test',
 
-  // Student Routes (S01–S14)
+  // Student Routes (S01–S16)
+  STUDENT_SELECT_CLASS: '/student/select-class',
   STUDENT_CHARACTER: '/student/character',
   STUDENT_SCHOOL: '/student/school',
   STUDENT_LIBRARY: '/student/library',
@@ -31,9 +32,10 @@ export const ROUTES = {
   STUDENT_JOURNAL: '/student/journal',
   STUDENT_ASSIGNMENTS: '/student/assignments',
   STUDENT_ACHIEVEMENTS: '/student/achievements',
+  STUDENT_ARENA: '/student/arena',
   STUDENT_SETTINGS: '/student/settings',
 
-  // Teacher Routes (T01–T12)
+  // Teacher Routes (T01–T14)
   TEACHER_DASHBOARD: '/teacher/dashboard',
   TEACHER_CLASSES: '/teacher/classes',
   TEACHER_CLASS_DETAIL: '/teacher/classes/:id',
@@ -43,11 +45,13 @@ export const ROUTES = {
   TEACHER_MISSION_CREATE: '/teacher/missions/create',
   TEACHER_ASSIGNMENTS: '/teacher/assignments',
   TEACHER_ASSESSMENT: '/teacher/assessment',
+  TEACHER_SUPERVISION: '/teacher/supervision',
+  TEACHER_ARENA: '/teacher/arena',
   TEACHER_REPORTS: '/teacher/reports',
   TEACHER_AI_ASSISTANT: '/teacher/ai-assistant',
   TEACHER_SETTINGS: '/teacher/settings',
 
-  // Super Admin Portal Routes (A01–A12)
+  // Super Admin Portal Routes (A01–A14)
   ADMIN_DASHBOARD: '/admin/dashboard',
   ADMIN_USERS: '/admin/users',
   ADMIN_CHARACTERS: '/admin/characters',
@@ -57,6 +61,8 @@ export const ROUTES = {
   ADMIN_HERITAGES: '/admin/heritages',
   ADMIN_MISSIONS: '/admin/missions',
   ADMIN_ASSETS: '/admin/assets',
+  ADMIN_MODERATION: '/admin/moderation',
+  ADMIN_TOURNAMENTS: '/admin/tournaments',
   ADMIN_REPORTS: '/admin/reports',
   ADMIN_SETTINGS: '/admin/settings',
   ADMIN_SECURITY: '/admin/security',

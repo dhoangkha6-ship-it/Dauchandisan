@@ -2,6 +2,7 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import type { DatabaseSync } from 'node:sqlite';
 import { authenticateBearerRequest, type AuthContext } from './authRoutes.ts';
 import type { DbPassportRow } from './db.ts';
+import { checkStudentMissionGradeAccess } from './gradeAccessRoutes.ts';
 import { generateId } from './security.ts';
 
 interface HeritageAuthedRequest extends Request {
@@ -462,6 +463,18 @@ export function createHeritageGameplayRouter(
       return;
     }
 
+    const gradeCheck = checkStudentMissionGradeAccess(db, userId, stationId, questId);
+    if (!gradeCheck.allowed) {
+      res.status(403).json({
+        ok: false,
+        code: 'GRADE_ACCESS_DENIED',
+        message: gradeCheck.reason,
+        studentGrade: gradeCheck.studentGrade,
+        allowedGrades: gradeCheck.allowedGrades,
+      });
+      return;
+    }
+
     const body = (req.body ?? {}) as Record<string, unknown>;
     const state = String(body.state ?? '');
     if (!VALID_QUEST_STATES.has(state)) {
@@ -525,6 +538,18 @@ export function createHeritageGameplayRouter(
     const completionStatus = String(body.completionStatus ?? '');
     if (!gameId || !questId || !VALID_COMPLETION_STATUSES.has(completionStatus)) {
       res.status(400).json({ ok: false, code: 'INVALID_ATTEMPT_PAYLOAD', message: 'Dữ liệu lượt chơi không hợp lệ.' });
+      return;
+    }
+
+    const attemptGradeCheck = checkStudentMissionGradeAccess(db, userId, stationId, questId);
+    if (!attemptGradeCheck.allowed) {
+      res.status(403).json({
+        ok: false,
+        code: 'GRADE_ACCESS_DENIED',
+        message: attemptGradeCheck.reason,
+        studentGrade: attemptGradeCheck.studentGrade,
+        allowedGrades: attemptGradeCheck.allowedGrades,
+      });
       return;
     }
 
