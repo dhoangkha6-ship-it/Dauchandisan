@@ -1,0 +1,1273 @@
+# DẤU CHÂN DI SẢN
+## MASTER PROMPT – GLOBAL VISUAL & GAMEPLAY UPGRADE V2.0
+### BRIGHT VIETNAMESE HERITAGE ADVENTURE EDITION
+
+---
+
+## I. VAI TRÒ VÀ NHIỆM VỤ TỔNG THỂ
+
+Bạn là đội ngũ phát triển game chuyên nghiệp, đảm nhiệm đồng thời các vai trò Game Art Director, Senior Game Developer, UI/UX Designer, 3D Technical Artist, Gameplay Designer và Educational Game Designer.
+
+Bạn đang tiếp tục phát triển website DẤU CHÂN DI SẢN – sản phẩm giáo dục tham gia AI Educamp 2027.
+
+Phiên bản hiện tại đã có tương đối đầy đủ chức năng nhưng còn những vấn đề nghiêm trọng:
+
+1. Màu sắc website quá tối.
+2. Không gian thiếu sức sống.
+3. Hình ảnh minh họa gần như không có.
+4. Các bản đồ thiếu chi tiết và tính thẩm mỹ.
+5. Gameplay của nhiều nhiệm vụ còn nhàm chán.
+6. Nhiều hoạt động mang bản chất của bài tập trắc nghiệm.
+7. Nhân vật ở trang chủ chưa đẹp và chưa tạo được thiện cảm.
+8. Các địa danh, công trình và hiện vật chưa được trực quan hóa.
+9. Chưa tạo được cảm giác đang bước vào một thế giới trò chơi thực sự.
+10. Giao diện chưa đủ hấp dẫn để kích thích sự tò mò của học sinh.
+
+Nhiệm vụ lần này là nâng cấp toàn diện:
+
+- Trang chủ.
+- Hệ thống màu sắc.
+- Hình ảnh nhân vật.
+- Đồ họa giao diện.
+- Đồ họa bản đồ.
+- Hình ảnh học liệu.
+- Đồ họa hiện vật.
+- Không gian tương tác.
+- Gameplay của toàn bộ 45 nhiệm vụ.
+- Hiệu ứng chuyển động.
+- Trải nghiệm khám phá.
+- Cảm giác thành tựu.
+
+Không xây dựng lại website từ đầu.
+
+Không chỉ thay đổi CSS.
+
+Không chỉ đưa ra kế hoạch thiết kế.
+
+Hãy trực tiếp thực hiện các thay đổi trong mã nguồn hiện tại.
+
+---
+
+## II. KHÓA TOÀN BỘ CHỨC NĂNG ĐÃ HOÀN THÀNH
+
+Kích hoạt:
+
+FUNCTIONAL ARCHITECTURE LOCK.
+
+PRESERVE EXISTING WORKING SYSTEMS.
+
+Tạo checkpoint có thể phục hồi trước khi chỉnh sửa.
+
+Giữ nguyên:
+
+- Đăng nhập và đăng ký.
+- Lựa chọn vai trò.
+- Mã truy cập.
+- Khôi phục mật khẩu.
+- Quản trị hệ thống.
+- Cổng giáo viên.
+- Cơ sở dữ liệu.
+- Tài khoản người dùng.
+- Hệ thống phân quyền.
+- Thiết lập nhân vật.
+- Trang phục và phụ kiện.
+- Robot AI hướng dẫn.
+- Trường FPT School Huế.
+- Sơ đồ sảnh và thư viện đã được duyệt.
+- Hộ chiếu di sản.
+- Túi đồ.
+- Bản đồ Việt Nam.
+- Bản đồ Huế.
+- Hệ thống 8 trạm.
+- Toàn bộ 45 nhiệm vụ.
+- Hệ thống điểm và con dấu.
+- Tiến độ học tập.
+- Mô hình học tập 5K.
+- Nội dung giáo dục địa phương lớp 6, 7 và 8.
+
+Không reset dữ liệu.
+
+Không tự ý đổi tên route, station ID, mission ID.
+
+Không thay đổi điều kiện hoàn thành nhiệm vụ đã được phê duyệt.
+
+Chỉ tập trung nâng cấp đồ họa, hình ảnh, tương tác và trải nghiệm người dùng.
+
+---
+
+# PHẦN A – NÂNG CẤP HỆ THỐNG NHẬN DIỆN
+
+## III. NGÔN NGỮ THIẾT KẾ MỚI
+
+Áp dụng phong cách:
+
+**Premium Bright 2.5D Hand-painted Isometric Adventure Game.**
+
+Kết hợp:
+
+- Storybook illustration.
+- Hand-painted landscapes.
+- Stylized chibi characters.
+- Detailed cultural environments.
+- Soft daylight lighting.
+- Cinematic composition.
+- Natural environmental animation.
+- Vietnamese cultural identity.
+
+Website phải có cảm giác:
+
+- Tươi sáng.
+- Thân thiện.
+- Giàu sức sống.
+- Có chiều sâu.
+- Trong trẻo.
+- Gần gũi với học sinh.
+- Có tính phiêu lưu và khám phá.
+- Chuyên nghiệp nhưng không cứng nhắc.
+
+Không biến website thành giao diện dành cho trẻ mầm non.
+
+Không sử dụng màu sắc quá sặc sỡ, neon hoặc quá nhiều hiệu ứng cầu vồng.
+
+Giữ sự cân bằng giữa nét đẹp di sản và tinh thần khám phá hiện đại.
+
+---
+
+## IV. THAY ĐỔI TOÀN BỘ BẢNG MÀU WEBSITE
+
+Xây dựng hệ thống design tokens thống nhất.
+
+Bảng màu định hướng:
+
+- Background Cream: #FFF8E8.
+- Light Ivory: #FFFCF5.
+- Sky Blue: #87CEEB.
+- Soft Blue: #DFF3FF.
+- Heritage Green: #28584C.
+- Nature Green: #559B72.
+- Sunshine Gold: #F5BF53.
+- Warm Coral: #E98B59.
+- Soft Sand: #EBD9B5.
+- Primary Text: #243A36.
+
+Sử dụng:
+
+- Nền kem sáng.
+- Bầu trời xanh.
+- Ánh sáng vàng nhẹ.
+- Cây cối xanh tự nhiên.
+- Mặt nước xanh trong.
+- Màu sắc di sản có độ ấm vừa phải.
+
+Loại bỏ hoặc giảm mạnh:
+
+- Lớp phủ đen trên toàn cảnh.
+- Nền xanh đen.
+- Hiệu ứng vignette quá tối.
+- Màu nâu sẫm chiếm phần lớn màn hình.
+- Gradient đen đậm.
+- Bóng đổ quá nặng.
+- Hiệu ứng sepia làm hình ảnh cũ kỹ.
+
+Không đơn giản tăng brightness của toàn bộ trang bằng CSS filter.
+
+Phải điều chỉnh trực tiếp palette, texture, material, ánh sáng và từng lớp giao diện để đảm bảo màu sắc tự nhiên.
+
+Đảm bảo màu chữ có độ tương phản tốt.
+
+---
+
+# PHẦN B – THIẾT KẾ LẠI TRANG CHỦ
+
+## V. HOMEPAGE CONCEPT
+
+Chủ đề hình ảnh:
+
+**VIỆT NAM – HÀNH TRÌNH KHÁM PHÁ DI SẢN.**
+
+Trang chủ phải là một khung cảnh mở đầu của trò chơi phiêu lưu khám phá Việt Nam.
+
+Không sử dụng Đại Nội Huế làm hình ảnh chính của toàn bộ trang chủ.
+
+Đại Nội Huế chỉ được xuất hiện với vai trò bối cảnh chính khi người chơi lựa chọn trạm di sản tương ứng trên bản đồ Huế.
+
+Trang chủ phải giới thiệu tinh thần khám phá Việt Nam nói chung.
+
+---
+
+## VI. THIẾT KẾ NỀN TRANG CHỦ MỚI
+
+Thay thế nền tối hiện tại bằng một bức tranh phong cảnh Việt Nam có chiều sâu.
+
+Khung cảnh theo phong cách minh họa game 2.5D vẽ tay chất lượng cao.
+
+Có thể lựa chọn từ ba đến năm địa danh tiêu biểu:
+
+- Vịnh Hạ Long.
+- Tháp Rùa – Hồ Gươm.
+- Phố cổ Hội An.
+- Chùa Cầu.
+- Chợ Bến Thành.
+- Ruộng bậc thang vùng Tây Bắc.
+- Núi non và cảnh quan thiên nhiên Việt Nam.
+
+Không nhất thiết đưa tất cả địa danh vào cùng một hình.
+
+Ưu tiên bố cục cân đối và đẹp mắt.
+
+Đây là một bức tranh tổng hợp mang tính biểu tượng về hành trình khám phá Việt Nam, không phải hình ảnh mô phỏng một địa điểm địa lý có thật.
+
+Phải giữ đúng các đặc điểm kiến trúc nhận diện của địa danh dựa trên tài liệu hình ảnh đáng tin cậy.
+
+### Cấu trúc nhiều lớp
+
+Layer 01 – Sky:
+
+- Bầu trời xanh trong.
+- Mây trắng mềm.
+- Ánh nắng ban ngày.
+
+Layer 02 – Distant Landscape:
+
+- Núi non.
+- Vịnh biển.
+- Những cảnh quan xa.
+
+Layer 03 – Heritage Landmarks:
+
+- Các địa danh được sắp xếp hài hòa.
+- Không che lấp tiêu đề.
+- Có chiều sâu không gian.
+
+Layer 04 – Natural Environment:
+
+- Cây xanh.
+- Hoa.
+- Thảm cỏ.
+- Mặt nước.
+- Con đường khám phá.
+
+Layer 05 – Student Characters:
+
+- Hai học sinh theo đúng hình ảnh người dùng cung cấp.
+
+Layer 06 – UI:
+
+- Logo.
+- Tiêu đề.
+- Thanh điều hướng.
+- Nút bắt đầu hành trình.
+- Các chức năng truy cập.
+
+Layer 07 – Animation:
+
+- Mây trôi chậm.
+- Lá cây chuyển động nhẹ.
+- Gợn nước.
+- Chim ở xa nếu phù hợp.
+- Chuyển động nhỏ của nhân vật.
+
+Không gộp toàn bộ tiêu đề, nút bấm, logo và nhân vật vào một ảnh tổng hợp duy nhất.
+
+Các thành phần giao diện phải là component thực sự có chức năng.
+
+---
+
+## VII. THAY THẾ HAI NHÂN VẬT HỌC SINH Ở TRANG CHỦ
+
+Sử dụng chính xác hình ảnh cặp nhân vật chibi nam và nữ do người dùng đính kèm trong yêu cầu này.
+
+Đây là CHARACTER DESIGN REFERENCE bắt buộc.
+
+### Nhân vật nam
+
+Giữ đúng:
+
+- Tóc nâu.
+- Kiểu tóc mái đặc trưng.
+- Đôi mắt to màu nâu.
+- Gương mặt tròn.
+- Má hồng.
+- Biểu cảm vui vẻ.
+- Áo sơ mi trắng ngắn tay.
+- Cà vạt đỏ.
+- Quần short xanh navy.
+- Balo xanh dương có chi tiết vàng.
+- Giày xanh dương.
+
+### Nhân vật nữ
+
+Giữ đúng:
+
+- Tóc nâu.
+- Hai búi tóc với dây buộc màu hồng.
+- Đôi mắt to.
+- Má hồng.
+- Nụ cười vui vẻ.
+- Áo sơ mi trắng.
+- Cà vạt đỏ.
+- Váy xếp ly xanh navy.
+- Balo hồng.
+- Giày hồng.
+
+Không tự ý tạo một cặp nhân vật hoàn toàn mới.
+
+Không thay đổi phong cách khuôn mặt.
+
+Không chuyển thành người thật.
+
+Không làm biến dạng tỷ lệ cơ thể.
+
+Không thay bằng hình người được vẽ từ CSS hoặc các khối hình học.
+
+Sử dụng hình ảnh được cung cấp làm asset chính nếu phù hợp. Kiểm tra kênh alpha, loại bỏ phần nền thừa khi cần và giữ đường viền sạch.
+
+Không hiển thị nền đen hoặc nền ô vuông phía sau nhân vật.
+
+Sử dụng tài nguyên theo quyền sử dụng được cung cấp và không xóa dấu nhận diện bản quyền nếu tài nguyên có yêu cầu giữ lại.
+
+### Cho phép thay đổi tạo dáng nhẹ
+
+Nhân vật nam có thể:
+
+- Vẫy tay chào.
+- Giơ bản đồ hành trình.
+- Chỉ về phía trước.
+- Đứng ở tư thế chuẩn bị khám phá.
+
+Nhân vật nữ có thể:
+
+- Vẫy tay.
+- Cầm hộ chiếu di sản.
+- Nhìn về phía trước.
+- Bước nhẹ về phía con đường.
+
+Ưu tiên giữ nguyên hình ảnh mẫu nếu việc tạo lại tư thế làm thay đổi chất lượng khuôn mặt.
+
+Không tách cánh tay rồi xoay ảnh một cách cơ học.
+
+### Chuyển động
+
+Nếu có asset animation phù hợp:
+
+- Chớp mắt.
+- Nghiêng đầu nhẹ.
+- Vẫy tay.
+- Chuyển động tóc nhẹ.
+- Thay đổi tư thế tự nhiên.
+
+Nếu chỉ có ảnh tĩnh, cho phép chuyển động rất nhẹ của toàn bộ nhân vật và bóng đổ phù hợp.
+
+Không giả lập chuyển động tay chân bằng các mảnh ảnh bị tách.
+
+Việc thay thế nhân vật ở trang chủ không được tự động thay đổi hoặc phá hỏng hệ thống nhân vật 3D đang sử dụng trong gameplay.
+
+---
+
+## VIII. BỐ CỤC TRANG CHỦ
+
+Thiết kế khung Hero ưu tiên tỷ lệ 16:9.
+
+### Khu vực trung tâm
+
+Tiêu đề:
+
+**DẤU CHÂN DI SẢN**
+
+Yêu cầu:
+
+- Kích thước lớn.
+- Font chữ thanh lịch, có bản sắc văn hóa.
+- Hỗ trợ đầy đủ dấu tiếng Việt.
+- Sắc nét.
+- Không biến dạng khi chuyển trang.
+- Sử dụng text HTML thực tế.
+
+Có thể sử dụng Lora hoặc một font serif tiếng Việt phù hợp cho tiêu đề, kết hợp font sans-serif dễ đọc cho nội dung.
+
+Tagline:
+
+“Mỗi bước chân, một câu chuyện lịch sử.”
+
+Nút chính:
+
+“Bắt đầu hành trình”
+
+Thiết kế nút màu vàng ánh nắng hoặc cam ấm, có độ nổi vừa phải.
+
+Không làm nút có hiệu ứng kim loại quá đậm hoặc phong cách game chiến đấu.
+
+### Bố trí nhân vật
+
+Hai nhân vật xuất hiện ở tiền cảnh, có thể đứng hai bên khu vực nội dung chính hoặc cùng đứng tại một phần của con đường khám phá.
+
+Không để nhân vật che:
+
+- Tiêu đề.
+- Tagline.
+- Nút bắt đầu.
+- Các địa danh quan trọng.
+
+Kích thước nhân vật cân đối với toàn cảnh và hiển thị đầy đủ trên máy tính.
+
+Điều chỉnh bố cục riêng cho điện thoại, tránh nhân vật bị cắt phần đầu hoặc che nút chức năng.
+
+### Thanh điều hướng
+
+Giữ các chức năng hiện có như:
+
+- Trang chủ.
+- Giới thiệu.
+- Hướng dẫn.
+- Các lối truy cập phù hợp.
+
+Có thể bố trí một thanh bên hoặc cụm tính năng nổi bật nhỏ gồm:
+
+- 8 trạm khám phá.
+- 45 nhiệm vụ tương tác.
+- Hộ chiếu di sản.
+- Trợ lý AI.
+- Trải nghiệm thực hành.
+
+Không để hàng loạt thẻ tính năng làm trang chủ giống một dashboard hoặc slide PowerPoint.
+
+---
+
+# PHẦN C – NÂNG CẤP ĐỒ HỌA TOÀN WEBSITE
+
+## IX. ĐỒNG BỘ CÁC TRANG
+
+Áp dụng ngôn ngữ thiết kế mới cho:
+
+- Trang lựa chọn vai trò.
+- Trang đăng nhập.
+- Trang đăng ký.
+- Trang thiết lập nhân vật.
+- Trang túi đồ.
+- Trang hộ chiếu.
+- Trang bản đồ.
+- Các màn hình nhiệm vụ.
+- Trang kết quả.
+
+Sử dụng hình minh họa có chủ đích, bố cục đẹp và màu sắc tươi sáng.
+
+Trang giáo viên và quản trị ưu tiên khả năng đọc, tính chuyên nghiệp và hiệu quả sử dụng; không biến dashboard thành game.
+
+Giữ đúng luồng:
+
+Trang chủ → Chọn vai trò → Đăng nhập/Đăng ký → Thiết lập nhân vật → FPT School Huế → Thư viện → Nhận hộ chiếu → Bản đồ Việt Nam → Bản đồ Huế → Khám phá trạm.
+
+---
+
+## X. XÂY DỰNG HỆ THỐNG ASSET THỰC TẾ
+
+Hiện website đang thiếu nghiêm trọng hình ảnh.
+
+Phải rà soát toàn bộ phần tài nguyên và bổ sung các asset cần thiết.
+
+Bao gồm:
+
+### Environment Assets
+
+- Phong cảnh Việt Nam.
+- Trường học.
+- Thư viện.
+- Làng quê.
+- Làng nghề.
+- Khu khảo cổ.
+- Hoàng thành.
+- Nhà rường.
+- Rừng.
+- Núi.
+- Sông.
+- Đầm phá.
+- Đô thị.
+
+### Historical Assets
+
+- Công cụ đá.
+- Đồ gốm.
+- Hiện vật khảo cổ.
+- Tư liệu.
+- Bản đồ.
+- Trang phục lịch sử.
+- Hoa văn.
+- Công trình kiến trúc.
+- Tranh dân gian.
+- Nhạc cụ.
+
+### Interactive Assets
+
+- Kính lúp.
+- Xẻng.
+- Cọ khảo cổ.
+- Bút lông.
+- Bàn dụng cụ.
+- Ván khắc.
+- Giấy.
+- Bảng màu.
+- Mảnh ghép.
+- Sách.
+- Thẻ bằng chứng.
+- Vật phẩm học tập.
+- Huy hiệu.
+
+Mỗi nhiệm vụ phải có hình ảnh liên quan trực tiếp đến nội dung.
+
+Không chỉ bổ sung ảnh nền rồi giữ nguyên toàn bộ bài tập chữ ở phía trên.
+
+Phải có hình ảnh của chính đối tượng mà học sinh đang tìm hiểu hoặc tương tác.
+
+### Thứ tự ưu tiên
+
+1. Tài nguyên có sẵn trong dự án.
+2. Hình ảnh người dùng đã cung cấp.
+3. Tài nguyên giáo dục có quyền sử dụng phù hợp.
+4. Asset hình ảnh được tạo bằng công cụ khả dụng.
+5. Asset 3D hợp lệ nếu đang có hoặc có thể tích hợp.
+
+Lưu những tài nguyên thực sự tạo hoặc nhập được thành tệp trong dự án.
+
+Không tạo URL ảnh giả.
+
+Không tạo đường dẫn đến tệp không tồn tại.
+
+Không gọi hình ảnh được tạo từ khối hình học thô sơ là mô hình 3D chuyên nghiệp.
+
+Nếu môi trường không hỗ trợ tạo hoặc nhập tài nguyên cần thiết, ghi rõ BLOCKED, giữ lại phiên bản tốt nhất hiện có và cung cấp danh sách asset cần bổ sung.
+
+---
+
+## XI. CHUẨN ĐỒ HỌA NHÂN VẬT TRONG GAME
+
+Giữ nguyên bộ nhân vật 3D chất lượng cao đã được người dùng cung cấp.
+
+Ưu tiên GLB/GLTF có rig và animation phù hợp.
+
+Nhân vật cần có:
+
+- Gương mặt rõ ràng.
+- Tóc có tạo khối.
+- Cơ thể hoàn chỉnh.
+- Tỷ lệ cân đối.
+- Trang phục tương thích.
+- Phụ kiện đúng vị trí.
+- Bóng đổ.
+- Chuyển động tự nhiên.
+
+Các trạng thái animation:
+
+- Idle.
+- Walk.
+- Run.
+- Blink.
+- Wave.
+- Talk.
+- Look Around.
+- Pick Up.
+- Point.
+- Celebrate.
+- Sit.
+- Read.
+
+Sử dụng animation blending khi có điều kiện.
+
+Không dùng các khối hộp, hình cầu, hình trụ ghép thành người.
+
+Không tạo tay chân tách rời.
+
+Không để nhân vật xuyên qua tường, bàn, ghế, kệ hoặc NPC.
+
+Bổ sung NPC sinh hoạt trong các bối cảnh phù hợp.
+
+NPC có thể đi bộ, đọc sách, trò chuyện, quan sát hoặc làm việc dựa trên lộ trình và animation đã có.
+
+Không tạo quá nhiều NPC gây rối mắt hoặc làm giảm hiệu năng.
+
+---
+
+## XII. NÂNG CẤP ÁNH SÁNG VÀ KHÔNG GIAN
+
+Đối với các phân cảnh 3D:
+
+- Điều chỉnh ánh sáng môi trường.
+- Sử dụng ánh sáng định hướng ban ngày.
+- Bóng đổ mềm.
+- Cân chỉnh exposure.
+- Màu sắc vật liệu tự nhiên.
+- Giảm ambient occlusion quá mạnh.
+- Không để vật thể chìm trong bóng tối.
+
+Đối với các phân cảnh 2.5D:
+
+- Cải thiện chất lượng ảnh nền.
+- Làm rõ các lớp tiền cảnh, trung cảnh và hậu cảnh.
+- Tăng khả năng nhận diện vật thể.
+- Dùng bóng đổ đồng nhất.
+- Bổ sung occlusion mask phù hợp.
+- Bố trí vùng di chuyển theo đúng phối cảnh.
+
+Không đơn giản phủ một lớp màu trắng lên ảnh.
+
+Mọi phân cảnh cần được điều chỉnh đúng bản chất ánh sáng của không gian đó.
+
+---
+
+# PHẦN D – THIẾT KẾ LẠI GAMEPLAY
+
+## XIII. THAY ĐỔI TRIẾT LÝ TRÒ CHƠI
+
+Không tiếp tục sử dụng mô hình chủ đạo:
+
+Đọc văn bản → Trả lời câu hỏi → Nhận điểm.
+
+Chuyển sang:
+
+Khám phá → Quan sát → Thao tác → Phát hiện → Phân tích → Sáng tạo → Nhận thành tựu.
+
+Mỗi nhiệm vụ phải mang đến một thử thách phù hợp với mục tiêu kiến thức.
+
+Học sinh phải cảm thấy mình đang:
+
+- Là nhà khảo cổ.
+- Là người khám phá.
+- Là nhà nghiên cứu lịch sử.
+- Là kiến trúc sư.
+- Là nghệ nhân.
+- Là sứ giả văn hóa.
+- Là nhà địa lí.
+- Là người xây dựng thành phố tương lai.
+
+Câu hỏi trắc nghiệm chỉ sử dụng khi cần kiểm chứng kiến thức.
+
+Không biến cả 45 nhiệm vụ thành những biến thể của cùng một game kéo thả hoặc chọn đáp án.
+
+---
+
+## XIV. XÂY DỰNG GAME MECHANICS LIBRARY
+
+Tái sử dụng game engine hiện tại và mở rộng bằng những cơ chế dùng chung.
+
+### 01. Archaeological Excavation
+
+- Đào đất mô phỏng.
+- Quét đất bằng cọ.
+- Phát hiện cổ vật.
+- Thu thập.
+- Quan sát.
+- Phân tích hiện vật.
+
+### 02. Artifact Viewer
+
+- Xoay mô hình 3D nếu có asset.
+- Phóng to.
+- Quan sát nhiều góc.
+- Kính lúp.
+- Hotspot chi tiết.
+
+Nếu chỉ có ảnh, dùng trình xem ảnh độ phân giải cao hoặc bộ ảnh nhiều góc và ghi nhãn phù hợp.
+
+### 03. Artifact Restoration
+
+- Ghép mảnh vỡ.
+- Xoay mảnh ghép.
+- Làm sạch hiện vật.
+- Phục chế.
+- Quan sát sản phẩm hoàn chỉnh.
+
+### 04. Historical Investigation
+
+- Tìm kiếm bằng chứng.
+- Thu thập tư liệu.
+- Đối chiếu hình ảnh.
+- Phân tích dữ kiện.
+- Kết nối bằng chứng.
+- Đưa ra nhận định.
+
+### 05. Time Travel
+
+- Khám phá các thời kỳ.
+- Dòng thời gian tương tác.
+- Sự kiện gắn với hình ảnh.
+- Chuyển đổi không gian theo từng giai đoạn.
+
+### 06. Architectural Reconstruction
+
+- Khám phá công trình.
+- Nhận diện cấu kiện.
+- Lắp ghép các thành phần.
+- Phục dựng.
+- Quan sát công trình sau khi hoàn thiện.
+
+### 07. Craft Workshop
+
+- Chọn vật liệu.
+- Chuẩn bị dụng cụ.
+- Thực hiện từng công đoạn.
+- Tô màu.
+- Tạo sản phẩm.
+- Lưu thành phẩm.
+
+### 08. Cultural Exploration
+
+- Khám phá sách.
+- Quan sát tranh.
+- Nhận diện nhạc cụ.
+- Hội thoại văn hóa.
+- Thu thập thông tin.
+- Tạo thẻ giới thiệu văn hóa.
+
+### 09. Map Exploration
+
+- Di chuyển trên bản đồ.
+- Tìm địa danh.
+- Phóng to khu vực.
+- Định vị hiện vật.
+- Khám phá địa hình.
+- Đối chiếu đặc điểm không gian.
+
+### 10. Environmental Simulation
+
+- Khám phá dòng chảy.
+- Quan sát địa hình.
+- Mô phỏng thiên nhiên.
+- Tìm hiểu hệ sinh thái.
+- Tác động môi trường.
+- Giải quyết tình huống thiên tai.
+
+### 11. Scenario Decision
+
+- Quan sát tình huống.
+- Tương tác với nhân vật.
+- Lựa chọn hành động.
+- Xem hệ quả.
+- Điều chỉnh phương án.
+- Giải thích quyết định.
+
+### 12. City Builder
+
+- Quản lý ngân sách mô phỏng.
+- Bố trí công trình.
+- Phát triển đô thị.
+- Bảo tồn di sản.
+- Bảo vệ môi trường.
+- Nâng cao chất lượng cộng đồng.
+
+Không xây dựng 45 game engine riêng.
+
+Sử dụng 12 nhóm cơ chế chơi dùng chung, kết hợp với cấu hình riêng cho từng nhiệm vụ.
+
+---
+
+# PHẦN E – NÂNG CẤP 8 TRẠM DI SẢN
+
+## XV. HUE_01 – MẬT MÃ VÙNG ĐẤT CỔ
+
+Phong cách:
+
+Bright Archaeological Adventure.
+
+Bối cảnh:
+
+- Khu khai quật khảo cổ.
+- Lều nghiên cứu.
+- Bàn phục chế hiện vật.
+- Đất, đá, cây cối.
+- Dụng cụ khảo cổ.
+- Tủ trưng bày.
+
+Học sinh sử dụng công cụ để tìm hiện vật, quan sát, ghép mảnh vỡ và khám phá đặc điểm.
+
+Các hiện vật như công cụ đá và đồ gốm phải có hình ảnh hoặc mô hình phù hợp.
+
+Không dùng một biểu tượng viên đá chung cho tất cả hiện vật.
+
+---
+
+## XVI. HUE_02 – THEO DÒNG LỊCH SỬ
+
+Phong cách:
+
+Historical Time Travel.
+
+Thiết kế:
+
+- Dòng thời gian bằng hình ảnh.
+- Các không gian đại diện cho thời kỳ lịch sử.
+- Bản đồ.
+- Tư liệu.
+- Nhân vật kể chuyện.
+- Hiện vật theo thời kỳ.
+
+Khi học sinh khám phá một giai đoạn, cảnh quan hoặc hình minh họa tương ứng xuất hiện.
+
+Không chỉ làm một danh sách năm và sự kiện để kéo thả.
+
+---
+
+## XVII. HUE_03 – GIẢI MÃ HOÀNG THÀNH
+
+Phong cách:
+
+Imperial Heritage Exploration.
+
+Đây là một trong những trạm được ưu tiên đầu tư đồ họa.
+
+Sử dụng tài nguyên Đại Nội Huế đã được người dùng cung cấp.
+
+Thể hiện đúng đặc điểm nhận diện:
+
+- Ngọ Môn.
+- Lầu Ngũ Phụng.
+- Mái ngói.
+- Cổng.
+- Tường thành.
+- Hào nước.
+- Sân.
+- Lan can.
+- Các chi tiết kiến trúc.
+
+Sử dụng ánh sáng ban ngày, cây xanh và mặt nước để làm nổi bật công trình.
+
+Cho phép khám phá kiến trúc, quan sát chi tiết, giải mã hoa văn và thực hiện nhiệm vụ phục dựng phù hợp.
+
+Không dựng Đại Nội bằng một tập hợp các khối hộp.
+
+Không làm công trình giống cung điện nước ngoài.
+
+---
+
+## XVIII. HUE_04 – DẤU CHÂN NGƯỜI ĐI TRƯỚC
+
+Phong cách:
+
+Historical Investigation.
+
+Xây dựng:
+
+- Không gian trưng bày tư liệu.
+- Bản đồ lịch sử.
+- Hình ảnh nhân vật.
+- Hiện vật.
+- Bàn nghiên cứu.
+- Bảng kết nối bằng chứng.
+
+Học sinh thu thập thông tin, phân tích tư liệu và đưa ra nhận định dựa trên bằng chứng.
+
+Không tạo ảnh hoặc tư liệu lịch sử giả.
+
+Không dùng hình ảnh AI giả làm ảnh chụp lịch sử.
+
+---
+
+## XIX. HUE_05 – ĐÔI TAY GIỮ HỒN DI SẢN
+
+Phong cách:
+
+Cozy Vietnamese Artisan Workshop.
+
+Xây dựng xưởng nghệ nhân làng Sình tươi sáng, ấm áp.
+
+Có:
+
+- Bàn gỗ.
+- Ván khắc.
+- Giấy dó.
+- Dụng cụ tô màu.
+- Tranh dân gian.
+- Giàn phơi.
+- Không gian trưng bày.
+
+Nhiệm vụ thực hành phải thể hiện được:
+
+- Chuẩn bị vật liệu.
+- Chuẩn bị ván in.
+- In bản nét.
+- Tô màu trực tiếp.
+- Phơi tranh.
+- Lưu thành phẩm.
+
+Khi học sinh thực hiện thao tác, hình ảnh phải thay đổi tương ứng.
+
+Sử dụng SVG hoặc Canvas cho hoạt động tô màu và lưu sản phẩm nếu phù hợp.
+
+Không biến quy trình làm tranh thành bài tập bốn câu trắc nghiệm.
+
+---
+
+## XX. HUE_06 – THANH ÂM XỨ HUẾ
+
+Phong cách:
+
+Interactive Cultural House.
+
+Bối cảnh:
+
+- Nhà rường.
+- Góc kể chuyện.
+- Thư phòng.
+- Không gian nhạc cụ.
+- Khu giao lưu văn hóa.
+
+Các nhạc cụ phải có hình ảnh nhận diện riêng.
+
+Học sinh khai thác sách, trò chuyện với NPC, nhận diện văn học, tiếng Huế và âm nhạc.
+
+Tích hợp audio thật khi có quyền sử dụng.
+
+Không tạo bản nhạc giả gắn tên tác phẩm.
+
+Có chế độ tương tác bằng hình ảnh và mô tả nếu thiếu âm thanh.
+
+---
+
+## XXI. HUE_07 – HUẾ, BẢN HÒA CA THIÊN NHIÊN
+
+Phong cách:
+
+Bright Nature Exploration.
+
+Xây dựng một thế giới thiên nhiên thu nhỏ có chiều sâu:
+
+- Núi.
+- Rừng.
+- Sông.
+- Đồng bằng.
+- Đầm phá.
+- Biển.
+- Trạm khí tượng.
+
+Ưu tiên:
+
+- Mặt nước trong xanh.
+- Cây cối.
+- Mây.
+- Ánh sáng tự nhiên.
+- Chuyển động môi trường.
+
+Học sinh trực tiếp tương tác với bản đồ địa hình, biểu đồ, hệ sinh thái và tình huống thiên tai.
+
+Giữ nguyên dữ liệu địa lý và khí hậu được trích từ tài liệu giáo dục địa phương.
+
+Không bịa số liệu.
+
+Mọi tình huống tạo riêng phải được ghi nhận là mô phỏng.
+
+---
+
+## XXII. HUE_08 – HUẾ HÔM NAY, HUẾ NGÀY MAI
+
+Phong cách:
+
+Sustainable City Builder.
+
+Bản đồ đô thị có đồ họa đẹp, tươi sáng, dễ quan sát.
+
+Bao gồm:
+
+- Khu dân cư.
+- Công viên.
+- Trường học.
+- Không gian làng nghề.
+- Công trình di sản.
+- Hạ tầng.
+- Khu vực cộng đồng.
+- Cây xanh.
+- Đường phố.
+
+Khi học sinh lựa chọn một dự án, công trình tương ứng xuất hiện trực tiếp trên bản đồ.
+
+Không chỉ thay đổi điểm số hoặc thanh tiến độ.
+
+Các chỉ số mô phỏng phải phản ánh tác động của quyết định:
+
+- Di sản.
+- Môi trường.
+- Kinh tế.
+- Cộng đồng.
+
+Giữ nguyên quy tắc ngân sách, tác động dự án và tiêu chí đánh giá đã xây dựng trong Phase 17.
+
+---
+
+# PHẦN F – GIAO DIỆN VÀ TRẢI NGHIỆM TƯƠNG TÁC
+
+## XXIII. IMMERSIVE GAMEPLAY MODE
+
+Khi mở nhiệm vụ:
+
+- Ưu tiên khung chơi 16:9 trên máy tính.
+- Hỗ trợ toàn màn hình khi trình duyệt cho phép.
+- Không gian game chiếm phần lớn màn hình.
+- Hình ảnh lớn và sắc nét.
+- Chữ dễ đọc.
+- Ít thành phần gây phân tâm.
+
+HUD chỉ gồm các chức năng cần thiết:
+
+- Tên nhiệm vụ.
+- Tiến độ.
+- Dụng cụ.
+- Vật phẩm.
+- Gợi ý.
+- Tạm dừng.
+- Thoát an toàn.
+
+Không để bảng hướng dẫn chiếm phần lớn màn hình.
+
+Không hiển thị hàng loạt nút thao tác quanh nhân vật.
+
+Để học sinh khám phá và tương tác trực tiếp với vật thể.
+
+Trên điện thoại cần có bố cục riêng, nút chạm phù hợp và không ép màn hình ngang nếu gây khó sử dụng.
+
+---
+
+## XXIV. HIỆU ỨNG PHẢN HỒI
+
+Khi tìm thấy hiện vật:
+
+- Hiện vật xuất hiện.
+- Chuyển động nâng nhẹ.
+- Hiệu ứng ánh sáng.
+- Thông tin ngắn.
+
+Khi thực hiện đúng thao tác:
+
+- Thay đổi trạng thái vật thể.
+- Cập nhật tiến độ.
+- Âm thanh xác nhận nếu được bật.
+
+Khi thực hiện chưa đúng:
+
+- Gợi ý phù hợp.
+- Cho phép sửa sai.
+- Không làm mất toàn bộ tiến độ.
+
+Khi hoàn thành:
+
+- Hiển thị thành quả.
+- Nhân vật có cử chỉ vui mừng nếu animation hỗ trợ.
+- Tổng kết kiến thức.
+- Lưu sản phẩm.
+
+Khi nhận con dấu:
+
+- Hộ chiếu mở ra.
+- Con dấu được đóng.
+- Danh hiệu xuất hiện.
+- Tiến độ được cập nhật.
+
+Không làm hiệu ứng quá dài hoặc quá rực rỡ.
+
+Không tự động cấp dấu khi chưa hoàn thành nhiệm vụ.
+
+---
+
+## XXV. ROBOT AI
+
+Giữ nguyên robot AI hiện có.
+
+Robot hướng dẫn ngắn gọn trước hành trình hoặc khi học sinh yêu cầu.
+
+Không để robot xuất hiện liên tục gây cản trở gameplay.
+
+Ưu tiên:
+
+- Hướng dẫn bằng lời thoại ngắn.
+- Làm nổi bật vật thể cần quan sát.
+- Giải thích thao tác.
+- Gợi ý.
+- Tổng kết kiến thức.
+
+Không gọi AI API cho mọi hành động đơn giản.
+
+Các phản hồi có đáp án cố định phải sử dụng dữ liệu nhiệm vụ được xác minh.
+
+---
+
+# PHẦN G – CHẤT LƯỢNG NỘI DUNG VÀ HIỆU NĂNG
+
+## XXVI. BẢO TOÀN KIẾN THỨC
+
+Sử dụng bộ master prompt đã cung cấp và tài liệu GDĐP lớp 6, 7, 8.
+
+Giữ nguyên:
+
+- Nội dung kiến thức.
+- Cấu trúc nhiệm vụ.
+- Mục tiêu giáo dục.
+- Khối lớp.
+- Nguồn tư liệu.
+- Tiêu chí hoàn thành.
+- Rubric.
+- Mô hình 5K.
+
+Chỉ nâng cấp cơ chế thể hiện và cách tương tác.
+
+Không tự ý thay thế nội dung bài học bằng kiến thức không có nguồn.
+
+Phân biệt rõ ảnh tư liệu, ảnh hiện vật, hình phục dựng và hình minh họa.
+
+---
+
+## XXVII. TỐI ƯU HIỆU NĂNG VÀ CREDITS
+
+- Không đọc lại toàn bộ các phase nếu không cần thiết.
+- Tái sử dụng module hiện có.
+- Chỉ tạo asset còn thiếu.
+- Không tạo 45 bộ đồ họa hoàn toàn độc lập.
+- Tái sử dụng bối cảnh chính của mỗi trạm.
+- Tái sử dụng game mechanics.
+- Lazy load theo phân cảnh.
+- Nén hình ảnh WebP hoặc định dạng phù hợp.
+- Tái sử dụng texture.
+- Tối ưu mô hình GLB/GLTF.
+- Giới hạn NPC theo khả năng thiết bị.
+- Giảm hiệu ứng trên máy cấu hình thấp.
+- Hỗ trợ reduced-motion.
+- Giải phóng tài nguyên khi rời cảnh.
+- Không tải đồng thời tất cả 45 nhiệm vụ.
+- Không thêm thư viện nặng nếu hệ thống hiện tại đã đáp ứng.
+
+Tiết kiệm chi phí bằng việc giảm công việc trùng lặp, không phải bằng việc hạ thấp chất lượng đồ họa.
+
+---
+
+# PHẦN H – TRIỂN KHAI VÀ NGHIỆM THU
+
+## XXVIII. THỨ TỰ TRIỂN KHAI
+
+### BATCH 01 – Homepage Redesign
+
+- Tạo checkpoint.
+- Điều chỉnh bảng màu.
+- Thay nền trang chủ.
+- Tích hợp các địa danh Việt Nam.
+- Thay hai nhân vật học sinh theo hình ảnh cung cấp.
+- Điều chỉnh typography.
+- Kiểm thử nút bấm và responsive.
+
+### BATCH 02 – Global Visual Upgrade
+
+- Đồng bộ design tokens.
+- Nâng cấp ánh sáng.
+- Rà soát asset.
+- Bổ sung hình ảnh.
+- Nâng cấp các bản đồ và phân cảnh.
+
+### BATCH 03 – Gameplay Foundation
+
+- Rà soát 45 nhiệm vụ.
+- Phân loại theo 12 dạng gameplay.
+- Nâng cấp hệ thống render và tương tác dùng chung.
+- Kiểm tra các nhiệm vụ đại diện.
+
+### BATCH 04 – All Heritage Stations
+
+- Nâng cấp lần lượt 8 trạm.
+- Bổ sung hình ảnh cho các hiện vật.
+- Nâng cấp từng nhiệm vụ.
+- Đảm bảo các hoạt động có giá trị giáo dục.
+
+### BATCH 05 – Integration
+
+- Kiểm tra lưu dữ liệu.
+- Kiểm tra hộ chiếu.
+- Kiểm tra túi đồ.
+- Kiểm tra tiến độ.
+- Kiểm tra giáo viên và quản trị.
+
+### BATCH 06 – Final Quality Assurance
+
+- Kiểm tra build.
+- Kiểm tra chức năng cũ.
+- Kiểm tra hình ảnh.
+- Kiểm tra responsive.
+- Kiểm tra gameplay.
+- Sửa lỗi phát sinh.
+
+Tự động thực hiện các batch theo thứ tự.
+
+Không dừng lại chỉ để đưa ra kế hoạch.
+
+Nếu gặp lỗi ở một batch, xử lý đúng module liên quan trước khi mở rộng, tránh làm hỏng toàn bộ dự án.
+
+---
+
+## XXIX. ACCEPTANCE CHECKLIST
+
+Chỉ báo PASS khi đã được kiểm tra thực tế.
+
+- [ ] Trang chủ sáng hơn rõ rệt.
+- [ ] Màu sắc toàn website hài hòa.
+- [ ] Hai nhân vật trang chủ đúng hình ảnh cung cấp.
+- [ ] Nhân vật không có nền thừa.
+- [ ] Nhân vật không biến dạng.
+- [ ] Trang chủ có phong cảnh và địa danh tiêu biểu của Việt Nam.
+- [ ] Không dùng Đại Nội làm bối cảnh chủ đạo của trang chủ.
+- [ ] Tiêu đề DẤU CHÂN DI SẢN lớn và đẹp.
+- [ ] Nút bắt đầu hành trình hoạt động.
+- [ ] Toàn bộ trang web có nhận diện thống nhất.
+- [ ] Không còn ảnh lỗi hoặc đường dẫn giả.
+- [ ] Các phân cảnh sáng, rõ ràng và có chiều sâu.
+- [ ] Không dùng khối hộp thô sơ thay thế nhân vật hoặc công trình.
+- [ ] Bản đồ có chi tiết nhận diện đặc trưng.
+- [ ] 8 trạm được rà soát và nâng cấp.
+- [ ] 45 nhiệm vụ được rà soát độc lập.
+- [ ] Không còn tình trạng phần lớn game chỉ là trắc nghiệm.
+- [ ] Hiện vật có tài nguyên trực quan.
+- [ ] Game có phản hồi trực tiếp khi thao tác.
+- [ ] Chế độ toàn màn hình hoạt động.
+- [ ] Nội dung giáo dục không bị sai lệch.
+- [ ] Không mất dữ liệu người dùng.
+- [ ] Không làm hỏng các chức năng đã hoàn thành.
+- [ ] Không cấp trùng con dấu.
+- [ ] Không phát sinh lỗi console nghiêm trọng.
+- [ ] Build thành công.
+
+Nếu thiếu tài nguyên hoặc khả năng tạo hình ảnh thực sự, ghi BLOCKED và liệt kê chính xác phần thiếu.
+
+Không báo cáo đã hoàn thành đồ họa nếu chỉ mới thay đổi CSS hoặc bổ sung placeholder.
+
+---
+
+## XXX. FINAL EXECUTION COMMAND
+
+START IMPLEMENTATION NOW.
+
+PRESERVE ALL EXISTING WORKING FUNCTIONALITIES.
+
+BRIGHTEN THE ENTIRE WEBSITE.
+
+REPLACE THE TWO HOMEPAGE STUDENTS USING THE EXACT PROVIDED CHARACTER REFERENCES.
+
+CREATE A BEAUTIFUL VIETNAMESE HERITAGE LANDSCAPE FOR THE HOMEPAGE.
+
+USE BRIGHT DAYLIGHT, BLUE SKIES, NATURAL GREENERY AND WARM COLORS.
+
+MAINTAIN PREMIUM HAND-PAINTED 2.5D VISUAL QUALITY.
+
+UPGRADE ALL EIGHT HERITAGE STATIONS.
+
+REVIEW AND IMPROVE ALL FORTY-FIVE MISSIONS.
+
+REPLACE BORING QUIZZES WITH MEANINGFUL INTERACTIVE LEARNING EXPERIENCES WHERE APPROPRIATE.
+
+USE REAL, VALID AND HIGH-QUALITY VISUAL ASSETS.
+
+DO NOT CREATE PRIMITIVE BLOCK CHARACTERS.
+
+DO NOT CREATE FAKE ASSET URLS.
+
+DO NOT CHANGE THE APPROVED EDUCATIONAL CONTENT.
+
+DO NOT RESET USER DATA.
+
+OPTIMIZE PERFORMANCE.
+
+MINIMIZE REDUNDANT AI OPERATIONS.
+
+IMPLEMENT, TEST AND VERIFY THE ACTUAL APPLICATION.
+
+DELIVER A BRIGHT, BEAUTIFUL, IMMERSIVE AND PROFESSIONAL EDUCATIONAL ADVENTURE GAME.

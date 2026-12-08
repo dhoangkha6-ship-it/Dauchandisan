@@ -455,7 +455,7 @@ export function VietnamMapScene() {
       data-testid="vietnam-map-scene"
       data-passport-issued={hasPassport ? 'true' : 'false'}
       data-cinematic-active={cinematicActive && hasPassport ? 'true' : 'false'}
-      className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#133846] text-[#F8F1DD] select-none transition-opacity duration-300 ${
+      className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#87CEEB] text-[#243A36] select-none transition-opacity duration-300 ${
         transitioningToHue ? 'opacity-20' : 'opacity-100'
       }`}
     >
@@ -463,43 +463,43 @@ export function VietnamMapScene() {
       {hasPassport && cinematicActive && (
         <div
           data-testid="worldmap-cinematic-overlay"
-          className="fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#102c37] via-[#184454] to-[#1a332b] p-6 sm:p-10"
+          className="fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#DFF3FF] via-[#FFF8E8] to-[#E5F3EC] p-6 sm:p-10"
         >
           {/* Decorative Heritage Compass Watermark */}
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-15">
-            <Compass className="h-[460px] w-[460px] text-[#E5A237]" aria-hidden="true" />
+            <Compass className="h-[460px] w-[460px] text-[#28584C]" aria-hidden="true" />
           </div>
 
           <div className="relative z-10 flex items-center justify-between">
-            <span className="rounded-xl border border-[#E5A237]/45 bg-[#122e39]/90 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.18em] text-[#E5A237] uppercase">
+            <span className="rounded-xl border border-[#EBD9B5] bg-[#FFFCF5]/95 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.18em] text-[#28584C] uppercase shadow-xs">
               {activeShot.badge}
             </span>
             <button
               type="button"
               data-testid="worldmap-cinematic-skip-btn"
               onClick={finishCinematic}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#E5A237]/70 bg-[#284E40] px-4 py-2 text-xs font-bold text-[#F8F1DD] shadow-lg transition hover:bg-[#336453]"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#EBD9B5] bg-[#28584C] px-4 py-2 text-xs font-bold text-[#FFF8E8] shadow-md transition hover:bg-[#1E473D]"
             >
-              <FastForward className="h-4 w-4 text-[#E5A237]" aria-hidden="true" />
+              <FastForward className="h-4 w-4 text-[#F5BF53]" aria-hidden="true" />
               <span>Bỏ qua</span>
             </button>
           </div>
 
           {/* Center Visual Stage */}
           <div className="relative z-10 mx-auto flex max-w-xl flex-col items-center text-center">
-            <div className="flex h-24 w-24 items-center justify-center rounded-3xl border-2 border-[#E5A237] bg-[#7a1c1c] shadow-[0_0_48px_rgba(229,162,55,0.45)]">
+            <div className="flex h-24 w-24 items-center justify-center rounded-3xl border-2 border-[#F5BF53] bg-gradient-to-br from-[#28584C] to-[#559B72] shadow-[0_14px_38px_rgba(40,88,76,0.28)]">
               {cinematicShotIdx === 0 ? (
-                <BookOpen className="h-11 w-11 text-[#f3ca74]" aria-hidden="true" />
+                <BookOpen className="h-11 w-11 text-[#FFF8E8]" aria-hidden="true" />
               ) : cinematicShotIdx === 1 ? (
-                <Compass className="h-11 w-11 text-[#f3ca74]" aria-hidden="true" />
+                <Compass className="h-11 w-11 text-[#FFF8E8]" aria-hidden="true" />
               ) : (
-                <MapPin className="h-11 w-11 text-[#f3ca74]" aria-hidden="true" />
+                <MapPin className="h-11 w-11 text-[#FFF8E8]" aria-hidden="true" />
               )}
             </div>
-            <h1 className="mt-6 font-display text-3xl font-bold text-[#F8F1DD] sm:text-4xl">
+            <h1 className="mt-6 font-display text-3xl font-bold text-[#243A36] sm:text-4xl">
               {activeShot.title}
             </h1>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-[#dcebed]">
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-[#48635C]">
               {activeShot.caption}
             </p>
           </div>
@@ -511,10 +511,10 @@ export function VietnamMapScene() {
                 key={shot.id}
                 className={`h-2 rounded-full transition-all ${
                   idx === cinematicShotIdx
-                    ? 'w-9 bg-[#E5A237]'
+                    ? 'w-9 bg-[#E98B59]'
                     : idx < cinematicShotIdx
-                      ? 'w-3 bg-[#91AEB4]'
-                      : 'w-2 bg-white/30'
+                      ? 'w-3 bg-[#559B72]'
+                      : 'w-2 bg-[#28584C]/25'
                 }`}
               />
             ))}
@@ -522,22 +522,22 @@ export function VietnamMapScene() {
         </div>
       )}
 
-      {/* ==================== TOP MINIMAL LUXURY GAME HUD ==================== */}
-      <header className="relative z-20 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5A237]/25 bg-[#102b36]/92 px-4 py-2.5">
+      {/* ==================== TOP BRIGHT DAYLIGHT GAME HUD ==================== */}
+      <header className="relative z-20 flex flex-wrap items-center justify-between gap-2 border-b border-[#EBD9B5] bg-[#FFFCF5]/95 px-4 py-2.5 shadow-xs">
         <div className="flex items-center gap-3">
           <Link
             to={ROUTES.STUDENT_LIBRARY}
             data-testid="vietnam-map-back-library"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#F8F1DD]/20 bg-[#183e4d] px-3 py-1.5 text-xs font-semibold text-[#F8F1DD] transition-colors hover:bg-[#215366]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] px-3 py-1.5 text-xs font-bold text-[#28584C] transition-colors hover:border-[#28584C] hover:bg-[#E5F3EC]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5 text-[#E98B59]" aria-hidden="true" />
             <span>Thư viện FPT Huế</span>
           </Link>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold tracking-[0.18em] text-[#E5A237] uppercase">
+            <p className="text-[10px] font-extrabold tracking-[0.18em] text-[#559B72] uppercase">
               Dấu Chân Di Sản · Bản đồ Việt Nam
             </p>
-            <h1 className="truncate font-display text-sm font-bold text-[#F8F1DD] sm:text-base">
+            <h1 className="truncate font-display text-sm font-bold text-[#243A36] sm:text-base">
               Khám phá vùng đất di sản Việt Nam
             </h1>
           </div>
@@ -545,10 +545,10 @@ export function VietnamMapScene() {
 
         <div className="flex items-center gap-2">
           {/* Student Explorer Chip */}
-          <span className="hidden items-center gap-1.5 rounded-xl border border-[#F8F1DD]/15 bg-[#163a48] px-3 py-1.5 text-xs font-semibold text-[#F8F1DD] md:inline-flex">
-            <Award className="h-3.5 w-3.5 text-[#E5A237]" aria-hidden="true" />
+          <span className="hidden items-center gap-1.5 rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] px-3 py-1.5 text-xs font-bold text-[#243A36] md:inline-flex">
+            <Award className="h-3.5 w-3.5 text-[#E98B59]" aria-hidden="true" />
             <span>{characterConfig.displayName}</span>
-            <span className="font-mono text-[11px] text-[#E5A237]">
+            <span className="font-mono text-[11px] font-extrabold text-[#28584C]">
               {hueCompletedStamps}/{hueTotalStamps} dấu
             </span>
           </span>
@@ -559,18 +559,18 @@ export function VietnamMapScene() {
               type="button"
               data-testid="vietnam-map-passport-btn"
               onClick={() => setPassportOverlayOpen(true)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E5A237]/65 bg-[#7a1c1c] px-3 py-1.5 text-xs font-bold text-[#F8F1DD] shadow-sm transition-colors hover:bg-[#912222]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#F5BF53] bg-gradient-to-r from-[#F5BF53] to-[#E98B59] px-3 py-1.5 text-xs font-extrabold text-[#243A36] shadow-xs transition hover:brightness-105"
             >
-              <BookOpen className="h-3.5 w-3.5 text-[#f3ca74]" aria-hidden="true" />
+              <BookOpen className="h-3.5 w-3.5 text-[#243A36]" aria-hidden="true" />
               <span>Hộ chiếu Di sản</span>
             </button>
           ) : (
             <Link
               to={ROUTES.STUDENT_LIBRARY}
               data-testid="vietnam-map-passport-link"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5A237]/45 bg-[#284E40] px-3 py-1.5 text-xs font-bold text-[#F8F1DD] transition-colors hover:bg-[#326150]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#28584C]/25 bg-[#28584C] px-3 py-1.5 text-xs font-bold text-[#FFF8E8] transition-colors hover:bg-[#1E473D]"
             >
-              <BookOpen className="h-3.5 w-3.5 text-[#E5A237]" aria-hidden="true" />
+              <BookOpen className="h-3.5 w-3.5 text-[#F5BF53]" aria-hidden="true" />
               <span>Nhận Hộ chiếu</span>
             </Link>
           )}
@@ -580,9 +580,9 @@ export function VietnamMapScene() {
             to={ROUTES.STUDENT_CHARACTER}
             data-testid="vietnam-map-inventory-link"
             title="Tủ đồ & Nhân vật"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#F8F1DD]/20 bg-[#183e4d] px-2.5 py-1.5 text-xs font-bold text-[#F8F1DD] transition-colors hover:bg-[#215366]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] px-2.5 py-1.5 text-xs font-bold text-[#28584C] transition-colors hover:bg-[#E5F3EC]"
           >
-            <Backpack className="h-3.5 w-3.5 text-[#E5A237]" aria-hidden="true" />
+            <Backpack className="h-3.5 w-3.5 text-[#E98B59]" aria-hidden="true" />
             <span className="hidden sm:inline">Tủ đồ</span>
           </Link>
 
@@ -591,7 +591,7 @@ export function VietnamMapScene() {
             onClick={() => setReducedMotion(!reducedMotion)}
             aria-pressed={reducedMotion}
             title="Giảm chuyển động"
-            className="inline-flex cursor-pointer items-center rounded-xl border border-[#F8F1DD]/20 bg-[#183e4d] p-1.5 text-[#E5A237] transition-colors hover:bg-[#215366]"
+            className="inline-flex cursor-pointer items-center rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] p-1.5 text-[#28584C] transition-colors hover:bg-[#E5F3EC]"
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -613,24 +613,24 @@ export function VietnamMapScene() {
           onWheel={handleWheel}
         >
           <defs>
-            {/* Layer 1: Warm Heritage Ocean Gradient */}
-            <radialGradient id="vn-sea-bg" cx="46%" cy="46%" r="68%">
-              <stop offset="0%" stopColor="#2c7388" />
-              <stop offset="52%" stopColor="#1d5265" />
-              <stop offset="100%" stopColor="#113240" />
+            {/* Layer 1: Bright Daylight Azure Ocean Gradient */}
+            <radialGradient id="vn-sea-bg" cx="46%" cy="44%" r="72%">
+              <stop offset="0%" stopColor="#9EDDF6" />
+              <stop offset="52%" stopColor="#6EC1E4" />
+              <stop offset="100%" stopColor="#4A9EC4" />
             </radialGradient>
 
             {/* Layer 2: Sunlit Lush Stylized Terrain Gradient (Unified Palette — ZERO Merger Color Coding) */}
             <linearGradient id="vn-land-fill" x1="15%" y1="0%" x2="85%" y2="100%">
-              <stop offset="0%" stopColor="#6c9d6e" />
-              <stop offset="48%" stopColor="#52845d" />
-              <stop offset="100%" stopColor="#3e6e4e" />
+              <stop offset="0%" stopColor="#85C784" />
+              <stop offset="48%" stopColor="#559B72" />
+              <stop offset="100%" stopColor="#3F825E" />
             </linearGradient>
 
             {/* Subtle Sunlit Highland Rim */}
             <linearGradient id="vn-highland-tint" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#a7c98e" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#264b3b" stopOpacity="0.22" />
+              <stop offset="0%" stopColor="#FFF8D6" stopOpacity="0.42" />
+              <stop offset="100%" stopColor="#28584C" stopOpacity="0.16" />
             </linearGradient>
 
             <clipPath id="vn-mainland-clip">
@@ -638,13 +638,13 @@ export function VietnamMapScene() {
             </clipPath>
 
             <filter id="vn-land-shadow" x="-15%" y="-15%" width="130%" height="130%">
-              <feDropShadow dx="0" dy="7" stdDeviation="9" floodColor="#071b24" floodOpacity="0.48" />
+              <feDropShadow dx="0" dy="6" stdDeviation="7" floodColor="#1E5D7A" floodOpacity="0.32" />
             </filter>
 
             <radialGradient id="hue-beacon-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#f5c65c" stopOpacity="0.65" />
-              <stop offset="65%" stopColor="#E5A237" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#E5A237" stopOpacity="0" />
+              <stop offset="0%" stopColor="#FFE17D" stopOpacity="0.82" />
+              <stop offset="65%" stopColor="#F5BF53" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="#F5BF53" stopOpacity="0" />
             </radialGradient>
           </defs>
 

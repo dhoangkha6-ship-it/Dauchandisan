@@ -71,11 +71,11 @@ export function createThreeRuntime(
     container,
     alpha = false,
     antialias = true,
-    background = 0xdff2ff,
+    background = 0xdff3ff,
     fogColor,
     fogNear = 48,
     fogFar = 148,
-    exposure = 0.96,
+    exposure = 1.12,
     shadows = true,
   } = opts;
 
@@ -114,7 +114,7 @@ export function createThreeRuntime(
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envTarget.texture;
-  scene.environmentIntensity = 0.42;
+  scene.environmentIntensity = 0.62;
   pmrem.dispose();
 
   const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy() || 1, 8);
@@ -233,13 +233,13 @@ export function addBalancedDaylightRig(
   const mapSize = options?.shadowMapSize ?? 2048;
 
   // Bright clear sky-blue overhead + warm sandstone/grass ground bounce
-  const hemi = new THREE.HemisphereLight(0xdff3ff, 0xcab89d, options?.hemiIntensity ?? 1.05);
+  const hemi = new THREE.HemisphereLight(0xe8f7ff, 0xddcaa9, options?.hemiIntensity ?? 1.24);
   scene.add(hemi);
 
-  // Soft warm morning Hue sunlight
+  // Warm joyful morning Hue sunlight
   const keyLight = new THREE.DirectionalLight(
-    0xfff3d8,
-    options?.sunIntensity ?? options?.keyIntensity ?? 1.7,
+    0xfff7e2,
+    options?.sunIntensity ?? options?.keyIntensity ?? 1.92,
   );
   keyLight.position.set(keyPos[0], keyPos[1], keyPos[2]);
   if (options?.castShadow !== false) {
@@ -257,7 +257,7 @@ export function addBalancedDaylightRig(
   scene.add(keyLight);
 
   // Gentle cool sky rim fill from opposite horizon so shaded walls remain airy & readable
-  const rimLight = new THREE.DirectionalLight(0xcbe8ff, 0.58);
+  const rimLight = new THREE.DirectionalLight(0xd9f0ff, 0.72);
   rimLight.position.set(-22, 18, -24);
   scene.add(rimLight);
 
@@ -282,12 +282,12 @@ export function createSunlitSkyDome(radius = 128): THREE.Mesh {
   const ctx = canvas.getContext('2d')!;
 
   const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0.0, '#6db6ea');
-  grad.addColorStop(0.28, '#a4d6f7');
-  grad.addColorStop(0.5, '#dff2ff');
-  grad.addColorStop(0.58, '#fff7e6');
-  grad.addColorStop(0.75, '#f2e8d4');
-  grad.addColorStop(1.0, '#d8d4c8');
+  grad.addColorStop(0.0, '#78C5F0');
+  grad.addColorStop(0.28, '#AEE0FA');
+  grad.addColorStop(0.5, '#E4F5FF');
+  grad.addColorStop(0.6, '#FFF9EB');
+  grad.addColorStop(0.78, '#F6ECD8');
+  grad.addColorStop(1.0, '#E6DEC9');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 

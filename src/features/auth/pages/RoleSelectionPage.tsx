@@ -14,7 +14,7 @@ import {
 import { BrandIdentity } from '../../../components/brand/BrandIdentity';
 import { ROUTES } from '../../../constants/routes';
 import { CharacterGender } from '../../../domain/types/enums';
-import scenicVietnamBackdrop from '../../../assets/images/welcome_vietnam_scenic_1796363505914.jpg';
+import scenicVietnamBackdrop from '../../../assets/images/vietnam_heritage_hero_v2_1796725436901.jpg';
 import { CharacterRenderer } from '../../character/components/CharacterRenderer';
 import { useSessionStore } from '../../../stores/sessionStore';
 import { useUIStore } from '../../../stores/uiStore';
@@ -104,30 +104,30 @@ export function RoleSelectionPage() {
       data-scene-id="SC-02A"
       data-render-tech="PURE_HTML_ILLUSTRATED"
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
-      className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-hidden bg-[#152d25] text-[#f8f1dd]"
+      className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-hidden bg-[#FFF8E8] text-[#243A36]"
     >
-      {/* Unified Scenic Heritage Backdrop */}
+      {/* Unified Bright Daylight Scenic Heritage Backdrop */}
       <div className="pointer-events-none fixed inset-0" aria-hidden="true">
         <img
           src={scenicVietnamBackdrop}
           alt=""
-          className="h-full w-full scale-105 object-cover opacity-32"
+          className="h-full w-full scale-105 object-cover opacity-55"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0e231c]/88 via-[#163329]/82 to-[#0d1f19]/95" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#DFF3FF]/78 via-[#FFF8E8]/80 to-[#FFF8E8]/94" />
       </div>
 
       {/* Top Navigation Bar: Brand LEFT, Back-to-Home RIGHT */}
       <header className="relative z-10 mx-auto w-full max-w-[1220px] px-4 pt-4 sm:px-8 sm:pt-5">
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#f2e2be]/18 bg-[#10261e]/86 px-4 py-2.5 shadow-[0_8px_22px_rgba(6,16,12,0.3)] backdrop-blur-md sm:px-5">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#EBD9B5] bg-[#FFFCF5]/94 px-4 py-2.5 shadow-[0_8px_22px_rgba(36,58,54,0.09)] sm:px-5">
           <Link to={ROUTES.HOME} className="transition-opacity hover:opacity-95">
-            <BrandIdentity variant="compact" tone="light" />
+            <BrandIdentity variant="compact" tone="dark" />
           </Link>
 
           <Link
             to={ROUTES.HOME}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#e6c478]/40 bg-[#19382d]/85 px-3.5 py-2 text-xs font-bold text-[#fffaf0] transition hover:border-[#f0c975]/75 hover:bg-[#234d3e]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] px-3.5 py-2 text-xs font-bold text-[#28584C] transition hover:border-[#28584C] hover:bg-[#E5F3EC]"
           >
-            <ArrowLeft className="h-3.5 w-3.5 text-[#f0c56b]" aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5 text-[#E98B59]" aria-hidden="true" />
             <span>Quay lại trang chủ</span>
           </Link>
         </div>
@@ -136,11 +136,11 @@ export function RoleSelectionPage() {
       {/* Main Adventure Path Selection Stage */}
       <section className="relative z-10 mx-auto flex w-full max-w-[1120px] flex-1 flex-col items-center justify-center px-4 py-6 sm:px-8">
         <div className="mb-6 text-center">
-          <p className="text-[11px] font-extrabold tracking-[0.18em] text-[#f0c975] uppercase">
+          <p className="text-[11px] font-extrabold tracking-[0.18em] text-[#28584C] uppercase">
             Lựa chọn con đường trải nghiệm
           </p>
           <h1
-            className="mt-2 text-2xl font-bold tracking-tight text-[#fffaf0] sm:text-4xl"
+            className="mt-2 text-2xl font-bold tracking-tight text-[#243A36] sm:text-4xl"
             style={{ fontFamily: "'Lora', 'Noto Serif', Georgia, serif" }}
           >
             Bạn muốn bắt đầu hành trình với vai trò nào?
@@ -335,14 +335,14 @@ export function RoleSelectionPage() {
       </section>
 
       {/* Subtle Separate Admin Access Footer (Never mixed into Student/Teacher choices) */}
-      <footer className="relative z-10 border-t border-[#f2e2be]/12 bg-[#0d1f19]/75 px-4 py-2.5 text-center sm:px-8">
-        <div className="mx-auto flex w-full max-w-[1220px] flex-wrap items-center justify-between gap-2 text-[11px] text-[#d4cab4]/80">
+      <footer className="relative z-10 border-t border-[#EBD9B5] bg-[#FFFCF5]/90 px-4 py-2.5 text-center sm:px-8">
+        <div className="mx-auto flex w-full max-w-[1220px] flex-wrap items-center justify-between gap-2 text-[11px] text-[#48635C]">
           <span>Chọn đúng vai trò để tiếp tục hành trình đăng nhập hoặc tạo tài khoản mới.</span>
           <Link
             to={ROUTES.ADMIN_LOGIN}
-            className="inline-flex items-center gap-1 font-semibold text-[#e8c675] hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-[#28584C] hover:underline"
           >
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <ShieldCheck className="h-3.5 w-3.5 text-[#E98B59]" aria-hidden="true" />
             <span>Cổng quản trị hệ thống</span>
           </Link>
         </div>

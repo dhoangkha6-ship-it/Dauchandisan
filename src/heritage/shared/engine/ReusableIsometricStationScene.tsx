@@ -5,10 +5,17 @@ import {
   CheckCircle2,
   Compass,
   MapPin,
+  Maximize2,
   MessageCircle,
+  Minimize2,
   Sparkles,
   X,
 } from 'lucide-react';
+import hue05Backdrop from '../../../assets/images/hue05_lang_sinh_workshop_v2_1796725440623.jpg';
+import hue06Backdrop from '../../../assets/images/hue06_nha_ruong_cultural_v2_1796725441123.jpg';
+import hue07Backdrop from '../../../assets/images/hue07_hue_nature_vista_v2_1796725440972.jpg';
+import { getMissionVisualCue } from '../visuals/heritageVisualRegistry';
+import { HeritageMotifIcon } from '../visuals/HeritageVisualCueCard';
 import { ROUTES } from '../../../constants/routes';
 import {
   CharacterRenderer,
@@ -53,35 +60,38 @@ import type {
 
 const THEME_PALETTES: Record<
   IsometricStationThemeSpec['worldTheme'],
-  { sky: string; ground: string; water: string; accent: string; landmark: string }
+  { sky: string; ground: string; water: string; accent: string; landmark: string; backdrop?: string }
 > = {
   CRAFT_WORKSHOP: {
-    sky: 'from-[#f6e7c8] via-[#f9f1de] to-[#e7d6b3]',
-    ground: '#d8c39b',
-    water: '#5fa8a0',
-    accent: '#9c2824',
-    landmark: 'Xưởng gỗ truyền thống & Giàn phơi tranh (mô phỏng sư phạm)',
+    sky: 'from-[#DFF3FF] via-[#FFF8E8] to-[#F3E6CC]',
+    ground: '#EBD9B5',
+    water: '#3BA3C8',
+    accent: '#A8422D',
+    landmark: 'Xưởng tranh Làng Sình & Không gian làng nghề Huế',
+    backdrop: hue05Backdrop,
   },
   CULTURAL_NHA_RUONG: {
-    sky: 'from-[#e5d9ee] via-[#f5eef8] to-[#e9dec9]',
-    ground: '#d9cbb3',
-    water: '#4f8ea8',
-    accent: '#6c3483',
+    sky: 'from-[#E4F2FC] via-[#FFF8E8] to-[#EFE5F6]',
+    ground: '#E8DEC8',
+    water: '#3BA3C8',
+    accent: '#5B3E8C',
     landmark: 'Nhà rường Huế · Thư phòng & Không gian thanh âm xứ Huế',
+    backdrop: hue06Backdrop,
   },
   NATURE_RESERVE: {
-    sky: 'from-[#cde8f6] via-[#e4f3f7] to-[#cfe5d5]',
-    ground: '#9cc29a',
-    water: '#2a9d8f',
-    accent: '#1b6b4b',
-    landmark: 'Không gian thiên nhiên mô phỏng: Bạch Mã → Sông Hương → Tam Giang',
+    sky: 'from-[#C8EBFA] via-[#EEFAFB] to-[#DFF2E5]',
+    ground: '#BCE0C2',
+    water: '#2A9D8F',
+    accent: '#28584C',
+    landmark: 'Thiên nhiên Huế: Rừng Bạch Mã → Sông Hương → Đầm phá Tam Giang',
+    backdrop: hue07Backdrop,
   },
   HERITAGE_CITY: {
-    sky: 'from-[#d7ecf7] via-[#edf5f2] to-[#e4dec9]',
-    ground: '#c9d7c5',
-    water: '#38a3a5',
-    accent: '#18594b',
-    landmark: 'Mô hình đô thị di sản Huế thu nhỏ (không phải bản đồ quy hoạch chính thức)',
+    sky: 'from-[#CBEBFB] via-[#F2FAF9] to-[#FFF8E8]',
+    ground: '#DCEFD9',
+    water: '#3BA3C8',
+    accent: '#28584C',
+    landmark: 'Mô hình đô thị di sản Huế Xanh – Sáng – Bền vững bên bờ Sông Hương',
   },
 };
 
@@ -134,6 +144,31 @@ export function ReusableIsometricStationScene({
   const [audioSettings, setAudioSettings] = useState<AudioChannelSettings>(() =>
     audioRef.current!.getSettings(),
   );
+  const [worldFullscreen, setWorldFullscreen] = useState(false);
+  const [modalExpanded, setModalExpanded] = useState(false);
+  const worldStageRef = useRef<HTMLElement | null>(null);
+
+  const toggleWorldFullscreen = () => {
+    const el = worldStageRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => null);
+      setWorldFullscreen(false);
+    } else if (el.requestFullscreen) {
+      void el
+        .requestFullscreen()
+        .then(() => setWorldFullscreen(true))
+        .catch(() => setWorldFullscreen((v) => !v));
+    } else {
+      setWorldFullscreen((v) => !v);
+    }
+  };
+
+  useEffect(() => {
+    const onFsChange = () => setWorldFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
 
   const palette = THEME_PALETTES[spec.worldTheme];
   const requiredForGrade = spec.gradeRequiredMissions[studentGrade] ?? spec.missions.map((m) => m.missionId);
@@ -422,8 +457,9 @@ export function ReusableIsometricStationScene({
           </div>
         )}
 
-        {/* 2.5D Hand-Painted Isometric Exploration World */}
+        {/* 2.5D Hand-Painted Exploration World */}
         <section
+          ref={worldStageRef}
           aria-label={`Không gian khám phá 2.5D ${spec.stationTitle}`}
           onClick={(e) => {
             const rect = e.currentTarget.getBoundingClientRect();
@@ -431,41 +467,92 @@ export function ReusableIsometricStationScene({
             const ny = ((e.clientY - rect.top) / rect.height) * 100;
             walkTo(nx, ny);
           }}
-          className="relative aspect-[16/9] min-h-[380px] w-full overflow-hidden rounded-3xl border-2 border-[#c89f52] shadow-xl select-none cursor-crosshair"
+          className={`relative aspect-[16/9] min-h-[390px] w-full overflow-hidden rounded-3xl border-2 border-[#EBD9B5] shadow-xl select-none cursor-crosshair ${
+            worldFullscreen ? 'fixed inset-3 z-40 aspect-auto h-[calc(100vh-24px)] w-[calc(100vw-24px)]' : ''
+          }`}
           style={{ backgroundColor: palette.ground }}
         >
-          {/* Layered Hand-Painted SVG Backdrop (Sky + Distant Mountains + River + Architecture) */}
-          <svg viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full pointer-events-none">
-            <defs>
-              <linearGradient id={`sky-${spec.stationId}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={spec.worldTheme === 'CULTURAL_NHA_RUONG' ? '#d8c7e8' : '#bfe3f5'} />
-                <stop offset="55%" stopColor="#f8f2e2" />
-                <stop offset="100%" stopColor={palette.ground} />
-              </linearGradient>
-            </defs>
-            <rect width="1200" height="675" fill={`url(#sky-${spec.stationId})`} />
-            {/* Distant layered mountains */}
-            <path d="M0,220 Q180,120 380,195 Q610,105 840,185 Q1040,125 1200,205 L1200,280 L0,280 Z" fill="#89a894" opacity="0.45" />
-            <path d="M0,255 Q240,175 500,235 Q760,165 1020,230 L1200,220 L1200,320 L0,320 Z" fill="#6d927c" opacity="0.55" />
-            {/* Ambient Waterway / River Shimmer */}
-            <path d="M0,340 Q320,305 640,345 T1200,330 L1200,405 Q840,425 540,395 T0,410 Z" fill={palette.water} opacity="0.72" />
-            {/* Isometric Courtyard & Natural Pathways */}
-            <ellipse cx="600" cy="500" rx="540" ry="175" fill={palette.ground} opacity="0.95" />
-            <path d="M180,520 Q420,450 620,515 T1040,475" fill="none" stroke="#efe4cc" strokeWidth="26" strokeLinecap="round" opacity="0.85" />
-            {/* Central Traditional Architectural Pavilion (Nhà rường / Xưởng gỗ / Trạm nghiên cứu) */}
-            <g transform="translate(520,210)">
-              <polygon points="80,0 185,48 -25,48" fill={palette.accent} />
-              <polygon points="80,12 170,50 -10,50" fill="#c98d3c" opacity="0.35" />
-              <rect x="8" y="48" width="144" height="68" rx="4" fill="#7c4f2b" />
-              <rect x="26" y="64" width="38" height="52" fill="#f7e8c6" />
-              <rect x="96" y="64" width="38" height="36" fill="#f7e8c6" />
-            </g>
-            {/* Soft foliage accents */}
-            <circle cx="110" cy="310" r="46" fill="#467c55" opacity="0.85" />
-            <circle cx="155" cy="330" r="36" fill="#5b9668" opacity="0.9" />
-            <circle cx="1090" cy="310" r="52" fill="#467c55" opacity="0.85" />
-            <circle cx="1040" cy="335" r="38" fill="#5b9668" opacity="0.9" />
-          </svg>
+          {/* Fullscreen 16:9 Immersive Toggle */}
+          <button
+            type="button"
+            aria-label={worldFullscreen ? 'Thu gọn khung cảnh' : 'Mở rộng toàn màn hình'}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleWorldFullscreen();
+            }}
+            className="absolute right-3 top-3 z-30 inline-flex items-center gap-1.5 rounded-xl border border-[#EBD9B5] bg-[#FFFCF5]/92 px-2.5 py-1.5 text-[11px] font-extrabold text-[#28584C] shadow-md transition hover:bg-[#FFF8E8] cursor-pointer"
+          >
+            {worldFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            <span className="hidden sm:inline">{worldFullscreen ? 'Thu gọn' : 'Toàn cảnh 16:9'}</span>
+          </button>
+
+          {/* Bright Hand-Painted Station Environment or Illustrated Hue Future City Panorama */}
+          {palette.backdrop ? (
+            <>
+              <img
+                src={palette.backdrop}
+                alt={palette.landmark}
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#243A36]/22 via-transparent to-[#FFF8E8]/12"
+              />
+            </>
+          ) : (
+            <svg viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full pointer-events-none">
+              <defs>
+                <linearGradient id={`sky-${spec.stationId}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#87CEEB" />
+                  <stop offset="48%" stopColor="#DFF3FF" />
+                  <stop offset="100%" stopColor="#FFF8E8" />
+                </linearGradient>
+                <linearGradient id={`river-${spec.stationId}`} x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#3BA3C8" />
+                  <stop offset="50%" stopColor="#58C4DD" />
+                  <stop offset="100%" stopColor="#2A9D8F" />
+                </linearGradient>
+              </defs>
+              <rect width="1200" height="675" fill={`url(#sky-${spec.stationId})`} />
+              {/* Warm Morning Sun & Soft Clouds */}
+              <circle cx="980" cy="110" r="46" fill="#F5BF53" opacity="0.9" />
+              <circle cx="980" cy="110" r="76" fill="#FFF3C4" opacity="0.35" />
+              <g fill="#FFFFFF" opacity="0.88">
+                <ellipse cx="210" cy="110" rx="68" ry="22" />
+                <ellipse cx="255" cy="100" rx="44" ry="18" />
+                <ellipse cx="640" cy="95" rx="74" ry="20" />
+                <ellipse cx="695" cy="88" rx="46" ry="16" />
+              </g>
+              {/* Distant Ngu Binh & Bach Ma Hills */}
+              <path d="M0,255 Q210,165 440,235 Q710,155 960,225 Q1090,195 1200,235 L1200,320 L0,320 Z" fill="#8CC59F" opacity="0.65" />
+              <path d="M0,295 Q280,225 560,275 Q850,215 1200,270 L1200,360 L0,360 Z" fill="#559B72" opacity="0.72" />
+              {/* North Bank Heritage Skyline (Traditional Pavilion + Green Eco-City) */}
+              <g transform="translate(150,225)">
+                <polygon points="70,0 148,38 -8,38" fill="#A8422D" />
+                <rect x="14" y="38" width="112" height="50" rx="4" fill="#FFF8E8" stroke="#C8933A" strokeWidth="2.5" />
+                <rect x="52" y="54" width="36" height="34" fill="#28584C" />
+              </g>
+              <g transform="translate(815,215)">
+                <rect x="0" y="18" width="54" height="72" rx="6" fill="#FFFCF5" stroke="#559B72" strokeWidth="2.5" />
+                <rect x="64" y="0" width="66" height="90" rx="6" fill="#E8F8EE" stroke="#28584C" strokeWidth="2.5" />
+                <rect x="140" y="28" width="56" height="62" rx="6" fill="#FFF8E8" stroke="#E98B59" strokeWidth="2.5" />
+                <circle cx="28" cy="14" r="14" fill="#559B72" />
+                <circle cx="96" cy="-4" r="16" fill="#559B72" />
+              </g>
+              {/* Sparkling Perfume River & Truong Tien Arched Bridge */}
+              <path d="M0,340 Q320,312 640,345 T1200,330 L1200,432 Q840,454 540,420 T0,435 Z" fill={`url(#river-${spec.stationId})`} />
+              <path d="M320,365 Q410,315 500,365 Q590,315 680,365 Q770,315 860,365" fill="none" stroke="#FFFCF5" strokeWidth="5" opacity="0.92" />
+              <line x1="295" y1="368" x2="885" y2="368" stroke="#FFF8E8" strokeWidth="7" strokeLinecap="round" />
+              {/* Sunlit South Bank Green Promenade & Courtyard */}
+              <path d="M0,430 Q420,400 760,432 T1200,420 L1200,675 L0,675 Z" fill="#9ED49E" />
+              <path d="M90,545 Q420,470 670,535 T1120,495" fill="none" stroke="#FFF4D8" strokeWidth="36" strokeLinecap="round" opacity="0.92" />
+              {/* Riverside Trees & Lotus Accents */}
+              <circle cx="95" cy="455" r="46" fill="#559B72" />
+              <circle cx="145" cy="472" r="34" fill="#6BB384" />
+              <circle cx="1095" cy="462" r="50" fill="#559B72" />
+              <circle cx="1040" cy="480" r="36" fill="#6BB384" />
+            </svg>
+          )}
 
           {/* Interactive NPC Guide */}
           <button
@@ -478,18 +565,19 @@ export function ReusableIsometricStationScene({
             style={{ left: `${spec.npc.x}%`, top: `${spec.npc.y}%` }}
             className="absolute z-10 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer"
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#f4d482] bg-[#18594b] text-[#fff8e8] shadow-lg transition group-hover:scale-110">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#F5BF53] bg-[#28584C] text-[#FFF8E8] shadow-lg transition group-hover:scale-110">
               <MessageCircle className="h-5 w-5" />
             </div>
-            <span className="mt-1 rounded-lg bg-[#173f33]/90 px-2 py-0.5 text-[10px] font-extrabold text-[#fdf7e8] whitespace-nowrap shadow">
+            <span className="mt-1 rounded-xl border border-[#F5BF53]/80 bg-[#FFFCF5]/95 px-2.5 py-0.5 text-[10px] font-extrabold text-[#243A36] whitespace-nowrap shadow-md">
               {spec.npc.name}
             </span>
           </button>
 
-          {/* Interactive Zone Hotspots on the Isometric World */}
+          {/* Interactive Zone Hotspots with Visual Motifs on the 2.5D World */}
           {spec.missions.map((m) => {
             const done = Boolean(completedMissions[m.missionId]);
             const isReq = requiredForGrade.includes(m.missionId);
+            const cue = getMissionVisualCue(m.missionId, spec.stationId);
             return (
               <button
                 key={m.missionId}
@@ -500,20 +588,29 @@ export function ReusableIsometricStationScene({
                   walkTo(m.zonePos.x, Math.min(86, m.zonePos.y + 6), () => setActiveMission(m));
                 }}
                 style={{ left: `${m.zonePos.x}%`, top: `${m.zonePos.y}%` }}
-                className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 px-2.5 py-1.5 text-left shadow-md transition hover:scale-105 cursor-pointer ${
+                className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 rounded-2xl border-2 px-2.5 py-1.5 text-left shadow-lg transition hover:scale-105 cursor-pointer ${
                   done
-                    ? 'border-emerald-400 bg-emerald-50/95 text-emerald-950'
+                    ? 'border-[#559B72] bg-[#EEFAF2]/96 text-[#1E4738]'
                     : isReq
-                      ? 'border-[#d4a446] bg-[#fffcf4]/95 text-[#17322b]'
-                      : 'border-[#a78bfa] bg-[#f5f3ff]/95 text-[#4c1d95]'
+                      ? 'border-[#F5BF53] bg-[#FFFCF5]/96 text-[#243A36]'
+                      : 'border-[#9B85D6] bg-[#FAF6FF]/96 text-[#432677]'
                 }`}
               >
-                <div className="flex items-center gap-1 text-[10px] font-mono font-black">
-                  {done ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> : <Sparkles className="h-3 w-3 text-[#c89632]" />}
-                  <span>{m.missionId}</span>
-                  {!isReq && <span className="rounded bg-purple-200/80 px-1 text-[9px]">Mở rộng</span>}
+                <div className="shrink-0 rounded-xl bg-white/90 p-0.5 shadow-xs">
+                  <HeritageMotifIcon motif={cue.motif} className="h-7 w-7" />
                 </div>
-                <p className="text-[11px] font-extrabold whitespace-nowrap">{m.zoneLabel}</p>
+                <div>
+                  <div className="flex items-center gap-1 text-[10px] font-mono font-black">
+                    {done ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#559B72]" />
+                    ) : (
+                      <Sparkles className="h-3 w-3 text-[#D69A2B]" />
+                    )}
+                    <span>{m.missionId}</span>
+                    {!isReq && <span className="rounded bg-[#EDE5FF] px-1 text-[9px]">Mở rộng</span>}
+                  </div>
+                  <p className="text-[11px] font-extrabold whitespace-nowrap">{m.zoneLabel}</p>
+                </div>
               </button>
             );
           })}
@@ -535,18 +632,18 @@ export function ReusableIsometricStationScene({
                 size="fill"
               />
             </div>
-            <span className="rounded-md bg-[#17322b]/85 px-2 py-0.5 text-[10px] font-bold text-[#fff8e8] whitespace-nowrap">
+            <span className="rounded-lg border border-[#F5BF53]/70 bg-[#28584C]/92 px-2 py-0.5 text-[10px] font-bold text-[#FFF8E8] whitespace-nowrap shadow">
               {playerConfig.displayName}
             </span>
           </div>
 
-          {/* Bottom-Left Subtle Legend */}
+          {/* Bottom-Left Daylight Legend */}
           <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-[10px]">
-            <span className="rounded-lg bg-black/55 px-2.5 py-1 font-bold text-[#fff8e8]">
+            <span className="rounded-xl border border-[#EBD9B5] bg-[#FFFCF5]/92 px-2.5 py-1 font-extrabold text-[#243A36] shadow-xs">
               {palette.landmark} · Nhấp chuột/chạm hoặc WASD để di chuyển
             </span>
             {nearNpc && !npcDialogOpen && (
-              <span className="rounded-lg bg-[#18594b] px-2.5 py-1 font-bold text-[#fff8e8]">
+              <span className="rounded-xl bg-[#28584C] px-2.5 py-1 font-bold text-[#FFF8E8] shadow">
                 Đang ở gần {spec.npc.name} — chạm để trò chuyện
               </span>
             )}
@@ -592,16 +689,20 @@ export function ReusableIsometricStationScene({
           data-testid={`mission-modal-${activeMission.missionId}`}
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 sm:p-5 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#243A36]/45 p-3 sm:p-5 backdrop-blur-xs"
         >
-          <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-2 border-[#d4a446] bg-[#fffcf4] shadow-2xl">
-            <header className="flex flex-wrap items-center justify-between gap-2 bg-[#173f33] px-5 py-3.5 text-[#fdf7e8]">
+          <div
+            className={`flex flex-col overflow-hidden rounded-3xl border-2 border-[#F5BF53] bg-[#FFFCF5] shadow-2xl transition-all ${
+              modalExpanded ? 'h-[94vh] w-[96vw] max-w-6xl' : 'max-h-[90vh] w-full max-w-4xl'
+            }`}
+          >
+            <header className="flex flex-wrap items-center justify-between gap-2 bg-[#28584C] px-5 py-3.5 text-[#FFF8E8]">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-lg bg-[#d4a446] px-2 py-0.5 font-mono text-[10px] font-black text-[#17322b]">
+                  <span className="rounded-lg bg-[#F5BF53] px-2 py-0.5 font-mono text-[10px] font-black text-[#243A36]">
                     {activeMission.missionId}
                   </span>
-                  <span className="text-[11px] font-bold text-[#d5e4dc]">
+                  <span className="text-[11px] font-bold text-[#DFF3FF]">
                     {activeMission.sourceRef} (Tr.in {activeMission.printedPage} · PDF {activeMission.pdfPage})
                   </span>
                 </div>
@@ -613,7 +714,18 @@ export function ReusableIsometricStationScene({
                 <SourceCitationButton stationId={spec.stationId} missionId={activeMission.missionId} />
                 <button
                   type="button"
-                  onClick={() => setActiveMission(null)}
+                  onClick={() => setModalExpanded((v) => !v)}
+                  aria-label={modalExpanded ? 'Thu nhỏ khung nhiệm vụ' : 'Mở rộng khung nhiệm vụ'}
+                  className="rounded-lg bg-white/15 p-1.5 hover:bg-white/25 cursor-pointer"
+                >
+                  {modalExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModalExpanded(false);
+                    setActiveMission(null);
+                  }}
                   aria-label="Đóng nhiệm vụ"
                   className="rounded-lg bg-white/15 p-1.5 hover:bg-white/25 cursor-pointer"
                 >

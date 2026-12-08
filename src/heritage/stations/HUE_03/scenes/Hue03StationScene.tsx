@@ -481,26 +481,27 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
       {showCinematic && (
         <div
           data-testid="hue03-arrival-cinematic"
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#121e1a] text-[#fff8e8]"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#DFF3FF] text-[#243A36]"
         >
           <img
             src={HUE03_REFERENCE_ASSETS.ngoMonKyDai}
             alt="Tư liệu toàn cảnh Kỳ Đài và Ngọ Môn – Đại Nội Huế"
-            className="absolute inset-0 h-full w-full object-cover opacity-55 transition-transform duration-[4500ms] scale-105"
+            className="absolute inset-0 h-full w-full object-cover opacity-95 transition-transform duration-[4500ms] scale-105"
           />
-          <div className="relative z-10 max-w-2xl rounded-3xl border-2 border-[#d4a446] bg-[#14231d]/82 p-6 text-center backdrop-blur-sm">
-            <p className="font-mono text-xs font-extrabold uppercase tracking-widest text-[#f5d07a]">
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#243A36]/30 via-transparent to-[#FFF8E8]/20" />
+          <div className="relative z-10 mx-4 max-w-2xl rounded-3xl border-2 border-[#F5BF53] bg-[#FFFCF5]/95 p-6 text-center shadow-2xl">
+            <p className="font-mono text-xs font-extrabold uppercase tracking-widest text-[#28584C]">
               TRẠM 03 · ĐẠI NỘI HUẾ · ĐẾN NGỌ MÔN
             </p>
-            <h1 className="mt-2 font-display text-3xl font-black">Giải mã Hoàng thành</h1>
-            <p className="mt-2 text-sm text-[#e8dec5]">
+            <h1 className="mt-2 font-display text-3xl font-black text-[#243A36]">Giải mã Hoàng thành</h1>
+            <p className="mt-2 text-sm font-medium text-[#3F5C54]">
               “{HUE03_STATION_CONFIG.mainGuideOpeningLine}”
             </p>
             <button
               type="button"
               data-testid="hue03-skip-cinematic"
               onClick={() => setShowCinematic(false)}
-              className="mt-5 rounded-xl bg-[#d4a446] px-5 py-2 text-xs font-black text-[#172822] hover:bg-[#e7ba5f] cursor-pointer"
+              className="mt-5 rounded-2xl bg-gradient-to-b from-[#F9CE6E] to-[#E9A629] px-5 py-2.5 text-xs font-black text-[#243A36] shadow-md hover:brightness-105 cursor-pointer"
             >
               Vào không gian Đại Nội Huế ngay (Bỏ qua mở màn)
             </button>
@@ -693,7 +694,7 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
 
       {/* Official Đại Nội Archival Reference Gallery Modal */}
       {galleryOpen && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#12201b]/82 p-4">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-[#243A36]/45 p-4 backdrop-blur-xs">
           <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border-2 border-[#d4a446] bg-[#fdf8ec] p-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#e2d2b0] pb-3">
               <div>
@@ -835,10 +836,10 @@ function Hue03MissionModal({
       data-testid={`hue03-modal-${missionId}`}
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-[#12201b]/82 p-3 sm:p-5"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-[#243A36]/45 p-3 sm:p-5 backdrop-blur-xs"
     >
-      <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border-2 border-[#d4a446] bg-[#fdf8ec] text-[#1a2f29] shadow-2xl">
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2d2b0] bg-[#184f40] px-5 py-3 text-[#fff8e8]">
+      <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border-2 border-[#F5BF53] bg-[#FFFCF5] text-[#243A36] shadow-2xl">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBD9B5] bg-[#28584C] px-5 py-3 text-[#FFF8E8]">
           <div>
             <p className="font-mono text-[11px] font-bold text-[#f4d482]">
               TRẠM 03 · ĐẠI NỘI HUẾ · {missionId} · NGUỒN: {meta.sourcePages}

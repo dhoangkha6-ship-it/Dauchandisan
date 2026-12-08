@@ -1,186 +1,92 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
-@import "./features/welcome/styles/welcome.css";
-@import "./features/auth/styles/auth.css";
-@import "./features/character/styles/character.css";
-
-@theme {
-  --color-heritage-green: #284e40;
-  --color-heritage-green-dark: #1c382e;
-  --color-heritage-green-light: #386b58;
-  --color-heritage-gold: #e5a237;
-  --color-heritage-gold-dark: #b67a1c;
-  --color-heritage-gold-light: #f2c46d;
-  --color-parchment: #f8f1dd;
-  --color-parchment-light: #fdf9ee;
-  --color-parchment-dark: #e6d7b8;
-  --color-natural-wood: #714b32;
-  --color-soft-sky: #91aeb4;
-  --color-heritage-stone: #77766b;
-  --color-vermilion: #9c493d;
-  --color-deep-blue: #374f60;
-  --color-deep-blue-dark: #263947;
-  --font-sans: 'Be Vietnam Pro', 'Segoe UI', 'Roboto', 'Noto Sans', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Lora', 'Noto Serif', Georgia, 'Times New Roman', serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
 
 @layer base {
-  html {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
     font-family: var(--font-sans);
-    color: var(--color-ink-primary);
-    background-color: var(--color-surface-canvas);
-    scroll-behavior: smooth;
+    background-color: var(--color-cream);
+    color: var(--color-text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  body {
-    margin: 0;
-    min-height: 100vh;
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
   }
 
-  ::selection {
-    background-color: rgba(229, 162, 55, 0.28);
-    color: #1c382e;
-  }
-
-  :focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-heritage-green);
+    outline-offset: 2px;
   }
 }
 
-/* ============================================================================
- * REFINED HERITAGE VISUAL UTILITIES & SUBTLE MOTION
- * ============================================================================ */
+/* Warm parchment heritage surface texture */
+.heritage-paper-bg {
+  background-color: var(--color-cream);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(135, 206, 235, 0.24), transparent 46%),
+    radial-gradient(circle at 88% 84%, rgba(245, 191, 83, 0.2), transparent 46%),
+    radial-gradient(circle at 50% 0%, rgba(223, 243, 255, 0.45), transparent 52%);
+}
 
-@keyframes hfFadeUp {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
+/* Warm daylight adventure card surface */
+.heritage-card {
+  background-color: var(--color-ivory);
+  border: 1px solid var(--color-sand);
+  box-shadow: var(--shadow-md);
+}
+
+/* Subtle archival dot grid for Teacher & Admin analytical workspaces */
+.heritage-grid-subtle {
+  background-image: radial-gradient(rgba(40, 88, 76, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Gentle motion utilities (respect reduced motion) */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
   }
-  to {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes gentlePulse {
+  0%, 100% {
+    opacity: 0.85;
+  }
+  50% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 }
 
-@keyframes hfSheenSweep {
-  0% {
-    transform: translateX(-140%) skewX(-20deg);
-  }
-  100% {
-    transform: translateX(260%) skewX(-20deg);
-  }
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
 }
 
-.hf-fade-up {
-  animation: hfFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.hf-fade-up-delay-1 {
-  animation: hfFadeUp 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-}
-
-.hf-fade-up-delay-2 {
-  animation: hfFadeUp 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
-}
-
-.hf-glass-dark {
-  background: rgba(18, 39, 31, 0.56);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(248, 223, 156, 0.22);
-  box-shadow:
-    0 12px 32px rgba(10, 22, 17, 0.28),
-    inset 0 1px 0 rgba(255, 250, 240, 0.12);
-}
-
-.hf-glass-pill {
-  background: rgba(21, 45, 36, 0.54);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(248, 223, 156, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 250, 240, 0.1);
-}
-
-.hf-gold-cta {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(180deg, #f6c45b 0%, #e5a237 52%, #c9821d 100%);
-  color: #2b1605;
-  border: 1.5px solid #fbe5a8;
-  box-shadow:
-    0 5px 0 #8d540d,
-    0 14px 32px rgba(16, 26, 20, 0.44),
-    inset 0 1.5px 0 rgba(255, 252, 235, 0.75);
-  transition:
-    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 180ms ease,
-    box-shadow 180ms ease;
-}
-
-.hf-gold-cta::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 44%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.42) 50%,
-    transparent 100%
-  );
-  transform: translateX(-160%) skewX(-20deg);
-  pointer-events: none;
-}
-
-.hf-gold-cta:hover:not(:disabled) {
-  filter: brightness(1.04);
-  transform: translateY(-2px);
-  box-shadow:
-    0 7px 0 #8d540d,
-    0 18px 36px rgba(16, 26, 20, 0.52),
-    inset 0 1.5px 0 rgba(255, 252, 235, 0.9);
-}
-
-.hf-gold-cta:hover:not(:disabled)::after {
-  animation: hfSheenSweep 0.85s ease;
-}
-
-.hf-gold-cta:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow:
-    0 2px 0 #8d540d,
-    0 8px 18px rgba(16, 26, 20, 0.38),
-    inset 0 1px 0 rgba(255, 252, 235, 0.6);
-}
-
-.hf-surface-paper {
-  background:
-    radial-gradient(circle at top right, rgba(229, 162, 55, 0.08), transparent 44%),
-    radial-gradient(circle at bottom left, rgba(40, 78, 64, 0.06), transparent 48%),
-    #f8f4ea;
-}
-
-[data-reduced-motion='true'] .hf-fade-up,
-[data-reduced-motion='true'] .hf-fade-up-delay-1,
-[data-reduced-motion='true'] .hf-fade-up-delay-2,
-[data-reduced-motion='true'] .hf-gold-cta::after {
-  animation: none !important;
-  transition: none !important;
+.animate-gentle-pulse {
+  animation: gentlePulse 3.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .hf-fade-up,
-  .hf-fade-up-delay-1,
-  .hf-fade-up-delay-2,
-  .hf-gold-cta::after {
+  .animate-float-slow,
+  .animate-gentle-pulse {
     animation: none !important;
-    transition: none !important;
   }
 }

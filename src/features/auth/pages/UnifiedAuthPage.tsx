@@ -23,7 +23,7 @@ import { BrandIdentity } from '../../../components/brand/BrandIdentity';
 import { Modal } from '../../../components/ui/Modal';
 import { ROUTES } from '../../../constants/routes';
 import { CharacterGender, UserRole } from '../../../domain/types/enums';
-import scenicVietnamBackdrop from '../../../assets/images/welcome_vietnam_scenic_1796363505914.jpg';
+import scenicVietnamBackdrop from '../../../assets/images/vietnam_heritage_hero_v2_1796725436901.jpg';
 import { CharacterRenderer } from '../../character/components/CharacterRenderer';
 import { useSessionStore } from '../../../stores/sessionStore';
 import { useUIStore } from '../../../stores/uiStore';
@@ -756,29 +756,29 @@ export function UnifiedAuthPage({
       data-auth-tab={tab}
       data-auth-role={role}
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
-      className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-hidden bg-[#152d25] px-4 py-4 sm:px-6 lg:px-8"
+      className="relative flex min-h-dvh w-full flex-col justify-between overflow-x-hidden bg-[#FFF8E8] px-4 py-4 sm:px-6 lg:px-8"
     >
-      {/* Unified Scenic Nature Backdrop */}
+      {/* Unified Bright Scenic Nature Backdrop */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
         <img
           src={scenicVietnamBackdrop}
           alt=""
-          className="h-full w-full scale-105 object-cover opacity-32"
+          className="h-full w-full scale-105 object-cover opacity-50"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0f241c]/88 via-[#17352a]/82 to-[#10221b]/94" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#DFF3FF]/82 via-[#FFF8E8]/85 to-[#FFF8E8]/94" />
       </div>
 
       {/* Clean Single Top Bar (No duplicate navigation links) */}
-      <header className="relative z-10 mx-auto mb-4 flex w-full max-w-[1180px] items-center justify-between gap-3 rounded-2xl border border-[#f2e2be]/18 bg-[#10261e]/86 px-4 py-2.5 backdrop-blur-md">
+      <header className="relative z-10 mx-auto mb-4 flex w-full max-w-[1180px] items-center justify-between gap-3 rounded-2xl border border-[#EBD9B5] bg-[#FFFCF5]/94 px-4 py-2.5 shadow-[0_8px_20px_rgba(36,58,54,0.08)]">
         <Link to={ROUTES.HOME} className="transition hover:opacity-95">
-          <BrandIdentity variant="compact" tone="light" />
+          <BrandIdentity variant="compact" tone="dark" />
         </Link>
         <Link
           to={ROUTES.AUTH}
           data-testid="auth-back-role-btn"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6c478]/45 bg-[#19382d]/85 px-3.5 py-1.5 text-xs font-bold text-[#fff8e8] transition hover:bg-[#234d3e]"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] px-3.5 py-1.5 text-xs font-bold text-[#28584C] transition hover:border-[#28584C] hover:bg-[#E5F3EC]"
         >
-          <ArrowLeft className="h-3.5 w-3.5 text-[#f0c56b]" aria-hidden="true" />
+          <ArrowLeft className="h-3.5 w-3.5 text-[#E98B59]" aria-hidden="true" />
           <span>Quay lại chọn vai trò</span>
         </Link>
       </header>
@@ -788,29 +788,29 @@ export function UnifiedAuthPage({
         {/* GRAPHIC STAGE (Desktop Left ~56%, Mobile Secondary Below Form) */}
         <section
           aria-label="Không gian nhân vật Dấu Chân Di Sản"
-          className="order-2 relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#e2c482]/40 bg-gradient-to-b from-[#1a3c30]/92 via-[#21483b]/88 to-[#132c23]/95 p-6 text-[#f8f1dd] shadow-[0_20px_48px_rgba(6,16,12,0.42)] lg:order-1 lg:min-h-[560px]"
+          className="order-2 relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#EBD9B5] bg-gradient-to-b from-[#DFF3FF] via-[#FFF8E8] to-[#F4E6C8] p-6 text-[#243A36] shadow-[0_18px_40px_rgba(36,58,54,0.12)] lg:order-1 lg:min-h-[560px]"
         >
           {/* Soft Scenic Backdrop Hint Inside Stage */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             <img
               src={scenicVietnamBackdrop}
               alt=""
-              className="h-full w-full object-cover opacity-20"
+              className="h-full w-full object-cover opacity-35"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#11271f] via-[#17352a]/55 to-[#17352a]/70" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#FFF8E8]/92 via-[#FFFCF5]/45 to-[#DFF3FF]/78" />
           </div>
 
           <div className="relative z-10">
-            <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6c478]/35 bg-[#112921]/75 px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#f2cf7e] uppercase">
+            <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#28584C]/20 bg-[#FFFCF5]/92 px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#28584C] uppercase shadow-xs">
               {isTeacher ? 'Cổng Giáo viên · LMS 5K' : 'Cổng Học sinh THCS · Hành trình Huế'}
             </span>
             <h2
-              className="mt-3 text-2xl font-bold leading-snug text-[#fffaf0] sm:text-3xl"
+              className="mt-3 text-2xl font-bold leading-snug text-[#243A36] sm:text-3xl"
               style={{ fontFamily: "'Lora', 'Noto Serif', Georgia, serif" }}
             >
               {authHeading}
             </h2>
-            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#dfd5bf] sm:text-sm">
+            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#48635C] sm:text-sm">
               {authSubheading}
             </p>
           </div>
@@ -820,7 +820,7 @@ export function UnifiedAuthPage({
             <div className="relative flex h-[240px] w-full max-w-[380px] items-end justify-center sm:h-[290px]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-2 h-7 w-52 rounded-[100%] bg-[#091812]/58 blur-md"
+                className="pointer-events-none absolute bottom-2 h-7 w-52 rounded-[100%] bg-[#28584C]/22 blur-md"
               />
               {isTeacher ? (
                 <div className="relative z-10 h-[245px] w-[178px] sm:h-[285px] sm:w-[205px]">
@@ -867,7 +867,7 @@ export function UnifiedAuthPage({
           </div>
 
           {/* Concise Story Flow Reminder */}
-          <div className="relative z-10 rounded-2xl border border-[#e6c478]/25 bg-[#0f241c]/80 px-4 py-3 text-xs leading-relaxed text-[#dfd5bf]">
+          <div className="relative z-10 rounded-2xl border border-[#EBD9B5] bg-[#FFFCF5]/92 px-4 py-3 text-xs leading-relaxed text-[#243A36] shadow-xs">
             {isTeacher
               ? 'Giáo viên mới đăng ký sẽ ở trạng thái chờ phê duyệt từ Quản trị viên để bảo đảm an toàn dữ liệu lớp học.'
               : 'Sau khi đăng nhập, em sẽ thiết lập nhân vật của riêng mình, ghé FPT School Huế và nhận Hộ chiếu Di sản tại thư viện.'}
@@ -877,7 +877,7 @@ export function UnifiedAuthPage({
         {/* FORM PANEL (Desktop Right ~44%, Mobile FIRST!) */}
         <section
           aria-label="Biểu mẫu xác thực tài khoản"
-          className="order-1 flex flex-col justify-between rounded-[26px] border border-[#dfc899] bg-[#fcf7ea] p-5 text-[#1f2c26] shadow-[0_20px_48px_rgba(6,16,12,0.36)] sm:p-7 lg:order-2"
+          className="order-1 flex flex-col justify-between rounded-[26px] border border-[#EBD9B5] bg-[#FFFCF5] p-5 text-[#243A36] shadow-[0_18px_40px_rgba(36,58,54,0.12)] sm:p-7 lg:order-2"
         >
           <div>
             {/* 1. Role Heading & Mode Switcher */}
@@ -1504,16 +1504,16 @@ export function UnifiedAuthPage({
         </section>
       </div>
 
-      {/* Subtle Bottom Spacer / Admin Link */}
-      <footer className="relative z-10 mx-auto mt-4 flex w-full max-w-[1180px] items-center justify-between text-[11px] text-[#d4cab4]/75">
-        <Link to={ROUTES.HOME} className="hover:text-[#fff8e6] hover:underline">
+      {/* Clean High-Contrast Daylight Footer Bar */}
+      <footer className="relative z-10 mx-auto mt-4 flex w-full max-w-[1180px] items-center justify-between rounded-2xl border border-[#EBD9B5]/80 bg-[#FFFCF5]/90 px-4 py-2 text-xs font-semibold text-[#243A36] shadow-xs">
+        <Link to={ROUTES.HOME} className="text-[#28584C] hover:underline">
           ← Về trang chủ Dấu Chân Di Sản
         </Link>
         <Link
           to={ROUTES.ADMIN_LOGIN}
-          className="inline-flex items-center gap-1 text-[#e8c675]/85 hover:underline"
+          className="inline-flex items-center gap-1.5 text-[#7C4B10] hover:text-[#28584C] hover:underline"
         >
-          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          <ShieldCheck className="h-3.5 w-3.5 text-[#E98B59]" aria-hidden="true" />
           <span>Quản trị viên</span>
         </Link>
       </footer>

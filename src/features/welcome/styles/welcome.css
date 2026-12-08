@@ -1,398 +1,154 @@
-/* ==========================================================================
-   SC-01 WELCOME SCREEN — 2.5D LAYERED HERITAGE ADVENTURE WORLD (MODULE A)
-   Compositor-only GPU animations (transform / opacity). Zero whole-body scaleY.
-   ========================================================================== */
+/* ============================================================================
+ * DẤU CHÂN DI SẢN — V2.0 BRIGHT VIETNAMESE HERITAGE ADVENTURE WELCOME SCENE
+ * Crisp daylight sky, multi-layer parallax, transparent chibi duo grounding,
+ * zero dark veil, accessible reduced-motion support.
+ * ============================================================================ */
 
-.welcome-world {
+.welcome-viewport {
   position: relative;
+  min-height: 100vh;
   width: 100%;
-  min-height: 100dvh;
-  height: 100dvh;
+  overflow-x: hidden;
+  background: #FFF8E8;
+  color: #243A36;
+}
+
+/* Multi-layer parallax canvas container */
+.welcome-stage {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
   overflow: hidden;
-  background: linear-gradient(180deg, #42a6f5 0%, #86d3ff 52%, #6ec5b8 100%);
-  --px: 0px;
-  --py: 0px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
-/* Opening subtle camera glide-in (plays once, never continuous zoom) */
-.welcome-camera-rig {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-  transform: scale(1);
-  transition: transform 1.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.welcome-world[data-stage='ENTERING'] .welcome-camera-rig {
-  transform: scale(1.035);
-}
-
-/* Scene layer depth parallax wrapper */
-.welcome-scene-layer {
-  position: absolute;
-  pointer-events: none;
-  user-select: none;
-  will-change: transform;
-  transform: translate3d(
-    calc(var(--px) * var(--layer-depth, 0)),
-    calc(var(--py) * var(--layer-depth, 0)),
-    0
-  );
-}
-
-/* Layer 01: Soft drifting translucent clouds */
-.welcome-cloud {
-  position: absolute;
-  border-radius: 9999px;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 255, 255, 0.36) 48%,
-    rgba(255, 255, 255, 0) 76%
-  );
-  filter: blur(8px);
-  will-change: transform, opacity;
-}
-
-.welcome-cloud--one {
-  top: 7%;
-  left: -12%;
-  width: clamp(190px, 24vw, 390px);
-  height: clamp(54px, 6.5vw, 96px);
-  opacity: 0.72;
-  animation: wcCloudDrift 54s linear infinite;
-}
-
-.welcome-cloud--two {
-  top: 15%;
-  left: 38%;
-  width: clamp(160px, 20vw, 310px);
-  height: clamp(46px, 5.2vw, 80px);
-  opacity: 0.56;
-  animation: wcCloudDrift 72s linear infinite reverse;
-}
-
-.welcome-cloud--three {
-  top: 10%;
-  right: 8%;
-  width: clamp(140px, 16vw, 260px);
-  height: clamp(42px, 4.8vw, 72px);
-  opacity: 0.58;
-  animation: wcCloudDriftSlow 64s ease-in-out infinite alternate;
-}
-
-/* Layer 05: Sunlit river sparkles strictly over water channel */
-.welcome-water-glint {
-  position: absolute;
-  border-radius: 9999px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 251, 224, 0.75) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  height: 3px;
-  will-change: transform, opacity;
-  animation: wcWaterShimmer 4.8s ease-in-out infinite;
-}
-
-/* Layer 06: Sailing junk boat gentle glide + river buoyancy */
-.welcome-boat-motion {
-  display: block;
+.welcome-landscape-img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  transition: transform 0.25s ease-out;
   will-change: transform;
-  transform-origin: center bottom;
-  animation: wcBoatGlide 24s ease-in-out infinite alternate;
-  filter: drop-shadow(0 6px 8px rgba(15, 74, 92, 0.28));
 }
 
-/* Layer 08: Explorer duo subtle grounded presence (zero whole-body scaleY distortion!) */
-.welcome-character-idle {
-  display: block;
-  width: 100%;
-  height: auto;
-  will-change: transform;
-  transform-origin: 45% 100%;
-  filter: drop-shadow(0 12px 22px rgba(24, 52, 42, 0.24));
-}
-
-/* Layer 09: Natural anchor sway for leaves and foreground lotus */
-.welcome-leaves-sway {
-  display: block;
-  width: 100%;
-  height: auto;
-  will-change: transform;
-  transform-origin: 6% 4%;
-  animation: wcFoliageSwayLeft 7.4s ease-in-out infinite;
-  filter: drop-shadow(0 6px 12px rgba(19, 54, 34, 0.22));
-}
-
-.welcome-lotus-sway {
-  display: block;
-  width: 100%;
-  height: auto;
-  will-change: transform;
-  transform-origin: 78% 100%;
-  animation: wcFoliageSwayRight 8.6s ease-in-out infinite;
-  filter: drop-shadow(0 -2px 14px rgba(16, 62, 44, 0.18));
-}
-
-/* Layer 10: Warm sunbeam & ambient golden motes */
-.welcome-sunbeams {
-  position: absolute;
-  top: -12%;
-  left: -8%;
-  width: 58%;
-  height: 70%;
-  background: radial-gradient(
-    ellipse at 18% 14%,
-    rgba(255, 249, 214, 0.36) 0%,
-    rgba(255, 244, 198, 0.12) 44%,
-    rgba(255, 244, 198, 0) 76%
-  );
-  animation: wcSunPulse 8s ease-in-out infinite alternate;
-}
-
-.welcome-mote {
-  position: absolute;
-  border-radius: 9999px;
-  background: radial-gradient(
-    circle,
-    rgba(255, 252, 224, 0.9) 0%,
-    rgba(255, 232, 148, 0.45) 45%,
-    rgba(255, 232, 148, 0) 75%
-  );
-  will-change: transform, opacity;
-  animation: wcMoteFloat 10s ease-in-out infinite;
-}
-
-/* Layer 11: Calligraphic Brand Title */
-.welcome-brand-script {
-  font-family: 'Pattaya', 'Be Vietnam Pro', cursive, sans-serif;
-}
-
-.welcome-title-reveal {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.welcome-world[data-stage='ENTERING'] .welcome-title-reveal {
-  opacity: 0;
-  transform: translate3d(0, 14px, 0);
-}
-
-/* Real HTML/CSS Game CTA Buttons */
-.welcome-cta-primary {
-  background: linear-gradient(180deg, #ffe066 0%, #ffbe26 52%, #f49a0c 100%);
-  color: #3f1d08;
-  border: 2px solid #fff3c2;
-  box-shadow:
-    0 6px 0 #c56a06,
-    0 12px 26px rgba(133, 68, 4, 0.34),
-    inset 0 2px 1px rgba(255, 255, 255, 0.65);
-  transition:
-    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 150ms ease,
-    box-shadow 150ms ease;
-}
-
-.welcome-cta-primary:hover:not(:disabled) {
-  filter: brightness(1.05);
-  transform: translateY(-2px);
-  box-shadow:
-    0 8px 0 #c56a06,
-    0 16px 32px rgba(133, 68, 4, 0.4),
-    inset 0 2px 2px rgba(255, 255, 255, 0.78);
-}
-
-.welcome-cta-primary:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    0 2px 0 #c56a06,
-    0 6px 14px rgba(133, 68, 4, 0.3),
-    inset 0 1px 1px rgba(255, 255, 255, 0.55);
-}
-
-.welcome-cta-secondary {
-  background: linear-gradient(180deg, #fffef9 0%, #f7ecd6 100%);
-  color: #4a2a13;
-  border: 1.5px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    0 4px 0 rgba(139, 98, 48, 0.35),
-    0 8px 20px rgba(34, 52, 62, 0.18);
-  transition:
-    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 150ms ease,
-    box-shadow 150ms ease;
-}
-
-.welcome-cta-secondary:hover:not(:disabled) {
-  transform: translateY(-1.5px);
-  background: linear-gradient(180deg, #ffffff 0%, #fcf4e3 100%);
-  box-shadow:
-    0 5px 0 rgba(139, 98, 48, 0.4),
-    0 12px 24px rgba(34, 52, 62, 0.22);
-}
-
-.welcome-cta-secondary:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow:
-    0 1px 0 rgba(139, 98, 48, 0.35),
-    0 4px 10px rgba(34, 52, 62, 0.16);
-}
-
-.welcome-login-btn {
-  background: linear-gradient(180deg, #7d4728 0%, #592e15 100%);
-  color: #fffaf0;
-  border: 1.5px solid rgba(255, 232, 189, 0.55);
-  box-shadow:
-    0 4px 0 #3a1b0a,
-    0 8px 18px rgba(36, 18, 7, 0.32);
-  transition:
-    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 150ms ease;
-}
-
-.welcome-login-btn:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-}
-
-.welcome-login-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #3a1b0a;
-}
-
-.welcome-nav-shell {
-  background: rgba(255, 253, 247, 0.94);
-  border: 1.5px solid rgba(255, 255, 255, 0.95);
-  box-shadow:
-    0 8px 24px rgba(27, 68, 92, 0.18),
-    0 2px 6px rgba(27, 68, 92, 0.1);
-}
-
-.welcome-ribbon-banner {
-  background: linear-gradient(180deg, #fff1b8 0%, #f8d472 52%, #efc052 100%);
-  border: 1.5px solid rgba(255, 248, 214, 0.92);
-  box-shadow:
-    0 6px 18px rgba(84, 52, 12, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
-}
-
-@keyframes wcCloudDrift {
+/* Drifting sunlit clouds */
+@keyframes welcomeCloudDrift {
   0% {
-    transform: translate3d(-6vw, 0, 0);
-  }
-  100% {
-    transform: translate3d(24vw, 0, 0);
-  }
-}
-
-@keyframes wcCloudDriftSlow {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-8vw, 0, 0);
-  }
-}
-
-@keyframes wcWaterShimmer {
-  0%,
-  100% {
-    opacity: 0.25;
-    transform: translate3d(-6px, 0, 0) scaleX(0.92);
+    transform: translateX(-4%);
   }
   50% {
-    opacity: 0.85;
-    transform: translate3d(8px, 0, 0) scaleX(1.08);
-  }
-}
-
-@keyframes wcBoatGlide {
-  0% {
-    transform: translate3d(-34px, 0px, 0) rotate(-0.8deg);
-  }
-  25% {
-    transform: translate3d(-12px, -3px, 0) rotate(0.7deg);
-  }
-  50% {
-    transform: translate3d(12px, 1px, 0) rotate(-0.5deg);
-  }
-  75% {
-    transform: translate3d(34px, -2.5px, 0) rotate(0.8deg);
+    transform: translateX(4%);
   }
   100% {
-    transform: translate3d(52px, 0px, 0) rotate(-0.4deg);
+    transform: translateX(-4%);
   }
 }
 
-@keyframes wcFoliageSwayLeft {
-  0%,
-  100% {
-    transform: rotate(0deg) translate3d(0, 0, 0);
+.welcome-cloud-drift-slow {
+  animation: welcomeCloudDrift 26s ease-in-out infinite;
+}
+
+.welcome-cloud-drift-fast {
+  animation: welcomeCloudDrift 19s ease-in-out infinite reverse;
+}
+
+/* Warm morning sunbeam shimmer */
+@keyframes welcomeSunGlow {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(1);
   }
   50% {
-    transform: rotate(1.9deg) translate3d(3px, 2px, 0);
-  }
-}
-
-@keyframes wcFoliageSwayRight {
-  0%,
-  100% {
-    transform: rotate(0deg) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: rotate(-1.4deg) translate3d(-3px, 1px, 0);
-  }
-}
-
-@keyframes wcSunPulse {
-  0% {
     opacity: 0.62;
-  }
-  100% {
-    opacity: 0.92;
+    transform: scale(1.04);
   }
 }
 
-@keyframes wcMoteFloat {
-  0%,
-  100% {
-    opacity: 0.18;
-    transform: translate3d(0, 0, 0);
+.welcome-sun-glow {
+  animation: welcomeSunGlow 7s ease-in-out infinite;
+}
+
+/* Water sparkle over Ha Long / Hoan Kiem */
+@keyframes welcomeWaterShimmer {
+  0%, 100% {
+    opacity: 0.26;
+    transform: translateX(0px);
   }
   50% {
-    opacity: 0.8;
-    transform: translate3d(10px, -16px, 0);
+    opacity: 0.52;
+    transform: translateX(8px);
   }
 }
 
-/* Reduced motion OR hidden tab pause */
-.welcome-world[data-reduced-motion='true'] *,
-.welcome-world[data-tab-hidden='true'] * {
-  animation-play-state: paused !important;
+.welcome-water-shimmer {
+  animation: welcomeWaterShimmer 4.5s ease-in-out infinite;
 }
 
-.welcome-world[data-reduced-motion='true'] .welcome-scene-layer {
-  transform: none !important;
+/* Exact chibi boy & girl gentle idle breathing — zero distortion */
+@keyframes welcomeChibiBreathe {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.012);
+  }
 }
 
-.welcome-world[data-reduced-motion='true'] .welcome-camera-rig,
-.welcome-world[data-reduced-motion='true'] .welcome-title-reveal {
-  transition: none !important;
-  transform: none !important;
-  opacity: 1 !important;
+.welcome-chibi-duo {
+  animation: welcomeChibiBreathe 3.8s ease-in-out infinite;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 14px 16px rgba(36, 58, 54, 0.22));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+}
+
+.welcome-chibi-duo:hover {
+  filter: drop-shadow(0 18px 22px rgba(40, 88, 76, 0.28));
+}
+
+/* Warm daylight title legibility halo — NO dark box */
+.welcome-hero-title {
+  color: #1D463C;
+  text-shadow:
+    0 2px 0 rgba(255, 252, 245, 0.96),
+    0 6px 22px rgba(255, 248, 232, 0.92),
+    0 12px 34px rgba(135, 206, 235, 0.45);
+}
+
+.welcome-hero-subtitle {
+  color: #243A36;
+  text-shadow: 0 1px 10px rgba(255, 252, 245, 0.95);
+}
+
+/* Sunshine Gold primary CTA */
+.welcome-cta-primary {
+  background: linear-gradient(135deg, #F5BF53 0%, #E98B59 100%);
+  color: #243A36;
+  box-shadow:
+    0 10px 26px rgba(233, 139, 89, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.welcome-cta-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow:
+    0 14px 32px rgba(233, 139, 89, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+.welcome-cta-primary:active {
+  transform: translateY(0px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .welcome-world * {
-    animation-play-state: paused !important;
-  }
-  .welcome-scene-layer {
-    transform: none !important;
+  .welcome-cloud-drift-slow,
+  .welcome-cloud-drift-fast,
+  .welcome-sun-glow,
+  .welcome-water-shimmer,
+  .welcome-chibi-duo {
+    animation: none !important;
   }
 }

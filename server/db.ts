@@ -152,6 +152,7 @@ export const DEFAULT_SYSTEM_SETTINGS: Record<string, string> = {
 
 export function createDatabase(dbPath?: string): DatabaseSync {
   const resolvedPath = dbPath ?? path.resolve(process.cwd(), 'data', 'dau-chan-di-san.sqlite');
+  const isDefaultLiveDb = !dbPath;
   if (resolvedPath !== ':memory:') {
     fs.mkdirSync(path.dirname(resolvedPath), { recursive: true });
   }
@@ -162,7 +163,7 @@ export function createDatabase(dbPath?: string): DatabaseSync {
     db.exec('PRAGMA journal_mode = WAL;');
   }
 
-  runMigrations(db);
+  runMigrations(db, { enforceAccessCodeDefault: isDefaultLiveDb });
   return db;
 }
 

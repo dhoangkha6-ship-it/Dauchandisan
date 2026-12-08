@@ -14,6 +14,11 @@ import type {
   MissionCompletionResult,
   SharedMissionSpec,
 } from './sharedGameTypes';
+import { getItemVisualGlyph } from '../visuals/heritageVisualRegistry';
+import {
+  HeritageMotifIcon,
+  MissionVisualHeaderBanner,
+} from '../visuals/HeritageVisualCueCard';
 
 interface SharedGameProps {
   mission: SharedMissionSpec;
@@ -73,11 +78,24 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
     }
   };
 
+  const totalSteps = hotspots.length + pairs.length + followUps.length;
+  const doneSteps =
+    Object.values(explored).filter(Boolean).length +
+    Object.values(matched).filter(Boolean).length +
+    followUps.filter((q) => q.options.some((o) => o.id === followUpAns[q.id] && o.isCorrect)).length;
+
   return (
-    <div className="space-y-4 text-xs text-[#17322b]">
+    <div className="space-y-4 text-xs text-[#243A36]">
+      <MissionVisualHeaderBanner
+        missionId={mission.missionId}
+        stationId={mission.stationId}
+        progressCurrent={doneSteps}
+        progressTotal={totalSteps}
+      />
+
       {variantKeys.length > 1 && (
-        <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-[#f5efe0] p-2">
-          <span className="font-bold text-[#5d4214]">Tuyến khối lớp:</span>
+        <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#EBD9B5] bg-[#FFF8E8] p-2">
+          <span className="font-bold text-[#6E470F]">Tuyến khối lớp:</span>
           {variantKeys.map((g) => (
             <button
               key={g}
@@ -90,10 +108,10 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
                 setFollowUpAns({});
                 setHintText(null);
               }}
-              className={`rounded-lg px-2.5 py-1 font-extrabold cursor-pointer ${
+              className={`rounded-xl px-2.5 py-1 font-extrabold cursor-pointer transition ${
                 activeGrade === g
-                  ? 'bg-[#18594b] text-[#fff8e8]'
-                  : 'border border-[#cdb891] bg-white text-[#233d35]'
+                  ? 'bg-[#28584C] text-[#FFF8E8] shadow-xs'
+                  : 'border border-[#EBD9B5] bg-white text-[#243A36] hover:bg-[#FFFDF7]'
               }`}
             >
               {mission.gradeVariants?.[g]?.gradeLabel ?? g}
@@ -102,39 +120,49 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
         </div>
       )}
 
-      {/* Stage 1: Hotspots */}
+      {/* Stage 1: Visual Specimen Hotspots */}
       {hotspots.length > 0 && (
         <div className="space-y-2">
-          <p className="font-extrabold text-[#18594b]">
-            Chặng 1: Khám phá điểm tư liệu ({Object.keys(explored).length}/{hotspots.length})
+          <p className="font-extrabold text-[#28584C]">
+            Chặng 1: Chạm khám phá hiện vật & tư liệu ({Object.keys(explored).length}/{hotspots.length})
           </p>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid gap-2.5 sm:grid-cols-3">
             {hotspots.map((h) => {
               const isOpen = Boolean(explored[h.id]);
+              const motif = getItemVisualGlyph(h.label, `${h.tag} ${h.detail}`);
               return (
                 <button
                   key={h.id}
                   type="button"
                   onClick={() => setExplored((p) => ({ ...p, [h.id]: true }))}
-                  className={`rounded-2xl border p-3 text-left transition cursor-pointer ${
+                  className={`rounded-2xl border-2 p-3 text-left transition cursor-pointer ${
                     isOpen
-                      ? 'border-[#18594b] bg-[#eef7f4]'
-                      : 'border-[#d8c7a3] bg-[#fffdf7] hover:border-[#b58732]'
+                      ? 'border-[#559B72] bg-[#EFFAF3] shadow-xs'
+                      : 'border-[#EBD9B5] bg-[#FFFCF5] hover:border-[#F5BF53] hover:bg-[#FFF8E8]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="font-bold text-[#17322b]">{h.label}</span>
-                    {isOpen ? (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#18594b]" />
-                    ) : (
-                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
-                        Chạm xem
-                      </span>
-                    )}
+                  <div className="flex items-start gap-2.5">
+                    <div className="shrink-0 rounded-xl border border-[#EBD9B5] bg-white p-1">
+                      <HeritageMotifIcon motif={motif} className="h-9 w-9" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-extrabold text-[#243A36]">{h.label}</span>
+                        {isOpen ? (
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#559B72]" />
+                        ) : (
+                          <span className="rounded-lg bg-[#FFF2CC] px-1.5 py-0.5 text-[10px] font-extrabold text-[#7A5110]">
+                            Khám phá
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-[11px] font-bold text-[#A85A18]">{h.tag}</p>
+                    </div>
                   </div>
-                  <p className="mt-1 text-[11px] font-semibold text-[#8c5a10]">{h.tag}</p>
                   {isOpen && (
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-[#2c473f]">{h.detail}</p>
+                    <p className="mt-2 rounded-xl bg-white/80 p-2 text-[11px] leading-relaxed text-[#2F4C44]">
+                      {h.detail}
+                    </p>
                   )}
                 </button>
               );
@@ -311,19 +339,32 @@ export function CategorySortingGame({ mission, onComplete }: SharedGameProps) {
     }
   };
 
+  const totalSortSteps = realItems.length + followUps.length;
+  const doneSortSteps =
+    realItems.filter((i) => placed[i.id] === i.correctGroupId).length +
+    followUps.filter((q) => q.options.some((o) => o.id === followUpAns[q.id] && o.isCorrect)).length;
+
   return (
-    <div className="space-y-4 text-xs text-[#17322b]">
-      <p className="font-bold text-[#486159]">
-        Chạm chọn một thẻ bên dưới rồi chạm vào nhóm phân loại tương ứng (đã xếp đúng{' '}
+    <div className="space-y-4 text-xs text-[#243A36]">
+      <MissionVisualHeaderBanner
+        missionId={mission.missionId}
+        stationId={mission.stationId}
+        progressCurrent={doneSortSteps}
+        progressTotal={totalSortSteps}
+      />
+
+      <p className="font-bold text-[#3C5850]">
+        Chạm chọn một thẻ trực quan bên dưới rồi chạm vào nhóm phân loại tương ứng (đã xếp đúng{' '}
         {Object.keys(placed).length}/{realItems.length} thẻ chính).
       </p>
 
-      {/* Unplaced Cards */}
-      <div className="flex flex-wrap gap-2">
+      {/* Unplaced Visual Specimen Cards */}
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {items
           .filter((i) => !placed[i.id])
           .map((item) => {
             const active = selectedItemId === item.id;
+            const motif = getItemVisualGlyph(item.label, item.description);
             return (
               <button
                 key={item.id}
@@ -334,14 +375,19 @@ export function CategorySortingGame({ mission, onComplete }: SharedGameProps) {
                     setHint(`Lưu ý: "${item.label}" — ${item.hint}`);
                   }
                 }}
-                className={`rounded-xl border px-3 py-2 text-left transition cursor-pointer ${
+                className={`flex items-center gap-2.5 rounded-2xl border-2 px-3 py-2 text-left transition cursor-pointer ${
                   active
-                    ? 'border-[#9c2824] bg-[#fff3e8] ring-2 ring-[#d4a446]'
-                    : 'border-[#d6c6a4] bg-white hover:bg-[#faf5e8]'
+                    ? 'border-[#E98B59] bg-[#FFF4E6] ring-2 ring-[#F5BF53] shadow-sm'
+                    : 'border-[#EBD9B5] bg-[#FFFCF5] hover:border-[#559B72] hover:bg-[#FFF8E8]'
                 }`}
               >
-                <p className="font-extrabold text-[#17322b]">{item.label}</p>
-                <p className="text-[10px] text-[#556d65]">{item.description}</p>
+                <div className="shrink-0 rounded-xl border border-[#EBD9B5] bg-white p-0.5">
+                  <HeritageMotifIcon motif={motif} className="h-9 w-9" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-extrabold text-[#243A36]">{item.label}</p>
+                  <p className="text-[10px] leading-snug text-[#4E6961]">{item.description}</p>
+                </div>
               </button>
             );
           })}
@@ -486,39 +532,54 @@ export function SequenceTimelineGame({ mission, onComplete }: SharedGameProps) {
     q.options.some((o) => o.id === followUpAns[q.id] && o.isCorrect),
   );
 
+  const seqTotal = 1 + followUps.length;
+  const seqDone =
+    (checkedOk ? 1 : 0) +
+    followUps.filter((q) => q.options.some((o) => o.id === followUpAns[q.id] && o.isCorrect)).length;
+
   return (
-    <div className="space-y-4 text-xs text-[#17322b]">
+    <div className="space-y-4 text-xs text-[#243A36]">
+      <MissionVisualHeaderBanner
+        missionId={mission.missionId}
+        stationId={mission.stationId}
+        progressCurrent={seqDone}
+        progressTotal={seqTotal}
+      />
+
       {/* Organic 2.5D Terrain / Water Journey Visual Preview */}
       {(mission.sequenceVisualMode === 'TERRAIN_SLOPE' ||
         mission.sequenceVisualMode === 'WATER_JOURNEY') && (
-        <div className="overflow-hidden rounded-2xl border border-[#c9d9cf] bg-gradient-to-b from-[#d9eef7] to-[#eef7f1] p-3">
-          <svg viewBox="0 0 560 120" className="h-28 w-full">
+        <div className="overflow-hidden rounded-2xl border-2 border-[#BFE3F2] bg-gradient-to-b from-[#DFF3FF] to-[#EEF9F1] p-3">
+          <svg viewBox="0 0 560 132" className="h-32 w-full">
+            <circle cx="510" cy="24" r="14" fill="#F5BF53" />
+            <ellipse cx="140" cy="22" rx="28" ry="8" fill="#FFFFFF" opacity="0.9" />
+            <ellipse cx="340" cy="26" rx="34" ry="9" fill="#FFFFFF" opacity="0.85" />
             <path
-              d="M0,120 L0,24 Q80,10 140,48 Q220,76 310,84 Q420,94 560,96 L560,120 Z"
-              fill={checkedOk ? '#4c956c' : '#8da997'}
+              d="M0,132 L0,30 Q80,14 140,56 Q220,86 310,94 Q420,104 560,106 L560,132 Z"
+              fill={checkedOk ? '#559B72' : '#85B39A'}
             />
             <path
-              d="M360,90 Q440,98 560,95 L560,120 L350,120 Z"
-              fill={checkedOk ? '#2a9d8f' : '#6ca6b8'}
+              d="M360,100 Q440,108 560,105 L560,132 L350,132 Z"
+              fill={checkedOk ? '#2A9D8F' : '#65B1C7'}
             />
             {checkedOk && (
               <path
-                d="M70,30 Q180,68 330,86 T540,98"
+                d="M70,38 Q180,78 330,96 T540,108"
                 fill="none"
-                stroke="#38bdf8"
-                strokeWidth="4"
+                stroke="#38BDF8"
+                strokeWidth="4.5"
                 strokeDasharray="8 6"
               />
             )}
-            <text x="16" y="18" fontSize="11" fontWeight="bold" fill="#17322b">
-              Tây (Vùng núi cao)
+            <text x="16" y="18" fontSize="11" fontWeight="bold" fill="#243A36">
+              Tây (Dãy Trường Sơn · Bạch Mã)
             </text>
-            <text x="455" y="18" fontSize="11" fontWeight="bold" fill="#17322b">
-              Đông (Biển Đông)
+            <text x="415" y="18" fontSize="11" fontWeight="bold" fill="#243A36">
+              Đông (Tam Giang · Biển Đông)
             </text>
           </svg>
           {checkedOk && mission.sequenceVisualMode === 'WATER_JOURNEY' && (
-            <p className="mt-1 flex items-center gap-1.5 font-bold text-[#0e6270]">
+            <p className="mt-1 flex items-center gap-1.5 font-bold text-[#1B6E7D]">
               <Droplets className="h-4 w-4" />
               <span>Giọt nước mô phỏng đã chảy thông suốt từ vùng núi → sông → đồng bằng → đầm phá → biển!</span>
             </p>
@@ -794,8 +855,20 @@ export function ChartDataLabGame({ mission, onComplete }: SharedGameProps) {
   );
   const openOk = !mission.openPrompt || openText.trim().length >= mission.openPrompt.minChars;
 
+  const chartTotal = followUps.length + scenarios.length + (mission.openPrompt ? 1 : 0);
+  const chartDone =
+    followUps.filter((q) => q.options.some((o) => o.id === answers[q.id] && o.isCorrect)).length +
+    scenarios.filter((s) => s.options.some((o) => o.id === scenarioAns[s.id] && o.isRecommended)).length +
+    (mission.openPrompt && openOk ? 1 : 0);
+
   return (
-    <div className="space-y-4 text-xs text-[#17322b]">
+    <div className="space-y-4 text-xs text-[#243A36]">
+      <MissionVisualHeaderBanner
+        missionId={mission.missionId}
+        stationId={mission.stationId}
+        progressCurrent={chartDone}
+        progressTotal={chartTotal}
+      />
       {mission.chartSpec && <InteractiveSvgChart spec={mission.chartSpec} />}
 
       <div className="space-y-2.5">
@@ -935,8 +1008,20 @@ export function ScenarioDecisionGame({ mission, onComplete }: SharedGameProps) {
   );
   const openOk = !mission.openPrompt || openText.trim().length >= mission.openPrompt.minChars;
 
+  const scenTotal = scenarios.length + followUps.length + (mission.openPrompt ? 1 : 0);
+  const scenDone =
+    scenarios.filter((s) => s.options.some((o) => o.id === picked[s.id] && o.isRecommended)).length +
+    followUps.filter((q) => q.options.some((o) => o.id === followUpAns[q.id] && o.isCorrect)).length +
+    (mission.openPrompt && openOk ? 1 : 0);
+
   return (
-    <div className="space-y-3.5 text-xs text-[#17322b]">
+    <div className="space-y-3.5 text-xs text-[#243A36]">
+      <MissionVisualHeaderBanner
+        missionId={mission.missionId}
+        stationId={mission.stationId}
+        progressCurrent={scenDone}
+        progressTotal={scenTotal}
+      />
       {scenarios.map((sc, idx) => {
         const sel = picked[sc.id];
         const selObj = sc.options.find((o) => o.id === sel);

@@ -704,7 +704,7 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#14231d]/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#243A36]/45 p-4 backdrop-blur-xs"
         >
           <div className="w-full max-w-2xl rounded-3xl border-4 border-double border-[#9c2824] bg-[#fdf6e3] p-6 text-[#231914] shadow-2xl">
             <div className="flex items-start justify-between">
@@ -842,11 +842,11 @@ function Hue02MissionModal({
       data-testid={`hue02-modal-${missionId}`}
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-[#12201b]/82 p-3 sm:p-5"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-[#243A36]/45 p-3 sm:p-5 backdrop-blur-xs"
     >
-      <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border-2 border-[#d4a446] bg-[#fdf8ec] text-[#1a2f29] shadow-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border-2 border-[#F5BF53] bg-[#FFFCF5] text-[#243A36] shadow-2xl">
         {/* Header */}
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2d2b0] bg-[#184f40] px-5 py-3 text-[#fff8e8]">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBD9B5] bg-[#28584C] px-5 py-3 text-[#FFF8E8]">
           <div>
             <p className="font-mono text-[11px] font-bold text-[#f4d482]">
               TRẠM 02 · {missionId} · {gradeBand === 'GRADE_7' ? 'LỚP 7' : 'LỚP 8'} · NGUỒN: {meta.sourcePages}

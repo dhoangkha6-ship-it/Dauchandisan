@@ -2,12 +2,15 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
+  BookOpen,
   Compass,
   FlaskConical,
   Layers,
   MapPin,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
+import hue04ArchiveGallery from '../../../assets/images/hue04_archive_gallery_v2_1796725439381.jpg';
 import { ROUTES } from '../../../constants/routes';
 import { PassportStatus } from '../../../domain/types/enums';
 import {
@@ -87,6 +90,33 @@ const FIVE_K_BLUEPRINT = [
   { code: 'K3', title: 'Kiểm chứng', desc: 'Trò chơi Canvas học tập độc lập (không trừ điểm)' },
   { code: 'K4', title: 'Kết nối', desc: 'Phản tư cá nhân & đề xuất hành động bảo tồn' },
   { code: 'K5', title: 'Khắc dấu', desc: 'Xác thực từ máy chủ & khắc con dấu vào Hộ chiếu' },
+] as const;
+
+const HUE04_ARCHIVE_EXHIBITS = [
+  {
+    id: 'H04_M01',
+    code: 'Tủ tư liệu 01 · Lớp 6 & 7',
+    title: 'Văn học dân gian & Văn học viết Huế',
+    summary:
+      'Kho tàng ca dao, tục ngữ, truyền thuyết sông Hương – núi Ngự và thơ văn trung đại khắc họa tâm hồn tinh tế của người dân cố đô.',
+    pinPos: { x: 24, y: 54 },
+  },
+  {
+    id: 'H04_M02',
+    code: 'Tủ tư liệu 02 · Lớp 8',
+    title: 'Phong trào yêu nước trên đất Huế (1885–1945)',
+    summary:
+      'Những dấu ấn lịch sử kiên cường từ kinh biến 1885, phong trào chống thuế Trung Kì đến khí thế Cách mạng tháng Tám tại Thừa Thiên Huế.',
+    pinPos: { x: 52, y: 46 },
+  },
+  {
+    id: 'H04_M03',
+    code: 'Tủ tư liệu 03 · Lớp 8',
+    title: 'Tuổi trẻ Nguyễn Tất Thành tại Huế',
+    summary:
+      'Mười năm gắn bó của người thanh niên Nguyễn Tất Thành ở Dương Nỗ, Trường Quốc Học Huế — nơi hun đúc khát vọng tìm đường cứu nước.',
+    pinPos: { x: 78, y: 56 },
+  },
 ] as const;
 
 /**
@@ -184,6 +214,7 @@ function OfficialHeritageStationView({
   const [dauOpen, setDauOpen] = useState(false);
   const [dauResponse, setDauResponse] = useState<AiCompanionResponse | null>(null);
   const [infoNotice, setInfoNotice] = useState<string | null>(null);
+  const [selectedExhibitId, setSelectedExhibitId] = useState<string>(HUE04_ARCHIVE_EXHIBITS[0].id);
   const [audioSettings, setAudioSettings] = useState<AudioChannelSettings>(() =>
     audioRef.current!.getSettings(),
   );
@@ -441,7 +472,7 @@ function OfficialHeritageStationView({
     <main
       data-testid="heritage-station-shell"
       data-station-id={station.stationId}
-      className="min-h-screen bg-gradient-to-b from-[#f3ead5] via-[#faf4e4] to-[#e9dec4] px-4 pb-28 pt-24 text-[#17322b]"
+      className="min-h-screen bg-gradient-to-b from-[#DFF3FF] via-[#FFF8E8] to-[#F3E7CE] px-4 pb-28 pt-24 text-[#243A36]"
     >
       <div className="mx-auto max-w-5xl space-y-5">
         {/* Station Hero Card */}
@@ -506,8 +537,67 @@ function OfficialHeritageStationView({
           </div>
         </section>
 
+        {/* Interactive Sunlit Archive Gallery Panorama (HUE-04 Preview Hall) */}
+        {station.stationId === 'HUE-04' && (
+          <section
+            aria-label="Phòng Lưu trữ & Trưng bày Tư liệu Huế"
+            className="overflow-hidden rounded-3xl border-2 border-[#EBD9B5] bg-[#FFFCF5] shadow-lg"
+          >
+            <div className="relative aspect-[16/9] min-h-[300px] w-full overflow-hidden">
+              <img
+                src={hue04ArchiveGallery}
+                alt="Không gian Phòng Lưu trữ Di sản Huế tràn ngập ánh sáng"
+                className="h-full w-full object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#243A36]/35 via-transparent to-transparent"
+              />
+
+              {HUE04_ARCHIVE_EXHIBITS.map((ex) => {
+                const active = selectedExhibitId === ex.id;
+                return (
+                  <button
+                    key={ex.id}
+                    type="button"
+                    onClick={() => setSelectedExhibitId(ex.id)}
+                    style={{ left: `${ex.pinPos.x}%`, top: `${ex.pinPos.y}%` }}
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 rounded-2xl border-2 px-3 py-1.5 text-left shadow-lg transition hover:scale-105 cursor-pointer ${
+                      active
+                        ? 'border-[#F5BF53] bg-[#28584C] text-[#FFF8E8]'
+                        : 'border-[#F5BF53] bg-[#FFFCF5]/95 text-[#243A36]'
+                    }`}
+                  >
+                    <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#F5BF53]" />
+                    <span className="text-[11px] font-extrabold whitespace-nowrap">{ex.id}</span>
+                  </button>
+                );
+              })}
+
+              <div className="absolute bottom-3 left-3 right-3 rounded-2xl border border-[#EBD9B5] bg-[#FFFCF5]/95 p-3.5 shadow-md">
+                {HUE04_ARCHIVE_EXHIBITS.filter((e) => e.id === selectedExhibitId).map((ex) => (
+                  <div key={ex.id} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <Sparkles className="h-3.5 w-3.5 text-[#D69A2B]" />
+                        <span className="font-mono text-[10px] font-black uppercase text-[#28584C]">
+                          {ex.code}
+                        </span>
+                      </div>
+                      <h2 className="mt-0.5 font-display text-sm sm:text-base font-black text-[#243A36]">
+                        {ex.title}
+                      </h2>
+                      <p className="mt-0.5 text-xs leading-relaxed text-[#425E56]">{ex.summary}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Honest Phase 09 Architecture & 5K Readiness Grid */}
-        <section className="rounded-3xl border border-[#dccba5] bg-[#fffdf7] p-5 shadow-sm">
+        <section className="rounded-3xl border border-[#EBD9B5] bg-[#FFFCF5] p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Layers className="h-4.5 w-4.5 text-[#18594b]" />

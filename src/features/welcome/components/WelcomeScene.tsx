@@ -1,392 +1,425 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
   Compass,
+  Info,
   LogIn,
-  LogOut,
-  ShieldCheck,
-  Sparkles,
-  UserCheck,
-  Volume2,
-  VolumeX,
+  Menu,
+  X,
 } from 'lucide-react';
-import { BrandIdentity } from '../../../components/brand/BrandIdentity';
-import { CharacterViewer } from '../../../components/character';
-import { ROUTES } from '../../../constants/routes';
-import { CharacterGender, PassportStatus } from '../../../domain/types/enums';
-import scenicVietnamBackdrop from '../../../assets/images/welcome_vietnam_scenic_1796363505914.jpg';
-import { useAuth } from '../../auth';
-import { CharacterRenderer } from '../../character/components/CharacterRenderer';
+import { useSessionStore } from '../../../stores/sessionStore';
 import { useCharacterStore } from '../../../stores/characterStore';
-import { useJourneyStore } from '../../../stores/journeyStore';
 import { usePassportStore } from '../../../stores/passportStore';
-import { useUIStore } from '../../../stores/uiStore';
-import { characterLoader } from '../../../systems/character';
-import { WELCOME_CONFIG } from '../config/welcome.config';
+import { useJourneyStore } from '../../../stores/journeyStore';
+import { ROUTES } from '../../../constants/routes';
+import { WELCOME_CONFIG, WELCOME_NAV_ITEMS } from '../config/welcome.config';
+import { computeParallaxShift } from './ParallaxController';
 import { resolveExploreDestination } from '../utils/welcomeNavigation';
 import { FeatureShowcasePanel } from './FeatureShowcasePanel';
+import vietnamHeroImg from '../../../assets/images/vietnam_heritage_hero_v2_1796725436901.jpg';
+import '../styles/welcome.css';
 
-const WELCOME_BOY_CONFIG = {
-  gender: CharacterGender.MALE,
-  skinToneId: 'skin_natural' as const,
-  hairColorId: 'hair_dark_espresso' as const,
-  faceId: 'face_cheerful' as const,
-  outfitId: 'uniform_default' as const,
-  accessoryIds: ['acc_backpack'],
-  displayName: 'Nam sinh',
-};
-
-const WELCOME_GIRL_CONFIG = {
-  gender: CharacterGender.FEMALE,
-  skinToneId: 'skin_bright' as const,
-  hairColorId: 'hair_dark_espresso' as const,
-  faceId: 'face_curious' as const,
-  outfitId: 'uniform_default' as const,
-  accessoryIds: ['acc_crossbody_bag'],
-  displayName: 'Nữ sinh',
-};
+const EXACT_CHIBI_DUO_PATH =
+  '/assets/aistudio/_Pngtree_cute_chibi_school_boy_and_24333656_2ee538e2.png';
 
 /**
- * SC-01 — V4.0 Premium Educational Adventure Welcome Screen.
- * - Fullscreen 16:9 layered scenic Vietnamese river & mountain landscape (ZERO Đại Nội, ZERO FPT School, ZERO map).
- * - Clean top navigation bar with brand, Trang chủ / Giới thiệu / Hướng dẫn / Khám phá tính năng, sound & motion controls.
- * - Prominent Vietnamese serif hero title ("DẤU CHÂN DI SẢN") + tagline ("Mỗi bước chân, một câu chuyện lịch sử.").
- * - Grounded articulated student explorer duo (male & female) with natural blink/wave/smile (zero scaleY distortion).
- * - Right-docked interactive Feature Showcase Panel highlighting 6 core capabilities honestly.
+ * SC-01 Welcome Homepage — V2.0 Bright Vietnamese Heritage Adventure Edition.
+ * - Bright sunlit 2.5D Vietnamese landscape (Ha Long Bay, Hoan Kiem, Hoi An, terraced hills — ZERO Dai Noi Hue).
+ * - Exact user-attached chibi school boy & girl artwork with clean transparent background grounded on the foreground path.
+ * - Warm Cream (#FFF8E8) / Light Ivory (#FFFCF5) / Sky Blue (#87CEEB) / Heritage Green (#28584C) / Sunshine Gold (#F5BF53).
+ * - Preserves all official routes, ?autostart=1 support, auth-aware navigation, and accessible keyboard/mobile layout.
  */
 export function WelcomeScene() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-
-  const { authStatus, role, displayName, signOut } = useAuth();
+  const authStatus = useSessionStore((s) => s.authStatus);
+  const role = useSessionStore((s) => s.role);
   const characterInitialized = useCharacterStore((s) => s.isInitialized);
   const passportStatus = usePassportStore((s) => s.passportStatus);
   const lastVisitedRoute = useJourneyStore((s) => s.lastVisitedRoute);
-  const reducedMotion = useUIStore((s) => s.reducedMotion);
-  const setReducedMotion = useUIStore((s) => s.setReducedMotion);
-  const audioSettings = useUIStore((s) => s.audioSettings);
-  const updateAudioSettings = useUIStore((s) => s.updateAudioSettings);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [infoModalOpen, setInfoModalOpen] = useState(false);
 
-  const [ctaHovered, setCtaHovered] = useState(false);
-  const [highlightFeatures, setHighlightFeatures] = useState(false);
-  const [hasCanonical3DGlb, setHasCanonical3DGlb] = useState(false);
-
-  const resolveUserNextDestination = useCallback(() => {
-    return resolveExploreDestination({
-      authStatus,
-      role,
-      characterInitialized,
-      passportStatus: passportStatus ?? PassportStatus.NOT_ISSUED,
-      lastVisitedRoute,
-    });
-  }, [authStatus, role, characterInitialized, passportStatus, lastVisitedRoute]);
+  const destination = resolveExploreDestination({
+    authStatus,
+    role,
+    characterInitialized,
+    passportStatus,
+    lastVisitedRoute,
+  });
 
   const handleStartJourney = useCallback(() => {
-    navigate(resolveUserNextDestination());
-  }, [navigate, resolveUserNextDestination]);
+    navigate(destination);
+  }, [destination, navigate]);
 
-  const handleGoLogin = useCallback(() => {
-    navigate(ROUTES.AUTH);
-  }, [navigate]);
-
-  useEffect(() => {
-    let active = true;
-    void characterLoader.probeCanonicalMaleAssets().then((result) => {
-      if (active) setHasCanonical3DGlb(result.anyModelAvailable);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (searchParams.get('autostart') === '1') {
-      navigate(resolveUserNextDestination(), { replace: true });
+  const handleLoginClick = useCallback(() => {
+    if (authStatus === 'AUTHENTICATED') {
+      navigate(destination);
+    } else {
+      navigate(ROUTES.AUTH);
     }
-  }, [searchParams, navigate, resolveUserNextDestination]);
+  }, [authStatus, destination, navigate]);
 
-  const isAuthenticated = authStatus === 'AUTHENTICATED';
+  const handleNavClick = useCallback(
+    (navId: string) => {
+      setMobileMenuOpen(false);
+      if (navId === 'home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (navId === 'materials') {
+        const el = document.getElementById('welcome-features');
+        el?.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      if (navId === 'explore' || navId === 'leaderboard') {
+        navigate(destination);
+      }
+    },
+    [destination, navigate],
+  );
+
+  // Respect ?autostart=1 for automated test journeys
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('autostart') === '1') {
+      navigate(destination, { replace: true });
+    }
+  }, [destination, navigate]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const shift = computeParallaxShift(
+      e.clientX - rect.left,
+      e.clientY - rect.top,
+      rect.width,
+      rect.height,
+      14,
+    );
+    setParallax(shift);
+  };
+
+  const handlePointerLeave = () => {
+    setParallax({ x: 0, y: 0 });
+  };
 
   return (
-    <main
-      data-testid="welcome-scene"
-      data-scene-id="SC-01"
-      data-render-tech="2.5D_LAYERED_ILLUSTRATION"
-      data-scene-mode={WELCOME_CONFIG.mode}
-      data-reduced-motion={reducedMotion ? 'true' : 'false'}
-      className="relative flex min-h-dvh w-full flex-col justify-between overflow-hidden bg-[#163027] text-[#f8f1dd]"
-    >
-      {/* LAYERS 01–04: Sunlit Vietnamese Scenic River & Mountain Landscape (ZERO Đại Nội / ZERO blurry foreground leaves) */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <img
-          src={scenicVietnamBackdrop}
-          alt="Cảnh quan thiên nhiên mở ra hành trình khám phá Dấu Chân Di Sản"
-          className="h-full w-full object-cover object-center"
-        />
+    <div data-testid="welcome-scene-root" className="welcome-viewport flex flex-col">
+      {/* ===================================================================
+          HERO VIEWPORT: Bright Multi-Layer 2.5D Vietnamese Heritage Adventure
+          =================================================================== */}
+      <div
+        ref={stageRef}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        className="welcome-stage"
+      >
+        {/* Layer 01: Bright Sunlit Vietnamese Landmarks Landscape (Zero Đại Nội) */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <img
+            src={vietnamHeroImg}
+            alt="Phong cảnh di sản Việt Nam tươi sáng gồm Vịnh Hạ Long, Tháp Rùa Hồ Gươm, phố cổ Hội An và ruộng bậc thang"
+            className="welcome-landscape-img scale-[1.04]"
+            style={{
+              transform: `translate3d(${parallax.x * 0.45}px, ${parallax.y * 0.35}px, 0) scale(1.04)`,
+            }}
+          />
 
-        {/* Balanced atmospheric depth & readability scrims (restrained, no heavy glow) */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0e241c]/74 via-[#143026]/38 to-[#0e231b]/58" />
-        <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#0d2019]/75 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0d1f18]/88 via-[#122921]/35 to-transparent" />
+          {/* Soft upper-left morning sky luminance wash ONLY to guarantee crisp text contrast without darkening */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 64% 56% at 24% 34%, rgba(255, 252, 245, 0.72) 0%, rgba(223, 243, 255, 0.38) 54%, rgba(223, 243, 255, 0) 100%)',
+            }}
+          />
 
-        {/* Subtle drifting sky clouds */}
-        {!reducedMotion && (
-          <>
-            <div className="welcome-cloud welcome-cloud--one opacity-70" />
-            <div className="welcome-cloud welcome-cloud--two opacity-65" />
-          </>
-        )}
-      </div>
+          {/* Warm morning sunbeam glow (top-right) */}
+          <div
+            className="welcome-sun-glow absolute -top-20 right-[-6%] h-[420px] w-[420px] rounded-full"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(255, 248, 214, 0.78) 0%, rgba(245, 191, 83, 0.25) 45%, rgba(245, 191, 83, 0) 72%)',
+            }}
+          />
 
-      {/* LAYER 08A: Clean Compact Game Navigation Bar */}
-      <header className="relative z-30 mx-auto w-full max-w-[1380px] px-4 pt-3.5 sm:px-8 sm:pt-5">
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#f2e2be]/18 bg-[#10271f]/86 px-3.5 py-2.5 shadow-[0_8px_24px_rgba(7,18,14,0.32)] backdrop-blur-md sm:px-5">
-          <Link to={ROUTES.HOME} className="min-w-0 shrink transition-opacity hover:opacity-95">
-            <BrandIdentity variant="compact" tone="light" className="min-w-0 shrink" />
-          </Link>
+          {/* Drifting soft clouds */}
+          <div
+            className="welcome-cloud-drift-slow absolute top-[11%] left-[12%] h-14 w-48 rounded-full opacity-65 blur-xl"
+            style={{ background: 'rgba(255, 252, 245, 0.85)' }}
+          />
+          <div
+            className="welcome-cloud-drift-fast absolute top-[15%] right-[18%] h-16 w-56 rounded-full opacity-55 blur-xl"
+            style={{ background: 'rgba(255, 252, 245, 0.8)' }}
+          />
 
-          <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 lg:flex">
-            <Link
-              to={ROUTES.HOME}
-              className="rounded-xl bg-[#fffaf0]/12 px-3 py-1.5 text-xs font-bold text-[#fffaf0]"
-            >
-              Trang chủ
-            </Link>
-            <Link
-              to={ROUTES.ABOUT}
-              className="rounded-xl px-3 py-1.5 text-xs font-semibold text-[#ece2cc]/90 transition hover:bg-[#fffaf0]/10 hover:text-[#fffaf0]"
-            >
-              Giới thiệu
-            </Link>
-            <Link
-              to={ROUTES.GUIDE}
-              className="rounded-xl px-3 py-1.5 text-xs font-semibold text-[#ece2cc]/90 transition hover:bg-[#fffaf0]/10 hover:text-[#fffaf0]"
-            >
-              Hướng dẫn
-            </Link>
+          {/* Subtle water shimmer highlight over bay */}
+          <div
+            className="welcome-water-shimmer absolute top-[54%] right-[16%] h-6 w-44 rounded-full blur-md"
+            style={{ background: 'rgba(255, 252, 245, 0.55)' }}
+          />
+
+          {/* Gentle warm cream blend at bottom edge transitioning smoothly into feature section */}
+          <div
+            className="absolute inset-x-0 bottom-0 h-20"
+            style={{
+              background: 'linear-gradient(180deg, rgba(255, 248, 232, 0) 0%, #FFF8E8 100%)',
+            }}
+          />
+        </div>
+
+        {/* ===================================================================
+            TOP NAVIGATION BAR (Bright Ivory Glass, Heritage Green Typography)
+            =================================================================== */}
+        <header className="relative z-30 mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#EBD9B5] bg-[#FFFCF5]/92 px-4 py-2.5 shadow-[0_8px_24px_rgba(36,58,54,0.09)]">
+            {/* Brand Mark */}
             <button
               type="button"
-              onClick={() => {
-                setHighlightFeatures(true);
-                window.setTimeout(() => setHighlightFeatures(false), 1800);
-              }}
-              className="cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold text-[#f3cf7b] transition hover:bg-[#fffaf0]/10 hover:text-[#fff5d6]"
+              onClick={() => handleNavClick('home')}
+              className="flex items-center gap-2.5 text-left cursor-pointer"
             >
-              Khám phá tính năng
-            </button>
-          </nav>
-
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {/* Utility: Sound Toggle */}
-            <button
-              type="button"
-              onClick={() => updateAudioSettings({ masterMuted: !audioSettings.masterMuted })}
-              title={audioSettings.masterMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-              aria-label={audioSettings.masterMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-              className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-[#f5e7c4]/20 bg-[#17352a]/80 text-[#efe4cc] transition hover:bg-[#224b3d] sm:flex"
-            >
-              {audioSettings.masterMuted ? (
-                <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <Volume2 className="h-3.5 w-3.5 text-[#f2cf7b]" aria-hidden="true" />
-              )}
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#28584C] to-[#559B72] text-[#FFF8E8] shadow-xs">
+                <Compass className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="leading-tight">
+                <span className="block whitespace-nowrap font-display text-sm font-bold tracking-wide text-[#243A36] sm:text-base">
+                  {WELCOME_CONFIG.brandName}
+                </span>
+                <span className="hidden text-[11px] font-medium text-[#559B72] sm:block">
+                  Hành trình Giáo dục Di sản
+                </span>
+              </span>
             </button>
 
-            {/* Utility: Reduced Motion Toggle */}
-            <button
-              type="button"
-              onClick={() => setReducedMotion(!reducedMotion)}
-              title={reducedMotion ? 'Bật chuyển động tự nhiên' : 'Giảm chuyển động'}
-              aria-label={reducedMotion ? 'Bật chuyển động tự nhiên' : 'Giảm chuyển động'}
-              className={`hidden h-8 cursor-pointer items-center gap-1 rounded-xl border px-2.5 text-[11px] font-semibold transition sm:inline-flex ${
-                reducedMotion
-                  ? 'border-[#f0c05a]/65 bg-[#294d3f] text-[#fff6df]'
-                  : 'border-[#f5e7c4]/20 bg-[#17352a]/80 text-[#efe4cc] hover:bg-[#224b3d]'
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#f2cf7b]" aria-hidden="true" />
-              <span className="hidden xl:inline">{reducedMotion ? 'Giảm chuyển động' : 'Chuyển động'}</span>
-            </button>
-
-            {/* Auth / Continue Button */}
-            {isAuthenticated ? (
-              <>
+            {/* Desktop Navigation */}
+            <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 md:flex">
+              {WELCOME_NAV_ITEMS.map((item) => (
                 <button
+                  key={item.id}
                   type="button"
-                  onClick={handleStartJourney}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#e6be6c]/60 bg-[#235443] px-3 py-1.5 text-xs font-bold text-[#fffaf0] transition hover:bg-[#2c6652] sm:px-3.5"
+                  onClick={() => handleNavClick(item.id)}
+                  className="rounded-xl px-3.5 py-2 text-sm font-semibold text-[#243A36] transition hover:bg-[#FFF8E8] hover:text-[#28584C] cursor-pointer"
                 >
-                  <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#f3ca74]" aria-hidden="true" />
-                  <span className="max-w-[92px] truncate sm:max-w-[140px]">
-                    {displayName || 'Tiếp tục'}
-                  </span>
+                  {item.label}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => void signOut()}
-                  aria-label="Đăng xuất"
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#f5e7c4]/20 bg-[#142c24] px-2.5 py-1.5 text-xs font-semibold text-[#ece2cc] transition hover:bg-[#204035]"
-                >
-                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </>
-            ) : (
+              ))}
+            </nav>
+
+            {/* Right Auth / Start Action */}
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 data-testid="welcome-login-btn"
-                onClick={handleGoLogin}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#e6be6c]/65 bg-[#235443] px-3.5 py-1.5 text-xs font-bold text-[#fffaf0] transition hover:bg-[#2c6652] sm:px-4"
+                onClick={handleLoginClick}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#28584C]/25 bg-[#FFF8E8] px-3 py-2 text-xs font-bold text-[#28584C] transition hover:border-[#28584C] hover:bg-[#E5F3EC] sm:px-3.5 sm:text-sm cursor-pointer"
               >
-                <LogIn className="h-3.5 w-3.5 text-[#f3ca74]" aria-hidden="true" />
-                <span>Đăng nhập</span>
+                <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {authStatus === 'AUTHENTICATED' ? 'Tiếp tục' : WELCOME_CONFIG.loginCtaLabel}
+                </span>
               </button>
-            )}
-          </div>
-        </div>
-      </header>
 
-      {/* LAYER 05–08B: Balanced 16:9 Main Stage — Left/Center Hero & Grounded Explorer Duo | Right Feature Showcase */}
-      <div className="relative z-20 mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-between gap-6 px-4 py-5 sm:px-8 lg:flex-row lg:items-center lg:py-4">
-        {/* Left/Center Adventure Title, CTAs & Grounded Student Explorer Duo */}
-        <section
-          aria-label="Giới thiệu Dấu Chân Di Sản"
-          className="flex flex-1 flex-col justify-between gap-6 lg:min-h-[540px] lg:pr-6"
-        >
-          {/* Upper Hero Title Block */}
-          <div className="max-w-2xl pt-2 text-center lg:pt-4 lg:text-left">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#e8c675]/40 bg-[#112921]/72 px-3.5 py-1 text-[11px] font-bold tracking-[0.14em] text-[#f3d184] uppercase">
-              <Compass className="h-3.5 w-3.5 text-[#e8b349]" aria-hidden="true" />
-              <span>Hành trình game giáo dục di sản Việt Nam</span>
-            </span>
-
-            <h1
-              className="mt-3 text-4xl leading-[1.12] font-bold tracking-tight text-[#fffaf0] drop-shadow-[0_3px_14px_rgba(7,18,14,0.6)] sm:text-5xl lg:text-[58px]"
-              style={{ fontFamily: "'Lora', 'Noto Serif', Georgia, serif" }}
-            >
-              DẤU CHÂN DI SẢN
-            </h1>
-
-            <p
-              className="mt-2.5 text-base font-medium text-[#f3e6ca] drop-shadow-[0_2px_8px_rgba(7,18,14,0.55)] sm:text-xl"
-              style={{ fontFamily: "'Lora', Georgia, serif" }}
-            >
-              “{WELCOME_CONFIG.subtitleBanner}”
-            </p>
-
-            {/* Primary & Secondary Game CTAs */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
               <button
                 type="button"
-                data-testid="welcome-start-cta"
+                aria-label={mobileMenuOpen ? 'Đóng menu' : 'Mở menu'}
+                aria-expanded={mobileMenuOpen}
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] text-[#243A36] md:hidden cursor-pointer"
+              >
+                {mobileMenuOpen ? (
+                  <X className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Nav Dropdown */}
+          {mobileMenuOpen && (
+            <nav
+              aria-label="Điều hướng di động"
+              className="mt-2 flex flex-col gap-1 rounded-2xl border border-[#EBD9B5] bg-[#FFFCF5] p-2.5 shadow-lg md:hidden"
+            >
+              {WELCOME_NAV_ITEMS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item.id)}
+                  className="rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-[#243A36] hover:bg-[#FFF8E8] cursor-pointer"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+          )}
+        </header>
+
+        {/* ===================================================================
+            HERO MAIN COMPOSITION: Left Title + CTA | Right Exact Chibi Duo
+            =================================================================== */}
+        <main className="relative z-20 mx-auto grid w-full max-w-6xl flex-1 items-end gap-6 px-4 pt-6 pb-6 sm:px-6 md:grid-cols-[1.06fr_0.94fr] md:items-end md:pt-8 md:pb-8 lg:px-8">
+          {/* Left Focal Block: Prominent Title, Tagline, Single Sunshine Gold CTA */}
+          <div className="flex flex-col items-start text-left md:self-center md:pb-16">
+            <h1 className="welcome-hero-title font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[58px]">
+              DẤU CHÂN
+              <br />
+              DI SẢN
+            </h1>
+
+            <p className="welcome-hero-subtitle mt-3.5 max-w-lg text-base font-semibold leading-relaxed sm:text-lg lg:text-xl">
+              {WELCOME_CONFIG.subtitleBanner}
+            </p>
+
+            <p className="mt-2.5 max-w-md rounded-2xl border border-[#FFFCF5]/90 bg-[#FFFCF5]/88 px-4 py-2.5 text-sm leading-relaxed text-[#243A36] shadow-[0_6px_20px_rgba(36,58,54,0.08)]">
+              Phiêu lưu qua bản đồ di sản Việt Nam và Cố đô Huế, hoàn thành thử thách tương tác sinh động và sưu tầm con dấu Hộ chiếu Di sản.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                data-testid="welcome-start-btn"
                 data-start="true"
                 onClick={handleStartJourney}
-                onMouseEnter={() => setCtaHovered(true)}
-                onMouseLeave={() => setCtaHovered(false)}
-                onFocus={() => setCtaHovered(true)}
-                onBlur={() => setCtaHovered(false)}
-                className="group inline-flex cursor-pointer items-center gap-2.5 rounded-2xl border border-[#f5d58b] bg-gradient-to-b from-[#d8992e] to-[#b57416] px-7 py-3.5 text-sm font-extrabold tracking-wide text-[#fffcf4] shadow-[0_10px_26px_rgba(12,24,18,0.45)] transition duration-150 hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0 sm:px-8 sm:py-4 sm:text-base"
+                className="welcome-cta-primary inline-flex items-center gap-2.5 rounded-2xl px-6 py-3.5 text-base font-extrabold cursor-pointer"
               >
-                <Compass className="h-4 w-4 text-[#fff3cf] sm:h-5 sm:w-5" aria-hidden="true" />
-                <span>{isAuthenticated ? 'Tiếp tục hành trình' : 'Bắt đầu hành trình'}</span>
-                <ArrowRight
-                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1 sm:h-5 sm:w-5"
-                  aria-hidden="true"
-                />
+                <span>{WELCOME_CONFIG.primaryCtaLabel}</span>
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </button>
 
-              <Link
-                to={ROUTES.ABOUT}
-                className="inline-flex items-center gap-2 rounded-2xl border border-[#f2e2be]/35 bg-[#122b22]/82 px-5 py-3.5 text-xs font-bold text-[#faf2df] transition hover:border-[#e6c478]/65 hover:bg-[#193b2f] sm:px-6 sm:py-4 sm:text-sm"
+              <button
+                type="button"
+                data-testid="welcome-intro-btn"
+                onClick={() => setInfoModalOpen(true)}
+                className="inline-flex items-center gap-2 rounded-2xl border border-[#EBD9B5] bg-[#FFFCF5]/94 px-5 py-3.5 text-sm font-bold text-[#28584C] shadow-[0_6px_18px_rgba(36,58,54,0.08)] transition hover:border-[#28584C] hover:bg-[#FFFCF5] cursor-pointer"
               >
-                <BookOpen className="h-4 w-4 text-[#f0c56b]" aria-hidden="true" />
-                <span>Khám phá Dấu chân di sản</span>
-              </Link>
+                <Info className="h-4 w-4 text-[#E98B59]" aria-hidden="true" />
+                <span>{WELCOME_CONFIG.secondaryCtaLabel}</span>
+              </button>
             </div>
           </div>
 
-          {/* Grounded Explorer Duo (Male + Female THCS Students on Natural Foreground Path) */}
-          <div className="relative mx-auto mt-2 flex w-full max-w-[460px] items-end justify-center lg:mx-0 lg:justify-start">
-            {/* Soft Ground Contact Stage */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute right-6 bottom-2 left-4 h-7 rounded-[100%] bg-[#0a1a14]/60 blur-md"
-            />
+          {/* Right Foreground Block: Exact User-Attached Chibi Boy & Girl Duo Grounded on Path */}
+          <div
+            className="relative flex items-end justify-center md:justify-end md:translate-y-4 lg:translate-y-6"
+            style={{
+              transform: `translate3d(${parallax.x * -0.5}px, ${parallax.y * -0.2}px, 0)`,
+              transition: 'transform 0.25s ease-out',
+            }}
+          >
+            <div className="relative w-full max-w-[350px] sm:max-w-[420px] md:max-w-[490px] lg:max-w-[540px]">
+              {/* Soft ground contact shadow anchoring feet to the cobblestone foreground */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-[4%] left-1/2 h-8 w-[76%] -translate-x-1/2 rounded-full blur-md"
+                style={{
+                  background:
+                    'radial-gradient(ellipse at center, rgba(36, 58, 54, 0.34) 0%, rgba(36, 58, 54, 0) 74%)',
+                }}
+              />
 
-            {hasCanonical3DGlb ? (
-              <div className="relative z-10 h-[240px] w-[195px] sm:h-[280px] sm:w-[230px]">
-                <CharacterViewer
-                  activeState={ctaHovered ? 'wave' : 'idle'}
-                  enableOrbit={false}
-                  transparentBackground
-                  className="h-full w-full"
-                />
-              </div>
-            ) : (
-              <div className="relative z-10 flex items-end">
-                <div className="h-[225px] w-[150px] sm:h-[268px] sm:w-[178px]">
-                  <CharacterRenderer
-                    config={WELCOME_BOY_CONFIG}
-                    rigOverride="boy"
-                    animationState={ctaHovered ? 'WAVE' : 'IDLE'}
-                    yaw={ctaHovered ? 0.14 : 0.24}
-                    reducedMotion={reducedMotion}
-                    showShadow
-                    size="fill"
-                    className="h-full w-full"
-                  />
-                </div>
-                <div className="-ml-6 h-[218px] w-[144px] sm:-ml-7 sm:h-[258px] sm:w-[170px]">
-                  <CharacterRenderer
-                    config={WELCOME_GIRL_CONFIG}
-                    rigOverride="girl"
-                    animationState={ctaHovered ? 'WAVE' : 'IDLE'}
-                    yaw={ctaHovered ? -0.1 : -0.22}
-                    reducedMotion={reducedMotion}
-                    showShadow
-                    size="fill"
-                    className="h-full w-full"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Subtle Field Journal Note Beside Explorers */}
-            <div className="mb-5 ml-2 hidden rounded-2xl border border-[#e8c675]/30 bg-[#122a22]/82 px-3.5 py-2.5 text-left backdrop-blur-sm sm:block">
-              <p className="text-[11px] font-extrabold text-[#f2cf7e]">Sẵn sàng khởi hành</p>
-              <p className="mt-0.5 max-w-[170px] text-[11px] leading-snug text-[#e2d8c3]">
-                Nhật ký hành trình, la bàn và Hộ chiếu Di sản đang chờ em phía trước.
-              </p>
+              {/* Exact transparent PNG of the boy & girl chibi explorers — zero box, zero distortion */}
+              <img
+                src={EXACT_CHIBI_DUO_PATH}
+                alt="Hai bạn nhỏ học sinh chibi vẫy tay chào mừng hành trình khám phá Dấu Chân Di Sản"
+                data-testid="welcome-chibi-characters"
+                className="welcome-chibi-duo relative z-10 mx-auto h-auto w-full select-none object-contain"
+                draggable={false}
+              />
             </div>
           </div>
-        </section>
-
-        {/* Right Dock: Interactive 6-Feature Showcase Panel */}
-        <FeatureShowcasePanel
-          highlighted={highlightFeatures}
-          onStartJourney={handleStartJourney}
-        />
+        </main>
       </div>
 
-      {/* LAYER 08C: Subtle Single-Line Footer Bar */}
-      <footer className="relative z-20 border-t border-[#f2e2be]/14 bg-[#0d1f19]/84 px-4 py-2.5 sm:px-8">
-        <div className="mx-auto flex w-full max-w-[1380px] flex-wrap items-center justify-between gap-2 text-[11px] text-[#d9cfb9]/85">
-          <span>Dấu Chân Di Sản · Trải nghiệm nhập vai khám phá lịch sử, địa lý và văn hóa Việt Nam</span>
-          <div className="flex items-center gap-4">
-            <Link to={ROUTES.GUIDE} className="hover:text-[#fff8e6] hover:underline">
-              Hướng dẫn bắt đầu
-            </Link>
-            <Link
-              to={ROUTES.ADMIN_LOGIN}
-              className="inline-flex items-center gap-1 text-[#e8c980]/90 hover:text-[#fff4d4]"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Quản trị hệ thống</span>
-            </Link>
+      {/* ===================================================================
+          COMPACT FEATURE SHOWCASE & FOOTER (Warm Cream & Light Ivory)
+          =================================================================== */}
+      <FeatureShowcasePanel onStartJourney={handleStartJourney} />
+
+      <footer className="mt-auto border-t border-[#EBD9B5] bg-[#FFFCF5] py-6 text-center text-xs text-[#48635C]">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2 font-semibold text-[#243A36]">
+            <BookOpen className="h-4 w-4 text-[#28584C]" aria-hidden="true" />
+            <span>Dấu Chân Di Sản · Nền tảng Giáo dục Địa phương Tương tác</span>
           </div>
+          <p className="text-[#667F78]">
+            Dành cho học sinh THCS & Giáo viên đồng hành khám phá di sản Việt Nam
+          </p>
         </div>
       </footer>
-    </main>
+
+      {/* ===================================================================
+          INTRO MODAL ("Xem giới thiệu")
+          =================================================================== */}
+      {infoModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="welcome-intro-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#243A36]/45 p-4"
+        >
+          <div className="w-full max-w-lg rounded-3xl border border-[#EBD9B5] bg-[#FFFCF5] p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#559B72]">
+                  Giới thiệu hành trình
+                </p>
+                <h2
+                  id="welcome-intro-modal-title"
+                  className="mt-1 font-display text-2xl font-bold text-[#243A36]"
+                >
+                  Dấu Chân Di Sản
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label="Đóng cửa sổ giới thiệu"
+                onClick={() => setInfoModalOpen(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] text-[#243A36] hover:bg-[#EBD9B5]/40 cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <p className="mt-3 text-sm leading-relaxed text-[#48635C]">
+              <strong>Dấu Chân Di Sản</strong> là ứng dụng học tập trải nghiệm giúp học sinh lớp 6, 7 và 8 khám phá lịch sử, văn hóa, nghệ thuật, thiên nhiên và đô thị di sản Huế thông qua bản đồ tương tác, nhân vật đồng hành và các thử thách sinh động.
+            </p>
+
+            <div className="mt-4 space-y-2 rounded-2xl border border-[#EBD9B5] bg-[#FFF8E8] p-4 text-xs text-[#243A36]">
+              <p className="font-bold text-[#28584C]">Lộ trình dành cho học sinh:</p>
+              <p>1. Đăng nhập hoặc đăng ký tài khoản học sinh theo lớp học.</p>
+              <p>2. Tạo nhân vật nhà thám hiểm và nhận Hộ chiếu Di sản tại thư viện FPT School Huế.</p>
+              <p>3. Mở bản đồ Việt Nam → Cố đô Huế để khám phá 8 trạm di sản và thu thập con dấu.</p>
+            </div>
+
+            <div className="mt-5 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setInfoModalOpen(false)}
+                className="rounded-xl border border-[#EBD9B5] bg-white px-4 py-2 text-xs font-bold text-[#48635C] hover:bg-[#FFF8E8] cursor-pointer"
+              >
+                Đóng
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setInfoModalOpen(false);
+                  handleStartJourney();
+                }}
+                className="welcome-cta-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold cursor-pointer"
+              >
+                <span>Bắt đầu hành trình</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

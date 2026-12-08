@@ -258,16 +258,53 @@ export function SustainableCityBuilderGame({
       {/* STAGE 2: 16:9 Isometric City Builder */}
       {stage === 2 && (
         <div className="grid gap-3 lg:grid-cols-[1fr_260px]">
-          {/* 70–80% Live Isometric City View */}
+          {/* 70–80% Live Illustrated Daylight Hue City View */}
           <div className="space-y-2">
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border-2 border-[#b58732] bg-gradient-to-b from-[#d5eef7] via-[#e8f5ec] to-[#dcebdd] shadow-inner">
-              {/* Stylized Perfume River */}
-              <div className="absolute inset-x-0 top-[46%] h-[14%] bg-gradient-to-r from-[#2a9d8f]/80 via-[#38bdf8]/75 to-[#2a9d8f]/80" />
-              <span className="absolute left-3 top-[48%] rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-extrabold text-[#0e6270]">
-                Sông Hương (mô phỏng)
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border-2 border-[#EBD9B5] bg-[#DFF3FF] shadow-inner">
+              {/* Illustrated Sunlit Hue Riverbank & Heritage Landscape */}
+              <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
+                <defs>
+                  <linearGradient id="hueCitySky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#87CEEB" />
+                    <stop offset="50%" stopColor="#DFF3FF" />
+                    <stop offset="100%" stopColor="#FFF8E8" />
+                  </linearGradient>
+                  <linearGradient id="hueCityRiver" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#2A9D8F" />
+                    <stop offset="50%" stopColor="#3BA3C8" />
+                    <stop offset="100%" stopColor="#2A9D8F" />
+                  </linearGradient>
+                </defs>
+                <rect width="800" height="450" fill="url(#hueCitySky)" />
+                <circle cx="715" cy="58" r="28" fill="#F5BF53" opacity="0.95" />
+                <ellipse cx="145" cy="54" rx="46" ry="14" fill="#FFFFFF" opacity="0.88" />
+                <ellipse cx="430" cy="48" rx="52" ry="15" fill="#FFFFFF" opacity="0.82" />
+                {/* Distant Green Hills & North Bank */}
+                <path d="M0,130 Q180,82 370,122 Q580,78 800,118 L800,210 L0,210 Z" fill="#9DD0A4" />
+                <path d="M0,148 Q240,126 490,146 T800,142 L800,214 L0,214 Z" fill="#C7E6BE" />
+                {/* Perfume River & Truong Tien Bridge */}
+                <path d="M0,206 Q240,192 460,212 T800,204 L800,268 Q540,278 320,258 T0,270 Z" fill="url(#hueCityRiver)" />
+                <path d="M235,232 Q290,202 345,232 Q400,202 455,232 Q510,202 565,232" fill="none" stroke="#FFFCF5" strokeWidth="3.5" opacity="0.92" />
+                <line x1="215" y1="234" x2="585" y2="234" stroke="#FFF8E8" strokeWidth="4.5" />
+                {/* South Bank Parkland & Paths */}
+                <path d="M0,268 Q320,254 580,274 T800,264 L800,450 L0,450 Z" fill="#B5E0B1" />
+                <path d="M60,340 Q270,300 470,335 T750,315" fill="none" stroke="#FFF4D8" strokeWidth="22" strokeLinecap="round" opacity="0.88" />
+                {/* Live Trees reacting to Environment Score */}
+                {metrics.environment >= 35 && (
+                  <g fill="#559B72">
+                    <circle cx="88" cy="176" r="18" />
+                    <circle cx="660" cy="170" r="22" />
+                    <circle cx="720" cy="340" r="24" />
+                    <circle cx="110" cy="365" r="20" />
+                  </g>
+                )}
+              </svg>
+
+              <span className="absolute left-3 top-[47%] rounded-lg border border-white/80 bg-[#FFFCF5]/92 px-2 py-0.5 text-[10px] font-extrabold text-[#1F6A7D] shadow-xs">
+                Sông Hương · Cầu Trường Tiền
               </span>
 
-              {/* 6 Interactive City Zones */}
+              {/* 6 Interactive Architectural City Zones */}
               {HUE_CITY_PROJECTS.map((p) => {
                 const active = selectedIds.includes(p.id);
                 return (
@@ -277,22 +314,25 @@ export function SustainableCityBuilderGame({
                     onMouseEnter={() => setHoveredProjectId(p.id)}
                     onMouseLeave={() => setHoveredProjectId(null)}
                     onClick={() => toggleProject(p)}
-                    style={{ left: `${p.zonePos.x}%`, top: `${p.zonePos.y}%` }}
+                    style={
+                      active
+                        ? { left: `${p.zonePos.x}%`, top: `${p.zonePos.y}%`, backgroundColor: p.color }
+                        : { left: `${p.zonePos.x}%`, top: `${p.zonePos.y}%` }
+                    }
                     className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 px-3 py-2 text-center transition cursor-pointer ${
                       active
-                        ? 'border-white text-white shadow-lg scale-105'
-                        : 'border-dashed border-[#8a7552] bg-white/85 text-[#274038] hover:bg-white'
+                        ? 'border-[#FFF8E8] text-white shadow-lg scale-105'
+                        : 'border-dashed border-[#A68B5B] bg-[#FFFCF5]/92 text-[#243A36] hover:border-[#28584C] hover:bg-white shadow-sm'
                     }`}
-                    {...(active ? { style: { left: `${p.zonePos.x}%`, top: `${p.zonePos.y}%`, backgroundColor: p.color } } : {})}
                   >
                     <Building2 className="mx-auto h-4 w-4" />
                     <p className="mt-0.5 text-[10px] font-black whitespace-nowrap">{p.shortTag}</p>
-                    <p className="text-[9px] font-bold opacity-90">{active ? '✓ Đã xây' : `${p.cost}đ`}</p>
+                    <p className="text-[9px] font-bold opacity-95">{active ? '✓ Đã xây' : `${p.cost}đ`}</p>
                   </button>
                 );
               })}
 
-              <span className="absolute bottom-2 right-2 rounded-lg bg-black/55 px-2 py-0.5 text-[9px] font-bold text-white">
+              <span className="absolute bottom-2 right-2 rounded-lg border border-[#EBD9B5] bg-[#FFFCF5]/92 px-2 py-0.5 text-[9px] font-extrabold text-[#243A36]">
                 Mô hình quy hoạch sư phạm — không phải quy hoạch hành chính chính thức
               </span>
             </div>

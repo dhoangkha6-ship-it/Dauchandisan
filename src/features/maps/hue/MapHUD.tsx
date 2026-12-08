@@ -82,13 +82,13 @@ export function MapHUD({
       <div className="flex flex-wrap items-start justify-between gap-2">
         {/* Top-Left Cluster */}
         <div className="pointer-events-auto flex items-center gap-2">
-          <div className="flex items-center gap-2.5 rounded-2xl border border-[#cfa54e]/80 bg-[#15342e]/95 px-3.5 py-2 shadow-[0_8px_22px_rgba(12,26,22,0.38)]">
-            <Compass className="h-4 w-4 text-[#f1cb6c]" aria-hidden="true" />
+          <div className="flex items-center gap-2.5 rounded-2xl border border-[#EBD9B5] bg-[#FFFCF5]/96 px-3.5 py-2 shadow-[0_8px_22px_rgba(36,58,54,0.16)]">
+            <Compass className="h-4 w-4 text-[#E98B59]" aria-hidden="true" />
             <div className="leading-tight">
-              <p className="font-display text-xs font-extrabold tracking-wider text-[#fbf3df] sm:text-sm">
+              <p className="font-display text-xs font-extrabold tracking-wider text-[#243A36] sm:text-sm">
                 DẤU CHÂN DI SẢN
               </p>
-              <p className="text-[10px] font-semibold text-[#cbe5dc]">
+              <p className="text-[10px] font-semibold text-[#559B72]">
                 Bản đồ 3D Cố đô Huế · Minh họa giáo dục
               </p>
             </div>
@@ -145,11 +145,11 @@ export function MapHUD({
             role="dialog"
             aria-label="Cài đặt đồ họa bản đồ 3D"
             data-testid="hue-settings-popover"
-            className="pointer-events-auto mb-1 w-full max-w-sm rounded-2xl border border-[#cfa54e]/85 bg-[#15332d]/96 p-3.5 text-[#fbf3df] shadow-[0_14px_34px_rgba(10,22,19,0.52)]"
+            className="pointer-events-auto mb-1 w-full max-w-sm rounded-2xl border border-[#EBD9B5] bg-[#FFFCF5]/98 p-3.5 text-[#243A36] shadow-[0_14px_34px_rgba(36,58,54,0.22)]"
           >
-            <div className="flex items-center justify-between border-b border-[#2c5d52] pb-2">
+            <div className="flex items-center justify-between border-b border-[#EBD9B5] pb-2">
               <div className="flex items-center gap-1.5">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-[#f3cb6c]" aria-hidden="true" />
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#E98B59]" aria-hidden="true" />
                 <span className="font-display text-xs font-extrabold tracking-wide">
                   Cài đặt hiển thị 3D
                 </span>
@@ -157,14 +157,14 @@ export function MapHUD({
               <button
                 type="button"
                 onClick={() => setSettingsOpen(false)}
-                className="rounded-lg px-2 py-0.5 text-[11px] font-bold text-[#c7e2d9] hover:bg-[#234d44] cursor-pointer"
+                className="rounded-lg px-2 py-0.5 text-[11px] font-bold text-[#48635C] hover:bg-[#FFF8E8] cursor-pointer"
               >
                 Đóng
               </button>
             </div>
 
             <div className="mt-2.5">
-              <p className="text-[11px] font-semibold text-[#c7e2d9]">Mức chất lượng đồ họa</p>
+              <p className="text-[11px] font-semibold text-[#48635C]">Mức chất lượng đồ họa</p>
               <div className="mt-1.5 grid grid-cols-3 gap-1.5">
                 {(['HIGH', 'MEDIUM', 'LOW'] as HueMapQualityTier[]).map((tier) => {
                   const active = qualityTier === tier;
@@ -177,8 +177,8 @@ export function MapHUD({
                       onClick={() => onChangeQuality(tier)}
                       className={`rounded-xl border px-2.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
                         active
-                          ? 'border-[#f4cd6d] bg-[#d49e38] text-[#1a2923]'
-                          : 'border-[#33665b] bg-[#1d463e] text-[#e6f3ee] hover:bg-[#26584e]'
+                          ? 'border-[#E98B59] bg-[#F5BF53] text-[#243A36]'
+                          : 'border-[#EBD9B5] bg-[#FFF8E8] text-[#28584C] hover:bg-[#E5F3EC]'
                       }`}
                     >
                       {HUE_MAP_QUALITY_PROFILES[tier].label}
@@ -188,10 +188,10 @@ export function MapHUD({
               </div>
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#2c5d52] pt-2.5">
+            <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EBD9B5] pt-2.5">
               <div>
-                <p className="text-xs font-bold text-[#fbf3df]">Giảm chuyển động</p>
-                <p className="text-[10px] text-[#b4d6cb]">Dừng mây trôi, thuyền & lướt camera</p>
+                <p className="text-xs font-bold text-[#243A36]">Giảm chuyển động</p>
+                <p className="text-[10px] text-[#48635C]">Dừng mây trôi, thuyền & lướt camera</p>
               </div>
               <button
                 type="button"
@@ -201,8 +201,8 @@ export function MapHUD({
                 onClick={onToggleReducedMotion}
                 className={`rounded-xl border px-3 py-1 text-xs font-extrabold transition cursor-pointer ${
                   reducedMotion
-                    ? 'border-[#f4cd6d] bg-[#d49e38] text-[#1a2923]'
-                    : 'border-[#33665b] bg-[#1d463e] text-[#e6f3ee]'
+                    ? 'border-[#E98B59] bg-[#F5BF53] text-[#243A36]'
+                    : 'border-[#EBD9B5] bg-[#FFF8E8] text-[#28584C]'
                 }`}
               >
                 {reducedMotion ? 'Đang bật' : 'Tắt'}
@@ -217,7 +217,7 @@ export function MapHUD({
           data-testid="hue-dock-toggle-btn"
           onClick={() => setDockCollapsed((v) => !v)}
           aria-expanded={!dockCollapsed}
-          className="pointer-events-auto inline-flex items-center gap-1 rounded-t-xl border border-b-0 border-[#cfa54e]/75 bg-[#163630]/94 px-3 py-0.5 text-[10px] font-bold text-[#f3dfa9] shadow-xs transition hover:bg-[#1f4941] cursor-pointer"
+          className="pointer-events-auto inline-flex items-center gap-1 rounded-t-xl border border-b-0 border-[#EBD9B5] bg-[#FFFCF5]/95 px-3 py-0.5 text-[10px] font-bold text-[#28584C] shadow-xs transition hover:bg-[#FFF8E8] cursor-pointer"
         >
           {dockCollapsed ? (
             <>
@@ -235,7 +235,7 @@ export function MapHUD({
         {!dockCollapsed ? (
           <div
             data-testid="hue-bottom-dock"
-            className="pointer-events-auto flex w-full max-w-[960px] flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#cfa54e]/85 bg-[#15342e]/95 px-3 py-2 text-[#fbf3df] shadow-[0_14px_34px_rgba(10,22,19,0.5)]"
+            className="pointer-events-auto flex w-full max-w-[960px] flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#EBD9B5] bg-[#FFFCF5]/96 px-3 py-2 text-[#243A36] shadow-[0_14px_34px_rgba(36,58,54,0.2)]"
           >
             {/* Primary Adventure Tools: Passport, Inventory, Robot DẤU, Settings */}
             <div className="flex flex-wrap items-center gap-1.5">
@@ -243,9 +243,9 @@ export function MapHUD({
                 type="button"
                 data-testid="hue-open-passport-btn"
                 onClick={onOpenPassport}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#e3b859] bg-[#8f2521] px-3 py-1.5 text-xs font-extrabold text-[#fff6e2] transition hover:bg-[#a62d28] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E98B59] bg-gradient-to-r from-[#F5BF53] to-[#E98B59] px-3 py-1.5 text-xs font-extrabold text-[#243A36] transition hover:brightness-105 cursor-pointer"
               >
-                <BookOpen className="h-3.5 w-3.5 text-[#f6d67a]" aria-hidden="true" />
+                <BookOpen className="h-3.5 w-3.5 text-[#243A36]" aria-hidden="true" />
                 <span>Hộ chiếu</span>
               </button>
 
@@ -253,9 +253,9 @@ export function MapHUD({
                 type="button"
                 data-testid="hue-open-inventory-btn"
                 onClick={onOpenInventory}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#366a5e] bg-[#1e4840] px-2.5 py-1.5 text-xs font-bold text-[#eff8f5] transition hover:bg-[#285c52] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] px-2.5 py-1.5 text-xs font-bold text-[#28584C] transition hover:bg-[#E5F3EC] cursor-pointer"
               >
-                <Backpack className="h-3.5 w-3.5 text-[#f2ca6b]" aria-hidden="true" />
+                <Backpack className="h-3.5 w-3.5 text-[#E98B59]" aria-hidden="true" />
                 <span className="hidden sm:inline">Túi đồ</span>
               </button>
 
@@ -266,8 +266,8 @@ export function MapHUD({
                 onClick={onToggleGuide}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                   guideOpen
-                    ? 'border-[#f4cd6d] bg-[#d49e38] text-[#172822]'
-                    : 'border-[#366a5e] bg-[#1e4840] text-[#eff8f5] hover:bg-[#285c52]'
+                    ? 'border-[#28584C] bg-[#28584C] text-[#FFF8E8]'
+                    : 'border-[#EBD9B5] bg-[#FFF8E8] text-[#28584C] hover:bg-[#E5F3EC]'
                 }`}
               >
                 <Bot className="h-3.5 w-3.5" aria-hidden="true" />
@@ -282,8 +282,8 @@ export function MapHUD({
                 onClick={() => setSettingsOpen((v) => !v)}
                 className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                   settingsOpen
-                    ? 'border-[#f4cd6d] bg-[#d49e38] text-[#172822]'
-                    : 'border-[#366a5e] bg-[#1e4840] text-[#eff8f5] hover:bg-[#285c52]'
+                    ? 'border-[#28584C] bg-[#28584C] text-[#FFF8E8]'
+                    : 'border-[#EBD9B5] bg-[#FFF8E8] text-[#28584C] hover:bg-[#E5F3EC]'
                 }`}
               >
                 <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -303,8 +303,8 @@ export function MapHUD({
                 onClick={onQuickSelectSchool}
                 className={`rounded-lg border px-2 py-1 text-[11px] font-extrabold transition cursor-pointer ${
                   selectedStationId === 'fpt-school-hue'
-                    ? 'border-[#f4cd6d] bg-[#ea6a22] text-white'
-                    : 'border-[#4a7a6f] bg-[#1d463e] text-[#ffd8b8] hover:bg-[#295c52]'
+                    ? 'border-[#E98B59] bg-[#E98B59] text-white'
+                    : 'border-[#EBD9B5] bg-[#FFF8E8] text-[#B84E1A] hover:bg-[#FDF1CF]'
                 }`}
               >
                 FPT
@@ -321,8 +321,8 @@ export function MapHUD({
                     onClick={() => onQuickSelectStation(station.stationId)}
                     className={`h-7 w-7 rounded-lg border font-display text-[11px] font-black tabular-nums transition cursor-pointer ${
                       isSelected
-                        ? 'border-[#fbe094] bg-[#d9a23b] text-[#192822]'
-                        : 'border-[#3d7064] bg-[#1b433b] text-[#f5ecd8] hover:border-[#d9a23b] hover:bg-[#26594f]'
+                        ? 'border-[#E98B59] bg-[#F5BF53] text-[#243A36]'
+                        : 'border-[#EBD9B5] bg-[#FFF8E8] text-[#28584C] hover:border-[#28584C] hover:bg-[#E5F3EC]'
                     }`}
                   >
                     {station.stationNumber}
@@ -338,7 +338,7 @@ export function MapHUD({
                 data-testid="hue-zoom-in-btn"
                 aria-label="Phóng to bản đồ"
                 onClick={onZoomIn}
-                className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#366a5e] bg-[#1e4840] text-[#f5ecd8] transition hover:bg-[#2a6055] cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] text-[#28584C] transition hover:bg-[#E5F3EC] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -347,7 +347,7 @@ export function MapHUD({
                 data-testid="hue-zoom-out-btn"
                 aria-label="Thu nhỏ bản đồ"
                 onClick={onZoomOut}
-                className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#366a5e] bg-[#1e4840] text-[#f5ecd8] transition hover:bg-[#2a6055] cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] text-[#28584C] transition hover:bg-[#E5F3EC] cursor-pointer"
               >
                 <Minus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -356,7 +356,7 @@ export function MapHUD({
                 data-testid="hue-tilt-btn"
                 aria-label="Đổi góc nghiêng 3D"
                 onClick={onTiltToggle}
-                className="rounded-xl border border-[#366a5e] bg-[#1e4840] px-2 py-1.5 text-[11px] font-bold text-[#f5ecd8] transition hover:bg-[#2a6055] cursor-pointer"
+                className="rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] px-2 py-1.5 text-[11px] font-bold text-[#28584C] transition hover:bg-[#E5F3EC] cursor-pointer"
               >
                 Góc 3D
               </button>
@@ -365,7 +365,7 @@ export function MapHUD({
                 data-testid="hue-reset-camera-btn"
                 aria-label="Đặt lại góc nhìn toàn cảnh"
                 onClick={onResetCamera}
-                className="inline-flex h-8 items-center gap-1 rounded-xl border border-[#cfa54e]/75 bg-[#235248] px-2.5 text-[11px] font-extrabold text-[#fae7b8] transition hover:bg-[#2d665a] cursor-pointer"
+                className="inline-flex h-8 items-center gap-1 rounded-xl border border-[#28584C]/30 bg-[#28584C] px-2.5 text-[11px] font-extrabold text-[#FFF8E8] transition hover:bg-[#1E473D] cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden lg:inline">Toàn cảnh</span>

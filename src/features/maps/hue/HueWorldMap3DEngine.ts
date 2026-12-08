@@ -177,9 +177,9 @@ function createCalmWaterTexture(anisotropy: number): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d')!;
 
   const grad = ctx.createLinearGradient(0, 0, size, size);
-  grad.addColorStop(0, '#3a9196');
-  grad.addColorStop(0.5, '#47a3a6');
-  grad.addColorStop(1, '#36878e');
+  grad.addColorStop(0, '#4cb8c4');
+  grad.addColorStop(0.5, '#64cde0');
+  grad.addColorStop(1, '#46acc2');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
@@ -229,12 +229,12 @@ function buildHueTerrainMesh(
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
 
-  const cBed = new THREE.Color(0x2a696e);
-  const cSand = new THREE.Color(0xdccba3);
-  const cPlain = new THREE.Color(0x78a862);
-  const cMoss = new THREE.Color(0x528252);
-  const cRidge = new THREE.Color(0x3f6e4b);
-  const cUrban = new THREE.Color(0xa3b47f);
+  const cBed = new THREE.Color(0x3a8794);
+  const cSand = new THREE.Color(0xecdcb6);
+  const cPlain = new THREE.Color(0x88c272);
+  const cMoss = new THREE.Color(0x61a063);
+  const cRidge = new THREE.Color(0x4b8759);
+  const cUrban = new THREE.Color(0xb8c991);
 
   for (let i = 0; i < pos.count; i++) {
     const vx = pos.getX(i);
