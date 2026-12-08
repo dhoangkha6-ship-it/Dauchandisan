@@ -15,6 +15,7 @@ import {
 import { APP_CONFIG } from '../../app/config/appConfig';
 import { ROUTES } from '../../constants/routes';
 import { DevModeBar } from '../../components/navigation/DevModeBar';
+import { NotificationBell } from '../../components/common/NotificationBell';
 import { Badge } from '../../components/ui/Badge';
 import { useAuth } from '../../features/auth';
 
@@ -22,11 +23,11 @@ const TEACHER_SIDEBAR_ITEMS = [
   { code: 'T01', label: 'Tổng quan', to: ROUTES.TEACHER_DASHBOARD, icon: LayoutDashboard },
   { code: 'T02', label: 'Quản lý lớp', to: ROUTES.TEACHER_CLASSES, icon: Users },
   { code: 'T04', label: 'Kho di sản', to: ROUTES.TEACHER_HERITAGES, icon: FolderKanban },
-  { code: 'T06', label: 'Ngân hàng nhiệm vụ', to: ROUTES.TEACHER_MISSIONS, icon: ListChecks },
+  { code: 'T06', label: 'Ngân hàng câu hỏi', to: ROUTES.TEACHER_MISSIONS, icon: ListChecks },
   { code: 'T08', label: 'Giao hành trình', to: ROUTES.TEACHER_ASSIGNMENTS, icon: Send },
-  { code: 'T09', label: 'Đánh giá', to: ROUTES.TEACHER_ASSESSMENT, icon: CheckSquare },
-  { code: 'T10', label: 'Báo cáo', to: ROUTES.TEACHER_REPORTS, icon: BarChart3 },
-  { code: 'T11', label: 'Trợ lý AI (Dự phòng)', to: ROUTES.TEACHER_AI_ASSISTANT, icon: Sparkles },
+  { code: 'T09', label: 'Đánh giá Rubric', to: ROUTES.TEACHER_ASSESSMENT, icon: CheckSquare },
+  { code: 'T10', label: 'Heatmap & Báo cáo', to: ROUTES.TEACHER_REPORTS, icon: BarChart3 },
+  { code: 'T11', label: 'Trợ lý AI Sư phạm', to: ROUTES.TEACHER_AI_ASSISTANT, icon: Sparkles },
   { code: 'T12', label: 'Cài đặt', to: ROUTES.TEACHER_SETTINGS, icon: Settings },
 ];
 
@@ -105,7 +106,8 @@ export function TeacherLayout() {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <Badge tone="blue">TeacherLayout</Badge>
+                <NotificationBell />
+                <Badge tone="blue">Teacher Workspace</Badge>
                 {displayName || userId ? <Badge tone="neutral">{displayName ?? userId}</Badge> : null}
                 <button
                   type="button"

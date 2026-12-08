@@ -64,7 +64,7 @@ export function StudentLayout() {
           aria-label="Điều hướng học sinh"
           className="border-t border-[#f5d589]/15 bg-[#152d24]/75 backdrop-blur-sm"
         >
-          <div className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 sm:px-6 py-2">
+          <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 sm:px-6 py-2 lg:flex-wrap lg:overflow-visible">
             {STUDENT_LINKS.map((item) => {
               const Icon = item.icon;
               return (

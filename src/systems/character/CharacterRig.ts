@@ -1,4 +1,10 @@
 import * as THREE from 'three';
+import {
+  CHIBI_FACIAL_EXPRESSION_SPECS,
+  CHIBI_GLB_EXPORT_BUDGET,
+  type ChibiFacialExpressionId,
+  type ChibiSecondaryBoneSlot,
+} from '../../config/chibiCharacter3dConfig';
 
 export type HumanoidBoneSlot =
   | 'root'
@@ -63,8 +69,13 @@ export interface RigInspectionReport {
   fingerBoneCount: number;
   toeBoneCount: number;
   humanoidCoveragePercent: number;
+  secondaryBones: Partial<Record<ChibiSecondaryBoneSlot, string[]>>;
   morphTargetNames: string[];
   hasBlinkMorphTarget: boolean;
+  availableExpressions: ChibiFacialExpressionId[];
+  missingExpressions: ChibiFacialExpressionId[];
+  withinRecommendedTriBudget: boolean;
+  isPrimitiveLowPolyWarning: boolean;
   boundingBoxSize: { x: number; y: number; z: number };
 }
 
@@ -103,6 +114,15 @@ const FINGER_PATTERN = /(thumb|index|middle|ring|pinky|little|finger)/i;
 const TOE_PATTERN = /(toe|ball)/i;
 const BLINK_MORPH_PATTERN = /(blink|eyelid|eye_?close|eyes_?closed)/i;
 const SMILE_MORPH_PATTERN = /(smile|happy|mouthsmile|joy)/i;
+
+const SECONDARY_BONE_PATTERNS: Record<ChibiSecondaryBoneSlot, RegExp[]> = {
+  hairBuns: [/bun|pigtail|twintail|ponytail/i],
+  hair: [/hair|bang|fringe|strand|ahoge/i],
+  tie: [/tie|necktie|ribbon/i],
+  backpackStraps: [/strap|sling/i],
+  skirt: [/skirt|pleat|dress/i],
+  backpack: [/backpack|bag|pack|satchel/i],
+};
 
 function normalizeBoneName(name: string): string {
   return name.replace(/^mixamorig[:_]?/i, '').trim();
@@ -188,6 +208,7 @@ export function inspectCharacterRig(rootObject: THREE.Object3D): CharacterRigBin
   });
 
   const allBones = Array.from(allBonesSet);
+  const secondaryBones: Partial<Record<ChibiSecondaryBoneSlot, string[]>> = {};
 
   for (const bone of allBones) {
     const clean = normalizeBoneName(bone.name);
@@ -198,6 +219,14 @@ export function inspectCharacterRig(rootObject: THREE.Object3D): CharacterRigBin
     if (TOE_PATTERN.test(clean)) {
       toeBoneCount += 1;
       continue;
+    }
+    for (const [secSlot, patterns] of Object.entries(SECONDARY_BONE_PATTERNS) as Array<
+      [ChibiSecondaryBoneSlot, RegExp[]]
+    >) {
+      if (patterns.some((rx) => rx.test(clean))) {
+        secondaryBones[secSlot] = [...(secondaryBones[secSlot] ?? []), bone.name];
+        break;
+      }
     }
     const slot = matchBoneSlot(bone.name);
     if (slot && !bones[slot]) {
@@ -236,6 +265,23 @@ export function inspectCharacterRig(rootObject: THREE.Object3D): CharacterRigBin
 
   const morphTargetNames = Array.from(morphNameSet);
   const hasBlinkMorphTarget = morphTargets.some((m) => m.blinkIndices.length > 0);
+  const availableExpressions: ChibiFacialExpressionId[] = [];
+  const missingExpressions: ChibiFacialExpressionId[] = [];
+
+  for (const expr of CHIBI_FACIAL_EXPRESSION_SPECS) {
+    const matched =
+      expr.id === 'neutral'
+        ? morphTargetNames.length > 0
+        : morphTargetNames.some((mName) => expr.morphPatterns.some((rx) => rx.test(mName)));
+    if (matched) availableExpressions.push(expr.id);
+    else missingExpressions.push(expr.id);
+  }
+
+  const withinRecommendedTriBudget =
+    totalTriangles >= CHIBI_GLB_EXPORT_BUDGET.recommendedTrianglesMin &&
+    totalTriangles <= CHIBI_GLB_EXPORT_BUDGET.recommendedTrianglesMax;
+  const isPrimitiveLowPolyWarning =
+    totalTriangles > 0 && totalTriangles < CHIBI_GLB_EXPORT_BUDGET.primitiveWarningThresholdTriangles;
 
   return {
     bones,
@@ -253,8 +299,13 @@ export function inspectCharacterRig(rootObject: THREE.Object3D): CharacterRigBin
       fingerBoneCount,
       toeBoneCount,
       humanoidCoveragePercent,
+      secondaryBones,
       morphTargetNames,
       hasBlinkMorphTarget,
+      availableExpressions,
+      missingExpressions,
+      withinRecommendedTriBudget,
+      isPrimitiveLowPolyWarning,
       boundingBoxSize: {
         x: Number(size.x.toFixed(3)),
         y: Number(size.y.toFixed(3)),

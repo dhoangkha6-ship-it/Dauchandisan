@@ -5,9 +5,21 @@ import {
   MALE_CHARACTER_3D_CONFIG,
   type Character3DAnimationState,
 } from '../../config/characterConfig';
+import {
+  CHIBI_CHARACTER_3D_REGISTRY,
+  type CanonicalChibiCharacterId,
+} from '../../config/chibiCharacter3dConfig';
 import { inspectCharacterRig, type CharacterRigBindings } from './CharacterRig';
 
 export type GlbAvailabilityStatus = 'AVAILABLE' | 'MISSING' | 'INVALID';
+
+export interface ChibiAssetProbeResult {
+  characterId: CanonicalChibiCharacterId;
+  primaryUrl: string;
+  primaryStatus: GlbAvailabilityStatus;
+  resolvedModelUrl: string | null;
+  anyModelAvailable: boolean;
+}
 
 export interface CanonicalAssetProbeResult {
   riggedGlb: GlbAvailabilityStatus;
@@ -110,6 +122,7 @@ class CharacterLoaderService {
   private readonly loader: GLTFLoader;
   private readonly gltfCache = new Map<string, Promise<GLTF>>();
   private probePromise: Promise<CanonicalAssetProbeResult> | null = null;
+  private readonly chibiProbeCache = new Map<CanonicalChibiCharacterId, Promise<ChibiAssetProbeResult>>();
 
   constructor() {
     THREE.Cache.enabled = true;
@@ -203,6 +216,84 @@ class CharacterLoaderService {
         reject(err instanceof Error ? err : new Error(String(err)));
       });
     });
+  }
+
+  async probeChibiCharacterAssets(
+    characterId: CanonicalChibiCharacterId,
+    forceRefresh = false,
+  ): Promise<ChibiAssetProbeResult> {
+    if (!forceRefresh && this.chibiProbeCache.has(characterId)) {
+      return this.chibiProbeCache.get(characterId)!;
+    }
+
+    const spec = CHIBI_CHARACTER_3D_REGISTRY[characterId];
+    const promise = (async (): Promise<ChibiAssetProbeResult> => {
+      const primaryStatus = await this.probeUrl(spec.primaryGlbUrl);
+      if (primaryStatus === 'AVAILABLE') {
+        return {
+          characterId,
+          primaryUrl: spec.primaryGlbUrl,
+          primaryStatus,
+          resolvedModelUrl: spec.primaryGlbUrl,
+          anyModelAvailable: true,
+        };
+      }
+
+      for (const fallbackUrl of spec.fallbackGlbUrls) {
+        const status = await this.probeUrl(fallbackUrl);
+        if (status === 'AVAILABLE') {
+          return {
+            characterId,
+            primaryUrl: spec.primaryGlbUrl,
+            primaryStatus,
+            resolvedModelUrl: fallbackUrl,
+            anyModelAvailable: true,
+          };
+        }
+      }
+
+      return {
+        characterId,
+        primaryUrl: spec.primaryGlbUrl,
+        primaryStatus,
+        resolvedModelUrl: null,
+        anyModelAvailable: false,
+      };
+    })();
+
+    this.chibiProbeCache.set(characterId, promise);
+    return promise;
+  }
+
+  async loadChibiCharacterAsset(
+    characterId: CanonicalChibiCharacterId,
+    maxAnisotropy = 4,
+  ): Promise<LoadedCharacterAsset> {
+    const spec = CHIBI_CHARACTER_3D_REGISTRY[characterId];
+    const probe = await this.probeChibiCharacterAssets(characterId);
+    if (!probe.resolvedModelUrl) {
+      throw new Error(
+        `Chưa có tệp mô hình 3D GLB cho ${spec.shortLabel} tại ${spec.primaryGlbUrl}.`,
+      );
+    }
+
+    const baseGltf = await this.fetchAndParseGlbUrl(probe.resolvedModelUrl);
+    const clonedScene = cloneSkinnedScene(baseGltf.scene);
+    normalizeCharacterMaterials(clonedScene, maxAnisotropy);
+    const { root, scaleApplied } = groundAndScaleCharacter(clonedScene, spec.targetHeightMeters);
+    const clips = baseGltf.animations.map((c) => c.clone());
+    const rig = inspectCharacterRig(root);
+
+    return {
+      sourceLabel: probe.resolvedModelUrl.split('/').pop() || `${characterId}.glb`,
+      sourceUrl: probe.resolvedModelUrl,
+      root,
+      modelScene: clonedScene,
+      clips,
+      rig,
+      scaleApplied,
+      isRigged: rig.report.hasSkinnedMesh && rig.report.totalBones > 0,
+    };
   }
 
   /**
@@ -317,6 +408,7 @@ class CharacterLoaderService {
   clearCache(): void {
     this.gltfCache.clear();
     this.probePromise = null;
+    this.chibiProbeCache.clear();
   }
 }
 
