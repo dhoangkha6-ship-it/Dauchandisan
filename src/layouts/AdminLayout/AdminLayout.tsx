@@ -8,8 +8,11 @@ import {
   FolderKanban,
   Footprints,
   Home,
+  KeyRound,
   LayoutDashboard,
+  Lock,
   LogOut,
+  Mail,
   Menu,
   School,
   Settings,
@@ -19,14 +22,18 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { NotificationBell } from '../../components/common/NotificationBell';
 import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../features/auth';
 
 const PRIMARY_NAV = [
   { label: 'Tổng quan', to: ROUTES.ADMIN_DASHBOARD, icon: LayoutDashboard },
   { label: 'Quản lý người dùng', to: ROUTES.ADMIN_USERS, icon: Users },
-  { label: 'Quản lý nhân vật', to: ROUTES.ADMIN_CHARACTERS, icon: Sparkles },
+  { label: 'Mã truy cập', to: ROUTES.ADMIN_ACCESS_CODES, icon: KeyRound },
+  { label: 'Chính sách truy cập', to: ROUTES.ADMIN_ACCESS_SETTINGS, icon: Lock },
+  { label: 'Trung tâm Email', to: ROUTES.ADMIN_EMAIL_SETTINGS, icon: Mail },
   { label: 'Xác minh giáo viên', to: ROUTES.ADMIN_TEACHERS, icon: UserCheck },
+  { label: 'Quản lý nhân vật', to: ROUTES.ADMIN_CHARACTERS, icon: Sparkles },
   { label: 'Hoạt động đăng nhập', to: ROUTES.ADMIN_ACTIVITY, icon: Activity },
   { label: 'Bảo mật & Nhật ký', to: ROUTES.ADMIN_SECURITY, icon: ShieldCheck },
 ] as const;
@@ -34,24 +41,27 @@ const PRIMARY_NAV = [
 const ROADMAP_NAV = [
   { label: 'Lớp học', to: ROUTES.ADMIN_CLASSES, icon: School },
   { label: 'Kho di sản', to: ROUTES.ADMIN_HERITAGES, icon: Compass },
-  { label: 'Nhiệm vụ', to: ROUTES.ADMIN_MISSIONS, icon: BookOpenCheck },
+  { label: 'Nhiệm vụ 5K', to: ROUTES.ADMIN_MISSIONS, icon: BookOpenCheck },
   { label: 'Tài nguyên', to: ROUTES.ADMIN_ASSETS, icon: FolderKanban },
-  { label: 'Báo cáo', to: ROUTES.ADMIN_REPORTS, icon: BarChart3 },
+  { label: 'Báo cáo Educamp', to: ROUTES.ADMIN_REPORTS, icon: BarChart3 },
   { label: 'Cài đặt hệ thống', to: ROUTES.ADMIN_SETTINGS, icon: Settings },
 ] as const;
 
 const ROUTE_TITLES: Record<string, string> = {
   [ROUTES.ADMIN_DASHBOARD]: 'Tổng quan hệ thống',
   [ROUTES.ADMIN_USERS]: 'Quản lý người dùng',
+  [ROUTES.ADMIN_ACCESS_CODES]: 'Quản lý Mã truy cập (Access Codes)',
+  [ROUTES.ADMIN_ACCESS_SETTINGS]: 'Chính sách kiểm soát truy cập',
+  [ROUTES.ADMIN_EMAIL_SETTINGS]: 'Trung tâm Email & Nhật ký gửi',
   [ROUTES.ADMIN_CHARACTERS]: 'Quản lý nhân vật học sinh',
   [ROUTES.ADMIN_TEACHERS]: 'Xác minh tài khoản giáo viên',
   [ROUTES.ADMIN_ACTIVITY]: 'Hoạt động đăng nhập & phiên làm việc',
   [ROUTES.ADMIN_SECURITY]: 'Bảo mật & Nhật ký kiểm toán',
-  [ROUTES.ADMIN_CLASSES]: 'Quản lý lớp học',
-  [ROUTES.ADMIN_HERITAGES]: 'Quản lý di sản',
-  [ROUTES.ADMIN_MISSIONS]: 'Quản lý nhiệm vụ',
-  [ROUTES.ADMIN_ASSETS]: 'Quản lý tài nguyên',
-  [ROUTES.ADMIN_REPORTS]: 'Báo cáo hệ thống',
+  [ROUTES.ADMIN_CLASSES]: 'Quản lý lớp học toàn hệ thống',
+  [ROUTES.ADMIN_HERITAGES]: 'Quản lý kho di sản Huế',
+  [ROUTES.ADMIN_MISSIONS]: 'Quản lý nhiệm vụ 5K & AI Logs',
+  [ROUTES.ADMIN_ASSETS]: 'Quản lý tài nguyên học thuật',
+  [ROUTES.ADMIN_REPORTS]: 'Báo cáo minh chứng AI Educamp 2027',
   [ROUTES.ADMIN_SETTINGS]: 'Cài đặt hệ thống',
 };
 
@@ -114,7 +124,7 @@ export function AdminLayout() {
 
         <div>
           <p className="mb-2 px-3 text-[10px] font-bold tracking-wider text-[#7d8a83] uppercase">
-            Module mở rộng (Phase sau)
+            Quản trị Học thuật &amp; Hệ thống
           </p>
           <nav aria-label="Điều hướng module theo lộ trình" className="space-y-1">
             {ROADMAP_NAV.map((item) => {
@@ -203,6 +213,7 @@ export function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-3">
+            <NotificationBell />
             <div className="hidden text-right sm:block">
               <p className="text-xs font-bold text-[#1f2924]">
                 {displayName ?? 'Quản trị viên Dấu chân di sản'}
