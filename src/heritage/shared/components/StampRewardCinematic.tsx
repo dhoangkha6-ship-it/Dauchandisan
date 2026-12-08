@@ -62,7 +62,7 @@ export function StampRewardCinematic({
                 />
               </div>
               <span className="mt-1.5 font-mono text-[10px] font-black tracking-wider text-[#9c2824]">
-                TRẠM 01 · {stampId} · BIỂU TƯỢNG GIÁO DỤC
+                {stampId} · BIỂU TƯỢNG GIÁO DỤC
               </span>
             </div>
           ) : (

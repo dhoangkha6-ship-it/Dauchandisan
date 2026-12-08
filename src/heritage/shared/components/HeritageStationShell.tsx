@@ -36,10 +36,48 @@ import { KnowledgeJournalModal } from '../../core/discovery/KnowledgeJournalModa
 import { DauCompanionDrawer } from '../../core/ai/DauCompanionDrawer';
 import { HeritageGameplayHUD } from './HeritageGameplayHUD';
 import { GameplaySandboxScene } from '../../sandbox/GameplaySandboxScene';
+import { GradeLearningBadge, SourceCitationButton } from './SourceCitationButton';
+import { inferStudentGradeFromClassCode } from '../../curriculum/curriculumRepository';
 
 const Hue01StationSceneLazy = lazy(() =>
   import('../../stations/HUE_01/scenes/Hue01StationScene').then((m) => ({
     default: m.Hue01StationScene,
+  })),
+);
+
+const Hue02StationSceneLazy = lazy(() =>
+  import('../../stations/HUE_02/scenes/Hue02StationScene').then((m) => ({
+    default: m.Hue02StationScene,
+  })),
+);
+
+const Hue03StationSceneLazy = lazy(() =>
+  import('../../stations/HUE_03/scenes/Hue03StationScene').then((m) => ({
+    default: m.Hue03StationScene,
+  })),
+);
+
+const Hue05StationSceneLazy = lazy(() =>
+  import('../../stations/HUE_05/scenes/Hue05StationScene').then((m) => ({
+    default: m.Hue05StationScene,
+  })),
+);
+
+const Hue06StationSceneLazy = lazy(() =>
+  import('../../stations/HUE_06/scenes/Hue06StationScene').then((m) => ({
+    default: m.Hue06StationScene,
+  })),
+);
+
+const Hue07StationSceneLazy = lazy(() =>
+  import('../../stations/HUE_07/scenes/Hue07StationScene').then((m) => ({
+    default: m.Hue07StationScene,
+  })),
+);
+
+const Hue08StationSceneLazy = lazy(() =>
+  import('../../stations/HUE_08/scenes/Hue08StationScene').then((m) => ({
+    default: m.Hue08StationScene,
   })),
 );
 
@@ -80,7 +118,12 @@ function OfficialHeritageStationView({
   const totalStampsCount = usePassportStore((s) => s.summary.totalSlotsCount || 8);
   const sessionUserId = useSessionStore((s) => s.userId);
   const sessionDisplayName = useSessionStore((s) => s.displayName);
+  const sessionLoginId = useSessionStore((s) => s.loginIdentifier);
   const charState = useCharacterStore();
+  const studentGrade = useMemo(
+    () => inferStudentGradeFromClassCode(sessionLoginId),
+    [sessionLoginId],
+  );
 
   const station = getHeritageStationById(id);
 
@@ -259,18 +302,100 @@ function OfficialHeritageStationView({
   // Phase 10: Official Published Station 01 — Mật mã vùng đất cổ (lazy-loaded on demand §32)
   if (station.stationId === 'HUE-01') {
     return (
+      <div className="relative">
+        <div className="fixed right-3 top-16 z-30 flex flex-wrap items-center gap-1.5">
+          <GradeLearningBadge stationId="HUE-01" studentGrade={studentGrade} />
+          <SourceCitationButton stationId="HUE-01" />
+        </div>
+        <Suspense
+          fallback={
+            <main className="flex min-h-screen items-center justify-center bg-[#efe6d2] px-4 py-10 text-[#18342d]">
+              <div className="rounded-3xl border-2 border-[#d4a446] bg-[#fbf6ea] px-6 py-5 text-center shadow-md">
+                <p className="font-display text-sm font-black text-[#18594b]">
+                  Đang tải không gian 2.5D Trạm 01 · Mật mã vùng đất cổ...
+                </p>
+              </div>
+            </main>
+          }
+        >
+          <Hue01StationSceneLazy playerConfig={playerConfig} />
+        </Suspense>
+      </div>
+    );
+  }
+
+  // Phase 11: Official Published Station 02 — Theo dòng lịch sử (lazy-loaded)
+  if (station.stationId === 'HUE-02') {
+    return (
+      <div className="relative">
+        <div className="fixed right-3 top-16 z-30 flex flex-wrap items-center gap-1.5">
+          <GradeLearningBadge stationId="HUE-02" studentGrade={studentGrade} />
+          <SourceCitationButton stationId="HUE-02" />
+        </div>
+        <Suspense
+          fallback={
+            <main className="flex min-h-screen items-center justify-center bg-[#efe6d2] px-4 py-10 text-[#18342d]">
+              <div className="rounded-3xl border-2 border-[#d4a446] bg-[#fbf6ea] px-6 py-5 text-center shadow-md">
+                <p className="font-display text-sm font-black text-[#18594b]">
+                  Đang tải không gian 2.5D Trạm 02 · Theo dòng lịch sử...
+                </p>
+              </div>
+            </main>
+          }
+        >
+          <Hue02StationSceneLazy playerConfig={playerConfig} />
+        </Suspense>
+      </div>
+    );
+  }
+
+  // Phase 12: Official Published Station 03 — Giải mã Hoàng thành (Đại Nội Huế, lazy-loaded)
+  if (station.stationId === 'HUE-03') {
+    return (
+      <div className="relative">
+        <div className="fixed right-3 top-16 z-30 flex flex-wrap items-center gap-1.5">
+          <GradeLearningBadge stationId="HUE-03" studentGrade={studentGrade} />
+          <SourceCitationButton stationId="HUE-03" />
+        </div>
+        <Suspense
+          fallback={
+            <main className="flex min-h-screen items-center justify-center bg-[#efe6d2] px-4 py-10 text-[#18342d]">
+              <div className="rounded-3xl border-2 border-[#d4a446] bg-[#fbf6ea] px-6 py-5 text-center shadow-md">
+                <p className="font-display text-sm font-black text-[#18594b]">
+                  Đang tải không gian 2.5D Trạm 03 · Giải mã Hoàng thành...
+                </p>
+              </div>
+            </main>
+          }
+        >
+          <Hue03StationSceneLazy playerConfig={playerConfig} />
+        </Suspense>
+      </div>
+    );
+  }
+
+  // Phase 14–17: Official Published Stations 05, 06, 07, 08 (lazy-loaded on demand)
+  const lazyStations: Record<string, { label: string; node: React.ReactNode }> = {
+    'HUE-05': { label: 'Trạm 05 · Đôi tay giữ hồn di sản', node: <Hue05StationSceneLazy playerConfig={playerConfig} /> },
+    'HUE-06': { label: 'Trạm 06 · Thanh âm xứ Huế', node: <Hue06StationSceneLazy playerConfig={playerConfig} /> },
+    'HUE-07': { label: 'Trạm 07 · Huế – Bản hòa ca thiên nhiên', node: <Hue07StationSceneLazy playerConfig={playerConfig} /> },
+    'HUE-08': { label: 'Trạm 08 · Huế hôm nay – Huế ngày mai', node: <Hue08StationSceneLazy playerConfig={playerConfig} /> },
+  };
+  if (lazyStations[station.stationId]) {
+    const entry = lazyStations[station.stationId];
+    return (
       <Suspense
         fallback={
           <main className="flex min-h-screen items-center justify-center bg-[#efe6d2] px-4 py-10 text-[#18342d]">
             <div className="rounded-3xl border-2 border-[#d4a446] bg-[#fbf6ea] px-6 py-5 text-center shadow-md">
               <p className="font-display text-sm font-black text-[#18594b]">
-                Đang tải không gian 2.5D Trạm 01 · Mật mã vùng đất cổ...
+                Đang tải không gian 2.5D {entry.label}...
               </p>
             </div>
           </main>
         }
       >
-        <Hue01StationSceneLazy playerConfig={playerConfig} />
+        {entry.node}
       </Suspense>
     );
   }
@@ -329,11 +454,10 @@ function OfficialHeritageStationView({
                   <span>TRẠM {station.stationNumber} · {station.stationId}</span>
                 </span>
                 <span className="rounded-xl border border-[#d4a446] bg-[#fff5d8] px-2.5 py-1 text-[11px] font-extrabold text-[#7d4e0b]">
-                  CONTENT REQUIRED · Sẵn sàng cho Phase 10+
+                  NỀN TẢNG GDĐP ĐÃ NẠP · Chờ GV xuất bản nhiệm vụ
                 </span>
-                <span className="rounded-xl border border-[#cbd6d1] bg-[#f2f7f5] px-2.5 py-1 text-[11px] font-bold text-[#2b4c42]">
-                  ASSET REQUIRED (Bối cảnh 3D & Con dấu)
-                </span>
+                <GradeLearningBadge stationId={station.stationId} studentGrade={studentGrade} />
+                <SourceCitationButton stationId={station.stationId} />
               </div>
 
               <h1 className="font-display text-2xl font-black text-[#17322b]">
