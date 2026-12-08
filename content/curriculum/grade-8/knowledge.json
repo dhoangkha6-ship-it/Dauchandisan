@@ -1,0 +1,666 @@
+[
+  {
+    "knowledgeId": "K8_C1_B1A",
+    "sourceId": "GDDP_HUE_08",
+    "gradeLevel": "GRADE_8",
+    "topic": "Thừa Thiên Huế từ cuối thế kỉ XVI đến đầu thế kỉ XX",
+    "lessonTitle": "Bài 1: Thuận Hoá – Phú Xuân từ cuối thế kỉ XVI đến giữa thế kỉ XIX (Phần 1: Chúa Nguyễn & Tây Sơn)",
+    "sectionTitle": "Dời phủ về Phú Xuân (1687), Nguyễn Phúc Khoát xưng vương (1744), Tây Sơn (1786–1802) và Nguyễn Huệ lên ngôi tại Núi Bân (1788)",
+    "printedPage": "5–10",
+    "pdfPage": "8–13",
+    "category": "Lịch sử",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Quá trình phát triển thủ phủ Đàng Trong qua các mốc: Chính Dinh Phước Yên, Kim Long, năm 1687 chúa Nguyễn Phúc Thái dời phủ về Phú Xuân, năm 1744 Nguyễn Phúc Khoát xưng vương lập Lục bộ; năm 1786 Tây Sơn giải phóng Phú Xuân và tháng 12/1788 Nguyễn Huệ lên ngôi Hoàng đế Quang Trung tại Núi Bân.",
+    "keyFacts": [
+      "Năm 1687, chúa Nguyễn Phúc Thái dời phủ chúa từ Kim Long về làng Phú Xuân (vị trí phía tây nam trong Kinh thành Huế ngày nay).",
+      "Năm 1744, chúa Nguyễn Phúc Khoát xưng vương, lập triều đình với cơ cấu Lục bộ và xây dựng hoàn thiện thủ phủ Phú Xuân.",
+      "Năm 1786, nghĩa quân Tây Sơn tiến chiếm Phú Xuân; tháng 12/1788, trước nguy cơ 29 vạn quân Thanh (Tôn Sĩ Nghị) xâm lược, Nguyễn Huệ lên ngôi Hoàng đế tại Núi Bân, lấy niên hiệu Quang Trung."
+    ],
+    "historicalFigures": [
+      "Nguyễn Phúc Thái",
+      "Nguyễn Phúc Khoát",
+      "Nguyễn Huệ (Hoàng đế Quang Trung)"
+    ],
+    "historicalEvents": [
+      "Năm 1687: Chuyển phủ chúa về Phú Xuân",
+      "Năm 1744: Nguyễn Phúc Khoát xưng vương tại Phú Xuân",
+      "Năm 1786: Nghĩa quân Tây Sơn tiến chiếm Phú Xuân",
+      "Tháng 12/1788: Nguyễn Huệ lên ngôi Hoàng đế tại Núi Bân"
+    ],
+    "geographicalLocations": [
+      "Phước Yên",
+      "Kim Long",
+      "Phú Xuân",
+      "Núi Bân",
+      "Núi Ngự Bình"
+    ],
+    "terminology": [
+      {
+        "term": "Chính Dinh",
+        "definition": "Trung tâm hành chính – quân sự của chúa Nguyễn ở Đàng Trong đặt trên đất Thừa Thiên Huế."
+      },
+      {
+        "term": "Lục bộ",
+        "definition": "Sáu cơ quan hành chính chủ chốt quản lí các lĩnh vực của nhà nước (Lại, Hộ, Lễ, Binh, Hình, Công)."
+      }
+    ],
+    "learningObjectives": [
+      "Trình bày được các dấu mốc 1687, 1744, 1786, 1788 tại Phú Xuân – Huế.",
+      "Giải thích được vai trò trung tâm chính trị của Phú Xuân thời chúa Nguyễn và Tây Sơn."
+    ],
+    "suggestedActivities": [
+      "Hoàn thiện dòng thời gian Lớp 8 (H02_M01) và nhận diện nhân vật lịch sử (H02_M03)."
+    ],
+    "relatedStationIds": [
+      "HUE-02"
+    ],
+    "relatedMissionIds": [
+      "H02_M01",
+      "H02_M03",
+      "H02_M04",
+      "H02_M05"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "VERBATIM",
+        "printedPage": "7–9",
+        "pdfPage": "10–12",
+        "excerpt": "Năm 1687, chúa Nguyễn Phúc Thái tiếp tục cho dời phủ chúa từ Kim Long về làng Phú Xuân... Từ năm 1744, chúa Nguyễn Phúc Khoát xưng vương... Tháng 12-1788, Nguyễn Huệ lên ngôi tại Núi Bân."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu khớp hoàn toàn với tuyến Lớp 8 tại Trạm HUE-02.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K8_C1_B1B",
+    "sourceId": "GDDP_HUE_08",
+    "gradeLevel": "GRADE_8",
+    "topic": "Thừa Thiên Huế từ cuối thế kỉ XVI đến đầu thế kỉ XX",
+    "lessonTitle": "Bài 1: Thuận Hoá – Phú Xuân từ cuối thế kỉ XVI đến giữa thế kỉ XIX (Phần 2: Thời Nguyễn 1802–1858)",
+    "sectionTitle": "Lập triều Nguyễn (1802), xây Kinh thành Huế (1805–1832), bộ máy triều đình, Quốc sử quán (1820) và Quốc Tử Giám",
+    "printedPage": "11–14",
+    "pdfPage": "14–17",
+    "category": "Lịch sử",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Năm 1802 Nguyễn Ánh lên ngôi (vua Gia Long), đặt kinh đô tại Phú Xuân – Huế; khởi công xây Kinh thành Huế năm 1805 và hoàn tất năm 1832; tổ chức bộ máy triều đình (Vua, Lục bộ, Quốc sử quán thành lập năm 1820, Quốc Tử Giám) đưa Huế thành trung tâm văn hóa – giáo dục – sử học cả nước.",
+    "keyFacts": [
+      "Năm 1802, triều Nguyễn được thành lập, chọn Huế làm kinh đô của nước Việt Nam thống nhất.",
+      "Năm 1805, triều Nguyễn khởi công xây dựng Kinh thành Huế và đến năm 1832 thì hoàn tất.",
+      "Bộ máy trung ương do Vua đứng đầu, có Lục bộ đảm nhiệm các mặt quản lí nhà nước; Quốc sử quán thành lập năm 1820 sưu tầm và biên soạn quốc sử; Quốc Tử Giám đặt tại kinh đô đào tạo nhân tài."
+    ],
+    "historicalFigures": [
+      "Vua Gia Long (Nguyễn Ánh)",
+      "Vua Minh Mạng"
+    ],
+    "historicalEvents": [
+      "Năm 1802: Thành lập triều Nguyễn tại Huế",
+      "Năm 1805–1832: Khởi công và hoàn tất xây dựng Kinh thành Huế",
+      "Năm 1820: Thành lập Quốc sử quán triều Nguyễn"
+    ],
+    "geographicalLocations": [
+      "Kinh thành Huế",
+      "Quốc sử quán",
+      "Quốc Tử Giám",
+      "Đại Nội Huế"
+    ],
+    "terminology": [
+      {
+        "term": "Quốc sử quán",
+        "definition": "Cơ quan sưu tầm thư tịch và biên soạn lịch sử chính thức của triều Nguyễn, thành lập năm 1820."
+      },
+      {
+        "term": "Quốc Tử Giám",
+        "definition": "Cơ quan giáo dục và đào tạo nhân tài bậc cao nhất của triều Nguyễn tại kinh đô Huế."
+      }
+    ],
+    "learningObjectives": [
+      "Mô tả được tổ chức bộ máy triều đình nhà Nguyễn và vai trò của Quốc sử quán, Quốc Tử Giám.",
+      "Ghi nhớ các mốc 1802, 1805, 1820, 1832 gắn với Kinh đô Huế."
+    ],
+    "suggestedActivities": [
+      "Sắp xếp sơ đồ bộ máy triều đình và dòng thời gian xây dựng Kinh thành Huế (liên kết trực tiếp H03_M04)."
+    ],
+    "relatedStationIds": [
+      "HUE-03"
+    ],
+    "relatedMissionIds": [
+      "H03_M03",
+      "H03_M04",
+      "H03_M06"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "VERBATIM",
+        "printedPage": "11–13",
+        "pdfPage": "14–16",
+        "excerpt": "Năm 1805, triều Nguyễn cho khởi công xây dựng Kinh thành Huế và đến năm 1832 thì hoàn tất... Quốc sử quán triều Nguyễn được thành lập năm 1820... ngoài Quốc Tử Giám ở kinh đô, hệ thống trường học được mở quy củ đến tận các huyện."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu khớp hoàn toàn với nhiệm vụ H03_M04 tại Trạm HUE-03.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K8_C1_B2",
+    "sourceId": "GDDP_HUE_08",
+    "gradeLevel": "GRADE_8",
+    "topic": "Thừa Thiên Huế từ cuối thế kỉ XVI đến đầu thế kỉ XX",
+    "lessonTitle": "Bài 2: Phong trào yêu nước, chống thực dân Pháp ở Thừa Thiên Huế (1885–1918)",
+    "sectionTitle": "Kinh đô thất thủ (1885) – Hàm Nghi & Tôn Thất Thuyết, chống sưu thuế (1908), khởi nghĩa Duy Tân (1916) và thời niên thiếu Nguyễn Tất Thành tại Huế",
+    "printedPage": "15–23",
+    "pdfPage": "18–26",
+    "category": "Lịch sử",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Tái hiện các phong trào yêu nước tiêu biểu tại Thừa Thiên Huế giai đoạn 1885–1918: cuộc phản công tại Kinh thành Huế (1885) của Tôn Thất Thuyết và vua Hàm Nghi; phong trào chống sưu thuế Trung Kì (4/1908) trước Tòa Khâm sứ; kế hoạch khởi nghĩa năm 1916 của Việt Nam Quang phục hội; và dấu ấn thời niên thiếu của Nguyễn Tất Thành (từ 1895) tại Huế.",
+    "keyFacts": [
+      "Năm 1885, Tôn Thất Thuyết và vua Hàm Nghi tổ chức phản công chống thực dân Pháp tại Kinh thành Huế, mở đầu phong trào Cần Vương.",
+      "Tháng 4/1908, nông dân Thừa Thiên Huế đấu tranh chống sưu thuế trước Tòa Khâm sứ Trung Kì; khi đang học tại Huế, Nguyễn Tất Thành đã tham gia với vai trò thông ngôn (phiên dịch) cho nhân dân.",
+      "Năm 1916 diễn ra kế hoạch khởi nghĩa ở Huế do Việt Nam Quang phục hội (gắn với vua Duy Tân, Thái Phiên, Trần Cao Vân) lãnh đạo.",
+      "Từ năm 1895, Nguyễn Sinh Cung (Nguyễn Tất Thành) theo gia đình vào Huế sống tại số 112 (nay là 158) đường Mai Thúc Loan; Huế là quê hương thứ hai nuôi dưỡng tư tưởng yêu nước cứu dân của Người."
+    ],
+    "historicalFigures": [
+      "Vua Hàm Nghi",
+      "Tôn Thất Thuyết",
+      "Đặng Hữu Phổ",
+      "Phan Bội Châu",
+      "Phan Châu Trinh",
+      "Nguyễn Tất Thành (Chủ tịch Hồ Chí Minh)"
+    ],
+    "historicalEvents": [
+      "Năm 1885: Sự biến Kinh thành Huế và phong trào Cần Vương",
+      "Tháng 4/1908: Phong trào chống sưu thuế trước Tòa Khâm sứ Trung Kì",
+      "Năm 1916: Kế hoạch khởi nghĩa ở Huế của Việt Nam Quang phục hội",
+      "Năm 1895–1909: Thời niên thiếu học tập và hoạt động yêu nước của Nguyễn Tất Thành tại Huế"
+    ],
+    "geographicalLocations": [
+      "Kinh thành Huế",
+      "Tòa Khâm sứ Trung Kì",
+      "Đường Mai Thúc Loan (nhà số 158)",
+      "Trường Quốc Học Huế"
+    ],
+    "terminology": [
+      {
+        "term": "Tòa Khâm sứ Trung Kì",
+        "definition": "Cơ quan cai trị của thực dân Pháp đặt tại bờ nam sông Hương (Huế), nơi diễn ra cuộc đấu tranh chống sưu thuế tháng 4/1908."
+      }
+    ],
+    "learningObjectives": [
+      "Trình bày được các phong trào yêu nước tiêu biểu tại Thừa Thiên Huế từ 1885 đến 1918.",
+      "Nêu được những dấu mốc thời niên thiếu của Nguyễn Tất Thành tại Huế và ý nghĩa lịch sử."
+    ],
+    "suggestedActivities": [
+      "Lập hồ sơ nhân vật lịch sử yêu nước tại Huế (Hàm Nghi, Tôn Thất Thuyết, Nguyễn Tất Thành)."
+    ],
+    "relatedStationIds": [
+      "HUE-04"
+    ],
+    "relatedMissionIds": [
+      "H04_M02",
+      "H04_M03"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "VERBATIM",
+        "printedPage": "20",
+        "pdfPage": "23",
+        "excerpt": "Tháng 4-1908, khi đang học tại Huế, Nguyễn Tất Thành tham gia phong trào chống sưu thuế cùng nông dân Thừa Thiên Huế với vai trò thông ngôn."
+      },
+      {
+        "type": "VERBATIM",
+        "printedPage": "22",
+        "pdfPage": "25",
+        "excerpt": "1895: Nguyễn Sinh Cung lần đầu theo cha mẹ vào Kinh đô Huế, sống tại ngôi nhà số 112 (số mới là 158) đường Mai Thúc Loan ngày nay."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trực tiếp trang in 15–23 (PDF 18–26) sách GDĐP Lớp 8.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K8_C2_B1",
+    "sourceId": "GDDP_HUE_08",
+    "gradeLevel": "GRADE_8",
+    "topic": "Văn học Thừa Thiên Huế từ năm 1900 đến năm 1945",
+    "lessonTitle": "Bài 1: Thơ ca Thừa Thiên Huế từ năm 1900 đến năm 1945",
+    "sectionTitle": "Thơ ca truyền thống, Thơ Mới và Thơ ca cách mạng (Ưng Bình Thúc Giạ Thị, Đạm Phương, Thảo Am, Thanh Tịnh, Tố Hữu...)",
+    "printedPage": "24–33",
+    "pdfPage": "27–36",
+    "category": "Văn học",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Khái quát diện mạo thơ ca Thừa Thiên Huế giai đoạn 1900–1945 với ba dòng chính: thơ ca truyền thống (Ưng Bình Thúc Giạ Thị, Đạm Phương nữ sử, Thảo Am Nguyễn Khoa Vy), Thơ Mới lãng mạn (Thanh Tịnh, Nguyễn Đình Thư, Phan Văn Dật...) và thơ ca cách mạng (Tố Hữu...).",
+    "keyFacts": [
+      "Đội ngũ sáng tác phong phú: Ưng Bình Thúc Giạ Thị, Đạm Phương nữ sử, Thảo Am Nguyễn Khoa Vy, Thanh Tịnh, Tố Hữu, Phan Văn Dật, Nguyễn Đình Thư, Mộng Huyền...",
+      "Thơ ca giai đoạn 1900–1945 vừa gìn giữ hồn cốt truyền thống Huế, vừa tiếp nhận tinh thần hiện đại của Thơ Mới và khát vọng đấu tranh giải phóng dân tộc của thơ ca cách mạng."
+    ],
+    "historicalFigures": [
+      "Ưng Bình Thúc Giạ Thị",
+      "Đạm Phương nữ sử",
+      "Thảo Am Nguyễn Khoa Vy",
+      "Thanh Tịnh",
+      "Tố Hữu",
+      "Phan Văn Dật"
+    ],
+    "historicalEvents": [
+      "Phong trào Thơ Mới và dòng thơ ca cách mạng tại Huế (1900–1945)"
+    ],
+    "geographicalLocations": [
+      "Huế",
+      "Cồn Hến",
+      "Vỹ Dạ",
+      "Sông Hương"
+    ],
+    "terminology": [
+      {
+        "term": "Thơ ca cách mạng",
+        "definition": "Bộ phận thơ ca gắn với phong trào đấu tranh giành độc lập dân tộc đầu thế kỉ XX – 1945, tiêu biểu có nhà thơ Tố Hữu."
+      }
+    ],
+    "learningObjectives": [
+      "Kể tên được các tác giả, dòng thơ tiêu biểu của Thừa Thiên Huế giai đoạn 1900–1945."
+    ],
+    "suggestedActivities": [
+      "Nhận diện tác giả – tác phẩm tiêu biểu của thơ ca Huế 1900–1945."
+    ],
+    "relatedStationIds": [
+      "HUE-04"
+    ],
+    "relatedMissionIds": [
+      "H04_M02"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "25–33",
+        "pdfPage": "28–36",
+        "excerpt": "Bài 1: Thơ ca Thừa Thiên Huế từ năm 1900 đến năm 1945."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trang in 24–33 (PDF 27–36) sách GDĐP Lớp 8.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K8_C2_B2",
+    "sourceId": "GDDP_HUE_08",
+    "gradeLevel": "GRADE_8",
+    "topic": "Văn học Thừa Thiên Huế từ năm 1900 đến năm 1945",
+    "lessonTitle": "Bài 2: Văn xuôi Thừa Thiên Huế từ năm 1900 đến năm 1945",
+    "sectionTitle": "Kí, Tiểu thuyết, Truyện ngắn (Thanh Tịnh, Trần Thanh Mại, Đạm Phương, Phan Văn Dật) – Am cu-li-xe và Tựa Quê mẹ",
+    "printedPage": "34–41",
+    "pdfPage": "37–44",
+    "category": "Văn học",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Văn xuôi Thừa Thiên Huế 1900–1945 phát triển trên 3 thể loại Kí, Tiểu thuyết, Truyện ngắn theo hai khuynh hướng lãng mạn và hiện thực; nổi bật có Thanh Tịnh (\"Quê mẹ\", \"Am cu-li-xe\"), Trần Thanh Mại, Đạm Phương nữ sử, Phan Văn Dật.",
+    "keyFacts": [
+      "Gồm 3 thể loại chính: Kí, Tiểu thuyết, Truyện ngắn, phản ánh sâu sắc đời sống xã hội và tình yêu quê hương xứ Huế.",
+      "Hai khuynh hướng chủ đạo là khuynh hướng lãng mạn và khuynh hướng hiện thực phê phán.",
+      "Tác phẩm tiêu biểu giới thiệu trong sách gồm \"Am cu-li-xe\" và Tựa tập truyện \"Quê mẹ\" của nhà văn Thanh Tịnh."
+    ],
+    "historicalFigures": [
+      "Thanh Tịnh",
+      "Trần Thanh Mại",
+      "Đạm Phương nữ sử",
+      "Phan Văn Dật"
+    ],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "Huế"
+    ],
+    "terminology": [
+      {
+        "term": "Khuynh hướng hiện thực",
+        "definition": "Khuynh hướng văn học phản ánh chân thực đời sống, số phận con người lao động và mâu thuẫn xã hội."
+      },
+      {
+        "term": "Khuynh hướng lãng mạn",
+        "definition": "Khuynh hướng văn học đề cao cảm xúc cá nhân, vẻ đẹp thiên nhiên và mộng mơ trữ tình."
+      }
+    ],
+    "learningObjectives": [
+      "Trình bày được các thể loại và giá trị nội dung, nghệ thuật của văn xuôi Huế 1900–1945."
+    ],
+    "suggestedActivities": [
+      "Phân tích hình ảnh quê hương và con người Huế qua đoạn trích văn xuôi Thanh Tịnh."
+    ],
+    "relatedStationIds": [
+      "HUE-04"
+    ],
+    "relatedMissionIds": [
+      "H04_M02"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "34–41",
+        "pdfPage": "37–44",
+        "excerpt": "Bài 2: Văn xuôi Thừa Thiên Huế từ năm 1900 đến năm 1945 (1.2 Kí, Tiểu thuyết, Truyện ngắn; Am cu-li-xe, Tựa Quê mẹ)."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trang in 34–41 (PDF 37–44) sách GDĐP Lớp 8.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K8_C3_B1",
+    "sourceId": "GDDP_HUE_08",
+    "gradeLevel": "GRADE_8",
+    "topic": "Âm nhạc hiện đại ở Thừa Thiên Huế",
+    "lessonTitle": "Chủ đề 3: Âm nhạc hiện đại ở Thừa Thiên Huế",
+    "sectionTitle": "Tiếp nối âm nhạc cổ truyền sang tân nhạc; các nhạc sĩ Trịnh Công Sơn, Nguyễn Văn Thương và đời sống âm nhạc Festival Huế",
+    "printedPage": "42–50",
+    "pdfPage": "45–53",
+    "category": "Âm nhạc",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Âm nhạc hiện đại (tân nhạc) ở Thừa Thiên Huế hình thành từ nền tảng âm nhạc cổ truyền giao thoa với âm nhạc phương Tây, đóng góp nhiều nhạc sĩ lớn như Nguyễn Văn Thương, Trịnh Công Sơn... và tiếp tục tỏa sáng trong không gian văn hóa đương đại như Festival Huế.",
+    "keyFacts": [
+      "Âm nhạc hiện đại (tân nhạc) ở Huế kế thừa chất liệu ngũ cung, điệu hò, ca Huế kết hợp cấu trúc thanh nhạc – khí nhạc hiện đại.",
+      "Hai nhạc sĩ tiêu biểu được giới thiệu sâu trong sách GDĐP Lớp 8 là Nguyễn Văn Thương và Trịnh Công Sơn (cùng nhiều nhạc sĩ sáng tác về Huế khác).",
+      "Festival Huế là không gian giao lưu, bảo tồn và lan tỏa cả âm nhạc cổ truyền lẫn âm nhạc hiện đại của Cố đô."
+    ],
+    "historicalFigures": [
+      "Nhạc sĩ Trịnh Công Sơn",
+      "Nhạc sĩ Nguyễn Văn Thương"
+    ],
+    "historicalEvents": [
+      "Sự phát triển của tân nhạc Huế và không gian nghệ thuật Festival Huế"
+    ],
+    "geographicalLocations": [
+      "Thành phố Huế",
+      "Sông Hương"
+    ],
+    "terminology": [
+      {
+        "term": "Tân nhạc (Âm nhạc hiện đại)",
+        "definition": "Dòng âm nhạc Việt Nam hiện đại hình thành từ đầu thế kỉ XX kết hợp bản sắc dân tộc với kĩ thuật âm nhạc phương Tây."
+      }
+    ],
+    "learningObjectives": [
+      "Trình bày được mối liên hệ giữa âm nhạc cổ truyền và âm nhạc hiện đại ở Thừa Thiên Huế.",
+      "Giới thiệu được đóng góp của nhạc sĩ Nguyễn Văn Thương, Trịnh Công Sơn cho âm nhạc Huế."
+    ],
+    "suggestedActivities": [
+      "So sánh nét đặc trưng của âm nhạc cổ truyền (Lớp 6) và âm nhạc hiện đại Huế (Lớp 8)."
+    ],
+    "relatedStationIds": [
+      "HUE-06"
+    ],
+    "relatedMissionIds": [
+      "H06_M03"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "42–50",
+        "pdfPage": "45–53",
+        "excerpt": "Chủ đề Âm nhạc hiện đại ở Thừa Thiên Huế: 1. Âm nhạc cổ truyền; 2. Âm nhạc hiện đại (Nguyễn Văn Thương, Trịnh Công Sơn)."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trang in 42–50 (PDF 45–53) sách GDĐP Lớp 8.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K8_C4_B1",
+    "sourceId": "GDDP_HUE_08",
+    "gradeLevel": "GRADE_8",
+    "topic": "Dân cư Thừa Thiên Huế",
+    "lessonTitle": "Bài 1: Dân số, gia tăng dân số và cơ cấu dân số",
+    "sectionTitle": "Quy mô, phân bố dân cư năm 2021, thành phần dân tộc và cơ cấu dân số vàng",
+    "printedPage": "51–57",
+    "pdfPage": "54–60",
+    "category": "Dân cư – Đô thị",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Phân tích quy mô, mật độ phân bố dân cư (số liệu Niên giám thống kê tỉnh Thừa Thiên Huế năm 2021), gia tăng tự nhiên – cơ học, thành phần dân tộc và đặc điểm cơ cấu dân số vàng của Thừa Thiên Huế.",
+    "keyFacts": [
+      "Số liệu theo Niên giám thống kê tỉnh Thừa Thiên Huế năm 2021: mật độ dân số chênh lệch cao giữa TP. Huế, vùng đồng bằng ven biển với hai huyện miền núi A Lưới, Nam Đông.",
+      "Gia tăng dân số chịu tác động của cả gia tăng tự nhiên và gia tăng cơ học (di cư lao động, học tập).",
+      "Thừa Thiên Huế đang ở giai đoạn cơ cấu \"dân số vàng\", tạo lợi thế lớn về nguồn nhân lực trẻ."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "TP. Huế",
+      "Hương Thủy",
+      "Hương Trà",
+      "Phong Điền",
+      "Quảng Điền",
+      "Phú Vang",
+      "Phú Lộc",
+      "A Lưới",
+      "Nam Đông"
+    ],
+    "terminology": [
+      {
+        "term": "Dân số vàng",
+        "definition": "Giai đoạn tỉ lệ dân số trong độ tuổi lao động chiếm ưu thế cao hơn dân số phụ thuộc."
+      },
+      {
+        "term": "Gia tăng dân số cơ học",
+        "definition": "Sự chênh lệch giữa số người nhập cư và số người xuất cư của một địa phương."
+      }
+    ],
+    "learningObjectives": [
+      "Đọc được bản đồ phân bố dân cư (2021) và giải thích đặc điểm gia tăng, cơ cấu dân số Huế."
+    ],
+    "suggestedActivities": [
+      "Phân tích biểu đồ dân số các địa phương ở Huế năm 2021."
+    ],
+    "relatedStationIds": [
+      "HUE-08"
+    ],
+    "relatedMissionIds": [
+      "H08_M01"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "TABLE_DATA",
+        "printedPage": "53–57",
+        "pdfPage": "56–60",
+        "excerpt": "Hình 1.1. Bản đồ phân bố dân cư tỉnh Thừa Thiên Huế năm 2021 (Niên giám thống kê năm 2021)."
+      }
+    ],
+    "reviewStatus": "needs_verification",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Số liệu dân số gốc gắn với mốc năm 2021; cần luôn hiển thị rõ mốc năm khi đưa vào câu hỏi.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K8_C4_B2",
+    "sourceId": "GDDP_HUE_08",
+    "gradeLevel": "GRADE_8",
+    "topic": "Dân cư Thừa Thiên Huế",
+    "lessonTitle": "Bài 2: Lao động và việc làm",
+    "sectionTitle": "Nguồn lao động, cơ cấu lao động theo ngành kinh tế và nâng cao chất lượng cuộc sống",
+    "printedPage": "58–61",
+    "pdfPage": "61–64",
+    "category": "Dân cư – Đô thị",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Nguồn lao động Thừa Thiên Huế dồi dào, cần cù, có trình độ ngày càng nâng cao; cơ cấu lao động đang chuyển dịch mạnh từ nông – lâm – ngư nghiệp sang dịch vụ, du lịch di sản và công nghiệp – xây dựng.",
+    "keyFacts": [
+      "Nguồn lao động dồi dào nhờ cơ cấu dân số vàng và hệ thống đào tạo đại học, cao đẳng, dạy nghề tại Huế.",
+      "Cơ cấu lao động chuyển dịch tích cực theo hướng giảm tỉ trọng nông nghiệp, tăng tỉ trọng ngành dịch vụ – du lịch và công nghiệp."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "Thừa Thiên Huế"
+    ],
+    "terminology": [
+      {
+        "term": "Nguồn lao động",
+        "definition": "Bộ phận dân số trong độ tuổi quy định có khả năng tham gia lao động."
+      }
+    ],
+    "learningObjectives": [
+      "Trình bày được đặc điểm nguồn lao động và xu hướng chuyển dịch việc làm tại Thừa Thiên Huế."
+    ],
+    "suggestedActivities": [
+      "Thảo luận định hướng nghề nghiệp gắn với du lịch di sản, công nghệ và dịch vụ tại Huế."
+    ],
+    "relatedStationIds": [
+      "HUE-08"
+    ],
+    "relatedMissionIds": [
+      "H08_M02"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "58–61",
+        "pdfPage": "61–64",
+        "excerpt": "Bài 2: Lao động và việc làm (GDĐP Lớp 8)."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trang in 58–61 (PDF 61–64) sách GDĐP Lớp 8.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K8_C4_B3",
+    "sourceId": "GDDP_HUE_08",
+    "gradeLevel": "GRADE_8",
+    "topic": "Dân cư Thừa Thiên Huế",
+    "lessonTitle": "Bài 3: Đô thị hoá ở Thừa Thiên Huế",
+    "sectionTitle": "Mở rộng TP. Huế (01/7/2021), mạng lưới 15 đô thị (2023), tỉ lệ đô thị hóa 52,8% (2021) và phát triển đô thị di sản bền vững",
+    "printedPage": "62–67",
+    "pdfPage": "65–70",
+    "category": "Dân cư – Đô thị",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Phản ánh quá trình đô thị hóa đặc thù của đô thị di sản Huế: mở rộng TP. Huế sau 01/7/2021 (>265 km², >652.570 người, 36 xã/phường), mạng lưới 15 đô thị (năm 2023), tỉ lệ dân số thành thị tăng từ 48,6% (2015) lên 52,8% (2021), ngành dịch vụ chiếm 46,5% (2021) cùng thách thức về giao thông và môi trường sông Hương – đầm phá.",
+    "keyFacts": [
+      "Sau ngày 01/7/2021, thành phố Huế được mở rộng diện tích tự nhiên lên hơn 265 km² (tăng 3,76 lần) và dân số trên 652.570 người (tăng 1,8 lần) với 36 đơn vị hành chính cấp xã (theo số liệu 2021–2023 trong sách).",
+      "Năm 2023, toàn tỉnh có 15 đô thị (1 đô thị loại I là TP. Huế, 2 đô thị loại IV, 12 đô thị loại V); TP. Huế chiếm 43% dân số toàn tỉnh.",
+      "Năm 2021, dân số thành thị đạt 609.377 người (52,8%), tăng so với 48,6% năm 2015; ngành dịch vụ chiếm tỉ trọng cao nhất (46,5% năm 2021).",
+      "Đô thị hóa tạo việc làm và thu hút đầu tư nhưng cũng đặt ra bài toán tắc nghẽn giao thông và ô nhiễm môi trường dọc sông Hương, đầm phá và ven biển."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [
+      "Ngày 01/7/2021: Mở rộng địa giới hành chính thành phố Huế"
+    ],
+    "geographicalLocations": [
+      "Thành phố Huế",
+      "Quốc lộ 1A",
+      "Hành lang ven biển Thuận An – Lăng Cô",
+      "Sông Hương"
+    ],
+    "terminology": [
+      {
+        "term": "Đô thị di sản",
+        "definition": "Mô hình đô thị phát triển kinh tế – dịch vụ hiện đại hài hòa với bảo tồn di sản văn hóa và cảnh quan thiên nhiên."
+      }
+    ],
+    "learningObjectives": [
+      "Phân tích được đặc điểm mạng lưới đô thị và xu hướng đô thị hóa ở Huế giai đoạn 2015–2023.",
+      "Đánh giá được mặt tích cực và thách thức môi trường của đô thị hóa đối với đô thị di sản Huế."
+    ],
+    "suggestedActivities": [
+      "Đề xuất giải pháp phát triển đô thị xanh, bền vững bảo vệ sông Hương và đầm phá."
+    ],
+    "relatedStationIds": [
+      "HUE-08"
+    ],
+    "relatedMissionIds": [
+      "H08_M02",
+      "H08_M03"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "TABLE_DATA",
+        "printedPage": "64–66",
+        "pdfPage": "67–69",
+        "excerpt": "Sau 01-7-2021, TP. Huế >265 km², >652.570 người; Năm 2023 có 15 đô thị; Bảng 3.3: tỉ lệ thành thị tăng từ 48,6% (2015) lên 52,8% (2021)."
+      }
+    ],
+    "reviewStatus": "needs_verification",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Số liệu gắn chặt mốc năm 2015–2023 (Niên giám thống kê 2021 & số liệu 2023); giữ nguyên mốc năm trong mọi câu hỏi và ghi chú cập nhật khi Huế lên TP trực thuộc TW (2025).",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K8_C5_B1",
+    "sourceId": "GDDP_HUE_08",
+    "gradeLevel": "GRADE_8",
+    "topic": "Hệ thống chính trị ở Thừa Thiên Huế",
+    "lessonTitle": "Chủ đề 5: Hệ thống chính trị ở Thừa Thiên Huế",
+    "sectionTitle": "Cơ cấu 3 khối – 3 cấp, phong trào Ngày Chủ nhật xanh, di dân Thượng thành Huế (2023) và hoạt động Đoàn Thanh niên",
+    "printedPage": "68–75",
+    "pdfPage": "71–78",
+    "category": "Chính trị – Xã hội",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Hệ thống chính trị gồm 3 khối thống nhất (Đảng bộ, Chính quyền HĐND–UBND, Mặt trận Tổ quốc và 5 tổ chức chính trị – xã hội) tổ chức theo 3 cấp; minh họa sinh động qua phong trào \"Ngày Chủ nhật xanh\" – \"Chủ nhật vì cộng đồng\", chương trình di dân khỏi Thượng thành – Eo Bầu (hơn 1.200 hộ đến khu tái định cư Hương Sơ năm 2023) bảo vệ Kinh thành Huế và chiến dịch tình nguyện hè của Tỉnh đoàn.",
+    "keyFacts": [
+      "Hệ thống chính trị gồm 3 khối: Đảng bộ, Chính quyền (HĐND & UBND) và Mặt trận Tổ quốc cùng 5 tổ chức chính trị – xã hội (Công đoàn, Đoàn TNCS Hồ Chí Minh, Hội LH Phụ nữ, Hội Nông dân, Hội Cựu chiến binh) theo 3 cấp hành chính.",
+      "Phong trào \"Ngày Chủ nhật xanh\" và \"Chủ nhật vì cộng đồng\" (triển khai từ Thông báo 58-TB/TU ngày 22/02/2021 trên 36 phường/xã TP. Huế) lan tỏa lối sống xanh và nhân ái.",
+      "Chương trình di dân khỏi Thượng thành – Eo Bầu (hơn 1.200 hộ dân) đến khu tái định cư Hương Sơ (2023) thể hiện nỗ lực của chính quyền vừa cải thiện đời sống nhân dân vừa bảo tồn Kinh thành Huế (Di sản UNESCO 1993).",
+      "Đoàn TNCS Hồ Chí Minh là lực lượng xung kích với các chiến dịch Tiếp sức mùa thi, Hoa phượng đỏ, Mùa hè xanh (2023)."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [
+      "Năm 1993: Quần thể di tích Cố đô Huế được UNESCO ghi danh Di sản văn hóa thế giới",
+      "Ngày 22/02/2021: Phát động phong trào \"Chủ nhật vì cộng đồng\" tiếp nối \"Ngày Chủ nhật xanh\"",
+      "Năm 2023: Di dân khỏi Thượng thành – Eo Bầu đến khu tái định cư Hương Sơ"
+    ],
+    "geographicalLocations": [
+      "Thượng thành – Eo Bầu (Kinh thành Huế)",
+      "Khu tái định cư Hương Sơ",
+      "Phường Hương Vinh",
+      "Huyện A Lưới",
+      "Huyện Nam Đông"
+    ],
+    "terminology": [
+      {
+        "term": "Hệ thống chính trị",
+        "definition": "Chỉnh thể thống nhất gồm Đảng bộ, Chính quyền, Mặt trận Tổ quốc và các tổ chức chính trị – xã hội."
+      },
+      {
+        "term": "Ngày Chủ nhật xanh",
+        "definition": "Phong trào cộng đồng đặc trưng của Huế huy động toàn dân làm sạch đẹp môi trường và cảnh quan di sản."
+      }
+    ],
+    "learningObjectives": [
+      "Trình bày được cơ cấu tổ chức 3 khối – 3 cấp của hệ thống chính trị địa phương.",
+      "Nêu được ý nghĩa của chương trình di dân Thượng thành Huế và phong trào Ngày Chủ nhật xanh trong bảo tồn di sản."
+    ],
+    "suggestedActivities": [
+      "Lập kế hoạch tham gia hoạt động Ngày Chủ nhật xanh hoặc bảo tồn di sản tại trường/phường xã em."
+    ],
+    "relatedStationIds": [
+      "HUE-03",
+      "HUE-08"
+    ],
+    "relatedMissionIds": [
+      "H03_M06",
+      "H08_M03"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "VERBATIM",
+        "printedPage": "72–73",
+        "pdfPage": "75–76",
+        "excerpt": "Tiếp nối phong trào Ngày Chủ nhật xanh... Riêng khu vực Thượng thành – Eo Bầu có hơn 1 200 hộ dân... năm 2023 hàng nghìn hộ dân được di chuyển đến khu tái định cư Hương Sơ."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trang in 68–75 (PDF 71–78) sách GDĐP Lớp 8; liên kết tuyệt đẹp với H03_M06 (Bảo vệ di sản) và HUE-08.",
+    "version": "1.0.0"
+  }
+]

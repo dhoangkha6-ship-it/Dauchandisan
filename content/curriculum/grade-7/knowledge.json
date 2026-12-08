@@ -1,0 +1,686 @@
+[
+  {
+    "knowledgeId": "K7_C1_B1",
+    "sourceId": "GDDP_HUE_07",
+    "gradeLevel": "GRADE_7",
+    "topic": "Thừa Thiên Huế từ thế kỉ X đến đầu thế kỉ XVI",
+    "lessonTitle": "Bài 1: Thừa Thiên Huế từ thế kỉ X đến đầu thế kỉ XV",
+    "sectionTitle": "Quan hệ Đại Việt – Chăm-pa, sự kiện 1306–1307 và vùng đất Hóa Châu",
+    "printedPage": "5–10",
+    "pdfPage": "7–12",
+    "category": "Lịch sử",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Trình bày mối quan hệ Đại Việt – Chăm-pa, sự kiện năm 1306 (hôn nhân Công chúa Huyền Trân – vua Chế Mân, dâng hai châu Ô, Lý), năm 1307 đổi tên thành châu Thuận và châu Hóa, cùng vai trò vùng đất Hóa Châu dưới thời Trần – Hồ và kháng chiến chống Minh.",
+    "keyFacts": [
+      "Năm 1306, vua Chăm-pa Chế Mân dâng hai châu Ô, Lý làm sính lễ cưới Công chúa Huyền Trân, mở rộng lãnh thổ Đại Việt về phía Nam.",
+      "Năm 1307, nhà Trần đổi tên hai châu Ô, Lý thành châu Thuận và châu Hóa (gọi chung là Thuận Hóa); sau khi vua Chế Mân qua đời (1307), các vua Trần tăng cường ổn định vùng đất Hóa Châu.",
+      "Vùng đất Hóa Châu giữ vị trí chiến lược quan trọng về phòng thủ, giao lưu và khai khẩn đất mới của Đại Việt."
+    ],
+    "historicalFigures": [
+      "Công chúa Huyền Trân",
+      "Vua Chế Mân",
+      "Trần Nhân Tông",
+      "Trần Anh Tông"
+    ],
+    "historicalEvents": [
+      "Đại Việt và Chăm-pa đoàn kết chống quân xâm lược Mông – Nguyên",
+      "Năm 1306: Hôn nhân Huyền Trân – Chế Mân, chuyển giao châu Ô và châu Lý",
+      "Năm 1307: Nhà Trần đổi tên thành châu Thuận và châu Hóa"
+    ],
+    "geographicalLocations": [
+      "Châu Ô",
+      "Châu Lý",
+      "Thuận Châu",
+      "Hóa Châu"
+    ],
+    "terminology": [
+      {
+        "term": "Hóa Châu",
+        "definition": "Đơn vị hành chính do nhà Trần thiết lập năm 1307 trên phần lớn địa bàn Thừa Thiên Huế ngày nay."
+      }
+    ],
+    "learningObjectives": [
+      "Trình bày được ý nghĩa lịch sử của sự kiện năm 1306 và 1307 đối với vùng đất Thừa Thiên Huế.",
+      "Nêu được vai trò của vùng đất Hóa Châu trong buổi đầu thuộc lãnh thổ Đại Việt."
+    ],
+    "suggestedActivities": [
+      "Xây dựng dòng thời gian từ thế kỉ X đến đầu thế kỉ XV và phân tích ý nghĩa sự kiện 1306."
+    ],
+    "relatedStationIds": [
+      "HUE-02"
+    ],
+    "relatedMissionIds": [
+      "H02_M01",
+      "H02_M02",
+      "H02_M03",
+      "H02_M05"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "VERBATIM",
+        "printedPage": "7",
+        "pdfPage": "9",
+        "excerpt": "Năm 1306 là một dấu mốc quan trọng đối với lịch sử hình thành và phát triển của vùng đất Thừa Thiên Huế."
+      },
+      {
+        "type": "VERBATIM",
+        "printedPage": "9",
+        "pdfPage": "11",
+        "excerpt": "Sau khi vua Chế Mân qua đời (1307), quan hệ Chăm-pa và Đại Việt ngày càng căng thẳng. Để giữ vững sự ổn định của Hoá Châu, các vua Trần đã..."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trực tiếp text PDF gốc GDĐP Lớp 7 trang in 5–10 (PDF 7–12).",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K7_C1_B2",
+    "sourceId": "GDDP_HUE_07",
+    "gradeLevel": "GRADE_7",
+    "topic": "Thừa Thiên Huế từ thế kỉ X đến đầu thế kỉ XVI",
+    "lessonTitle": "Bài 2: Thừa Thiên Huế thời Lê sơ đến chúa Nguyễn Hoàng (thế kỉ XV – đầu XVII)",
+    "sectionTitle": "Di dân khai khẩn, giao lưu văn hóa Việt – Chăm, Nguyễn Hoàng vào Thuận Hóa (1558) và dựng chùa Thiên Mụ (1601)",
+    "printedPage": "11–19",
+    "pdfPage": "13–21",
+    "category": "Lịch sử",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Phản ánh tình hình chính trị, kinh tế, xã hội, di dân và giao lưu văn hóa Việt – Chăm tại Thuận Hóa; nổi bật với dấu mốc năm 1558 chúa Tiên Nguyễn Hoàng vào trấn thủ Thuận Hóa và năm 1601 cho dựng chùa Thiên Mụ.",
+    "keyFacts": [
+      "Các đợt di dân người Việt từ Bắc Bộ, Thanh Hóa, Nghệ An vào Thuận Hóa thúc đẩy khai khẩn nông nghiệp, lập làng và tạo sự giao lưu văn hóa Việt – Chăm sâu sắc.",
+      "Năm 1558, Nguyễn Hoàng (chúa Tiên) được cử vào trấn thủ Thuận Hóa, mở ra thời kì phát triển kinh tế – xã hội mới cho xứ Đàng Trong.",
+      "Năm 1601, chúa Nguyễn Hoàng cho xây dựng chùa Thiên Mụ bên bờ sông Hương, ghi dấu ấn văn hóa – tín ngưỡng tiêu biểu."
+    ],
+    "historicalFigures": [
+      "Nguyễn Hoàng (Chúa Tiên)"
+    ],
+    "historicalEvents": [
+      "Năm 1558: Nguyễn Hoàng vào trấn thủ Thuận Hóa",
+      "Năm 1601: Dựng chùa Thiên Mụ bên bờ sông Hương"
+    ],
+    "geographicalLocations": [
+      "Thuận Hóa",
+      "Chùa Thiên Mụ",
+      "Sông Hương"
+    ],
+    "terminology": [
+      {
+        "term": "Giao lưu văn hóa Việt – Chăm",
+        "definition": "Quá trình tiếp biến hài hòa giữa phong tục, tín ngưỡng và đời sống cư dân Việt di cư với văn hóa Chăm bản địa tại Thuận Hóa."
+      }
+    ],
+    "learningObjectives": [
+      "Trình bày được tác động của quá trình di dân và giao lưu văn hóa Việt – Chăm tại Thuận Hóa.",
+      "Nêu được vai trò của Nguyễn Hoàng (1558) và ý nghĩa văn hóa của chùa Thiên Mụ (1601)."
+    ],
+    "suggestedActivities": [
+      "Chọn bằng chứng sử liệu chứng minh sự giao thoa văn hóa ở Thuận Hóa (liên kết H02_M04)."
+    ],
+    "relatedStationIds": [
+      "HUE-02"
+    ],
+    "relatedMissionIds": [
+      "H02_M01",
+      "H02_M02",
+      "H02_M03",
+      "H02_M04",
+      "H02_M05"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "VERBATIM",
+        "printedPage": "17–18",
+        "pdfPage": "19–20",
+        "excerpt": "Năm 1558, chúa Tiên – Nguyễn Hoàng được cử vào cai trị... Nguyễn Hoàng quyết định cho xây dựng chùa Thiên Mụ (1601)."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trực tiếp text PDF gốc GDĐP Lớp 7 trang in 11–19 (PDF 13–21).",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K7_C2_B1",
+    "sourceId": "GDDP_HUE_07",
+    "gradeLevel": "GRADE_7",
+    "topic": "Văn học trung đại Thừa Thiên Huế",
+    "lessonTitle": "Bài 1: Thơ ca trung đại Thừa Thiên Huế",
+    "sectionTitle": "Khái quát thơ ca trung đại và tác phẩm tiêu biểu",
+    "printedPage": "20–26",
+    "pdfPage": "22–28",
+    "category": "Văn học",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Giới thiệu diện mạo thơ ca trung đại Thừa Thiên Huế (thơ chữ Hán, chữ Nôm) ca ngợi cảnh đẹp kinh đô, sông Hương, núi Ngự và thể hiện tâm sự yêu nước, nhân văn của các danh sĩ, hoàng thân triều Nguyễn.",
+    "keyFacts": [
+      "Thơ ca trung đại Thừa Thiên Huế phát triển mạnh khi Phú Xuân – Huế trở thành trung tâm chính trị, văn hóa của Đàng Trong và kinh đô cả nước thời Nguyễn.",
+      "Tác phẩm phản ánh vẻ đẹp thiên nhiên xứ Huế, lòng yêu nước và tinh thần nhân nghĩa."
+    ],
+    "historicalFigures": [
+      "Các tác giả thơ trung đại xứ Huế (tùng thiện vương, hoàng thân và danh sĩ thời Nguyễn)"
+    ],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "Phú Xuân – Huế",
+      "Sông Hương"
+    ],
+    "terminology": [
+      {
+        "term": "Văn học trung đại",
+        "definition": "Bộ phận văn học viết bằng chữ Hán và chữ Nôm hình thành từ thế kỉ X đến hết thế kỉ XIX."
+      }
+    ],
+    "learningObjectives": [
+      "Nhận biết được đặc trưng nội dung và nghệ thuật của thơ ca trung đại Thừa Thiên Huế."
+    ],
+    "suggestedActivities": [
+      "Đọc bản phiên âm và dịch thơ một bài thơ trung đại viết về cảnh đẹp Huế."
+    ],
+    "relatedStationIds": [
+      "HUE-04"
+    ],
+    "relatedMissionIds": [
+      "H04_M01"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "20–26",
+        "pdfPage": "22–28",
+        "excerpt": "Bài 1: Thơ ca trung đại Thừa Thiên Huế (GDĐP Lớp 7)."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trực tiếp text PDF gốc GDĐP Lớp 7 trang in 20–26 (PDF 22–28).",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K7_C2_B2",
+    "sourceId": "GDDP_HUE_07",
+    "gradeLevel": "GRADE_7",
+    "topic": "Văn học trung đại Thừa Thiên Huế",
+    "lessonTitle": "Bài 2: Văn xuôi trung đại Thừa Thiên Huế",
+    "sectionTitle": "Thể loại Kí và Truyện trong văn xuôi trung đại",
+    "printedPage": "27–35",
+    "pdfPage": "29–37",
+    "category": "Văn học",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Giới thiệu văn xuôi trung đại Thừa Thiên Huế qua hai mảng tiêu biểu là Kí (ghi chép lịch sử, địa lí, phong tục như Ô Châu cận lục, Phủ biên tạp lục) và Truyện kể trung đại giàu bài học đạo lí.",
+    "keyFacts": [
+      "Văn xuôi trung đại Thừa Thiên Huế gồm hai nhánh chính: Kí (ghi chép thực tế lịch sử – phong tục xứ Thuận Hóa) và Truyện.",
+      "Các tác phẩm kí là nguồn sử liệu quý giúp tìm hiểu đời sống, cảnh quan và tập quán xứ Huế xưa."
+    ],
+    "historicalFigures": [
+      "Dương Văn An",
+      "Lê Quý Đôn"
+    ],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "Ô Châu",
+      "Thuận Hóa – Phú Xuân"
+    ],
+    "terminology": [
+      {
+        "term": "Thể loại Kí trung đại",
+        "definition": "Thể văn xuôi ghi chép người thật, việc thật, địa chí và phong tục địa phương."
+      }
+    ],
+    "learningObjectives": [
+      "Phân biệt được thể loại Kí và Truyện trong văn xuôi trung đại Thừa Thiên Huế."
+    ],
+    "suggestedActivities": [
+      "Tóm tắt sự kiện chính và nêu ý nghĩa bài học từ văn bản truyện trung đại xứ Huế."
+    ],
+    "relatedStationIds": [
+      "HUE-04"
+    ],
+    "relatedMissionIds": [
+      "H04_M01"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "27–35",
+        "pdfPage": "29–37",
+        "excerpt": "Bài 2: Văn xuôi trung đại Thừa Thiên Huế (2.1. Kí, 2.2. Truyện)."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trực tiếp text PDF gốc GDĐP Lớp 7 trang in 27–35 (PDF 29–37).",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K7_C3_B1",
+    "sourceId": "GDDP_HUE_07",
+    "gradeLevel": "GRADE_7",
+    "topic": "Mĩ thuật truyền thống Thừa Thiên Huế",
+    "lessonTitle": "Bài 1: Tranh dân gian Làng Sình",
+    "sectionTitle": "Lịch sử, chủ đề và quy trình 4 bước làm tranh Làng Sình",
+    "printedPage": "36–43",
+    "pdfPage": "38–45",
+    "category": "Mĩ thuật",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Tranh dân gian Làng Sình (xã Phú Mậu, TP. Huế) là dòng tranh khắc gỗ mộc bản phục vụ tín ngưỡng dân gian xứ Huế, được chế tác theo quy trình 4 bước: (1) Đục ván in, (2) In bản nét đen trắng trên giấy dó quét điệp, (3) Tô màu thủ công bằng màu tự nhiên, (4) Phơi tranh.",
+    "keyFacts": [
+      "Tranh dân gian Làng Sình là dòng tranh khắc gỗ truyền thống lâu đời ở Huế, thường dùng trong các nghi lễ cầu an, tín ngưỡng dân gian.",
+      "Quy trình chế tác tranh Làng Sình gồm 4 bước chính: 3.1 Đục ván in → 3.2 In bản nét (đen trắng) → 3.3 Tô màu → 3.4 Phơi tranh.",
+      "Chất liệu truyền thống gắn với giấy dó quét điệp sò, mực tàu và màu sắc chiết xuất từ thiên nhiên."
+    ],
+    "historicalFigures": [
+      "Nghệ nhân Kỳ Hữu Phước và các nghệ nhân Làng Sình"
+    ],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "Làng Sình (Lại Ân, xã Phú Mậu, TP. Huế)"
+    ],
+    "terminology": [
+      {
+        "term": "Tranh dân gian Làng Sình",
+        "definition": "Dòng tranh khắc gỗ mộc bản dân gian đặc trưng của xứ Huế với quy trình 4 bước thủ công."
+      }
+    ],
+    "learningObjectives": [
+      "Trình bày được 4 bước trong quy trình làm tranh dân gian Làng Sình.",
+      "Nêu được giá trị văn hóa – mĩ thuật và ý thức bảo tồn làng nghề truyền thống."
+    ],
+    "suggestedActivities": [
+      "Sắp xếp đúng 4 bước làm tranh Làng Sình và giới thiệu một bức tranh tiêu biểu."
+    ],
+    "relatedStationIds": [
+      "HUE-05"
+    ],
+    "relatedMissionIds": [
+      "H05_M01",
+      "H05_M03"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "VERBATIM",
+        "printedPage": "39–41",
+        "pdfPage": "41–43",
+        "excerpt": "3.1. Đục ván in; 3.2. In bản nét (đen trắng); 3.3. Tô màu; 3.4. Phơi tranh."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trực tiếp text PDF gốc GDĐP Lớp 7 trang in 36–43 (PDF 38–45).",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K7_C3_B2",
+    "sourceId": "GDDP_HUE_07",
+    "gradeLevel": "GRADE_7",
+    "topic": "Mĩ thuật truyền thống Thừa Thiên Huế",
+    "lessonTitle": "Bài 2: Kiến trúc thời Nguyễn ở Huế",
+    "sectionTitle": "Kiến trúc thành lũy (3 vòng thành), kiến trúc Phật giáo và kiến trúc lăng tẩm",
+    "printedPage": "44–51",
+    "pdfPage": "46–53",
+    "category": "Mĩ thuật",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Kiến trúc thời Nguyễn ở Huế là một phần cốt lõi của Quần thể di tích Cố đô Huế (UNESCO 1993), gồm 3 nhóm lớn: Kiến trúc thành lũy (3 vòng thành Kinh thành – Hoàng thành – Tử Cấm Thành, Ngọ Môn, Điện Thái Hòa), Kiến trúc Phật giáo (chùa Thiên Mụ...) và Kiến trúc lăng tẩm (Gia Long, Minh Mạng, Tự Đức, Khải Định...).",
+    "keyFacts": [
+      "Quần thể kiến trúc cung đình gồm 3 vòng thành lồng vào nhau: Kinh thành Huế (ngoài cùng), Hoàng thành Huế (giữa, cửa chính phía Nam là Ngọ Môn, trung tâm thiết triều là Điện Thái Hòa) và Tử Cấm Thành (trong cùng, dành cho vua và hoàng gia).",
+      "Kiến trúc Phật giáo tiêu biểu có chùa Thiên Mụ với tháp Phước Duyên bên bờ sông Hương.",
+      "Kiến trúc lăng tẩm thời Nguyễn hòa quyện chặt chẽ với thiên nhiên, sơn thủy hữu tình."
+    ],
+    "historicalFigures": [
+      "Vua Gia Long",
+      "Vua Minh Mạng",
+      "Vua Thiệu Trị",
+      "Vua Tự Đức",
+      "Vua Khải Định"
+    ],
+    "historicalEvents": [
+      "Quần thể di tích Cố đô Huế là Di sản văn hóa thế giới đầu tiên của Việt Nam được UNESCO công nhận (1993)"
+    ],
+    "geographicalLocations": [
+      "Kinh thành Huế",
+      "Hoàng thành Huế",
+      "Tử Cấm Thành",
+      "Ngọ Môn",
+      "Điện Thái Hòa",
+      "Chùa Thiên Mụ",
+      "Hệ thống lăng tẩm triều Nguyễn"
+    ],
+    "terminology": [
+      {
+        "term": "Kinh thành – Hoàng thành – Tử Cấm Thành",
+        "definition": "Cấu trúc 3 vòng thành đồng tâm tiêu biểu của Kinh đô Huế thời Nguyễn."
+      },
+      {
+        "term": "Ngọ Môn",
+        "definition": "Cửa chính phía Nam của Hoàng thành Huế."
+      }
+    ],
+    "learningObjectives": [
+      "Mô tả được cấu trúc 3 vòng thành Kinh thành – Hoàng thành – Tử Cấm Thành và chức năng Ngọ Môn, Điện Thái Hòa.",
+      "Phân biệt được 3 loại hình kiến trúc thời Nguyễn: thành lũy, Phật giáo, lăng tẩm."
+    ],
+    "suggestedActivities": [
+      "Lắp ghép sơ đồ 3 vòng thành Kinh đô Huế và gắn chức năng công trình (liên kết trực tiếp H03_M01)."
+    ],
+    "relatedStationIds": [
+      "HUE-03"
+    ],
+    "relatedMissionIds": [
+      "H03_M01",
+      "H03_M06"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "VERBATIM",
+        "printedPage": "45–48",
+        "pdfPage": "47–50",
+        "excerpt": "2.1. Kiểu kiến trúc thành luỹ... Tử Cấm Thành nằm ngay sau điện Thái Hoà là nơi dành cho vua và gia đình vua. 2.2. Kiến trúc Phật giáo thời Nguyễn. 2.3. Kiến trúc lăng tẩm thời Nguyễn ở Huế."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu khớp hoàn toàn với nhiệm vụ H03_M01 tại Trạm HUE-03.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K7_C3_B3",
+    "sourceId": "GDDP_HUE_07",
+    "gradeLevel": "GRADE_7",
+    "topic": "Mĩ thuật truyền thống Thừa Thiên Huế",
+    "lessonTitle": "Bài 3: Nghệ thuật điêu khắc thời Nguyễn ở Huế",
+    "sectionTitle": "Tượng tròn, phù điêu, chất liệu (đá, đồng, gỗ, sành sứ) và chủ đề (động vật, thực vật, con người, bát bửu)",
+    "printedPage": "52–54",
+    "pdfPage": "54–56",
+    "category": "Mĩ thuật",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Nghệ thuật điêu khắc thời Nguyễn ở Huế đa dạng về loại hình (tượng tròn, phù điêu), chất liệu (đá, đồng, gỗ, vôi vữa khảm sành sứ) và chủ đề (hình tượng con vật linh rồng – phụng, bát bửu, hoa lá quả như quả na, hình tượng con người như tượng quan chầu tại lăng tẩm; tiêu biểu có Cửu Đỉnh bằng đồng trước sân Thế Miếu).",
+    "keyFacts": [
+      "Hai loại hình điêu khắc chính: tượng tròn (ví dụ tượng quan văn, quan võ bằng đá tại sân bái đình các lăng vua Nguyễn) và phù điêu trang trí (ví dụ phù điêu bát bửu, phù điêu hình quả na).",
+      "Chất liệu phong phú: đá, đồng (tiêu biểu là Cửu Đỉnh đúc bằng đồng trước sân Thế Miếu), gỗ, vôi vữa kết hợp nghệ thuật khảm sành sứ.",
+      "Chủ đề tập trung vào các nhóm: hình tượng động vật linh (rồng, phụng), thực vật (hoa, lá, quả na), bát bửu và hình tượng con người."
+    ],
+    "historicalFigures": [
+      "Vua Minh Mạng (cho đúc Cửu Đỉnh)"
+    ],
+    "historicalEvents": [
+      "Đúc Cửu Đỉnh đặt tại sân Thế Miếu trong Hoàng thành Huế"
+    ],
+    "geographicalLocations": [
+      "Thế Miếu (Đại Nội Huế)",
+      "Khu vực lăng tẩm triều Nguyễn"
+    ],
+    "terminology": [
+      {
+        "term": "Cửu Đỉnh",
+        "definition": "Chín chiếc đỉnh đồng lớn đúc dưới thời vua Minh Mạng đặt trước sân Thế Miếu."
+      },
+      {
+        "term": "Khảm sành sứ",
+        "definition": "Kĩ thuật ghép mảnh sành sứ màu lên vôi vữa để trang trí kiến trúc cung đình và lăng tẩm Huế."
+      },
+      {
+        "term": "Bát bửu",
+        "definition": "Nhóm tám đồ vật biểu trưng cát tường trong trang trí mĩ thuật truyền thống thời Nguyễn."
+      }
+    ],
+    "learningObjectives": [
+      "Phân loại được các chủ đề hình tượng (động vật, thực vật, con người) và chất liệu điêu khắc thời Nguyễn.",
+      "Phân biệt đúng xuất xứ hiện vật (ví dụ tượng quan chầu thuộc lăng tẩm, Cửu Đỉnh thuộc Thế Miếu)."
+    ],
+    "suggestedActivities": [
+      "Truy tìm hoa văn (H03_M02) và giám định chất liệu/xuất xứ hiện vật (H03_M03)."
+    ],
+    "relatedStationIds": [
+      "HUE-03",
+      "HUE-05"
+    ],
+    "relatedMissionIds": [
+      "H03_M02",
+      "H03_M03",
+      "H05_M02"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "VERBATIM",
+        "printedPage": "52–54",
+        "pdfPage": "54–56",
+        "excerpt": "2.1. Tượng tròn... 3.1. Chất liệu... 3.2. Chủ đề... chủ đề về các con vật linh, bát bửu, cỏ cây, hoa lá... Hình 3.7. Hình ảnh quả na ở mảng trang trí phù điêu thời Nguyễn."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu khớp với H03_M02 và H03_M03; lưu ý tiếp tục đối chiếu nguồn ảnh chất liệu gỗ cho phù điêu Bát Bửu lăng Thiệu Trị nếu dùng làm câu hỏi chính thức.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K7_C4_B1",
+    "sourceId": "GDDP_HUE_07",
+    "gradeLevel": "GRADE_7",
+    "topic": "Thiên nhiên tỉnh Thừa Thiên Huế",
+    "lessonTitle": "Bài 1: Địa hình và khoáng sản tỉnh Thừa Thiên Huế",
+    "sectionTitle": "Ba khu vực địa hình (núi, gò đồi, đồng bằng – đầm phá ven biển) và khoáng sản",
+    "printedPage": "55–59",
+    "pdfPage": "57–61",
+    "category": "Địa lí",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Địa hình Thừa Thiên Huế thấp dần từ tây sang đông gồm 3 dải rõ rệt: vùng núi Trường Sơn phía tây (có các đỉnh cao trên 1.000 m như Bạch Mã), vùng gò đồi chuyển tiếp, và đồng bằng ven biển gắn với hệ đầm phá Tam Giang – Cầu Hai cùng nhiều tài nguyên khoáng sản (đá vôi, cát trắng, nước khoáng...).",
+    "keyFacts": [
+      "Địa hình nghiêng từ tây sang đông, chia thành 3 khu vực: vùng núi phía tây (nhiều đỉnh trên 1.000 m), vùng trung du gò đồi và vùng đồng bằng – cồn cát – đầm phá ven biển.",
+      "Khoáng sản nổi bật có đá vôi, cát thủy tinh (cát trắng), cao lanh, than bùn và các mỏ nước khoáng nóng."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "Dãy Trường Sơn",
+      "Vườn quốc gia Bạch Mã",
+      "Đồng bằng ven biển Huế",
+      "Đầm phá Tam Giang – Cầu Hai"
+    ],
+    "terminology": [
+      {
+        "term": "Địa hình phân bậc",
+        "definition": "Sự chuyển tiếp độ cao rõ rệt từ núi cao phía tây xuống gò đồi, đồng bằng và đầm phá ven biển phía đông."
+      }
+    ],
+    "learningObjectives": [
+      "Xác định được 3 khu vực địa hình và đặc điểm khoáng sản chủ yếu của Thừa Thiên Huế."
+    ],
+    "suggestedActivities": [
+      "Đọc lát cắt địa hình từ tây sang đông và giải thích ảnh hưởng đến phân bố dân cư."
+    ],
+    "relatedStationIds": [
+      "HUE-07"
+    ],
+    "relatedMissionIds": [
+      "H07_M01"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "56–59",
+        "pdfPage": "58–61",
+        "excerpt": "Bài 1: Địa hình và khoáng sản (1.1 Vùng núi, vùng gò đồi, đồng bằng ven biển và khoáng sản)."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trực tiếp text PDF gốc GDĐP Lớp 7 trang in 55–59 (PDF 57–61).",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K7_C4_B2",
+    "sourceId": "GDDP_HUE_07",
+    "gradeLevel": "GRADE_7",
+    "topic": "Thiên nhiên tỉnh Thừa Thiên Huế",
+    "lessonTitle": "Bài 2: Khí hậu và thuỷ văn tỉnh Thừa Thiên Huế",
+    "sectionTitle": "Khí hậu nhiệt đới ẩm gió mùa, lượng mưa lớn và hệ thống sông Hương, sông Bồ, đầm phá Tam Giang – Cầu Hai",
+    "printedPage": "60–64",
+    "pdfPage": "62–66",
+    "category": "Địa lí",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Thừa Thiên Huế có khí hậu nhiệt đới ẩm gió mùa chuyển tiếp giữa hai miền Bắc – Nam, lượng mưa lớn tập trung vào thu – đông; mạng lưới sông ngòi dày đặc (sông Hương, sông Bồ, sông Ô Lâu...) đổ vào hệ đầm phá Tam Giang – Cầu Hai lớn nhất Đông Nam Á.",
+    "keyFacts": [
+      "Khí hậu nhiệt đới ẩm gió mùa, chịu ảnh hưởng gió mùa Đông Bắc về mùa đông và gió Tây Nam khô nóng vào mùa hè; mùa mưa tập trung lệch về thu – đông dễ gây lũ lụt.",
+      "Các sông chính gồm sông Hương (hợp lưu từ Tả Trạch và Hữu Trạch), sông Bồ, sông Ô Lâu, sông Truồi, sông Bù Lu.",
+      "Hệ đầm phá Tam Giang – Cầu Hai là hệ sinh thái nước lợ đặc trưng có giá trị lớn về thủy sản, điều hòa khí hậu và du lịch sinh thái."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "Sông Hương",
+      "Sông Bồ",
+      "Sông Ô Lâu",
+      "Phá Tam Giang",
+      "Đầm Cầu Hai",
+      "Đầm Lập An"
+    ],
+    "terminology": [
+      {
+        "term": "Hệ đầm phá Tam Giang – Cầu Hai",
+        "definition": "Hệ thống đầm phá ven biển nước lợ lớn nhất Đông Nam Á nằm trên địa bàn Thừa Thiên Huế."
+      }
+    ],
+    "learningObjectives": [
+      "Trình bày được đặc điểm khí hậu và mạng lưới sông ngòi, đầm phá Thừa Thiên Huế.",
+      "Nêu được biện pháp ứng phó thiên tai (bão, lũ lụt) và bảo vệ nguồn nước sông Hương, đầm phá."
+    ],
+    "suggestedActivities": [
+      "Xác định các sông chính và đầm phá trên lược đồ thủy văn Huế."
+    ],
+    "relatedStationIds": [
+      "HUE-07"
+    ],
+    "relatedMissionIds": [
+      "H07_M02"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "60–64",
+        "pdfPage": "62–66",
+        "excerpt": "Bài 2: Khí hậu và thuỷ văn tỉnh Thừa Thiên Huế."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trực tiếp text PDF gốc GDĐP Lớp 7 trang in 60–64 (PDF 62–66).",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K7_C4_B3",
+    "sourceId": "GDDP_HUE_07",
+    "gradeLevel": "GRADE_7",
+    "topic": "Thiên nhiên tỉnh Thừa Thiên Huế",
+    "lessonTitle": "Bài 3: Đất và sinh vật tỉnh Thừa Thiên Huế",
+    "sectionTitle": "Nhóm đất chính, đa dạng thực vật – động vật và bảo tồn thiên nhiên Bạch Mã",
+    "printedPage": "65–69",
+    "pdfPage": "67–71",
+    "category": "Địa lí",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Tài nguyên đất đa dạng (đất feralit vùng núi, đất phù sa đồng bằng, đất cát ven biển) hỗ trợ hệ sinh thái rừng nhiệt đới và đầm phá giàu đa dạng sinh học (Vườn quốc gia Bạch Mã, Khu bảo tồn Sao La...).",
+    "keyFacts": [
+      "Các nhóm đất chính gồm đất feralit ở vùng đồi núi, đất phù sa ven sông và đất cát/đất mặn ven biển.",
+      "Hệ sinh vật phong phú với nhiều loài động, thực vật quý hiếm được bảo tồn tại Vườn quốc gia Bạch Mã và các khu bảo tồn thiên nhiên.",
+      "Bảo vệ rừng, chống xói mòn đất và bảo vệ đa dạng sinh học là nhiệm vụ cấp thiết của cộng đồng."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "Vườn quốc gia Bạch Mã",
+      "Khu bảo tồn thiên nhiên Phong Điền",
+      "Khu bảo tồn Sao La"
+    ],
+    "terminology": [
+      {
+        "term": "Đa dạng sinh học",
+        "definition": "Sự phong phú về loài sinh vật, nguồn gen và các hệ sinh thái rừng, sông, đầm phá."
+      }
+    ],
+    "learningObjectives": [
+      "Trình bày được đặc điểm đất và tính đa dạng sinh vật của Thừa Thiên Huế.",
+      "Đề xuất được hành động bảo vệ môi trường tự nhiên và sinh vật địa phương."
+    ],
+    "suggestedActivities": [
+      "Vẽ sơ đồ các nhóm đất và nêu giải pháp bảo vệ hệ sinh thái Bạch Mã – Tam Giang."
+    ],
+    "relatedStationIds": [
+      "HUE-07"
+    ],
+    "relatedMissionIds": [
+      "H07_M03"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "65–69",
+        "pdfPage": "67–71",
+        "excerpt": "Bài 3: Đất và sinh vật tỉnh Thừa Thiên Huế (2.1 Thực vật, 2.2 Động vật)."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trực tiếp text PDF gốc GDĐP Lớp 7 trang in 65–69 (PDF 67–71).",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K7_C5_B1",
+    "sourceId": "GDDP_HUE_07",
+    "gradeLevel": "GRADE_7",
+    "topic": "Chính sách an sinh xã hội Thừa Thiên Huế",
+    "lessonTitle": "Chủ đề 5: Chính sách an sinh xã hội Thừa Thiên Huế",
+    "sectionTitle": "Bảo đảm thu nhập, bảo hiểm, chính sách người có công và đào tạo nghề",
+    "printedPage": "70–76",
+    "pdfPage": "72–78",
+    "category": "An sinh – Cộng đồng",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Hệ thống chính sách an sinh xã hội ở Thừa Thiên Huế hướng tới giảm nghèo bền vững, bảo đảm thu nhập tối thiểu, phòng ngừa rủi ro thiên tai/dịch bệnh, mở rộng bảo hiểm y tế – xã hội, chăm lo người có công với cách mạng và đào tạo nghề gắn với việc làm.",
+    "keyFacts": [
+      "4 trụ cột/mục tiêu chính: bảo đảm thu nhập mức tối thiểu, phòng ngừa và khắc phục rủi ro, thúc đẩy việc làm – đào tạo nghề, và gắn kết xã hội.",
+      "Bao gồm các nhóm chính sách cụ thể: bảo hiểm (BHXH, BHYT), ưu đãi người có công với cách mạng, trợ giúp xã hội và chương trình mục tiêu quốc gia giảm nghèo bền vững."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "Thừa Thiên Huế"
+    ],
+    "terminology": [
+      {
+        "term": "An sinh xã hội",
+        "definition": "Hệ thống chính sách của Nhà nước và cộng đồng nhằm bảo vệ người dân trước rủi ro kinh tế, sức khỏe, thiên tai và bảo đảm mức sống tối thiểu."
+      }
+    ],
+    "learningObjectives": [
+      "Nêu được vai trò và các nhóm chính sách an sinh xã hội cơ bản tại Thừa Thiên Huế."
+    ],
+    "suggestedActivities": [
+      "Tìm hiểu một hoạt động thiện nguyện hoặc chính sách hỗ trợ cộng đồng tại địa phương em."
+    ],
+    "relatedStationIds": [
+      "HUE-08"
+    ],
+    "relatedMissionIds": [
+      "H08_M03"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "VERBATIM",
+        "printedPage": "71–75",
+        "pdfPage": "73–77",
+        "excerpt": "2.1 Bảo đảm thu nhập; 2.2 Phòng ngừa rủi ro; 2.3 Thúc đẩy việc làm; 2.4 Gắn kết xã hội; 3.2 Chính sách bảo hiểm; 3.3 Người có công; 3.4 Đào tạo nghề."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trực tiếp text PDF gốc GDĐP Lớp 7 trang in 70–76 (PDF 72–78).",
+    "version": "1.0.0"
+  }
+]

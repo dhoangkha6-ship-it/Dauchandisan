@@ -1,0 +1,758 @@
+[
+  {
+    "knowledgeId": "K6_C1_B1",
+    "sourceId": "GDDP_HUE_06",
+    "gradeLevel": "GRADE_6",
+    "topic": "Vị trí địa lí và địa giới hành chính Thừa Thiên Huế",
+    "lessonTitle": "Bài 1: Vị trí địa lí và phạm vi lãnh thổ Thừa Thiên Huế",
+    "sectionTitle": "Vị trí địa lí, tiếp giáp và diện tích",
+    "printedPage": "6–10",
+    "pdfPage": "7–11",
+    "category": "Địa lí",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Thừa Thiên Huế nằm ở vùng Bắc Trung Bộ Việt Nam, giáp Quảng Trị ở phía bắc, thành phố Đà Nẵng và Quảng Nam ở phía nam, nước CHDCND Lào ở phía tây và Biển Đông ở phía đông; giữ vị trí cầu nối giao thông Bắc – Nam và hành lang kinh tế Đông – Tây.",
+    "keyFacts": [
+      "Thừa Thiên Huế thuộc vùng Bắc Trung Bộ, tiếp giáp Quảng Trị (bắc), Đà Nẵng và Quảng Nam (nam), Lào (tây) và Biển Đông (đông).",
+      "Vị trí địa lí thuận lợi cho giao lưu Bắc – Nam qua Quốc lộ 1A, đường sắt Thống Nhất và kết nối hành lang kinh tế Đông – Tây ra Biển Đông.",
+      "Lãnh thổ kéo dài theo hướng tây bắc – đông nam, địa hình chuyển tiếp từ vùng núi phía tây sang đồng bằng, đầm phá và biển phía đông."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "Thừa Thiên Huế",
+      "Quảng Trị",
+      "Đà Nẵng",
+      "Quảng Nam",
+      "Biển Đông",
+      "CHDCND Lào",
+      "Đèo Hải Vân"
+    ],
+    "terminology": [
+      {
+        "term": "Vị trí địa lí",
+        "definition": "Vị trí của một vùng đất trong hệ tọa độ địa lí và mối quan hệ tiếp giáp với các vùng, biển và quốc gia lân cận."
+      },
+      {
+        "term": "Phạm vi lãnh thổ",
+        "definition": "Toàn bộ diện tích đất liền, vùng biển, đảo và không gian hành chính thuộc quyền quản lí của địa phương."
+      }
+    ],
+    "learningObjectives": [
+      "Xác định được vị trí địa lí và phạm vi lãnh thổ tỉnh Thừa Thiên Huế trên bản đồ.",
+      "Trình bày được ý nghĩa của vị trí địa lí đối với sự phát triển kinh tế – xã hội địa phương."
+    ],
+    "suggestedActivities": [
+      "Xác định các tỉnh/thành phố và quốc gia tiếp giáp Thừa Thiên Huế trên lược đồ.",
+      "Nêu thuận lợi của vị trí cầu nối Bắc – Nam đối với du lịch và giao thương của Huế."
+    ],
+    "relatedStationIds": [
+      "HUE-07",
+      "HUE-08"
+    ],
+    "relatedMissionIds": [
+      "H07_M01",
+      "H08_M01"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "6–10",
+        "pdfPage": "7–11",
+        "excerpt": "Bài 1 trình bày vị trí địa lí, tọa độ, tiếp giáp bốn phía và ý nghĩa lãnh thổ của Thừa Thiên Huế."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trực tiếp trang in 6–10 (PDF 7–11) sách GDĐP Lớp 6.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K6_C1_B2",
+    "sourceId": "GDDP_HUE_06",
+    "gradeLevel": "GRADE_6",
+    "topic": "Vị trí địa lí và địa giới hành chính Thừa Thiên Huế",
+    "lessonTitle": "Bài 2: Các đơn vị hành chính Thừa Thiên Huế",
+    "sectionTitle": "Lịch sử địa danh và 9 đơn vị hành chính cấp huyện (theo số liệu sách)",
+    "printedPage": "11–13",
+    "pdfPage": "12–14",
+    "category": "Địa lí",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Giới thiệu sự hình thành địa danh Thừa Thiên Huế qua các thời kì và hệ thống đơn vị hành chính của tỉnh theo thời điểm biên soạn sách (gồm TP. Huế, TX. Hương Thủy, TX. Hương Trà và 6 huyện: Phong Điền, Quảng Điền, Phú Vang, Phú Lộc, Nam Đông, A Lưới).",
+    "keyFacts": [
+      "Theo sách GDĐP Lớp 6 (thời điểm xuất bản), tỉnh Thừa Thiên Huế có 9 đơn vị hành chính cấp huyện: TP. Huế, TX. Hương Thủy, TX. Hương Trà và 6 huyện (Phong Điền, Quảng Điền, Phú Vang, Phú Lộc, Nam Đông, A Lưới).",
+      "Lưu ý bối cảnh thời gian: Từ năm 2025, Thừa Thiên Huế trở thành thành phố Huế trực thuộc Trung ương với sự sắp xếp lại đơn vị hành chính; giáo viên cần ghi chú cập nhật khi giảng dạy."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [
+      "Quá trình hình thành địa giới hành chính Thừa Thiên Huế qua các thời kì lịch sử"
+    ],
+    "geographicalLocations": [
+      "Thành phố Huế",
+      "Thị xã Hương Thủy",
+      "Thị xã Hương Trà",
+      "Phong Điền",
+      "Quảng Điền",
+      "Phú Vang",
+      "Phú Lộc",
+      "Nam Đông",
+      "A Lưới"
+    ],
+    "terminology": [
+      {
+        "term": "Đơn vị hành chính",
+        "definition": "Các cấp lãnh thổ quản lí nhà nước (tỉnh/thành phố, huyện/thị xã, xã/phường/thị trấn)."
+      }
+    ],
+    "learningObjectives": [
+      "Kể tên và xác định được các đơn vị hành chính của Thừa Thiên Huế trên bản đồ."
+    ],
+    "suggestedActivities": [
+      "Xác định nơi em sinh sống thuộc đơn vị hành chính nào của Huế."
+    ],
+    "relatedStationIds": [
+      "HUE-02",
+      "HUE-08"
+    ],
+    "relatedMissionIds": [
+      "H02_M02",
+      "H08_M01"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "TABLE_DATA",
+        "printedPage": "11–13",
+        "pdfPage": "12–14",
+        "excerpt": "Bảng các đơn vị hành chính tỉnh Thừa Thiên Huế tại thời điểm biên soạn tài liệu GDĐP Lớp 6."
+      }
+    ],
+    "reviewStatus": "needs_verification",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Cần giáo viên ghi chú cập nhật bối cảnh hành chính (số liệu trong sách thuộc giai đoạn tỉnh Thừa Thiên Huế trước khi lên thành phố trực thuộc Trung ương năm 2025).",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K6_C2_B1",
+    "sourceId": "GDDP_HUE_06",
+    "gradeLevel": "GRADE_6",
+    "topic": "Thừa Thiên Huế – Một vùng đất cổ xưa",
+    "lessonTitle": "Bài 1: Dấu tích thời nguyên thuỷ ở Thừa Thiên Huế",
+    "sectionTitle": "Công cụ đá và đời sống cư dân cổ (3.500–5.000 năm trước)",
+    "printedPage": "14–17",
+    "pdfPage": "15–18",
+    "category": "Lịch sử",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Cách ngày nay khoảng 3.500 đến 5.000 năm, trên địa bàn Thừa Thiên Huế đã có cư dân nguyên thủy sinh sống. Khảo cổ học phát hiện nhiều công cụ lao động bằng đá (rìu đá, bôn đá, cuốc đá) và đồ gốm sinh hoạt.",
+    "keyFacts": [
+      "Cách ngày nay khoảng 3.500 đến 5.000 năm, trên địa bàn Thừa Thiên Huế đã có con người sinh sống.",
+      "Hiện vật tiêu biểu thời nguyên thủy gồm công cụ lao động bằng đá (rìu đá, bôn đá, cuốc đá) và đồ gốm phục vụ sinh hoạt.",
+      "Các dấu tích khảo cổ minh chứng cho đời sống lao động, chế tác công cụ và định cư sớm của cư dân cổ."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [
+      "Sự xuất hiện và sinh sống của cư dân nguyên thủy trên đất Thừa Thiên Huế (khoảng 3.500–5.000 năm trước)"
+    ],
+    "geographicalLocations": [
+      "Thừa Thiên Huế",
+      "Lưu vực sông Hương",
+      "Lưu vực sông Bồ"
+    ],
+    "terminology": [
+      {
+        "term": "Rìu đá",
+        "definition": "Công cụ lao động bằng đá mài có lưỡi cân đối, dùng chặt cây và chế tác gỗ."
+      },
+      {
+        "term": "Bôn đá",
+        "definition": "Công cụ lao động bằng đá mài có lưỡi vát lệch một mặt, dùng đẽo gọt gỗ."
+      },
+      {
+        "term": "Cuốc đá",
+        "definition": "Công cụ bằng đá bản rộng dùng xới đất canh tác sơ khai."
+      }
+    ],
+    "learningObjectives": [
+      "Nhận diện được dấu tích công cụ đá và đồ gốm của cư dân nguyên thủy trên đất Thừa Thiên Huế.",
+      "Phân biệt được công cụ lao động và vật dụng sinh hoạt của cư dân cổ."
+    ],
+    "suggestedActivities": [
+      "Quan sát, phân loại hình ảnh rìu đá, bôn đá, cuốc đá và đồ gốm."
+    ],
+    "relatedStationIds": [
+      "HUE-01"
+    ],
+    "relatedMissionIds": [
+      "H01_M01",
+      "H01_M02",
+      "H01_M04"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "VERBATIM",
+        "printedPage": "15",
+        "pdfPage": "16",
+        "excerpt": "Cách ngày nay khoảng từ 3 500 năm đến 5 000 năm, trên địa bàn Thừa Thiên Huế đã có con người sinh sống."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu khớp với nhiệm vụ H01_M01 và H01_M02 tại Trạm HUE-01.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K6_C2_B2",
+    "sourceId": "GDDP_HUE_06",
+    "gradeLevel": "GRADE_6",
+    "topic": "Thừa Thiên Huế – Một vùng đất cổ xưa",
+    "lessonTitle": "Bài 2: Dấu tích văn hoá Sa Huỳnh ở Thừa Thiên Huế",
+    "sectionTitle": "Di chỉ Cồn Ràng, Cửa Thiềng, mộ chum và đồ tùy táng",
+    "printedPage": "18–22",
+    "pdfPage": "19–23",
+    "category": "Lịch sử",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Di chỉ Cồn Ràng và Cửa Thiềng thuộc giai đoạn muộn của văn hóa Sa Huỳnh trên đất Thừa Thiên Huế, nổi bật với táng thức mộ chum kèm đồ tùy táng (đồ gốm, công cụ sắt như lưỡi liềm sắt, đồ trang sức).",
+    "keyFacts": [
+      "Khảo cổ học đã phát hiện dấu tích cư dân cổ văn hóa Sa Huỳnh tiêu biểu tại di chỉ Cồn Ràng và Cửa Thiềng.",
+      "Hai di chỉ Cồn Ràng và Cửa Thiềng thuộc giai đoạn muộn của nền văn hóa Sa Huỳnh thời đại kim khí.",
+      "Đặc trưng nổi bật là hình thức mai táng bằng mộ chum gốm lớn đi kèm đồ tùy táng như đồ gốm, lưỡi liềm sắt và đồ trang sức."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [
+      "Sự phát triển của văn hóa Sa Huỳnh thời đại kim khí trên địa bàn Thừa Thiên Huế"
+    ],
+    "geographicalLocations": [
+      "Di chỉ Cồn Ràng",
+      "Di chỉ Cửa Thiềng",
+      "Thừa Thiên Huế"
+    ],
+    "terminology": [
+      {
+        "term": "Mộ chum",
+        "definition": "Hình thức mai táng đặc trưng của cư dân văn hóa Sa Huỳnh dùng chum gốm lớn chôn người quá cố kèm đồ tùy táng."
+      },
+      {
+        "term": "Đồ tùy táng",
+        "definition": "Các hiện vật (đồ gốm, công cụ sắt, trang sức) chôn theo trong mộ phản ánh đời sống vật chất và tín ngưỡng."
+      }
+    ],
+    "learningObjectives": [
+      "Trình bày được các dấu tích tiêu biểu của văn hóa Sa Huỳnh tại Cồn Ràng và Cửa Thiềng.",
+      "Giải thích được ý nghĩa của mộ chum và đồ tùy táng trong việc tìm hiểu đời sống cư dân cổ."
+    ],
+    "suggestedActivities": [
+      "Mô phỏng phục dựng hình dáng mộ chum và phân loại hiện vật Cồn Ràng."
+    ],
+    "relatedStationIds": [
+      "HUE-01"
+    ],
+    "relatedMissionIds": [
+      "H01_M02",
+      "H01_M03",
+      "H01_M04"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "VERBATIM",
+        "printedPage": "18",
+        "pdfPage": "19",
+        "excerpt": "Khảo cổ học đã phát hiện các dấu tích của cư dân cổ ở Cồn Ràng và Cửa Thiềng. Hai di chỉ này thuộc giai đoạn muộn của nền văn hoá Sa Huỳnh."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu khớp với nhiệm vụ H01_M02 và H01_M03 tại Trạm HUE-01.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K6_C2_B3",
+    "sourceId": "GDDP_HUE_06",
+    "gradeLevel": "GRADE_6",
+    "topic": "Thừa Thiên Huế – Một vùng đất cổ xưa",
+    "lessonTitle": "Bài 3: Thừa Thiên Huế thời kì Chăm-pa",
+    "sectionTitle": "Lâm Ấp – Chăm-pa và các di tích Phú Diên, Văn Trạch Hoà, Liễu Cốc, Thành Lồi",
+    "printedPage": "23–27",
+    "pdfPage": "24–28",
+    "category": "Lịch sử",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Giới thiệu vùng đất Thừa Thiên Huế thời Lâm Ấp – Chăm-pa đến khoảng thế kỉ X với các di tích tiêu biểu: tháp Chăm Phú Diên (Phú Vang), bệ thờ đá Văn Trạch Hoà (Phong Điền), tháp đôi Liễu Cốc, Thành Lồi và gạch trang trí hình đầu thủy quái Ma-ka-ra (phường Thủy Xuân).",
+    "keyFacts": [
+      "Nhiều di tích Chăm-pa còn lưu giữ trên đất Thừa Thiên Huế: tháp Chăm Phú Diên (huyện Phú Vang), bệ thờ Văn Trạch Hoà (huyện Phong Điền), tháp đôi Liễu Cốc, di tích Thành Lồi, tháp Nham Biểu.",
+      "Gạch trang trí hình đầu thủy quái Ma-ka-ra phát hiện tại phường Thủy Xuân, TP. Huế dùng để trang trí nóc mái công trình kiến trúc.",
+      "Lưu ý chính tả tên địa danh trong sách gốc GDĐP Lớp 6 (trang 24): sách in \"Văn Trạch Hoà\" (một số tư liệu ngoài hoặc seed cũ ghi \"Vân Trạch Hòa\")."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [
+      "Vùng đất Thừa Thiên Huế thời kì Lâm Ấp – Chăm-pa (đến khoảng thế kỉ X)"
+    ],
+    "geographicalLocations": [
+      "Tháp Chăm Phú Diên (Phú Vang)",
+      "Di tích Văn Trạch Hoà (Phong Điền)",
+      "Tháp đôi Liễu Cốc",
+      "Thành Lồi",
+      "Phường Thủy Xuân"
+    ],
+    "terminology": [
+      {
+        "term": "Tháp Chăm Phú Diên",
+        "definition": "Di tích tháp gạch Chăm cổ có mặt bằng hình chữ nhật tại huyện Phú Vang."
+      },
+      {
+        "term": "Ma-ka-ra",
+        "definition": "Hình tượng thủy quái trong nghệ thuật trang trí kiến trúc Chăm-pa."
+      }
+    ],
+    "learningObjectives": [
+      "Kể tên và mô tả được nét tiêu biểu của các di tích Chăm-pa tại Thừa Thiên Huế.",
+      "Nêu được ý thức và hành động bảo vệ di tích cổ tại địa phương."
+    ],
+    "suggestedActivities": [
+      "Lập hồ sơ giới thiệu các di tích Chăm-pa (Phú Diên, Liễu Cốc, Thành Lồi, Văn Trạch Hoà) và đề xuất biện pháp bảo vệ."
+    ],
+    "relatedStationIds": [
+      "HUE-01"
+    ],
+    "relatedMissionIds": [
+      "H01_M02",
+      "H01_M04",
+      "H01_M05"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "VERBATIM",
+        "printedPage": "24",
+        "pdfPage": "25",
+        "excerpt": "2.1. Bệ thờ Chăm-pa ở Văn Trạch Hoà — Hình 3.2. Bệ thờ ở di tích Văn Trạch Hoà, huyện Phong Điền."
+      },
+      {
+        "type": "VERBATIM",
+        "printedPage": "26",
+        "pdfPage": "27",
+        "excerpt": "Hình 3.8. Gạch trang trí hình đầu thuỷ quái Ma-ka-ra dùng để trang trí ở nóc mái của công trình kiến trúc (phường Thuỷ Xuân, thành phố Huế)."
+      }
+    ],
+    "reviewStatus": "needs_verification",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "PHÁT HIỆN SAI LỆCH CHÍNH TẢ NHỎ: Sách GDĐP Lớp 6 trang 24 in \"Văn Trạch Hoà\", trong khi bản seed HUE-01 hiện ghi \"Vân Trạch Hòa\". Cần giáo viên xác nhận chuẩn hóa thống nhất.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K6_C3_B1",
+    "sourceId": "GDDP_HUE_06",
+    "gradeLevel": "GRADE_6",
+    "topic": "Văn học dân gian và từ ngữ địa phương Thừa Thiên Huế",
+    "lessonTitle": "Bài 1: Truyện kể dân gian Thừa Thiên Huế",
+    "sectionTitle": "Truyền thuyết chùa Thiên Mụ và truyện kể dân gian xứ Huế",
+    "printedPage": "28–34",
+    "pdfPage": "29–35",
+    "category": "Văn học",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Giới thiệu kho tàng truyện kể dân gian Thừa Thiên Huế (truyền thuyết, cổ tích, giai thoại) tiêu biểu là Truyền thuyết chùa Thiên Mụ gắn với chúa Nguyễn Hoàng và đồi Hà Khê bên sông Hương.",
+    "keyFacts": [
+      "Truyện kể dân gian Thừa Thiên Huế phản ánh quá trình mở đất, đời sống tinh thần và niềm tự hào quê hương của cư dân xứ Huế.",
+      "Truyền thuyết chùa Thiên Mụ kể về hình ảnh bà lão mặc áo đỏ quần lục trên đồi Hà Khê tiên đoán về vị chân chúa lập chùa tụ linh khí, gắn với việc chúa Nguyễn Hoàng cho dựng chùa Thiên Mụ năm 1601."
+    ],
+    "historicalFigures": [
+      "Chúa Nguyễn Hoàng"
+    ],
+    "historicalEvents": [
+      "Sự tích dựng chùa Thiên Mụ trên đồi Hà Khê (1601)"
+    ],
+    "geographicalLocations": [
+      "Chùa Thiên Mụ",
+      "Đồi Hà Khê",
+      "Sông Hương"
+    ],
+    "terminology": [
+      {
+        "term": "Truyền thuyết dân gian",
+        "definition": "Thể loại tự sự dân gian kể về các nhân vật và sự kiện có liên quan đến lịch sử, địa danh với yếu tố kì ảo."
+      }
+    ],
+    "learningObjectives": [
+      "Nhận biết được đặc điểm và giá trị của truyện kể dân gian Thừa Thiên Huế qua Truyền thuyết chùa Thiên Mụ."
+    ],
+    "suggestedActivities": [
+      "Kể tóm tắt Truyền thuyết chùa Thiên Mụ và liên hệ với di tích thực tế."
+    ],
+    "relatedStationIds": [
+      "HUE-02",
+      "HUE-04"
+    ],
+    "relatedMissionIds": [
+      "H02_M01",
+      "H04_M01"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "32–34",
+        "pdfPage": "33–35",
+        "excerpt": "Ngữ liệu Truyền thuyết chùa Thiên Mụ trong Bài 1, Chủ đề Văn học dân gian và từ ngữ địa phương."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trang in 28–34 (PDF 29–35) sách GDĐP Lớp 6.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K6_C3_B2",
+    "sourceId": "GDDP_HUE_06",
+    "gradeLevel": "GRADE_6",
+    "topic": "Văn học dân gian và từ ngữ địa phương Thừa Thiên Huế",
+    "lessonTitle": "Bài 2: Ca dao Thừa Thiên Huế",
+    "sectionTitle": "Ca dao về cảnh sắc, con người và truyền thống xứ Huế",
+    "printedPage": "35–38",
+    "pdfPage": "36–39",
+    "category": "Văn học",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Ca dao Thừa Thiên Huế ca ngợi vẻ đẹp non nước (sông Hương, núi Ngự, phá Tam Giang, cầu Trường Tiền), tình yêu quê hương, lao động và nét thanh lịch, sâu lắng của con người xứ Huế.",
+    "keyFacts": [
+      "Ca dao Thừa Thiên Huế mang đậm sắc thái địa phương về cảnh vật, địa danh, ẩm thực, nghề truyền thống và tình cảm gia đình, quê hương.",
+      "Nhiều câu ca dao gắn liền với điệu hò, điệu lí trên sông Hương và vùng đầm phá."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "Sông Hương",
+      "Núi Ngự Bình",
+      "Phá Tam Giang",
+      "Cầu Trường Tiền"
+    ],
+    "terminology": [
+      {
+        "term": "Ca dao địa phương",
+        "definition": "Lời thơ dân gian truyền miệng phản ánh đời sống, cảnh sắc và tâm hồn cư dân một vùng đất cụ thể."
+      }
+    ],
+    "learningObjectives": [
+      "Cảm nhận được vẻ đẹp quê hương và con người Thừa Thiên Huế qua ca dao."
+    ],
+    "suggestedActivities": [
+      "Sưu tầm và giải thích ý nghĩa 3 câu ca dao về địa danh xứ Huế."
+    ],
+    "relatedStationIds": [
+      "HUE-04",
+      "HUE-06"
+    ],
+    "relatedMissionIds": [
+      "H04_M01",
+      "H06_M01"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "35–38",
+        "pdfPage": "36–39",
+        "excerpt": "Bài 2 tuyển chọn và hướng dẫn tìm hiểu ca dao Thừa Thiên Huế."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trang in 35–38 (PDF 36–39) sách GDĐP Lớp 6.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K6_C3_B3",
+    "sourceId": "GDDP_HUE_06",
+    "gradeLevel": "GRADE_6",
+    "topic": "Văn học dân gian và từ ngữ địa phương Thừa Thiên Huế",
+    "lessonTitle": "Bài 3: Từ ngữ địa phương Thừa Thiên Huế",
+    "sectionTitle": "Đặc trưng phương ngữ Huế và sử dụng phù hợp ngữ cảnh",
+    "printedPage": "39–44",
+    "pdfPage": "40–45",
+    "category": "Văn học",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Giới thiệu hệ thống từ ngữ địa phương đặc trưng của Huế (mô, tê, răng, rứa, o, mệ, chè, nón...) và cách sử dụng phù hợp giữa giao tiếp đời thường với văn bản phổ thông.",
+    "keyFacts": [
+      "Từ ngữ địa phương Huế góp phần tạo nên bản sắc văn hóa ngôn ngữ riêng biệt và giàu sức biểu cảm trong văn học dân gian, ca dao.",
+      "Cần hiểu nghĩa tương đương trong tiếng Việt toàn dân và biết dùng đúng ngữ cảnh giao tiếp."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "Thừa Thiên Huế"
+    ],
+    "terminology": [
+      {
+        "term": "Từ ngữ địa phương",
+        "definition": "Những từ ngữ chỉ sử dụng phổ biến ở một hoặc một số địa phương nhất định."
+      }
+    ],
+    "learningObjectives": [
+      "Nhận biết và giải thích được nghĩa của một số từ ngữ địa phương Thừa Thiên Huế thông dụng."
+    ],
+    "suggestedActivities": [
+      "Lập bảng đối chiếu từ ngữ địa phương Huế với từ ngữ toàn dân tương ứng."
+    ],
+    "relatedStationIds": [
+      "HUE-04",
+      "HUE-06"
+    ],
+    "relatedMissionIds": [
+      "H04_M01",
+      "H06_M01"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "39–44",
+        "pdfPage": "40–45",
+        "excerpt": "Bài 3 giới thiệu nhóm từ ngữ địa phương Thừa Thiên Huế và bài tập vận dụng."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trang in 39–44 (PDF 40–45) sách GDĐP Lớp 6.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K6_C4_B1",
+    "sourceId": "GDDP_HUE_06",
+    "gradeLevel": "GRADE_6",
+    "topic": "Cộng đồng dân cư Thừa Thiên Huế",
+    "lessonTitle": "Bài 1: Sự hình thành và phát triển cộng đồng dân cư Thừa Thiên Huế",
+    "sectionTitle": "Các dân tộc sinh sống lâu đời và sự giao thoa văn hóa",
+    "printedPage": "45–49",
+    "pdfPage": "46–50",
+    "category": "Dân cư – Đô thị",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Cộng đồng dân cư Thừa Thiên Huế được hình thành qua quá trình lịch sử lâu dài với sự chung sống đoàn kết của người Kinh và các dân tộc thiểu số như Pa Cô, Tà Ôi, Cơ Tu, Vân Kiều... cùng các nghề thủ công bản địa như dệt zèng (thổ cẩm).",
+    "keyFacts": [
+      "Thừa Thiên Huế là nơi sinh sống đoàn kết của nhiều dân tộc, trong đó đông nhất là dân tộc Kinh cùng các dân tộc Tà Ôi (Pa Cô), Cơ Tu, Bru – Vân Kiều...",
+      "Nghề dệt zèng (thổ cẩm) của đồng bào Tà Ôi / Pa Cô ở A Lưới là nét di sản văn hóa thủ công truyền thống đặc sắc."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [
+      "Quá trình tụ cư và giao lưu văn hóa của các cộng đồng dân tộc tại Thừa Thiên Huế"
+    ],
+    "geographicalLocations": [
+      "A Lưới",
+      "Nam Đông",
+      "Thừa Thiên Huế"
+    ],
+    "terminology": [
+      {
+        "term": "Dệt zèng",
+        "definition": "Nghề dệt thổ cẩm truyền thống đính cườm độc đáo của đồng bào Tà Ôi (Pa Cô) vùng A Lưới."
+      }
+    ],
+    "learningObjectives": [
+      "Trình bày được sự hình thành và đa dạng các dân tộc trong cộng đồng dân cư Thừa Thiên Huế."
+    ],
+    "suggestedActivities": [
+      "Tìm hiểu nét văn hóa đặc sắc (trang phục, nghề dệt zèng, lễ hội) của các dân tộc tại Huế."
+    ],
+    "relatedStationIds": [
+      "HUE-05",
+      "HUE-08"
+    ],
+    "relatedMissionIds": [
+      "H05_M02",
+      "H08_M01"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "FIGURE_CAPTION",
+        "printedPage": "46",
+        "pdfPage": "47",
+        "excerpt": "Hình 1.1. Những cô gái người dân tộc Pa Cô dệt zèng (thổ cẩm)."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trang in 45–49 (PDF 46–50) sách GDĐP Lớp 6.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K6_C4_B2",
+    "sourceId": "GDDP_HUE_06",
+    "gradeLevel": "GRADE_6",
+    "topic": "Cộng đồng dân cư Thừa Thiên Huế",
+    "lessonTitle": "Bài 2: Đặc điểm cơ bản của cộng đồng dân cư Thừa Thiên Huế",
+    "sectionTitle": "Phân bố dân cư, nếp sống và truyền thống đoàn kết",
+    "printedPage": "50–53",
+    "pdfPage": "51–54",
+    "category": "Dân cư – Đô thị",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Dân cư Thừa Thiên Huế phân bố tập trung cao ở vùng đồng bằng ven biển, ven sông Hương và thưa hơn ở vùng núi phía tây; nổi bật với truyền thống hiếu học, cần cù, trọng lễ nghĩa và đoàn kết.",
+    "keyFacts": [
+      "Dân cư phân bố không đều giữa đồng bằng – đô thị (mật độ cao) và vùng núi A Lưới, Nam Đông (mật độ thấp).",
+      "Cộng đồng dân cư Huế có truyền thống hiếu học, tôn sư trọng đạo, gắn bó làng xã và bảo tồn lễ nghi truyền thống."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "Đồng bằng ven biển Huế",
+      "Vùng núi A Lưới",
+      "Nam Đông"
+    ],
+    "terminology": [
+      {
+        "term": "Phân bố dân cư",
+        "definition": "Sự sắp xếp và mật độ cư trú của dân số trên các vùng lãnh thổ khác nhau."
+      }
+    ],
+    "learningObjectives": [
+      "Nêu được đặc điểm phân bố dân cư và nét đẹp truyền thống của cộng đồng dân cư Thừa Thiên Huế."
+    ],
+    "suggestedActivities": [
+      "So sánh đặc điểm phân bố dân cư vùng đồng bằng và vùng núi ở Huế."
+    ],
+    "relatedStationIds": [
+      "HUE-08"
+    ],
+    "relatedMissionIds": [
+      "H08_M01"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "50–53",
+        "pdfPage": "51–54",
+        "excerpt": "Bài 2 trình bày đặc điểm phân bố và đời sống văn hóa cộng đồng dân cư Thừa Thiên Huế."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trang in 50–53 (PDF 51–54) sách GDĐP Lớp 6.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K6_C5_B1",
+    "sourceId": "GDDP_HUE_06",
+    "gradeLevel": "GRADE_6",
+    "topic": "Âm nhạc truyền thống Thừa Thiên Huế",
+    "lessonTitle": "Bài 1: Âm nhạc truyền thống dân gian Thừa Thiên Huế",
+    "sectionTitle": "Hò Huế và Lí Huế",
+    "printedPage": "54–57",
+    "pdfPage": "55–58",
+    "category": "Âm nhạc",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Giới thiệu hai thể loại âm nhạc dân gian tiêu biểu của Thừa Thiên Huế là Hò Huế (hò mái nhì, hò mái đẩy, hò giã gạo...) và Lí Huế (Lí mười thương, Lí ngựa ô, Lí con sáo...), gắn bó mật thiết với lao động và sinh hoạt sông nước.",
+    "keyFacts": [
+      "Hò Huế gồm các điệu hò lao động trên sông nước và trên cạn (như hò mái nhì, hò mái đẩy, hò giã gạo), có lối hát xướng – xô đối đáp.",
+      "Lí Huế là những làn điệu dân ca ngắn gọn, giai điệu mượt mà, giàu chất trữ tình như Lí mười thương, Lí ngựa ô, Lí hoài xuân."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [],
+    "geographicalLocations": [
+      "Sông Hương",
+      "Thừa Thiên Huế"
+    ],
+    "terminology": [
+      {
+        "term": "Hò Huế",
+        "definition": "Thể loại dân ca lao động xứ Huế thường có cấu trúc xướng – xô, nhịp điệu gắn với động tác lao động."
+      },
+      {
+        "term": "Lí Huế",
+        "definition": "Làn điệu dân ca trữ tình ngắn gọn, giai điệu uyển chuyển mang đậm âm hưởng xứ Huế."
+      }
+    ],
+    "learningObjectives": [
+      "Phân biệt được nét cơ bản của Hò Huế và Lí Huế.",
+      "Nêu được vai trò của âm nhạc dân gian trong đời sống tinh thần người dân Huế."
+    ],
+    "suggestedActivities": [
+      "Nghe và nhận biết một làn điệu Hò Huế và một làn điệu Lí Huế."
+    ],
+    "relatedStationIds": [
+      "HUE-06"
+    ],
+    "relatedMissionIds": [
+      "H06_M01"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "PARAPHRASE",
+        "printedPage": "55–57",
+        "pdfPage": "56–58",
+        "excerpt": "Mục 1. Hò (tr. 55) và Mục 2. Lí Huế (tr. 56–57) trong Chủ đề Âm nhạc truyền thống Thừa Thiên Huế."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu trang in 54–57 (PDF 55–58) sách GDĐP Lớp 6.",
+    "version": "1.0.0"
+  },
+  {
+    "knowledgeId": "K6_C5_B2",
+    "sourceId": "GDDP_HUE_06",
+    "gradeLevel": "GRADE_6",
+    "topic": "Âm nhạc truyền thống Thừa Thiên Huế",
+    "lessonTitle": "Bài 2: Âm nhạc truyền thống chuyên nghiệp Thừa Thiên Huế",
+    "sectionTitle": "Nhã nhạc cung đình Huế (Đại nhạc, Tiểu nhạc) và Ca Huế",
+    "printedPage": "58–61",
+    "pdfPage": "59–62",
+    "category": "Âm nhạc",
+    "contentType": "2_PARAPHRASED_SUMMARY",
+    "contentSummary": "Nhã nhạc cung đình Huế là âm nhạc bác học dùng trong các buổi lễ quan trọng của triều đình, gồm dàn Đại nhạc và dàn Tiểu nhạc; được UNESCO công nhận ngày 07/11/2003. Ca Huế là thể loại âm nhạc thính phòng chuyên nghiệp đặc sắc.",
+    "keyFacts": [
+      "Nhã nhạc cung đình Huế gồm hai biên chế dàn nhạc chính: dàn Đại nhạc (âm lượng vang dội, dùng trong đại lễ như trống đại, trống chiến, não bạt, kèn bầu) và dàn Tiểu nhạc (âm sắc thanh tao, dùng trong yến tiệc/nghi lễ nhỏ như đàn tam, đàn tì bà, đàn nguyệt, sáo).",
+      "Ngày 07/11/2003, Nhã nhạc cung đình Huế được UNESCO công nhận là Kiệt tác di sản truyền khẩu và phi vật thể của nhân loại (nay là Di sản văn hóa phi vật thể đại diện của nhân loại).",
+      "Ca Huế là di sản âm nhạc thính phòng chuyên nghiệp với hệ thống điệu Bắc (vui tươi, trang trọng) và điệu Nam (sâu lắng, trữ tình)."
+    ],
+    "historicalFigures": [],
+    "historicalEvents": [
+      "Ngày 07/11/2003: Nhã nhạc cung đình Huế được UNESCO ghi danh Di sản văn hóa phi vật thể"
+    ],
+    "geographicalLocations": [
+      "Đại Nội Huế",
+      "Sông Hương",
+      "Thừa Thiên Huế"
+    ],
+    "terminology": [
+      {
+        "term": "Đại nhạc",
+        "definition": "Biên chế dàn nhạc lớn trong Nhã nhạc cung đình, chủ yếu dùng bộ gõ và kèn bầu cho âm vang hùng tráng."
+      },
+      {
+        "term": "Tiểu nhạc",
+        "definition": "Biên chế dàn nhạc nhỏ trong Nhã nhạc cung đình, chủ yếu dùng nhạc cụ dây và sáo cho âm sắc thanh tao, dịu nhẹ."
+      },
+      {
+        "term": "Ca Huế",
+        "definition": "Nghệ thuật âm nhạc thính phòng truyền thống xứ Huế kết hợp giọng ca tinh tế và dàn ngũ tuyệt."
+      }
+    ],
+    "learningObjectives": [
+      "Phân biệt được dàn Đại nhạc và dàn Tiểu nhạc trong Nhã nhạc cung đình Huế.",
+      "Trình bày được ý nghĩa việc UNESCO ghi danh Nhã nhạc cung đình Huế (07/11/2003) và nét đẹp của Ca Huế."
+    ],
+    "suggestedActivities": [
+      "Phân loại nhạc cụ vào dàn Đại nhạc và Tiểu nhạc (liên kết trực tiếp H03_M05 và HUE-06)."
+    ],
+    "relatedStationIds": [
+      "HUE-03",
+      "HUE-06"
+    ],
+    "relatedMissionIds": [
+      "H03_M05",
+      "H06_M02"
+    ],
+    "sourceEvidence": [
+      {
+        "type": "VERBATIM",
+        "printedPage": "58",
+        "pdfPage": "59",
+        "excerpt": "Trong Nhã nhạc gồm dàn Tiểu nhạc và dàn Đại nhạc. Ngày 07/11/2003, Nhã nhạc cung đình Huế được UNESCO công nhận."
+      }
+    ],
+    "reviewStatus": "extracted",
+    "sourceVerified": true,
+    "teacherApproved": false,
+    "reviewNotes": "Đã đối chiếu khớp hoàn toàn với nhiệm vụ H03_M05 (Người nhạc công cung đình) và Trạm HUE-06.",
+    "version": "1.0.0"
+  }
+]
