@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   Box,
@@ -6,8 +7,6 @@ import {
   Eye,
   HelpCircle,
   Landmark,
-  Maximize2,
-  Minimize2,
   Music2,
   RotateCcw,
   Search,
@@ -112,7 +111,6 @@ export function Hue03MissionGameModal({
   onComplete,
   onClose,
 }: Hue03MissionModalProps) {
-  const [expanded, setExpanded] = useState(true);
   const [hintTier, setHintTier] = useState<0 | 1 | 2 | 3>(0);
   const meta = MISSION_TITLES[missionId];
   const mapping = HUE03_COMPETENCY_MAPPINGS[missionId];
@@ -120,56 +118,47 @@ export function Hue03MissionGameModal({
   const activeHintText =
     hintTier === 1 ? hints.HINT_L1 : hintTier === 2 ? hints.HINT_L2 : hintTier === 3 ? hints.HINT_L3 : null;
 
-  return (
+  const modalNode = (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={meta.title}
       data-testid={`hue03-mission-modal-${missionId}`}
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#182926]/65 ${
-        expanded ? 'p-0 sm:p-2' : 'p-2 sm:p-4'
-      }`}
+      data-mission-mode="FULLSCREEN_IMMERSIVE"
+      className="fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#FFFCF5] text-[#243A36]"
     >
-      <div
-        className={`animate-feedback-pop flex flex-col overflow-hidden border-2 border-[#EBD9B5] bg-[#FFFCF5] shadow-2xl ${
-          expanded
-            ? 'h-screen w-screen rounded-none sm:h-[calc(100vh-16px)] sm:w-[calc(100vw-16px)] sm:rounded-[22px]'
-            : 'max-h-[93vh] w-full max-w-6xl rounded-[28px]'
-        }`}
-      >
+      <div className="flex h-full w-full flex-col overflow-hidden">
         {/* Top Activity Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EBD9B5] bg-[#FFF8E8] px-5 py-4">
-          <div className="min-w-0">
-            <h2 className="v5-mission-title font-bold text-[#243A36]">{meta.title}</h2>
-            <p className="mt-0.5 text-base font-medium text-[#3E5953]">{meta.subtitle}</p>
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#EBD9B5] bg-[#1E4B3E] px-5 py-3 text-[#FFF8E8]">
+          <div className="min-w-0 flex-1">
+            <h2
+              className="truncate font-display font-bold leading-snug text-[#FFF8E8]"
+              style={{ fontSize: 'clamp(1.35rem, 2.05vw, 2rem)' }}
+            >
+              {meta.title}
+            </h2>
+            <p className="mt-0.5 truncate text-sm font-medium text-[#D9EFE6] sm:text-base">{meta.subtitle}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => {
                 setHintTier((t) => (t >= 3 ? 1 : ((t + 1) as 1 | 2 | 3)));
                 playHeritageFeedbackTone('HINT', audioEnabled);
               }}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#EBD9B5] bg-white px-4 py-2 text-base font-bold text-[#28584C] hover:bg-[#E5F3EC] cursor-pointer"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-[#F8CC65]/60 bg-[#2A6352] px-4 py-2 text-sm font-bold text-[#FFF8E8] hover:bg-[#347763]"
             >
-              <HelpCircle className="h-5 w-5" />
+              <HelpCircle className="h-5 w-5 text-[#F8CC65]" />
               <span>Gợi ý</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setExpanded((v) => !v)}
-              aria-label={expanded ? 'Thu gọn cửa sổ' : 'Phóng to trình chiếu'}
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#EBD9B5] bg-white text-[#243A36] hover:bg-[#F5ECD8] cursor-pointer"
-            >
-              {expanded ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
             </button>
             <button
               type="button"
               onClick={onClose}
               aria-label="Đóng hoạt động"
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#EBD9B5] bg-white text-[#243A36] hover:bg-[#F5ECD8] cursor-pointer"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#A8382B] px-4 py-2 text-sm font-bold text-[#FFF8E8] hover:bg-[#8E2D22]"
             >
               <X className="h-5 w-5" />
+              <span className="hidden sm:inline">Thoát</span>
             </button>
           </div>
         </div>
@@ -238,12 +227,17 @@ export function Hue03MissionGameModal({
         </div>
 
         {/* Clean Source Citation Footer */}
-        <div className="border-t border-[#EBD9B5] bg-[#FFF8E8] px-5 py-3 text-sm font-medium text-[#58726B]">
+        <div className="shrink-0 border-t border-[#EBD9B5] bg-[#FFF8E8] px-5 py-2.5 text-sm font-medium text-[#58726B]">
           Nguồn đối chiếu: {mapping.sourceBook} · {mapping.sourcePages}
         </div>
       </div>
     </div>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalNode, document.body);
+  }
+  return modalNode;
 }
 
 /* ============================================================================
@@ -1703,7 +1697,7 @@ function M06HeritageGuardianGame({
   const pledgeValid = !needsPledge || pledge.trim().length >= 12;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="w-full space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-base font-extrabold text-[#28584C]">
           Tình huống ứng xử {idx + 1}/{H03_M06_CONSERVATION_SCENARIOS.length} · {scenario.npcTitle}
