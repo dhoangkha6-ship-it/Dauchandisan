@@ -7,12 +7,14 @@
  */
 export const HUE01_ASSETS = {
   environments: {
-    phuDienTowerIso: '/assets/heritage/hue_01/environments/phu_dien_tower_iso.jpg',
+    phuDienTowerIso: '/assets/verified/hue_phu_dien_tower_real.jpg',
   },
   artifacts: {
-    primitiveArtifactsPlate: '/assets/heritage/hue_01/artifacts/primitive_artifacts_plate.jpg',
-    saHuynhJarBurial: '/assets/heritage/hue_01/artifacts/sa_huynh_jar_burial.jpg',
+    primitiveArtifactsPlate: '/assets/verified/artifact_stone_tools_real.jpg',
+    saHuynhJarBurial: '/assets/verified/artifact_sa_huynh_jar_real.jpg',
+    saHuynhExcavationSite: '/assets/verified/artifact_sa_huynh_excavation.jpg',
     chamHeritageAlbumPlate: '/assets/heritage/hue_01/artifacts/cham_heritage_album_plate.jpg',
+    phuDienTowerReal: '/assets/verified/hue_phu_dien_tower_real.jpg',
   },
   stamp: {
     nhaKhaoCoNhiSeal: '/assets/heritage/hue_01/stamp/nha_khao_co_nhi_seal.jpg',

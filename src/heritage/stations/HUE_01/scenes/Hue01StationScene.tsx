@@ -698,6 +698,13 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
         backdropAlt="Bảo tàng Khảo cổ học Sa Huỳnh và Champa — Trạm 01 Mật mã vùng đất cổ"
         spatial={V10_SCENE_SPATIAL_CONFIGS.hue01Museum}
         playerConfig={playerConfig}
+        sceneState={
+          activeMinigame
+            ? 'MISSION_ACTIVE'
+            : dialogueQueue
+              ? 'NPC_DIALOGUE'
+              : 'EXPLORATION'
+        }
         externalWalkRequest={externalWalkReq}
         npcs={museumNpcs}
         hotspots={museumHotspots}
