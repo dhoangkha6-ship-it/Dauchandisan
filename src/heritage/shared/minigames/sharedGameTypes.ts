@@ -97,7 +97,7 @@ export interface GradeVariantPayload {
 
 export interface SharedMissionSpec {
   missionId: string;
-  stationId: 'HUE-05' | 'HUE-06' | 'HUE-07' | 'HUE-08';
+  stationId: 'HUE-04' | 'HUE-05' | 'HUE-06' | 'HUE-07' | 'HUE-08';
   zoneId: string;
   zoneLabel: string;
   zonePos: { x: number; y: number }; // 0..100 normalized isometric stage coords
@@ -155,8 +155,8 @@ export interface MissionCompletionResult {
 }
 
 export interface IsometricStationThemeSpec {
-  stationId: 'HUE-05' | 'HUE-06' | 'HUE-07' | 'HUE-08';
-  stationNumber: '05' | '06' | '07' | '08';
+  stationId: 'HUE-04' | 'HUE-05' | 'HUE-06' | 'HUE-07' | 'HUE-08';
+  stationNumber: '04' | '05' | '06' | '07' | '08';
   stationTitle: string;
   stationSubtitle: string;
   stampId: string;

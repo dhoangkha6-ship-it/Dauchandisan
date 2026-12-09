@@ -48,11 +48,19 @@ export interface StageHotspotConfig {
   onInteract: () => void;
 }
 
+export type SceneLifecycleState =
+  | 'EXPLORATION'
+  | 'NPC_DIALOGUE'
+  | 'MISSION_ACTIVE'
+  | 'MISSION_RESULT';
+
 export interface Illustrated2DStageProps {
   backdropSrc: string;
   backdropAlt: string;
   spatial: SceneSpatialMetadata;
   playerConfig: Partial<CharacterConfigModel> | null | undefined;
+  /** V11.1 §2 State Machine: unmounts characters/NPCs/hotspots/bubbles & pauses movement during MISSION_ACTIVE */
+  sceneState?: SceneLifecycleState;
   /** Optional externally driven position (if omitted, managed internally starting at spatial.spawnPoint) */
   initialPos?: Point2D;
   /** Programmatic walk target trigger */
@@ -82,6 +90,7 @@ export function Illustrated2DStage({
   backdropAlt,
   spatial,
   playerConfig,
+  sceneState = 'EXPLORATION',
   initialPos,
   externalWalkRequest,
   npcs = [],
@@ -94,6 +103,8 @@ export function Illustrated2DStage({
   className = '',
   testId,
 }: Illustrated2DStageProps) {
+  const isMissionActive = sceneState === 'MISSION_ACTIVE';
+  const effectiveDisabled = disabled || isMissionActive || sceneState === 'NPC_DIALOGUE';
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [stageHeightPx, setStageHeightPx] = useState(640);
 
@@ -167,10 +178,20 @@ export function Illustrated2DStage({
     return () => window.clearTimeout(t);
   }, [clickRipple]);
 
-  // Keyboard WASD / Arrow controls
+  // Keyboard WASD / Arrow controls (paused & cleared during NPC_DIALOGUE / MISSION_ACTIVE)
   useEffect(() => {
+    if (effectiveDisabled) {
+      keysRef.current.clear();
+      targetRef.current = null;
+      arrivalCbRef.current = null;
+      if (walkingRef.current) {
+        walkingRef.current = false;
+        setIsWalking(false);
+      }
+      return;
+    }
     const onKeyDown = (e: KeyboardEvent) => {
-      if (disabled) return;
+      if (effectiveDisabled) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       const k = e.key.toLowerCase();
@@ -194,10 +215,11 @@ export function Illustrated2DStage({
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [disabled]);
+  }, [effectiveDisabled]);
 
   // Smooth RAF locomotion loop with WorldScaleSystem collision resolution
   useEffect(() => {
+    if (effectiveDisabled) return;
     let rafId = 0;
     let lastTs = performance.now();
 
@@ -205,7 +227,7 @@ export function Illustrated2DStage({
       const dt = Math.min(0.05, Math.max(0.004, (now - lastTs) / 1000));
       lastTs = now;
 
-      if (!disabled) {
+      if (!effectiveDisabled) {
         const keys = keysRef.current;
         let dx = 0;
         let dy = 0;
@@ -287,10 +309,10 @@ export function Illustrated2DStage({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [disabled, spatial]);
+  }, [effectiveDisabled, spatial]);
 
   const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (disabled) return;
+    if (effectiveDisabled) return;
     if ((e.target as HTMLElement).closest('button, [role="dialog"]')) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width) * 100;
@@ -316,6 +338,7 @@ export function Illustrated2DStage({
       ref={stageRef}
       data-testid={testId}
       data-render-engine="V10_ILLUSTRATED_2D_STAGE"
+      data-scene-state={sceneState}
       onClick={handleStageClick}
       className={`relative h-full w-full overflow-hidden select-none cursor-pointer bg-[#efe4ce] ${className}`}
     >
@@ -332,154 +355,156 @@ export function Illustrated2DStage({
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1f2c26]/14 via-transparent to-[#fff9eb]/8"
       />
 
-      {/* Click-to-Walk Ground Ripple */}
-      {clickRipple && !reducedMotion && (
-        <span
-          key={clickRipple.id}
-          aria-hidden="true"
-          style={{ left: `${clickRipple.x}%`, top: `${clickRipple.y}%` }}
-          className="pointer-events-none absolute z-15 h-8 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#F5BF53] bg-[#F5BF53]/25 animate-ping"
-        />
-      )}
-
-      {/* Clean Interactive Exhibit / Landmark Hotspots (Zero M01-M05 technical code clutter) */}
-      {hotspots.map((spot) => (
-        <button
-          key={spot.id}
-          type="button"
-          data-testid={spot.testId}
-          aria-label={spot.label}
-          title={spot.label}
-          onClick={(e) => {
-            e.stopPropagation();
-            walkTo(spot.interactStandPos, spot.onInteract);
-          }}
-          style={{
-            left: `${spot.pos.x}%`,
-            top: `${spot.pos.y}%`,
-            zIndex: 18,
-          }}
-          className={`group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5BF53]`}
-        >
-          <span
-            className={`relative flex h-12 w-12 items-center justify-center rounded-2xl border-2 shadow-lg transition ${
-              spot.completed
-                ? 'border-[#3B8F6C] bg-[#EDF9F2]/96 text-[#1B5742]'
-                : spot.active
-                  ? 'border-[#F5BF53] bg-[#FFFBF0]/98 text-[#243A36] ring-4 ring-[#F5BF53]/45'
-                  : 'border-[#DFC697] bg-[#FFFDF6]/94 text-[#28584C] hover:border-[#F5BF53]'
-            }`}
-          >
-            {spot.icon ?? <Sparkles className="h-5 w-5 text-[#C87A14]" />}
-            {spot.completed && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#227A59]" />
-              </span>
-            )}
-          </span>
-          <span className="mt-1 hidden rounded-lg border border-[#E5D3AD] bg-[#FFFDF7]/95 px-2.5 py-0.5 text-[11px] font-extrabold text-[#243A36] shadow-sm group-hover:block sm:block max-w-[165px] truncate">
-            {spot.label}
-          </span>
-        </button>
-      ))}
-
-      {/* Y-Sorted Grounded 2D NPCs */}
-      {npcs.map((npc) => {
-        const npcHeight = computeCharacterHeightPx(
-          npc.pos.y,
-          stageHeightPx,
-          spatial.perspective,
-          npc.isAdult ?? true,
-        );
-        const npcZ = computeDepthZIndex(npc.pos.y, 20);
-        return (
-          <button
-            key={npc.id}
-            type="button"
-            data-testid={npc.testId}
-            aria-label={`Trò chuyện với ${npc.name}`}
-            title={npc.role ? `${npc.name} · ${npc.role}` : npc.name}
-            onClick={(e) => {
-              e.stopPropagation();
-              walkTo(npc.interactStandPos, npc.onInteract);
-            }}
-            style={{
-              left: `${npc.pos.x}%`,
-              top: `${npc.pos.y}%`,
-              zIndex: npcZ,
-            }}
-            className="group absolute -translate-x-1/2 -translate-y-full flex flex-col items-center cursor-pointer focus:outline-none"
-          >
+      {/* V11.1 §2: Unmount ALL world actors, NPCs, hotspots & multiplayer/bubbles during MISSION_ACTIVE */}
+      {!isMissionActive && (
+        <>
+          {/* Click-to-Walk Ground Ripple */}
+          {clickRipple && !reducedMotion && (
             <span
-              className={`mb-1 flex items-center gap-1 rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold shadow-md transition group-hover:scale-105 ${
-                npc.highlight
-                  ? 'border-[#F8CC65] bg-[#1F4F3C] text-[#FFF8E8]'
-                  : 'border-[#E6CFA1] bg-[#FFFDF6]/95 text-[#243A36]'
-              }`}
+              key={clickRipple.id}
+              aria-hidden="true"
+              style={{ left: `${clickRipple.x}%`, top: `${clickRipple.y}%` }}
+              className="pointer-events-none absolute z-15 h-8 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#F5BF53] bg-[#F5BF53]/25 animate-ping"
+            />
+          )}
+
+          {/* Clean Interactive Exhibit / Landmark Hotspots (Icon-only markers, zero floating text clutter) */}
+          {hotspots.map((spot) => (
+            <button
+              key={spot.id}
+              type="button"
+              data-testid={spot.testId}
+              aria-label={spot.label}
+              title={spot.label}
+              onClick={(e) => {
+                e.stopPropagation();
+                walkTo(spot.interactStandPos, spot.onInteract);
+              }}
+              style={{
+                left: `${spot.pos.x}%`,
+                top: `${spot.pos.y}%`,
+                zIndex: 18,
+              }}
+              className="group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5BF53]"
             >
-              <Sparkles className="h-3 w-3 text-[#F5BF53]" />
-              <span>{npc.name}</span>
-            </span>
+              <span
+                className={`relative flex h-11 w-11 items-center justify-center rounded-2xl border-2 shadow-lg transition ${
+                  spot.completed
+                    ? 'border-[#3B8F6C] bg-[#EDF9F2]/96 text-[#1B5742]'
+                    : spot.active
+                      ? 'border-[#F5BF53] bg-[#FFFBF0]/98 text-[#243A36] ring-4 ring-[#F5BF53]/45'
+                      : 'border-[#DFC697] bg-[#FFFDF6]/94 text-[#28584C] hover:border-[#F5BF53]'
+                }`}
+              >
+                {spot.icon ?? <Sparkles className="h-5 w-5 text-[#C87A14]" />}
+                {spot.completed && (
+                  <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#227A59]" />
+                  </span>
+                )}
+              </span>
+            </button>
+          ))}
+
+          {/* Y-Sorted Grounded 2D NPCs (Subtle interaction icon only, zero persistent overhead text) */}
+          {npcs.map((npc) => {
+            const npcHeight = computeCharacterHeightPx(
+              npc.pos.y,
+              stageHeightPx,
+              spatial.perspective,
+              npc.isAdult ?? true,
+            );
+            const npcZ = computeDepthZIndex(npc.pos.y, 20);
+            return (
+              <button
+                key={npc.id}
+                type="button"
+                data-testid={npc.testId}
+                aria-label={`Trò chuyện với ${npc.name}`}
+                title={npc.role ? `${npc.name} · ${npc.role}` : npc.name}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  walkTo(npc.interactStandPos, npc.onInteract);
+                }}
+                style={{
+                  left: `${npc.pos.x}%`,
+                  top: `${npc.pos.y}%`,
+                  zIndex: npcZ,
+                }}
+                className="group absolute -translate-x-1/2 -translate-y-full flex flex-col items-center cursor-pointer focus:outline-none"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`mb-1 flex h-6 w-6 items-center justify-center rounded-full border-2 shadow-md transition group-hover:scale-110 ${
+                    npc.highlight
+                      ? 'border-[#F8CC65] bg-[#1F4F3C] text-[#F8CC65]'
+                      : 'border-[#E6CFA1] bg-[#FFFDF6]/95 text-[#C87A14]'
+                  }`}
+                >
+                  <Sparkles className="h-3 w-3" />
+                </span>
+                <ChibiSprite2D
+                  archetype={npc.archetype}
+                  direction={npc.direction ?? 'front'}
+                  pose={npc.pose ?? 'idle'}
+                  sizePx={npcHeight}
+                  showGroundShadow
+                  reducedMotion={reducedMotion}
+                  label={npc.name}
+                />
+              </button>
+            );
+          })}
+
+          {/* Unified THCS Student Avatar (Feet-Grounded, Perspective Scaled, Zero Overhead Nameplate) */}
+          <div
+            data-testid="v10-student-avatar-actor"
+            style={{
+              left: `${playerPos.x}%`,
+              top: `${playerPos.y}%`,
+              zIndex: studentZIndex,
+            }}
+            className="pointer-events-none absolute -translate-x-1/2 -translate-y-full flex flex-col items-center"
+          >
             <ChibiSprite2D
-              archetype={npc.archetype}
-              direction={npc.direction ?? 'front'}
-              pose={npc.pose ?? 'idle'}
-              sizePx={npcHeight}
+              gender={resolvedAvatar.gender}
+              direction={resolvedAvatar.direction}
+              pose={resolvedAvatar.pose}
+              outfitId={resolvedAvatar.outfitId}
+              accessoryIds={resolvedAvatar.accessoryIds}
+              skinToneId={resolvedAvatar.skinToneId}
+              hairColorId={resolvedAvatar.hairColorId}
+              faceId={resolvedAvatar.faceId}
+              sizePx={studentSizePx}
               showGroundShadow
               reducedMotion={reducedMotion}
-              label={npc.name}
+              label={playerConfig?.displayName || 'Học sinh FPT School Huế'}
             />
-          </button>
-        );
-      })}
+          </div>
 
-      {/* Unified THCS Student Avatar (Feet-Grounded, Perspective Scaled, Zero Overhead Nameplate) */}
-      <div
-        data-testid="v10-student-avatar-actor"
-        style={{
-          left: `${playerPos.x}%`,
-          top: `${playerPos.y}%`,
-          zIndex: studentZIndex,
-        }}
-        className="pointer-events-none absolute -translate-x-1/2 -translate-y-full flex flex-col items-center"
-      >
-        <ChibiSprite2D
-          gender={resolvedAvatar.gender}
-          direction={resolvedAvatar.direction}
-          pose={resolvedAvatar.pose}
-          outfitId={resolvedAvatar.outfitId}
-          accessoryIds={resolvedAvatar.accessoryIds}
-          skinToneId={resolvedAvatar.skinToneId}
-          hairColorId={resolvedAvatar.hairColorId}
-          faceId={resolvedAvatar.faceId}
-          sizePx={studentSizePx}
-          showGroundShadow
-          reducedMotion={reducedMotion}
-          label={playerConfig?.displayName || 'Học sinh FPT School Huế'}
-        />
-      </div>
+          {/* Optional Foreground Occlusion Props (rendered above student when student stands behind splitY) */}
+          {spatial.occlusionZones?.map((zone) => {
+            const occludesPlayer = playerPos.y < zone.splitY;
+            if (!occludesPlayer) return null;
+            return (
+              <div
+                key={zone.id}
+                aria-hidden="true"
+                style={{
+                  left: `${zone.bounds.x}%`,
+                  top: `${zone.bounds.y}%`,
+                  width: `${zone.bounds.width}%`,
+                  height: `${zone.bounds.height}%`,
+                  zIndex: computeDepthZIndex(zone.splitY + 2, 20),
+                }}
+                className="pointer-events-none absolute rounded-xl border border-[#7A5434]/20 bg-gradient-to-b from-transparent via-transparent to-[#5D3D23]/12"
+              />
+            );
+          })}
 
-      {/* Optional Foreground Occlusion Props (rendered above student when student stands behind splitY) */}
-      {spatial.occlusionZones?.map((zone) => {
-        const occludesPlayer = playerPos.y < zone.splitY;
-        if (!occludesPlayer) return null;
-        return (
-          <div
-            key={zone.id}
-            aria-hidden="true"
-            style={{
-              left: `${zone.bounds.x}%`,
-              top: `${zone.bounds.y}%`,
-              width: `${zone.bounds.width}%`,
-              height: `${zone.bounds.height}%`,
-              zIndex: computeDepthZIndex(zone.splitY + 2, 20),
-            }}
-            className="pointer-events-none absolute rounded-xl border border-[#7A5434]/20 bg-gradient-to-b from-transparent via-transparent to-[#5D3D23]/12"
-          />
-        );
-      })}
-
-      {children}
+          {children}
+        </>
+      )}
     </div>
   );
 }

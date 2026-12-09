@@ -65,6 +65,12 @@ const Hue03StationSceneLazy = lazy(() =>
   })),
 );
 
+const Hue04StationSceneLazy = lazy(() =>
+  import('../../stations/HUE_04/scenes/Hue04StationScene').then((m) => ({
+    default: m.Hue04StationScene,
+  })),
+);
+
 const Hue05StationSceneLazy = lazy(() =>
   import('../../stations/HUE_05/scenes/Hue05StationScene').then((m) => ({
     default: m.Hue05StationScene,
@@ -334,6 +340,22 @@ function OfficialHeritageStationView({
           </Link>
         </div>
       </main>
+    );
+  }
+
+  // V11.2 §14: Official Published Station 04 — Dấu chân người đi trước (5 interactive missions)
+  if (station.stationId === 'HUE-04') {
+    return (
+      <Suspense
+        fallback={
+          <HeritageSuspenseScreen
+            title="Trạm 04 · Dấu chân người đi trước"
+            subtitle="Đang mở phòng trưng bày tư liệu lịch sử Huế..."
+          />
+        }
+      >
+        <Hue04StationSceneLazy playerConfig={playerConfig} />
+      </Suspense>
     );
   }
 
