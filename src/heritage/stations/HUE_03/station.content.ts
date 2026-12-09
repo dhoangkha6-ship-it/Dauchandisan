@@ -52,6 +52,24 @@ export const H03_M01_BUILDING_FUNCTIONS = [
 
 /* ---------------- H03_M02: Truy tìm hoa văn (Lớp 7 tr.44–54) ---------------- */
 export type MotifCategory = 'ANIMAL_ART' | 'PLANT' | 'HUMAN';
+export type MotifAssetGroup = 'HOANG_THANH_NGO_MON' | 'LANG_TAM_NGUYEN';
+
+export interface ObservationHotspot {
+  readonly id: string;
+  readonly hotspotId: string;
+  readonly assetId: string;
+  readonly assetGroup: MotifAssetGroup;
+  readonly assetStatus: 'VERIFIED_REFERENCE' | 'PENDING_VERIFIED_PHOTO';
+  readonly normalizedX: number;
+  readonly normalizedY: number;
+  readonly zoomTarget: number;
+  readonly title: string;
+  readonly locationLabel: string;
+  readonly description: string;
+  readonly observationQuestion: string;
+  readonly correctCategory: MotifCategory;
+  readonly sourceNote: string;
+}
 
 export const H03_M02_MOTIF_CATEGORIES: readonly { id: MotifCategory; label: string }[] = [
   { id: 'ANIMAL_ART', label: 'Hình tượng động vật (hình tượng nghệ thuật)' },
@@ -59,36 +77,76 @@ export const H03_M02_MOTIF_CATEGORIES: readonly { id: MotifCategory; label: stri
   { id: 'HUMAN', label: 'Hình tượng con người' },
 ];
 
-export const H03_M02_MOTIF_HOTSPOTS = [
+export const H03_M02_MOTIF_HOTSPOTS: readonly ObservationHotspot[] = [
   {
     id: 'MOTIF_DRAGON',
+    hotspotId: 'H03_M02_HS_DRAGON',
+    assetId: 'NGO_MON_ROOF_RIDGE',
+    assetGroup: 'HOANG_THANH_NGO_MON',
+    assetStatus: 'VERIFIED_REFERENCE',
+    normalizedX: 0.5,
+    normalizedY: 0.25,
+    zoomTarget: 2.1,
     title: 'Chi tiết hình tượng Rồng',
-    description: 'Xuất hiện phổ biến trên bờ nóc mái ngói, trang trí kiến trúc cung đình tượng trưng cho uy quyền vương triều.',
-    correctCategory: 'ANIMAL_ART' as MotifCategory,
+    locationLabel: 'Bờ nóc mái Lầu Ngũ Phụng · Hoàng thành Huế',
+    description:
+      'Xuất hiện phổ biến trên bờ nóc mái ngói, trang trí kiến trúc cung đình tượng trưng cho uy quyền vương triều.',
+    observationQuestion: 'Quan sát phần bờ nóc mái ngói trung tâm: hình tượng Rồng thuộc nhóm đề tài nào?',
+    correctCategory: 'ANIMAL_ART',
     sourceNote: 'Tư liệu mỹ thuật cung đình Huế · GDĐP L7 tr.44–54 (phân loại hình tượng, không gộp chất liệu)',
   },
   {
     id: 'MOTIF_PHOENIX',
+    hotspotId: 'H03_M02_HS_PHOENIX',
+    assetId: 'NGO_MON_WING_ROOF',
+    assetGroup: 'HOANG_THANH_NGO_MON',
+    assetStatus: 'VERIFIED_REFERENCE',
+    normalizedX: 0.7,
+    normalizedY: 0.37,
+    zoomTarget: 2.1,
     title: 'Chi tiết hình tượng Phụng (Phượng)',
-    description: 'Đường nét uốn lượn mềm mại, thường đi cặp trong trang trí kiến trúc và đồ ngự dụng cung đình.',
-    correctCategory: 'ANIMAL_ART' as MotifCategory,
+    locationLabel: 'Đầu đao & mái cánh Lầu Ngũ Phụng · Hoàng thành Huế',
+    description:
+      'Đường nét uốn lượn mềm mại, thường đi cặp trong trang trí kiến trúc và đồ ngự dụng cung đình.',
+    observationQuestion: 'Quan sát phần góc mái uốn cong: hình tượng Phụng thuộc nhóm đề tài nào?',
+    correctCategory: 'ANIMAL_ART',
     sourceNote: 'Tư liệu mỹ thuật cung đình Huế · GDĐP L7 tr.44–54',
   },
   {
     id: 'MOTIF_BOTANICAL',
+    hotspotId: 'H03_M02_HS_BOTANICAL',
+    assetId: 'NGO_MON_ARCH_RELIEF',
+    assetGroup: 'HOANG_THANH_NGO_MON',
+    assetStatus: 'VERIFIED_REFERENCE',
+    normalizedX: 0.33,
+    normalizedY: 0.57,
+    zoomTarget: 2.2,
     title: 'Hoa văn Hoa – Lá – Quả',
-    description: 'Các mảng chạm khắc, đắp nổi hoa sen, hoa cúc, dây lá và quả lành cầu chúc cát tường.',
-    correctCategory: 'PLANT' as MotifCategory,
+    locationLabel: 'Ô hộc & trang trí vòm cổng · Hoàng thành Huế',
+    description:
+      'Các mảng chạm khắc, đắp nổi hoa sen, hoa cúc, dây lá và quả lành cầu chúc cát tường.',
+    observationQuestion: 'Quan sát các mảng hoa văn dây lá trên ô hộc: họa tiết này thuộc nhóm hình tượng nào?',
+    correctCategory: 'PLANT',
     sourceNote: 'Tư liệu mỹ thuật cung đình Huế · GDĐP L7 tr.44–54',
   },
   {
     id: 'MOTIF_MANDARIN',
+    hotspotId: 'H03_M02_HS_MANDARIN',
+    assetId: 'LANG_TAM_BAI_DINH_STATUE',
+    assetGroup: 'LANG_TAM_NGUYEN',
+    assetStatus: 'PENDING_VERIFIED_PHOTO',
+    normalizedX: 0.5,
+    normalizedY: 0.52,
+    zoomTarget: 1.8,
     title: 'Tượng Quan văn – Quan võ',
-    description: 'Tác phẩm điêu khắc thể hiện dáng đứng nghiêm trang và phẩm phục của các vị quan triều Nguyễn (đặt tại khu vực lăng tẩm).',
-    correctCategory: 'HUMAN' as MotifCategory,
-    sourceNote: 'Xuất xứ khu vực lăng tẩm triều Nguyễn (không gắn sai vào nội điện Hoàng thành) · GDĐP L7 tr.52–54',
+    locationLabel: 'Sân bái đình · Khu vực Lăng tẩm triều Nguyễn (tách riêng khỏi Ngọ Môn)',
+    description:
+      'Tác phẩm điêu khắc thể hiện dáng đứng nghiêm trang và phẩm phục của các vị quan triều Nguyễn, đặt tại sân bái đình các lăng vua Nguyễn.',
+    observationQuestion: 'Quan sát hồ sơ điêu khắc tượng đá chầu tại lăng tẩm: tác phẩm thuộc nhóm hình tượng nào?',
+    correctCategory: 'HUMAN',
+    sourceNote: 'Xuất xứ khu vực lăng tẩm triều Nguyễn (không gắn sai lên kiến trúc Ngọ Môn) · GDĐP L7 tr.52–54',
   },
-] as const;
+];
 
 /* ---------------- H03_M03: Giám định hiện vật (Lớp 7 tr.52–54; Lớp 8 tr.13–14) ---------------- */
 export interface ArtifactInspectionCard {
@@ -108,7 +166,7 @@ export const H03_M03_ARTIFACTS: readonly ArtifactInspectionCard[] = [
     name: 'Tượng quan chầu tại khu vực lăng tẩm',
     provenanceNote: 'Xuất xứ: Sân bái đình các lăng vua Nguyễn (lưu ý: không phải vị trí nguyên gốc trong Hoàng thành).',
     referenceImageUrl: HUE03_REFERENCE_ASSETS.daiNoiOverview,
-    referenceCaption: 'Ảnh tư liệu tham chiếu quần thể di tích Cố đô Huế (mô hình 3D hiện vật: ASSET REQUIRED)',
+    referenceCaption: 'Ảnh tư liệu tham chiếu quần thể di tích Cố đô Huế · Đang chờ bổ sung ảnh cận cảnh & mô hình 3D chuẩn hóa',
     questionPrompt: 'Nhận diện chất liệu và nhóm hình tượng chính của tượng quan tại lăng:',
     options: [
       { id: 'A', label: 'Chất liệu đá · Hình tượng con người', isCorrect: true },
@@ -122,21 +180,21 @@ export const H03_M03_ARTIFACTS: readonly ArtifactInspectionCard[] = [
     name: 'Phù điêu Bát Bửu (tại lăng Thiệu Trị)',
     provenanceNote: 'Xuất xứ: Khu vực lăng Thiệu Trị (ghi rõ xuất xứ lăng tẩm, không đặt nhầm tại Ngọ Môn).',
     referenceImageUrl: HUE03_REFERENCE_ASSETS.ngoMonKyDai,
-    referenceCaption: 'Ảnh tư liệu tham chiếu kiến trúc triều Nguyễn (mô hình 3D hiện vật: ASSET REQUIRED)',
-    questionPrompt: 'Theo tài liệu học tập (bản seed GDĐP L7), chất liệu của phù điêu Bát Bửu tại lăng Thiệu Trị là gì?',
+    referenceCaption: 'Ảnh tư liệu tham chiếu kiến trúc triều Nguyễn · Đang chờ bổ sung ảnh cận cảnh & mô hình 3D chuẩn hóa',
+    questionPrompt: 'Theo tài liệu học tập GDĐP lớp 7, chất liệu của phù điêu Bát Bửu tại lăng Thiệu Trị là gì?',
     options: [
       { id: 'A', label: 'Chất liệu gỗ chạm khắc tinh xảo', isCorrect: true },
       { id: 'B', label: 'Chất liệu thủy tinh màu', isCorrect: false },
       { id: 'C', label: 'Chất liệu đất nung Chăm-pa', isCorrect: false },
     ],
-    sourceNote: 'GDĐP L7 tr.52–54 (seed cần đối chiếu trang in gốc)',
+    sourceNote: 'GDĐP L7 tr.52–54',
   },
   {
     id: 'ART_CUU_DINH',
     name: 'Cửu Đỉnh (đặt trước sân Thế Miếu trong Hoàng thành)',
     provenanceNote: 'Xuất xứ: Đúc dưới thời vua Minh Mạng, đặt tại sân Thế Miếu trong Đại Nội Huế.',
     referenceImageUrl: HUE03_REFERENCE_ASSETS.daiNoiTopdown,
-    referenceCaption: 'Ảnh tư liệu không gian Đại Nội Huế (mô hình 3D Cửu Đỉnh: ASSET REQUIRED)',
+    referenceCaption: 'Ảnh tư liệu không gian Đại Nội Huế · Đang chờ bổ sung ảnh cận cảnh Cửu Đỉnh & mô hình 3D chuẩn hóa',
     questionPrompt: 'Cửu Đỉnh được đúc bằng chất liệu chủ đạo nào?',
     options: [
       { id: 'A', label: 'Chất liệu đồng', isCorrect: true },
@@ -150,7 +208,7 @@ export const H03_M03_ARTIFACTS: readonly ArtifactInspectionCard[] = [
     name: 'Mảng trang trí khảm mảnh (nghệ thuật khảm sành sứ Huế)',
     provenanceNote: 'Xuất xứ: Nghệ thuật trang trí kiến trúc đặc trưng thời Nguyễn tại Huế.',
     referenceImageUrl: HUE03_REFERENCE_ASSETS.kinhThanhAerial,
-    referenceCaption: 'Ảnh tư liệu quần thể kiến trúc Cố đô Huế (mô hình 3D mảng khảm: ASSET REQUIRED)',
+    referenceCaption: 'Ảnh tư liệu quần thể kiến trúc Cố đô Huế · Đang chờ bổ sung ảnh cận cảnh mảng khảm & mô hình 3D chuẩn hóa',
     questionPrompt: 'Chất liệu đặc trưng tạo nên vẻ rực rỡ bền màu của nghệ thuật trang trí khảm này là gì?',
     options: [
       { id: 'A', label: 'Sành sứ (khảm mảnh sành sứ)', isCorrect: true },
@@ -162,9 +220,9 @@ export const H03_M03_ARTIFACTS: readonly ArtifactInspectionCard[] = [
   {
     id: 'ART_QUA_NA',
     name: 'Phù điêu hình quả na',
-    provenanceNote: 'Xuất xứ: Đề tài trang trí mỹ thuật truyền thống (chỉ kiểm tra nhóm hình tượng, không ép chất liệu khi thiếu nguồn đối chiếu).',
+    provenanceNote: 'Xuất xứ: Đề tài trang trí mỹ thuật truyền thống (nhận diện nhóm hình tượng thực vật).',
     referenceImageUrl: HUE03_REFERENCE_ASSETS.daiNoiOverview,
-    referenceCaption: 'Ảnh tư liệu tham chiếu di sản Huế (mô hình 3D phù điêu: ASSET REQUIRED)',
+    referenceCaption: 'Ảnh tư liệu tham chiếu di sản Huế · Đang chờ bổ sung ảnh cận cảnh phù điêu & mô hình 3D chuẩn hóa',
     questionPrompt: 'Phù điêu hình quả na thuộc nhóm đề tài hình tượng nào?',
     options: [
       { id: 'A', label: 'Nhóm hình tượng thực vật (hoa, lá, quả)', isCorrect: true },

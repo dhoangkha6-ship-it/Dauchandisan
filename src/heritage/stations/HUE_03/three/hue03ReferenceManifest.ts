@@ -75,22 +75,26 @@ export const HUE03_ARCHITECTURAL_MANIFEST = {
     {
       id: 'REF_NGO_MON_KY_DAI',
       assetPath: HUE03_REFERENCE_ASSETS.ngoMonKyDai,
+      verificationStatus: 'VERIFIED_DISTINCT_PHOTO' as const,
       focus: 'Ngọ Môn South Façade, 5 Arched Portals & Lầu Ngũ Phụng Five-Phoenix Roof Silhouette',
     },
     {
       id: 'REF_DAI_NOI_OVERVIEW',
       assetPath: HUE03_REFERENCE_ASSETS.daiNoiOverview,
+      verificationStatus: 'VERIFIED_DISTINCT_PHOTO' as const,
       focus: 'U-shaped Bastion Massing, Hoàng Lưu Ly Central Roof & Thanh Lưu Ly Side Wing Roofs',
     },
     {
       id: 'REF_DAI_NOI_TOPDOWN',
       assetPath: HUE03_REFERENCE_ASSETS.daiNoiTopdown,
-      focus: 'Ceremonial North-South Axis: Ngọ Môn → Cầu Trung Đạo → Hồ Thái Dịch → Điện Thái Hòa',
+      verificationStatus: 'DUPLICATE_PENDING_DISTINCT_PHOTO' as const,
+      focus: 'Ceremonial North-South Axis: Ngọ Môn → Cầu Trung Đạo → Hồ Thái Dịch → Điện Thái Hòa (chờ bổ sung ảnh chụp trục đứng riêng biệt)',
     },
     {
       id: 'REF_KINH_THANH_AERIAL',
       assetPath: HUE03_REFERENCE_ASSETS.kinhThanhAerial,
-      focus: 'Outer Kim Thủy Moat, Citadel Perimeter Walls & Royal Greenery Framing',
+      verificationStatus: 'DUPLICATE_PENDING_DISTINCT_PHOTO' as const,
+      focus: 'Outer Kim Thủy Moat, Citadel Perimeter Walls & Royal Greenery Framing (chờ bổ sung ảnh toàn cảnh Kinh thành riêng biệt)',
     },
   ],
 } as const;

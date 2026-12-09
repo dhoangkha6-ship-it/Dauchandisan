@@ -1,0 +1,469 @@
+/**
+ * V10.0 §05 — GLOBAL SCENE SCALE & WALKABLE POLYGON SYSTEM.
+ * Single architectural engine guaranteeing realistic character proportions, floor grounding,
+ * collision avoidance (never standing on tables, books, artifacts, or pigment bowls),
+ * perspective depth scaling, and Y-sorted foreground occlusion across ALL 2D scenes.
+ */
+
+export interface Point2D {
+  /** Normalized horizontal coordinate in percent (0..100) relative to scene artwork width */
+  x: number;
+  /** Normalized vertical foot-anchor coordinate in percent (0..100) relative to scene artwork height */
+  y: number;
+}
+
+export type Polygon2D = readonly Point2D[];
+
+export interface PerspectiveScaleConfig {
+  /** Top-most walkable Y% (farther from camera) */
+  minY: number;
+  /** Bottom-most walkable Y% (closest to camera) */
+  maxY: number;
+  /** Character height as fraction of stage height at minY (e.g., 0.19) */
+  minHeightRatio: number;
+  /** Character height as fraction of stage height at maxY (e.g., 0.27) */
+  maxHeightRatio: number;
+  /** Minimum clamped sprite height in pixels */
+  minPx?: number;
+  /** Maximum clamped sprite height in pixels */
+  maxPx?: number;
+}
+
+export interface OcclusionZone2D {
+  id: string;
+  label: string;
+  /** Character foot Y% threshold: when character.y < splitY, this prop occludes the character */
+  splitY: number;
+  /** Bounding box in percent */
+  bounds: { x: number; y: number; width: number; height: number };
+}
+
+export interface SceneSpatialMetadata {
+  sceneId: string;
+  sceneName: string;
+  backgroundAspectRatio: number;
+  /** Primary walkable floor polygon(s) in 0..100% coordinates */
+  walkablePolygons: readonly Polygon2D[];
+  /** Non-walkable collision obstacles (tables, shelves, vitrines, glass walls, excavation pits) */
+  collisionPolygons: readonly Polygon2D[];
+  /** Perspective scaling anchors along Y axis */
+  perspective: PerspectiveScaleConfig;
+  /** Canonical student spawn point (feet anchor) */
+  spawnPoint: Point2D;
+  /** Foreground props capable of Y-sorting occlusion */
+  occlusionZones?: readonly OcclusionZone2D[];
+}
+
+/**
+ * Canonical real-world metric height references (V10.0 §05).
+ */
+export const WORLD_REFERENCE_HEIGHTS_METERS = {
+  studentMin: 1.4,
+  studentDefault: 1.54,
+  studentMax: 1.65,
+  adultMin: 1.6,
+  adultDefault: 1.72,
+  adultMax: 1.85,
+  doorDefault: 2.25,
+  deskDefault: 0.78,
+  bookshelfDefault: 2.05,
+} as const;
+
+export const ADULT_TO_STUDENT_HEIGHT_RATIO =
+  WORLD_REFERENCE_HEIGHTS_METERS.adultDefault / WORLD_REFERENCE_HEIGHTS_METERS.studentDefault;
+
+/**
+ * Standard even-odd ray-casting point-in-polygon check.
+ */
+export function isPointInPolygon(point: Point2D, polygon: Polygon2D): boolean {
+  if (polygon.length < 3) return false;
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const xi = polygon[i].x;
+    const yi = polygon[i].y;
+    const xj = polygon[j].x;
+    const yj = polygon[j].y;
+
+    const intersect =
+      yi > point.y !== yj > point.y &&
+      point.x < ((xj - xi) * (point.y - yi)) / (yj - yi + Number.EPSILON) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * Finds the nearest point on segment AB to P.
+ */
+function closestPointOnSegment(p: Point2D, a: Point2D, b: Point2D): Point2D {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq <= 1e-9) return { x: a.x, y: a.y };
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq));
+  return { x: a.x + t * dx, y: a.y + t * dy };
+}
+
+/**
+ * Projects any outside point onto the closest edge of a polygon, nudged slightly inward.
+ */
+export function clampPointToPolygon(point: Point2D, polygon: Polygon2D): Point2D {
+  if (isPointInPolygon(point, polygon)) return point;
+  if (polygon.length === 0) return point;
+
+  let best: Point2D = polygon[0];
+  let bestDistSq = Infinity;
+  let cx = 0;
+  let cy = 0;
+
+  for (let i = 0; i < polygon.length; i += 1) {
+    cx += polygon[i].x;
+    cy += polygon[i].y;
+    const a = polygon[i];
+    const b = polygon[(i + 1) % polygon.length];
+    const proj = closestPointOnSegment(point, a, b);
+    const dSq = (proj.x - point.x) ** 2 + (proj.y - point.y) ** 2;
+    if (dSq < bestDistSq) {
+      bestDistSq = dSq;
+      best = proj;
+    }
+  }
+  cx /= polygon.length;
+  cy /= polygon.length;
+
+  // Gently nudge 0.35% toward polygon centroid so edge precision never fails next inside check
+  const vx = cx - best.x;
+  const vy = cy - best.y;
+  const vLen = Math.hypot(vx, vy) || 1;
+  return {
+    x: best.x + (vx / vLen) * 0.35,
+    y: best.y + (vy / vLen) * 0.35,
+  };
+}
+
+/**
+ * Checks whether a point is strictly valid (inside at least one walkable polygon AND outside all collision polygons).
+ */
+export function isWalkablePoint(point: Point2D, metadata: SceneSpatialMetadata): boolean {
+  const insideFloor = metadata.walkablePolygons.some((poly) => isPointInPolygon(point, poly));
+  if (!insideFloor) return false;
+  const hitsObstacle = metadata.collisionPolygons.some((obs) => isPointInPolygon(point, obs));
+  return !hitsObstacle;
+}
+
+/**
+ * Authoritative movement resolver:
+ * 1. If candidate is valid, returns candidate.
+ * 2. Tries sliding along X-only or Y-only axes (smooth wall/table sliding for keyboard controls).
+ * 3. If still blocked (e.g. click directly on a craft table or shelf), clamps to nearest valid floor point outside obstacles.
+ * 4. Guarantees character feet NEVER rest on tables, books, artifacts, pigment bowls, or open air.
+ */
+export function resolveWalkablePosition(
+  candidate: Point2D,
+  prevValid: Point2D,
+  metadata: SceneSpatialMetadata,
+): Point2D {
+  const bounded: Point2D = {
+    x: Math.max(2, Math.min(98, candidate.x)),
+    y: Math.max(10, Math.min(98, candidate.y)),
+  };
+
+  if (isWalkablePoint(bounded, metadata)) return bounded;
+
+  // Axis-slide for smooth movement along tables/glass walls
+  const slideX: Point2D = { x: bounded.x, y: prevValid.y };
+  if (isWalkablePoint(slideX, metadata)) return slideX;
+
+  const slideY: Point2D = { x: prevValid.x, y: bounded.y };
+  if (isWalkablePoint(slideY, metadata)) return slideY;
+
+  // If clicking/moving into an obstacle, project onto obstacle perimeter and nudge outward onto walkable floor
+  for (const obs of metadata.collisionPolygons) {
+    if (isPointInPolygon(bounded, obs)) {
+      let bestEdge: Point2D = prevValid;
+      let bestDistSq = Infinity;
+      let ox = 0;
+      let oy = 0;
+      for (let i = 0; i < obs.length; i += 1) {
+        ox += obs[i].x;
+        oy += obs[i].y;
+        const a = obs[i];
+        const b = obs[(i + 1) % obs.length];
+        const proj = closestPointOnSegment(bounded, a, b);
+        const dSq = (proj.x - bounded.x) ** 2 + (proj.y - bounded.y) ** 2;
+        if (dSq < bestDistSq) {
+          bestDistSq = dSq;
+          bestEdge = proj;
+        }
+      }
+      ox /= obs.length;
+      oy /= obs.length;
+      const vx = bestEdge.x - ox;
+      const vy = bestEdge.y - oy;
+      const vLen = Math.hypot(vx, vy) || 1;
+      const nudged: Point2D = {
+        x: bestEdge.x + (vx / vLen) * 1.2,
+        y: bestEdge.y + (vy / vLen) * 1.2,
+      };
+      if (isWalkablePoint(nudged, metadata)) return nudged;
+    }
+  }
+
+  // Clamp to nearest walkable polygon boundary if outside floor
+  let bestFloor: Point2D = prevValid;
+  let bestFloorDist = Infinity;
+  for (const poly of metadata.walkablePolygons) {
+    const clamped = clampPointToPolygon(bounded, poly);
+    if (isWalkablePoint(clamped, metadata)) {
+      const d = (clamped.x - bounded.x) ** 2 + (clamped.y - bounded.y) ** 2;
+      if (d < bestFloorDist) {
+        bestFloorDist = d;
+        bestFloor = clamped;
+      }
+    }
+  }
+
+  return isWalkablePoint(bestFloor, metadata) ? bestFloor : prevValid;
+}
+
+/**
+ * Computes normalized perspective scale factor (0..1 interpolation between minHeightRatio and maxHeightRatio).
+ */
+export function computePerspectiveHeightRatio(
+  footYPercent: number,
+  config: PerspectiveScaleConfig,
+  isAdult = false,
+): number {
+  const span = Math.max(1, config.maxY - config.minY);
+  const t = Math.max(0, Math.min(1, (footYPercent - config.minY) / span));
+  const studentRatio = config.minHeightRatio + t * (config.maxHeightRatio - config.minHeightRatio);
+  return isAdult ? studentRatio * ADULT_TO_STUDENT_HEIGHT_RATIO : studentRatio;
+}
+
+/**
+ * Computes pixel height of a character sprite grounded at footYPercent inside a stage of containerHeightPx.
+ */
+export function computeCharacterHeightPx(
+  footYPercent: number,
+  containerHeightPx: number,
+  config: PerspectiveScaleConfig,
+  isAdult = false,
+): number {
+  const safeStageH = Math.max(360, containerHeightPx || 620);
+  const ratio = computePerspectiveHeightRatio(footYPercent, config, isAdult);
+  const raw = Math.round(safeStageH * ratio);
+  const minPx = config.minPx ?? 88;
+  const maxPx = config.maxPx ?? 230;
+  return Math.max(minPx, Math.min(maxPx, raw));
+}
+
+/**
+ * Deterministic Y-sorted z-index so characters closer to camera naturally render in front
+ * of characters and props farther back.
+ */
+export function computeDepthZIndex(footYPercent: number, baseOffset = 20): number {
+  return baseOffset + Math.round(Math.max(0, Math.min(100, footYPercent)));
+}
+
+/**
+ * Canonical V10.0 Spatial Metadata definitions for key 2D environments.
+ */
+export const V10_SCENE_SPATIAL_CONFIGS = {
+  /** FPT School Huế Library & Main Entrance Lobby (fpt_library_2d_scene_v10) */
+  fptLibrary: {
+    sceneId: 'SC-05',
+    sceneName: 'Thư viện & Sảnh FPT School Huế',
+    backgroundAspectRatio: 16 / 9,
+    walkablePolygons: [
+      // Right Main Entrance Lobby walkable tiled floor
+      [
+        { x: 56, y: 45 },
+        { x: 87, y: 49 },
+        { x: 92, y: 92 },
+        { x: 46, y: 94 },
+        { x: 52, y: 66 },
+      ],
+      // Left Library walkable floor + glass entrance threshold
+      [
+        { x: 10, y: 50 },
+        { x: 56, y: 50 },
+        { x: 59, y: 60 },
+        { x: 44, y: 92 },
+        { x: 8, y: 82 },
+      ],
+    ],
+    collisionPolygons: [
+      // Reading Table 1 (mid-left)
+      [
+        { x: 9, y: 58 },
+        { x: 21, y: 58 },
+        { x: 21, y: 72 },
+        { x: 9, y: 72 },
+      ],
+      // Reading Table 2 (upper-center library)
+      [
+        { x: 22, y: 45 },
+        { x: 34, y: 45 },
+        { x: 34, y: 57 },
+        { x: 22, y: 57 },
+      ],
+      // Reading Table 3 (lower-center library)
+      [
+        { x: 23, y: 63 },
+        { x: 35, y: 63 },
+        { x: 35, y: 80 },
+        { x: 23, y: 80 },
+      ],
+      // INFORMATION desk (bottom-right of library)
+      [
+        { x: 44, y: 71 },
+        { x: 55, y: 71 },
+        { x: 55, y: 94 },
+        { x: 44, y: 94 },
+      ],
+      // Upper solid glass wall (prevents passing through upper glass partition — MUST use glass doorway at y=50..62!)
+      [
+        { x: 49, y: 30 },
+        { x: 56, y: 30 },
+        { x: 56, y: 48 },
+        { x: 49, y: 48 },
+      ],
+    ],
+    perspective: {
+      minY: 46,
+      maxY: 94,
+      minHeightRatio: 0.19,
+      maxHeightRatio: 0.27,
+      minPx: 96,
+      maxPx: 195,
+    },
+    spawnPoint: { x: 76, y: 78 },
+  } satisfies SceneSpatialMetadata,
+
+  /** Station 01 — Archaeological Museum Gallery (hue01_archaeology_museum_v10) */
+  hue01Museum: {
+    sceneId: 'HUE-01',
+    sceneName: 'Bảo tàng Khảo cổ học Sa Huỳnh & Champa',
+    backgroundAspectRatio: 16 / 9,
+    walkablePolygons: [
+      [
+        { x: 18, y: 56 },
+        { x: 34, y: 56 },
+        { x: 76, y: 66 },
+        { x: 94, y: 78 },
+        { x: 94, y: 96 },
+        { x: 10, y: 96 },
+        { x: 12, y: 75 },
+      ],
+    ],
+    collisionPolygons: [
+      // Left curatorial reception counter
+      [
+        { x: 4, y: 52 },
+        { x: 22, y: 52 },
+        { x: 22, y: 78 },
+        { x: 4, y: 78 },
+      ],
+      // Center roped-off simulated excavation diorama pit (student walks around it, NEVER inside pit!)
+      [
+        { x: 32, y: 54 },
+        { x: 67, y: 54 },
+        { x: 67, y: 74 },
+        { x: 32, y: 74 },
+      ],
+    ],
+    perspective: {
+      minY: 56,
+      maxY: 96,
+      minHeightRatio: 0.19,
+      maxHeightRatio: 0.28,
+      minPx: 98,
+      maxPx: 205,
+    },
+    spawnPoint: { x: 27, y: 84 },
+  } satisfies SceneSpatialMetadata,
+
+  /** Station 02 — Thuận Hóa – Phú Xuân Historical Museum (hue02_historical_museum_v10) */
+  hue02Museum: {
+    sceneId: 'HUE-02',
+    sceneName: 'Bảo tàng Lịch sử Thuận Hóa – Phú Xuân',
+    backgroundAspectRatio: 16 / 9,
+    walkablePolygons: [
+      [
+        { x: 34, y: 59 },
+        { x: 62, y: 59 },
+        { x: 86, y: 78 },
+        { x: 93, y: 95 },
+        { x: 14, y: 95 },
+        { x: 26, y: 76 },
+      ],
+    ],
+    collisionPolygons: [
+      // Left wooden reception desk
+      [
+        { x: 0, y: 62 },
+        { x: 27, y: 62 },
+        { x: 27, y: 96 },
+        { x: 0, y: 96 },
+      ],
+      // Historical map vitrine table (students stand beside it, NEVER on top of glass!)
+      [
+        { x: 28, y: 56 },
+        { x: 47, y: 56 },
+        { x: 47, y: 78 },
+        { x: 28, y: 78 },
+      ],
+    ],
+    perspective: {
+      minY: 59,
+      maxY: 95,
+      minHeightRatio: 0.19,
+      maxHeightRatio: 0.29,
+      minPx: 98,
+      maxPx: 210,
+    },
+    spawnPoint: { x: 52, y: 87 },
+  } satisfies SceneSpatialMetadata,
+
+  /** Station 05 — Làng Sình Folk Woodblock Painting Workshop (hue05_lang_sinh_workshop_v2) */
+  hue05Workshop: {
+    sceneId: 'HUE-05',
+    sceneName: 'Xưởng Tranh Dân gian Làng Sình',
+    backgroundAspectRatio: 16 / 9,
+    walkablePolygons: [
+      // Real wooden workshop floor surrounding the craft table (explicitly excludes tabletop!)
+      [
+        { x: 8, y: 74 },
+        { x: 92, y: 74 },
+        { x: 94, y: 96 },
+        { x: 6, y: 96 },
+      ],
+    ],
+    collisionPolygons: [
+      // Central wooden craft table with pigment bowls, woodblocks & dó paper
+      [
+        { x: 30, y: 62 },
+        { x: 70, y: 62 },
+        { x: 70, y: 84 },
+        { x: 30, y: 84 },
+      ],
+    ],
+    perspective: {
+      minY: 74,
+      maxY: 96,
+      minHeightRatio: 0.23,
+      maxHeightRatio: 0.30,
+      minPx: 118,
+      maxPx: 215,
+    },
+    spawnPoint: { x: 22, y: 89 },
+    occlusionZones: [
+      {
+        id: 'lang-sinh-craft-table',
+        label: 'Bàn in tranh Làng Sình',
+        splitY: 85,
+        bounds: { x: 30, y: 62, width: 40, height: 22 },
+      },
+    ],
+  } satisfies SceneSpatialMetadata,
+} as const;

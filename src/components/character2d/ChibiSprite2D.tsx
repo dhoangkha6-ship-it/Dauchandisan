@@ -7,6 +7,9 @@ export type Chibi2DPose =
   | 'run'
   | 'wave'
   | 'talk'
+  | 'observe'
+  | 'read'
+  | 'interact'
   | 'smile'
   | 'celebrate'
   | 'sit'
@@ -19,6 +22,8 @@ export type SpriteArchetype2D =
   | 'student_boy'
   | 'student_girl'
   | 'teacher'
+  | 'teacher_male'
+  | 'teacher_female'
   | 'librarian'
   | 'guide_scholar'
   | 'guide_archaeologist'
@@ -43,12 +48,12 @@ export interface ChibiSprite2DProps {
   pose?: Chibi2DPose;
   animState?: string;
   direction?: SpriteDirection2D;
-  /** Height of the character sprite in px (width scales cleanly at 0.78x) */
+  /** Height of the character sprite in px (width scales cleanly to THCS proportions) */
   sizePx?: number;
   /** Whether to show soft ground contact shadow below feet */
   showGroundShadow?: boolean;
   showShadow?: boolean;
-  /** Optional static mode (disables all motion — used on static homepage / reduced motion) */
+  /** Optional static mode (disables motion for reducedMotion or print portraits) */
   reducedMotion?: boolean;
   staticPose?: boolean;
   label?: string;
@@ -57,15 +62,15 @@ export interface ChibiSprite2DProps {
 }
 
 const SKIN_PALETTES: Record<string, { base: string; shade: string; blush: string }> = {
-  skin_natural: { base: '#FCE0C8', shade: '#E8BC9B', blush: '#F49797' },
-  skin_warm: { base: '#F1C59C', shade: '#D69E70', blush: '#E9877C' },
-  skin_bright: { base: '#FFEBD9', shade: '#F0C7AC', blush: '#F7A4A4' },
+  skin_natural: { base: '#FCE0C8', shade: '#E6B997', blush: '#F49A9A' },
+  skin_warm: { base: '#F1C59C', shade: '#D49B6B', blush: '#E78A7F' },
+  skin_bright: { base: '#FFEBD9', shade: '#EDC4A6', blush: '#F6A5A5' },
 };
 
 const HAIR_PALETTES: Record<string, { base: string; shade: string; highlight: string }> = {
-  hair_chestnut: { base: '#8E5835', shade: '#5E361E', highlight: '#C28658' },
-  hair_dark_espresso: { base: '#3C271E', shade: '#21140E', highlight: '#69493A' },
-  hair_warm_amber: { base: '#B57335', shade: '#7E4A1B', highlight: '#DDA362' },
+  hair_chestnut: { base: '#7B4B2D', shade: '#4D2D18', highlight: '#B0754D' },
+  hair_dark_espresso: { base: '#34241D', shade: '#1E1410', highlight: '#63483B' },
+  hair_warm_amber: { base: '#A96B32', shade: '#744419', highlight: '#D59A5B' },
 };
 
 interface OutfitColors {
@@ -78,6 +83,7 @@ interface OutfitColors {
   shoeMain: string;
   shoeSole: string;
   isAoDai: boolean;
+  isVest: boolean;
   hasTie: boolean;
   hasExplorerPockets: boolean;
 }
@@ -89,13 +95,44 @@ function getOutfitPalette(outfitId: string | undefined, isFemale: boolean): Outf
         topMain: '#FFFFFF',
         topShade: '#E4EAF0',
         topCollar: '#FFFFFF',
-        trim: '#E5483A',
-        bottomMain: '#283A5E',
-        bottomShade: '#1B2844',
-        shoeMain: isFemale ? '#F07596' : '#3C93E6',
+        trim: '#D94336',
+        bottomMain: '#233454',
+        bottomShade: '#16233B',
+        shoeMain: isFemale ? '#2B364B' : '#26344B',
         shoeSole: '#FFFFFF',
         isAoDai: false,
+        isVest: false,
         hasTie: true,
+        hasExplorerPockets: false,
+      };
+    case 'outfit_ao_dai_mint':
+      return {
+        topMain: '#A6DFC5',
+        topShade: '#7CC4A5',
+        topCollar: '#BCEAD5',
+        trim: '#F7FAF8',
+        bottomMain: '#F8F9FA',
+        bottomShade: '#DEE4EA',
+        shoeMain: '#F3EDE3',
+        shoeSole: '#DFD5C5',
+        isAoDai: true,
+        isVest: false,
+        hasTie: false,
+        hasExplorerPockets: false,
+      };
+    case 'outfit_teacher_male':
+      return {
+        topMain: '#D8B78C',
+        topShade: '#BC9668',
+        topCollar: '#A8D0F0',
+        trim: '#8FBDE6',
+        bottomMain: '#273D63',
+        bottomShade: '#1A2B48',
+        shoeMain: '#5C3B28',
+        shoeSole: '#3D2518',
+        isAoDai: false,
+        isVest: true,
+        hasTie: false,
         hasExplorerPockets: false,
       };
     case 'outfit_ao_dai_white':
@@ -109,6 +146,7 @@ function getOutfitPalette(outfitId: string | undefined, isFemale: boolean): Outf
         shoeMain: '#D8B78C',
         shoeSole: '#FFF8EC',
         isAoDai: true,
+        isVest: false,
         hasTie: false,
         hasExplorerPockets: false,
       };
@@ -123,6 +161,7 @@ function getOutfitPalette(outfitId: string | undefined, isFemale: boolean): Outf
         shoeMain: '#5C3B88',
         shoeSole: '#F7E7C2',
         isAoDai: true,
+        isVest: false,
         hasTie: false,
         hasExplorerPockets: false,
       };
@@ -132,41 +171,45 @@ function getOutfitPalette(outfitId: string | undefined, isFemale: boolean): Outf
         topShade: '#B69156',
         topCollar: '#C7A266',
         trim: '#357D68',
-        bottomMain: '#4B654E',
-        bottomShade: '#344937',
-        shoeMain: '#7E5536',
+        bottomMain: '#475F4A',
+        bottomShade: '#314434',
+        shoeMain: '#744D31',
         shoeSole: '#E8D9BE',
         isAoDai: false,
+        isVest: false,
         hasTie: false,
         hasExplorerPockets: true,
       };
     case 'uniform_default':
     default:
-      // V6.0 DEFAULT: ĐỒNG PHỤC FPT SCHOOL HUẾ — Orange polo (#F58220, ZERO logo), navy pants/skirt, sneakers
+      // V10.0 LOCKED DEFAULT: ĐỒNG PHỤC THCS FPT SCHOOL HUẾ — Orange polo (#F58220, ZERO logo), navy trousers / pleated skirt
       return {
         topMain: '#F58220',
-        topShade: '#D8670C',
-        topCollar: '#FF9838',
+        topShade: '#D8690D',
+        topCollar: '#FF9A3E',
         trim: '#FFFFFF',
-        bottomMain: '#1E2E4A',
-        bottomShade: '#132036',
-        shoeMain: isFemale ? '#F58220' : '#263B5E',
-        shoeSole: '#FFFFFF',
+        bottomMain: '#233554',
+        bottomShade: '#17253D',
+        shoeMain: '#303946',
+        shoeSole: '#F7F8FA',
         isAoDai: false,
+        isVest: false,
         hasTie: false,
         hasExplorerPockets: false,
       };
   }
 }
 
-const INK = '#3B251B';
+/** Refined warm-brown storybook ink matching welcome_hero_keyart_v8.jpg (no harsh black outlines) */
+const INK = '#4A3123';
 
 /**
- * Unified Multi-Part 2D Animated Chibi Student Character (Single Source of Truth).
- * - Preserves canonical storybook chibi proportions (big glossy eyes, rosy cheeks, crisp warm-brown lineart).
- * - True 4 directional poses: FRONT, BACK (full rear hair + full backpack), LEFT, RIGHT (true side profile).
- * - True articulated animations: IDLE (breathe + blink), WALK/RUN (alternating legs & arms), WAVE, SMILE, CELEBRATE, TALK, SIT, PICKUP, POINT.
- * - Real-time outfit & accessory attachment (FPT orange polo default — ZERO logo).
+ * V10.0 Unified Multi-Part 2D Animated THCS Character System (Single Source of Truth).
+ * - Matches homepage visual reference (`welcome_hero_keyart_v8.jpg`): natural 5-to-5.5 head THCS middle-school proportions,
+ *   warm delicate brown lineart, expressive anime/Ghibli eyes, FPT School Huế orange polo (ZERO logo), navy trousers / pleated skirt.
+ * - Full 4-directional rendering: front, back, left, right.
+ * - All 8 V10.0 animation states: idle, walk, talk, wave, observe, read, interact, celebrate (plus run, smile, sit, pickup, point).
+ * - Supports student_boy, student_girl, teacher_male, teacher_female, librarian, and all heritage NPC archetypes.
  */
 export function ChibiSprite2D({
   gender,
@@ -174,12 +217,12 @@ export function ChibiSprite2D({
   outfitId,
   accessoryIds = [],
   skinToneId = 'skin_natural',
-  hairColorId = 'hair_chestnut',
+  hairColorId = 'hair_dark_espresso',
   faceId = 'face_cheerful',
   pose,
   animState,
   direction = 'front',
-  sizePx = 180,
+  sizePx = 190,
   showGroundShadow,
   showShadow,
   reducedMotion = false,
@@ -189,40 +232,55 @@ export function ChibiSprite2D({
   style,
 }: ChibiSprite2DProps) {
   const archetypeLower = (archetype ?? '').toLowerCase();
+  const isMaleTeacher = archetypeLower === 'teacher_male' || archetypeLower.includes('archaeologist') || archetypeLower.includes('architect');
   const isArchetypeFemale =
-    archetypeLower.includes('girl') ||
-    archetypeLower.includes('teacher') ||
-    archetypeLower.includes('librarian') ||
-    archetypeLower.includes('royal') ||
-    archetypeLower.includes('musician') ||
-    archetypeLower.includes('curator') ||
-    archetypeLower.includes('historian');
+    !isMaleTeacher &&
+    (archetypeLower.includes('girl') ||
+      archetypeLower === 'teacher' ||
+      archetypeLower === 'teacher_female' ||
+      archetypeLower.includes('librarian') ||
+      archetypeLower.includes('royal') ||
+      archetypeLower.includes('musician') ||
+      archetypeLower.includes('curator') ||
+      archetypeLower.includes('historian'));
 
   const isFemale =
-    gender !== undefined
-      ? String(gender).toUpperCase() === 'FEMALE'
-      : isArchetypeFemale;
+    gender !== undefined ? String(gender).toUpperCase() === 'FEMALE' : isArchetypeFemale;
+
+  const isAdult =
+    archetypeLower.includes('teacher') ||
+    archetypeLower.includes('librarian') ||
+    archetypeLower.includes('guide_');
 
   const resolvedOutfitId =
     outfitId ??
-    (archetypeLower.includes('royal') || archetypeLower.includes('musician')
-      ? 'outfit_ao_dai_hue'
-      : archetypeLower.includes('teacher') || archetypeLower.includes('librarian')
-        ? 'outfit_ao_dai_white'
-        : archetypeLower.includes('archaeologist') ||
-            archetypeLower.includes('ecologist') ||
-            archetypeLower.includes('artisan') ||
-            archetypeLower.includes('architect')
-          ? 'outfit_explorer'
-          : 'uniform_default');
+    (archetypeLower === 'teacher_male'
+      ? 'outfit_teacher_male'
+      : archetypeLower.includes('royal') || archetypeLower.includes('musician') || archetypeLower.includes('historian')
+        ? 'outfit_ao_dai_hue'
+        : archetypeLower.includes('teacher') || archetypeLower.includes('librarian')
+          ? 'outfit_ao_dai_mint'
+          : archetypeLower.includes('archaeologist') ||
+              archetypeLower.includes('ecologist') ||
+              archetypeLower.includes('artisan') ||
+              archetypeLower.includes('architect')
+            ? 'outfit_explorer'
+            : 'uniform_default');
 
   const skin = SKIN_PALETTES[skinToneId] ?? SKIN_PALETTES.skin_natural;
-  const hair = HAIR_PALETTES[hairColorId] ?? HAIR_PALETTES.hair_chestnut;
+  const hair = HAIR_PALETTES[hairColorId] ?? HAIR_PALETTES.hair_dark_espresso;
   const outfit = getOutfitPalette(resolvedOutfitId, isFemale);
 
   const hasBackpack = accessoryIds.includes('acc_backpack');
-  const hasGlasses = accessoryIds.includes('acc_glasses') || archetypeLower.includes('scholar') || archetypeLower.includes('curator');
-  const hasHat = accessoryIds.includes('acc_pith_hat') || archetypeLower.includes('archaeologist') || archetypeLower.includes('ecologist');
+  const hasGlasses =
+    accessoryIds.includes('acc_glasses') ||
+    archetypeLower === 'teacher_male' ||
+    archetypeLower.includes('scholar') ||
+    archetypeLower.includes('curator');
+  const hasHat =
+    accessoryIds.includes('acc_pith_hat') ||
+    archetypeLower.includes('archaeologist') ||
+    archetypeLower.includes('ecologist');
   const hasCamera = accessoryIds.includes('acc_camera');
   const hasCompass = accessoryIds.includes('acc_compass');
   const hasCrossbody = accessoryIds.includes('acc_crossbody_bag');
@@ -236,24 +294,32 @@ export function ChibiSprite2D({
       : 'front';
 
   const normalizedAnimState = (animState ?? '').toLowerCase();
+  const VALID_POSES: readonly Chibi2DPose[] = [
+    'idle',
+    'walk',
+    'run',
+    'wave',
+    'talk',
+    'observe',
+    'read',
+    'interact',
+    'smile',
+    'celebrate',
+    'sit',
+    'pickup',
+    'point',
+  ];
   const derivedPose: Chibi2DPose =
     pose ??
-    (normalizedAnimState === 'walk' ||
-    normalizedAnimState === 'run' ||
-    normalizedAnimState === 'wave' ||
-    normalizedAnimState === 'talk' ||
-    normalizedAnimState === 'smile' ||
-    normalizedAnimState === 'celebrate' ||
-    normalizedAnimState === 'sit' ||
-    normalizedAnimState === 'pickup' ||
-    normalizedAnimState === 'point'
+    (VALID_POSES.includes(normalizedAnimState as Chibi2DPose)
       ? (normalizedAnimState as Chibi2DPose)
       : 'idle');
 
   const isStatic = reducedMotion || staticPose;
   const effectiveGroundShadow = showGroundShadow ?? showShadow ?? true;
 
-  const widthPx = Math.round(sizePx * 0.78);
+  // THCS natural aspect ratio (slender teen silhouette matching welcome_hero_keyart_v8.jpg)
+  const widthPx = Math.round(sizePx * 0.64);
   const activePose: Chibi2DPose = isStatic ? 'idle' : derivedPose;
   const animClass = isStatic ? '' : `chibi2d-pose-${activePose}`;
 
@@ -261,10 +327,12 @@ export function ChibiSprite2D({
   const isSide = safeDirection === 'left' || safeDirection === 'right';
   const sideFlip = safeDirection === 'left' ? -1 : 1;
 
-  // Dynamic facial expression adjustments
   const isHappySquint = activePose === 'smile' || activePose === 'celebrate';
   const isTalking = activePose === 'talk';
-  const isCurious = faceId === 'face_curious';
+  const isReading = activePose === 'read';
+  const isObserving = activePose === 'observe';
+  const isInteracting = activePose === 'interact' || activePose === 'pickup' || activePose === 'point';
+  const isCurious = faceId === 'face_curious' || isObserving;
   const isDetermined = faceId === 'face_determined';
 
   return (
@@ -282,11 +350,10 @@ export function ChibiSprite2D({
         ...style,
       }}
     >
-      {/* Inline scoped keyframes for articulated 2D limb & facial animations */}
       <style>{`
         @keyframes chibi2d-breathe {
           0%, 100% { transform: translateY(0px) scaleY(1); }
-          50% { transform: translateY(-2.4px) scaleY(1.012); }
+          50% { transform: translateY(-1.8px) scaleY(1.009); }
         }
         @keyframes chibi2d-blink {
           0%, 44%, 48%, 94%, 100% { transform: scaleY(1); }
@@ -294,110 +361,132 @@ export function ChibiSprite2D({
         }
         @keyframes chibi2d-walk-bob {
           0%, 100% { transform: translateY(0px); }
-          25% { transform: translateY(-4px); }
+          25% { transform: translateY(-3.5px); }
           50% { transform: translateY(0px); }
-          75% { transform: translateY(-4px); }
+          75% { transform: translateY(-3.5px); }
         }
         @keyframes chibi2d-leg-l {
-          0%, 100% { transform: rotate(-16deg); }
-          50% { transform: rotate(16deg); }
+          0%, 100% { transform: rotate(-15deg); }
+          50% { transform: rotate(15deg); }
         }
         @keyframes chibi2d-leg-r {
-          0%, 100% { transform: rotate(16deg); }
-          50% { transform: rotate(-16deg); }
+          0%, 100% { transform: rotate(15deg); }
+          50% { transform: rotate(-15deg); }
         }
         @keyframes chibi2d-arm-l {
-          0%, 100% { transform: rotate(14deg); }
-          50% { transform: rotate(-16deg); }
+          0%, 100% { transform: rotate(13deg); }
+          50% { transform: rotate(-14deg); }
         }
         @keyframes chibi2d-arm-r {
-          0%, 100% { transform: rotate(-14deg); }
-          50% { transform: rotate(16deg); }
+          0%, 100% { transform: rotate(-13deg); }
+          50% { transform: rotate(14deg); }
         }
         @keyframes chibi2d-wave-arm {
           0%, 100% { transform: rotate(-122deg); }
-          35% { transform: rotate(-148deg); }
+          35% { transform: rotate(-146deg); }
           70% { transform: rotate(-112deg); }
         }
         @keyframes chibi2d-celebrate-jump {
           0%, 100% { transform: translateY(0px) scale(1); }
-          40% { transform: translateY(-10px) scale(1.03); }
-          65% { transform: translateY(-2px) scale(0.98); }
+          40% { transform: translateY(-9px) scale(1.025); }
+          65% { transform: translateY(-1.5px) scale(0.99); }
         }
         @keyframes chibi2d-talk-mouth {
-          0%, 100% { transform: scaleY(0.7); }
+          0%, 100% { transform: scaleY(0.65); }
           50% { transform: scaleY(1.18); }
+        }
+        @keyframes chibi2d-observe-lean {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-1.5px) rotate(2.2deg); }
+        }
+        @keyframes chibi2d-interact-reach {
+          0%, 100% { transform: rotate(-42deg); }
+          50% { transform: rotate(-64deg); }
         }
         @keyframes chibi2d-sparkle {
           0%, 100% { opacity: 0.35; transform: scale(0.8); }
-          50% { opacity: 1; transform: scale(1.18); }
+          50% { opacity: 1; transform: scale(1.15); }
         }
-        .chibi2d-pose-idle .chibi2d-body { animation: chibi2d-breathe 2.9s ease-in-out infinite; }
-        .chibi2d-pose-idle .chibi2d-eyes { transform-box: fill-box; transform-origin: center; animation: chibi2d-blink 4.2s ease-in-out infinite; }
-        .chibi2d-pose-smile .chibi2d-body { animation: chibi2d-breathe 2.2s ease-in-out infinite; }
-        .chibi2d-pose-walk .chibi2d-body { animation: chibi2d-walk-bob 0.62s ease-in-out infinite; }
-        .chibi2d-pose-walk .chibi2d-leg-l { transform-box: fill-box; transform-origin: 50% 8%; animation: chibi2d-leg-l 0.62s ease-in-out infinite; }
-        .chibi2d-pose-walk .chibi2d-leg-r { transform-box: fill-box; transform-origin: 50% 8%; animation: chibi2d-leg-r 0.62s ease-in-out infinite; }
-        .chibi2d-pose-walk .chibi2d-arm-l { transform-box: fill-box; transform-origin: 50% 10%; animation: chibi2d-arm-l 0.62s ease-in-out infinite; }
-        .chibi2d-pose-walk .chibi2d-arm-r { transform-box: fill-box; transform-origin: 50% 10%; animation: chibi2d-arm-r 0.62s ease-in-out infinite; }
-        .chibi2d-pose-run .chibi2d-body { animation: chibi2d-walk-bob 0.42s ease-in-out infinite; }
-        .chibi2d-pose-run .chibi2d-leg-l { transform-box: fill-box; transform-origin: 50% 8%; animation: chibi2d-leg-l 0.42s ease-in-out infinite; }
-        .chibi2d-pose-run .chibi2d-leg-r { transform-box: fill-box; transform-origin: 50% 8%; animation: chibi2d-leg-r 0.42s ease-in-out infinite; }
-        .chibi2d-pose-run .chibi2d-arm-l { transform-box: fill-box; transform-origin: 50% 10%; animation: chibi2d-arm-l 0.42s ease-in-out infinite; }
-        .chibi2d-pose-run .chibi2d-arm-r { transform-box: fill-box; transform-origin: 50% 10%; animation: chibi2d-arm-r 0.42s ease-in-out infinite; }
+        .chibi2d-pose-idle .chibi2d-body { animation: chibi2d-breathe 3s ease-in-out infinite; }
+        .chibi2d-pose-idle .chibi2d-eyes { transform-box: fill-box; transform-origin: center; animation: chibi2d-blink 4.4s ease-in-out infinite; }
+        .chibi2d-pose-smile .chibi2d-body { animation: chibi2d-breathe 2.4s ease-in-out infinite; }
+        .chibi2d-pose-walk .chibi2d-body { animation: chibi2d-walk-bob 0.58s ease-in-out infinite; }
+        .chibi2d-pose-walk .chibi2d-leg-l { transform-box: fill-box; transform-origin: 50% 6%; animation: chibi2d-leg-l 0.58s ease-in-out infinite; }
+        .chibi2d-pose-walk .chibi2d-leg-r { transform-box: fill-box; transform-origin: 50% 6%; animation: chibi2d-leg-r 0.58s ease-in-out infinite; }
+        .chibi2d-pose-walk .chibi2d-arm-l { transform-box: fill-box; transform-origin: 50% 10%; animation: chibi2d-arm-l 0.58s ease-in-out infinite; }
+        .chibi2d-pose-walk .chibi2d-arm-r { transform-box: fill-box; transform-origin: 50% 10%; animation: chibi2d-arm-r 0.58s ease-in-out infinite; }
+        .chibi2d-pose-run .chibi2d-body { animation: chibi2d-walk-bob 0.4s ease-in-out infinite; }
+        .chibi2d-pose-run .chibi2d-leg-l { transform-box: fill-box; transform-origin: 50% 6%; animation: chibi2d-leg-l 0.4s ease-in-out infinite; }
+        .chibi2d-pose-run .chibi2d-leg-r { transform-box: fill-box; transform-origin: 50% 6%; animation: chibi2d-leg-r 0.4s ease-in-out infinite; }
+        .chibi2d-pose-run .chibi2d-arm-l { transform-box: fill-box; transform-origin: 50% 10%; animation: chibi2d-arm-l 0.4s ease-in-out infinite; }
+        .chibi2d-pose-run .chibi2d-arm-r { transform-box: fill-box; transform-origin: 50% 10%; animation: chibi2d-arm-r 0.4s ease-in-out infinite; }
         .chibi2d-pose-wave .chibi2d-body { animation: chibi2d-breathe 2.2s ease-in-out infinite; }
-        .chibi2d-pose-wave .chibi2d-arm-r { transform-box: fill-box; transform-origin: 35% 15%; animation: chibi2d-wave-arm 0.72s ease-in-out infinite; }
-        .chibi2d-pose-point .chibi2d-arm-r { transform-box: fill-box; transform-origin: 35% 15%; transform: rotate(-68deg); }
+        .chibi2d-pose-wave .chibi2d-arm-r { transform-box: fill-box; transform-origin: 30% 12%; animation: chibi2d-wave-arm 0.72s ease-in-out infinite; }
+        .chibi2d-pose-observe .chibi2d-body { animation: chibi2d-observe-lean 2.6s ease-in-out infinite; }
+        .chibi2d-pose-observe .chibi2d-arm-r { transform-box: fill-box; transform-origin: 30% 12%; transform: rotate(-108deg); }
+        .chibi2d-pose-read .chibi2d-body { animation: chibi2d-breathe 3.2s ease-in-out infinite; }
+        .chibi2d-pose-read .chibi2d-arm-l { transform-box: fill-box; transform-origin: 65% 12%; transform: rotate(-28deg); }
+        .chibi2d-pose-read .chibi2d-arm-r { transform-box: fill-box; transform-origin: 35% 12%; transform: rotate(28deg); }
+        .chibi2d-pose-interact .chibi2d-arm-r { transform-box: fill-box; transform-origin: 30% 12%; animation: chibi2d-interact-reach 0.9s ease-in-out infinite; }
+        .chibi2d-pose-point .chibi2d-arm-r { transform-box: fill-box; transform-origin: 30% 12%; transform: rotate(-68deg); }
         .chibi2d-pose-celebrate .chibi2d-body { animation: chibi2d-celebrate-jump 0.85s ease-in-out infinite; }
-        .chibi2d-pose-celebrate .chibi2d-arm-l { transform-box: fill-box; transform-origin: 65% 15%; transform: rotate(138deg); }
-        .chibi2d-pose-celebrate .chibi2d-arm-r { transform-box: fill-box; transform-origin: 35% 15%; transform: rotate(-138deg); }
-        .chibi2d-pose-talk .chibi2d-body { animation: chibi2d-breathe 2.1s ease-in-out infinite; }
-        .chibi2d-pose-talk .chibi2d-arm-r { transform-box: fill-box; transform-origin: 35% 15%; animation: chibi2d-arm-r 1.1s ease-in-out infinite; }
+        .chibi2d-pose-celebrate .chibi2d-arm-l { transform-box: fill-box; transform-origin: 68% 12%; transform: rotate(135deg); }
+        .chibi2d-pose-celebrate .chibi2d-arm-r { transform-box: fill-box; transform-origin: 32% 12%; transform: rotate(-135deg); }
+        .chibi2d-pose-talk .chibi2d-body { animation: chibi2d-breathe 2.2s ease-in-out infinite; }
+        .chibi2d-pose-talk .chibi2d-arm-r { transform-box: fill-box; transform-origin: 30% 12%; animation: chibi2d-arm-r 1.1s ease-in-out infinite; }
         .chibi2d-pose-talk .chibi2d-mouth { transform-box: fill-box; transform-origin: center; animation: chibi2d-talk-mouth 0.36s ease-in-out infinite; }
         .chibi2d-pose-sit .chibi2d-body { transform: translateY(12px); }
-        .chibi2d-pose-pickup .chibi2d-body { transform: translateY(6px) rotate(4deg); }
+        .chibi2d-pose-pickup .chibi2d-body { transform: translateY(5px) rotate(3deg); }
         .chibi2d-spark { transform-box: fill-box; transform-origin: center; animation: chibi2d-sparkle 1.1s ease-in-out infinite; }
       `}</style>
 
-      {/* Soft grounded contact shadow under feet */}
+      {/* Grounded perspective contact shadow directly at feet */}
       {effectiveGroundShadow && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-[3%] left-1/2 -translate-x-1/2 rounded-full"
+          className="pointer-events-none absolute bottom-[2%] left-1/2 -translate-x-1/2 rounded-full"
           style={{
-            width: `${Math.round(widthPx * 0.62)}px`,
-            height: `${Math.max(8, Math.round(sizePx * 0.065))}px`,
+            width: `${Math.round(widthPx * 0.68)}px`,
+            height: `${Math.max(7, Math.round(sizePx * 0.052))}px`,
             background:
-              'radial-gradient(ellipse at center, rgba(35,28,20,0.34) 0%, rgba(35,28,20,0.12) 58%, rgba(35,28,20,0) 100%)',
+              'radial-gradient(ellipse at center, rgba(35,24,14,0.34) 0%, rgba(35,24,14,0.12) 58%, rgba(35,24,14,0) 100%)',
           }}
         />
       )}
 
-      {/* Multi-part articulated vector chibi SVG */}
+      {/* Articulated 2D THCS Storybook Anime SVG (~5.5-head ratio matching welcome_hero_keyart_v8.jpg) */}
       <svg
-        viewBox="0 0 160 206"
+        viewBox="0 0 160 250"
         className="h-full w-full overflow-visible"
         role="img"
-        aria-label={isFemale ? 'Nhân vật nữ sinh 2D' : 'Nhân vật nam sinh 2D'}
+        aria-label={
+          isAdult
+            ? isFemale
+              ? 'Nhân vật cô giáo / hướng dẫn viên 2D'
+              : 'Nhân vật thầy giáo / chuyên gia 2D'
+            : isFemale
+              ? 'Nhân vật nữ sinh THCS 2D'
+              : 'Nhân vật nam sinh THCS 2D'
+        }
       >
         <g
           className="chibi2d-body"
           transform={isSide ? `translate(80 0) scale(${sideFlip} 1) translate(-80 0)` : undefined}
         >
-          {/* Celebration / Wave Sparkles */}
-          {(activePose === 'celebrate' || activePose === 'wave') && !reducedMotion && (
+          {/* Celebration / Wave / Interact Sparkles */}
+          {(activePose === 'celebrate' || activePose === 'wave' || isInteracting) && !reducedMotion && (
             <g className="chibi2d-spark">
               <path
-                d="M28 42 L31 35 L34 42 L41 45 L34 48 L31 55 L28 48 L21 45 Z"
+                d="M28 34 L31 27 L34 34 L41 37 L34 40 L31 47 L28 40 L21 37 Z"
                 fill="#F7C948"
                 stroke="#B8760A"
-                strokeWidth="1.2"
+                strokeWidth="1.1"
               />
               <path
-                d="M132 36 L134 31 L136 36 L141 38 L136 40 L134 45 L132 40 L127 38 Z"
+                d="M132 28 L134 23 L136 28 L141 30 L136 32 L134 37 L132 32 L127 30 Z"
                 fill="#FF9F43"
                 stroke="#B8560A"
-                strokeWidth="1.1"
+                strokeWidth="1"
               />
             </g>
           )}
@@ -408,290 +497,305 @@ export function ChibiSprite2D({
               {isSide ? (
                 <g>
                   <rect
-                    x="37"
-                    y="111"
-                    width="24"
-                    height="36"
-                    rx="10"
-                    fill={isFemale ? '#EB789A' : '#2E7CC9'}
+                    x="41"
+                    y="102"
+                    width="22"
+                    height="46"
+                    rx="9"
+                    fill={isFemale ? '#D97B93' : '#3E6A9C'}
                     stroke={INK}
-                    strokeWidth="3"
+                    strokeWidth="2.1"
                   />
                   <rect
-                    x="41"
-                    y="128"
+                    x="44"
+                    y="122"
                     width="15"
-                    height="14"
-                    rx="5"
-                    fill={isFemale ? '#FFD166' : '#53A6F2'}
+                    height="18"
+                    rx="4"
+                    fill={isFemale ? '#F3C77C' : '#5F8EC2'}
                     stroke={INK}
-                    strokeWidth="2.2"
+                    strokeWidth="1.8"
                   />
                 </g>
               ) : (
-                <g>
-                  <rect
-                    x="46"
-                    y="112"
-                    width="68"
-                    height="34"
-                    rx="12"
-                    fill={isFemale ? '#EB789A' : '#2E7CC9'}
-                    stroke={INK}
-                    strokeWidth="3"
-                  />
-                </g>
+                <rect
+                  x="48"
+                  y="102"
+                  width="64"
+                  height="44"
+                  rx="11"
+                  fill={isFemale ? '#D97B93' : '#3E6A9C'}
+                  stroke={INK}
+                  strokeWidth="2.1"
+                />
               )}
             </g>
           )}
 
-          {/* ================= GIRL BACK PIGTAILS (behind head in FRONT/SIDE) ================= */}
+          {/* ================= GIRL LOW PONYTAIL / LONG HAIR BACK (matches homepage THCS girl) ================= */}
           {isFemale && !isBack && (
             <g>
               {!isSide ? (
                 <>
-                  {/* Left pigtail */}
+                  {/* Sleek THCS low ponytail / softly flowing rear hair */}
                   <path
-                    d="M35 58 C18 52, 16 78, 28 89 C37 94, 44 84, 42 71 Z"
+                    d="M95 66 C113 70, 118 92, 108 106 C100 104, 96 92, 95 78 Z"
                     fill={hair.base}
                     stroke={INK}
-                    strokeWidth="3"
+                    strokeWidth="2.1"
                     strokeLinejoin="round"
                   />
-                  <ellipse cx="38" cy="59" rx="5" ry="6" fill="#F26D8A" stroke={INK} strokeWidth="2.2" />
-                  {/* Right pigtail */}
+                  <ellipse cx="99" cy="70" rx="4.5" ry="3.5" fill="#F58220" stroke={INK} strokeWidth="1.6" />
+                  {/* Subtle nape hair silhouette */}
                   <path
-                    d="M125 58 C142 52, 144 78, 132 89 C123 94, 116 84, 118 71 Z"
-                    fill={hair.base}
-                    stroke={INK}
-                    strokeWidth="3"
-                    strokeLinejoin="round"
+                    d="M52 60 C48 76, 51 89, 57 94 L103 94 C109 89, 112 76, 108 60 Z"
+                    fill={hair.shade}
+                    opacity="0.85"
                   />
-                  <ellipse cx="122" cy="59" rx="5" ry="6" fill="#F26D8A" stroke={INK} strokeWidth="2.2" />
                 </>
               ) : (
                 <>
-                  {/* Side view rear pigtail */}
                   <path
-                    d="M42 58 C23 55, 22 83, 35 92 C44 96, 50 86, 48 73 Z"
+                    d="M53 64 C36 69, 34 94, 46 108 C54 105, 58 92, 58 76 Z"
                     fill={hair.base}
                     stroke={INK}
-                    strokeWidth="3"
+                    strokeWidth="2.1"
                     strokeLinejoin="round"
                   />
-                  <ellipse cx="44" cy="60" rx="5" ry="6" fill="#F26D8A" stroke={INK} strokeWidth="2.2" />
+                  <ellipse cx="55" cy="68" rx="4" ry="4.5" fill="#F58220" stroke={INK} strokeWidth="1.6" />
                 </>
               )}
             </g>
           )}
 
-          {/* ================= LEGS & SHOES ================= */}
+          {/* ================= LEGS & SHOES (Natural THCS length!) ================= */}
           <g>
             {/* Left Leg */}
             <g className="chibi2d-leg-l">
-              <rect
-                x={isSide ? '68' : '60'}
-                y="153"
-                width="14"
-                height="26"
-                rx="6"
-                fill={outfit.isAoDai ? outfit.bottomMain : skin.base}
-                stroke={INK}
-                strokeWidth="2.8"
-              />
-              {!outfit.isAoDai && (
-                <rect
-                  x={isSide ? '68' : '60'}
-                  y="169"
-                  width="14"
-                  height="11"
-                  rx="3"
-                  fill="#FFFFFF"
+              {outfit.isAoDai || !isFemale ? (
+                /* Full-length trousers (Boy / Male Teacher / Áo Dài silk trousers) */
+                <path
+                  d={
+                    isSide
+                      ? 'M68 156 H84 L82 224 H67 Z'
+                      : 'M59 156 H78 L75 224 H61 Z'
+                  }
+                  fill={outfit.bottomMain}
                   stroke={INK}
-                  strokeWidth="2.4"
+                  strokeWidth="2.1"
+                  strokeLinejoin="round"
                 />
+              ) : (
+                /* THCS Girl leg below pleated skirt + white school socks */
+                <>
+                  <path
+                    d={isSide ? 'M70 176 H82 L80 223 H69 Z' : 'M62 176 H75 L73 223 H63 Z'}
+                    fill={skin.base}
+                    stroke={INK}
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                  />
+                  <rect
+                    x={isSide ? '69' : '62.5'}
+                    y="206"
+                    width={isSide ? '12' : '11.5'}
+                    height="18"
+                    rx="2"
+                    fill="#FFFFFF"
+                    stroke={INK}
+                    strokeWidth="1.8"
+                  />
+                </>
               )}
-              {/* Shoe */}
+              {/* Sneaker / Shoe */}
               <path
                 d={
                   isSide
-                    ? 'M64 180 C64 175, 86 175, 90 183 C91 187, 86 190, 74 190 L66 190 C62 190, 62 184, 64 180 Z'
-                    : 'M55 181 C55 175, 76 175, 77 183 C77 188, 73 190, 65 190 C58 190, 54 187, 55 181 Z'
+                    ? 'M64 224 C64 219, 88 219, 92 227 C93 231, 88 234, 74 234 L66 234 C62 234, 62 228, 64 224 Z'
+                    : 'M56 225 C56 219, 76 219, 77 227 C77 232, 73 234, 65 234 C58 234, 55 231, 56 225 Z'
                 }
                 fill={outfit.shoeMain}
                 stroke={INK}
-                strokeWidth="2.8"
+                strokeWidth="2.1"
               />
               <path
-                d={isSide ? 'M65 187 H88' : 'M56 187 H75'}
+                d={isSide ? 'M65 231.5 H90' : 'M57 231.5 H75'}
                 stroke={outfit.shoeSole}
-                strokeWidth="2.6"
+                strokeWidth="2.4"
                 strokeLinecap="round"
               />
             </g>
 
             {/* Right Leg */}
             <g className="chibi2d-leg-r">
-              <rect
-                x={isSide ? '78' : '86'}
-                y="153"
-                width="14"
-                height="26"
-                rx="6"
-                fill={outfit.isAoDai ? outfit.bottomMain : skin.base}
-                stroke={INK}
-                strokeWidth="2.8"
-              />
-              {!outfit.isAoDai && (
-                <rect
-                  x={isSide ? '78' : '86'}
-                  y="169"
-                  width="14"
-                  height="11"
-                  rx="3"
-                  fill="#FFFFFF"
+              {outfit.isAoDai || !isFemale ? (
+                <path
+                  d={
+                    isSide
+                      ? 'M76 156 H92 L91 224 H76 Z'
+                      : 'M82 156 H101 L99 224 H85 Z'
+                  }
+                  fill={outfit.bottomMain}
                   stroke={INK}
-                  strokeWidth="2.4"
+                  strokeWidth="2.1"
+                  strokeLinejoin="round"
                 />
+              ) : (
+                <>
+                  <path
+                    d={isSide ? 'M78 176 H90 L89 223 H78 Z' : 'M85 176 H98 L97 223 H87 Z'}
+                    fill={skin.base}
+                    stroke={INK}
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                  />
+                  <rect
+                    x={isSide ? '78' : '86'}
+                    y="206"
+                    width={isSide ? '12' : '11.5'}
+                    height="18"
+                    rx="2"
+                    fill="#FFFFFF"
+                    stroke={INK}
+                    strokeWidth="1.8"
+                  />
+                </>
               )}
-              {/* Shoe */}
               <path
                 d={
                   isSide
-                    ? 'M75 180 C75 175, 97 175, 101 183 C102 187, 97 190, 85 190 L77 190 C73 190, 73 184, 75 180 Z'
-                    : 'M83 183 C84 175, 105 175, 105 181 C106 187, 102 190, 95 190 C87 190, 83 188, 83 183 Z'
+                    ? 'M74 224 C74 219, 98 219, 102 227 C103 231, 98 234, 84 234 L76 234 C72 234, 72 228, 74 224 Z'
+                    : 'M83 227 C84 219, 104 219, 104 225 C105 231, 101 234, 94 234 C87 234, 83 232, 83 227 Z'
                 }
                 fill={outfit.shoeMain}
                 stroke={INK}
-                strokeWidth="2.8"
+                strokeWidth="2.1"
               />
               <path
-                d={isSide ? 'M76 187 H99' : 'M85 187 H104'}
+                d={isSide ? 'M75 231.5 H100' : 'M85 231.5 H103'}
                 stroke={outfit.shoeSole}
-                strokeWidth="2.6"
+                strokeWidth="2.4"
                 strokeLinecap="round"
               />
             </g>
           </g>
 
-          {/* ================= LEFT ARM (far arm in side view) ================= */}
+          {/* ================= LEFT ARM ================= */}
           <g className="chibi2d-arm-l">
             <path
               d={
                 isSide
-                  ? 'M73 116 C66 125, 65 136, 70 143 C74 147, 81 144, 82 138 L83 122 Z'
-                  : 'M55 114 C44 122, 41 135, 46 144 C50 148, 57 145, 58 139 L62 124 Z'
+                  ? 'M73 106 C67 120, 66 138, 70 152 C74 156, 80 153, 81 146 L83 118 Z'
+                  : 'M55 104 C44 117, 41 136, 45 152 C49 156, 55 153, 57 146 L61 119 Z'
               }
-              fill={outfit.isAoDai ? outfit.topMain : skin.base}
+              fill={outfit.isAoDai ? outfit.topMain : outfit.isVest ? outfit.topCollar : skin.base}
               stroke={INK}
-              strokeWidth="2.8"
+              strokeWidth="2.1"
               strokeLinejoin="round"
             />
-            {/* Short sleeve cuff */}
-            {!outfit.isAoDai && (
+            {!outfit.isAoDai && !outfit.isVest && (
               <path
                 d={
                   isSide
-                    ? 'M70 112 C65 117, 65 126, 73 129 L83 125 L82 112 Z'
-                    : 'M56 111 C46 114, 42 123, 47 129 L60 126 L61 112 Z'
+                    ? 'M70 100 C65 106, 65 120, 73 124 L83 120 L82 101 Z'
+                    : 'M57 99 C47 103, 43 116, 47 125 L59 121 L61 101 Z'
                 }
                 fill={outfit.topMain}
                 stroke={INK}
-                strokeWidth="2.8"
+                strokeWidth="2.1"
                 strokeLinejoin="round"
               />
             )}
-            {/* Hand */}
             <circle
               cx={isSide ? '74' : '49'}
-              cy="143"
-              r="5.5"
+              cy="154"
+              r="5.2"
               fill={skin.base}
               stroke={INK}
-              strokeWidth="2.5"
+              strokeWidth="1.9"
             />
           </g>
 
-          {/* ================= TORSO & OUTFIT ================= */}
+          {/* ================= TORSO & UNIFORM ================= */}
           <g>
             {/* Torso base */}
             <path
               d={
                 isSide
-                  ? 'M59 112 C59 107, 99 107, 100 113 L103 147 C103 151, 57 151, 57 147 Z'
-                  : 'M56 112 C57 107, 103 107, 104 112 L106 146 C106 151, 54 151, 54 146 Z'
+                  ? 'M61 100 C62 96, 97 96, 98 101 L101 154 C101 158, 59 158, 59 154 Z'
+                  : 'M57 100 C59 95, 101 95, 103 100 L103 153 C103 158, 57 158, 57 153 Z'
               }
               fill={outfit.topMain}
               stroke={INK}
-              strokeWidth="3"
+              strokeWidth="2.2"
               strokeLinejoin="round"
             />
-            {/* Subtle shading hem on torso */}
+            {/* Soft fabric shade along hem */}
             <path
-              d={isSide ? 'M60 141 H101 L101 147 H59 Z' : 'M56 141 H104 L104 147 H56 Z'}
+              d={isSide ? 'M61 145 H99 L99 154 H61 Z' : 'M58 145 H102 L102 154 H58 Z'}
               fill={outfit.topShade}
-              opacity="0.45"
+              opacity="0.38"
             />
 
-            {/* Bottom garment: Trousers / Pleated Skirt / Áo Dài Panels */}
+            {/* Bottom garment: Áo dài panels / Pleated knee-length skirt / Trousers waist */}
             {outfit.isAoDai ? (
               <g>
-                {/* Flowing Áo dài front/back flap */}
                 <path
                   d={
                     isSide
-                      ? 'M60 144 L56 173 C70 177, 94 177, 105 172 L101 144 Z'
-                      : 'M56 144 L51 174 C67 178, 93 178, 109 174 L104 144 Z'
+                      ? 'M61 150 L57 204 C71 208, 93 208, 103 203 L99 150 Z'
+                      : 'M58 150 L53 205 C69 209, 91 209, 107 205 L102 150 Z'
                   }
                   fill={outfit.topMain}
                   stroke={INK}
-                  strokeWidth="2.8"
+                  strokeWidth="2.1"
                   strokeLinejoin="round"
                 />
-                {/* Heritage border trim on Áo dài */}
                 <path
-                  d={isSide ? 'M58 168 Q80 172 103 167' : 'M53 169 Q80 173 107 169'}
+                  d={isSide ? 'M59 198 Q80 202 101 197' : 'M55 199 Q80 203 105 199'}
                   fill="none"
                   stroke={outfit.trim}
-                  strokeWidth="3"
+                  strokeWidth="2.4"
                 />
               </g>
             ) : isFemale ? (
               <g>
-                {/* Navy pleated school skirt */}
+                {/* Navy pleated THCS knee-length skirt */}
                 <path
                   d={
                     isSide
-                      ? 'M58 144 L53 165 C68 170, 95 170, 107 164 L101 144 Z'
-                      : 'M55 144 L48 165 C65 170, 95 170, 112 165 L105 144 Z'
+                      ? 'M59 151 L52 184 C68 189, 95 189, 108 183 L100 151 Z'
+                      : 'M57 151 L48 184 C65 189, 95 189, 112 184 L103 151 Z'
                   }
                   fill={outfit.bottomMain}
                   stroke={INK}
-                  strokeWidth="2.8"
+                  strokeWidth="2.1"
                   strokeLinejoin="round"
                 />
-                {/* Skirt pleats */}
-                <line x1="68" y1="146" x2="64" y2="166" stroke={outfit.bottomShade} strokeWidth="2" />
-                <line x1="80" y1="146" x2="80" y2="167" stroke={outfit.bottomShade} strokeWidth="2" />
-                <line x1="92" y1="146" x2="96" y2="166" stroke={outfit.bottomShade} strokeWidth="2" />
+                {/* Crisp skirt pleats */}
+                <line x1="65" y1="153" x2="60" y2="185" stroke={outfit.bottomShade} strokeWidth="1.8" />
+                <line x1="74" y1="153" x2="72" y2="186" stroke={outfit.bottomShade} strokeWidth="1.8" />
+                <line x1="86" y1="153" x2="88" y2="186" stroke={outfit.bottomShade} strokeWidth="1.8" />
+                <line x1="95" y1="153" x2="100" y2="185" stroke={outfit.bottomShade} strokeWidth="1.8" />
               </g>
             ) : (
               <g>
-                {/* Navy school trousers/shorts */}
+                {/* Waistband & hip block for trousers */}
                 <path
                   d={
                     isSide
-                      ? 'M58 144 H102 L101 166 H81 L80 158 L79 166 H59 Z'
-                      : 'M55 144 H105 L104 166 H84 L80 156 L76 166 H56 Z'
+                      ? 'M60 151 H100 L99 167 H61 Z'
+                      : 'M57 151 H103 L102 167 H58 Z'
                   }
                   fill={outfit.bottomMain}
                   stroke={INK}
-                  strokeWidth="2.8"
+                  strokeWidth="2.1"
                   strokeLinejoin="round"
                 />
-                {/* Belt detail */}
-                <rect x="60" y="143" width="40" height="4.5" fill={outfit.bottomShade} />
-                {!isBack && <rect x="76" y="143" width="8" height="4.5" rx="1" fill="#DCE5F2" stroke={INK} strokeWidth="1.2" />}
+                <rect x="60" y="150" width="40" height="4.5" fill={outfit.bottomShade} />
+                {!isBack && (
+                  <rect x="76" y="150" width="8" height="4.5" rx="1" fill="#DCE5F2" stroke={INK} strokeWidth="1.1" />
+                )}
               </g>
             )}
 
@@ -700,499 +804,411 @@ export function ChibiSprite2D({
               <g>
                 {outfit.isAoDai ? (
                   <rect
-                    x={isSide ? '74' : '70'}
-                    y="107"
-                    width={isSide ? '15' : '20'}
+                    x={isSide ? '74' : '71'}
+                    y="95"
+                    width={isSide ? '14' : '18'}
                     height="7"
                     rx="3"
                     fill={outfit.topCollar}
                     stroke={INK}
-                    strokeWidth="2.2"
+                    strokeWidth="1.8"
                   />
+                ) : outfit.isVest ? (
+                  /* Male teacher V-neck knit vest over crisp collared sky-blue shirt */
+                  <g>
+                    <path
+                      d="M68 96 L80 118 L92 96 Z"
+                      fill={outfit.topCollar}
+                      stroke={INK}
+                      strokeWidth="1.8"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M66 96 L78 106 L80 101 L82 106 L94 96"
+                      fill="none"
+                      stroke={INK}
+                      strokeWidth="1.8"
+                    />
+                  </g>
                 ) : (
                   <>
-                    {/* Crisp folded polo / shirt collar */}
                     <path
                       d={
                         isSide
-                          ? 'M71 108 L85 117 L93 108 Z'
-                          : 'M65 108 L79 118 L80 112 L81 118 L95 108 Z'
+                          ? 'M72 96 L85 105 L92 96 Z'
+                          : 'M66 96 L79 107 L80 101 L81 107 L94 96 Z'
                       }
                       fill={outfit.topCollar}
                       stroke={INK}
-                      strokeWidth="2.2"
+                      strokeWidth="1.9"
                       strokeLinejoin="round"
                     />
-                    {/* Polo placket (FPT Orange Uniform — crisp clean 2-button polo, NO logo) */}
-                    {outfitId === 'uniform_default' && !isSide && (
+                    {/* Clean FPT Orange Polo 2-button placket — ZERO logo */}
+                    {resolvedOutfitId === 'uniform_default' && !isSide && (
                       <g>
                         <rect
-                          x="76.5"
-                          y="115"
-                          width="7"
+                          x="77"
+                          y="104"
+                          width="6"
                           height="16"
-                          rx="2"
+                          rx="1.8"
                           fill={outfit.topCollar}
                           stroke={INK}
-                          strokeWidth="1.6"
+                          strokeWidth="1.4"
                         />
-                        <circle cx="80" cy="120" r="1.4" fill="#FFF8EC" />
-                        <circle cx="80" cy="126" r="1.4" fill="#FFF8EC" />
+                        <circle cx="80" cy="109" r="1.2" fill="#FFF8EC" />
+                        <circle cx="80" cy="115" r="1.2" fill="#FFF8EC" />
                       </g>
                     )}
-                    {/* White shirt tie */}
                     {outfit.hasTie && (
                       <path
                         d={
                           isSide
-                            ? 'M83 116 L88 136 L84 140 L80 136 Z'
-                            : 'M77 115 H83 L85 137 L80 142 L75 137 Z'
+                            ? 'M83 105 L88 128 L84 132 L80 128 Z'
+                            : 'M77 104 H83 L85 129 L80 134 L75 129 Z'
                         }
-                        fill="#E5483A"
+                        fill="#D94336"
                         stroke={INK}
-                        strokeWidth="2"
+                        strokeWidth="1.8"
                         strokeLinejoin="round"
                       />
                     )}
-                    {/* Explorer twin pockets & teal neckerchief */}
                     {outfit.hasExplorerPockets && !isSide && (
                       <g>
-                        <rect x="61" y="124" width="12" height="11" rx="2" fill={outfit.topShade} stroke={INK} strokeWidth="1.6" />
-                        <rect x="87" y="124" width="12" height="11" rx="2" fill={outfit.topShade} stroke={INK} strokeWidth="1.6" />
+                        <rect x="62" y="116" width="11" height="10" rx="2" fill={outfit.topShade} stroke={INK} strokeWidth="1.4" />
+                        <rect x="87" y="116" width="11" height="10" rx="2" fill={outfit.topShade} stroke={INK} strokeWidth="1.4" />
                       </g>
                     )}
                   </>
                 )}
 
-                {/* Backpack shoulder straps visible on front */}
                 {hasBackpack && !isSide && (
                   <g>
-                    <path d="M62 110 C60 122, 60 134, 62 144" fill="none" stroke={isFemale ? '#F2799B' : '#2E7CC9'} strokeWidth="5.5" strokeLinecap="round" />
-                    <path d="M98 110 C100 122, 100 134, 98 144" fill="none" stroke={isFemale ? '#F2799B' : '#2E7CC9'} strokeWidth="5.5" strokeLinecap="round" />
+                    <path d="M62 98 C60 115, 60 132, 62 148" fill="none" stroke={isFemale ? '#D97B93' : '#3E6A9C'} strokeWidth="4.8" strokeLinecap="round" />
+                    <path d="M98 98 C100 115, 100 132, 98 148" fill="none" stroke={isFemale ? '#D97B93' : '#3E6A9C'} strokeWidth="4.8" strokeLinecap="round" />
                   </g>
                 )}
 
-                {/* Crossbody bag */}
                 {hasCrossbody && (
                   <g>
-                    <path d="M64 111 L96 144" stroke="#7A4824" strokeWidth="4" strokeLinecap="round" />
-                    <rect x="91" y="139" width="16" height="14" rx="4" fill="#B56E3D" stroke={INK} strokeWidth="2.2" />
-                    <path d="M91 144 H107" stroke="#F4C76A" strokeWidth="2" />
+                    <path d="M65 99 L98 148" stroke="#7A4824" strokeWidth="3.8" strokeLinecap="round" />
+                    <rect x="92" y="143" width="18" height="16" rx="4" fill="#B57B46" stroke={INK} strokeWidth="1.9" />
+                    <path d="M92 149 H110" stroke="#F4C76A" strokeWidth="1.8" />
                   </g>
                 )}
 
-                {/* Red scarf accessory */}
                 {hasScarf && (
                   <path
-                    d={
-                      isSide
-                        ? 'M72 111 L92 114 L84 128 Z'
-                        : 'M64 111 L96 111 L80 128 Z'
-                    }
+                    d={isSide ? 'M72 99 L92 103 L84 118 Z' : 'M65 99 L95 99 L80 118 Z'}
                     fill="#D9382E"
                     stroke={INK}
-                    strokeWidth="2.2"
+                    strokeWidth="1.9"
                     strokeLinejoin="round"
                   />
                 )}
 
-                {/* Camera accessory */}
                 {hasCamera && (
                   <g>
-                    <path d="M71 112 L75 129 M89 112 L85 129" stroke={INK} strokeWidth="1.8" />
-                    <rect x="70" y="127" width="20" height="13" rx="3.5" fill="#3B4252" stroke={INK} strokeWidth="2" />
-                    <circle cx="80" cy="133.5" r="4.2" fill="#88C0D0" stroke="#ECEFF4" strokeWidth="1.5" />
+                    <path d="M71 100 L75 121 M89 100 L85 121" stroke={INK} strokeWidth="1.5" />
+                    <rect x="70" y="119" width="20" height="13" rx="3" fill="#3B4252" stroke={INK} strokeWidth="1.8" />
+                    <circle cx="80" cy="125.5" r="4" fill="#88C0D0" stroke="#ECEFF4" strokeWidth="1.4" />
                   </g>
                 )}
 
-                {/* Compass accessory */}
                 {hasCompass && (
                   <g>
-                    <circle cx="67" cy="138" r="6" fill="#F4C76A" stroke={INK} strokeWidth="2" />
-                    <path d="M67 134 L69 138 L67 142 L65 138 Z" fill="#C9302C" />
+                    <circle cx="67" cy="133" r="5.5" fill="#F4C76A" stroke={INK} strokeWidth="1.8" />
+                    <path d="M67 129.5 L69 133 L67 136.5 L65 133 Z" fill="#C9302C" />
                   </g>
                 )}
               </g>
             )}
 
-            {/* Back view collar & full backpack */}
+            {/* Back view collar & backpack */}
             {isBack && (
               <g>
-                <path
-                  d="M67 109 Q80 116 93 109"
-                  fill={outfit.topCollar}
-                  stroke={INK}
-                  strokeWidth="2.2"
-                />
+                <path d="M68 97 Q80 103 92 97" fill={outfit.topCollar} stroke={INK} strokeWidth="1.9" />
                 {hasBackpack && (
                   <g>
-                    <rect
-                      x="54"
-                      y="113"
-                      width="52"
-                      height="40"
-                      rx="13"
-                      fill={isFemale ? '#EB789A' : '#2E7CC9'}
-                      stroke={INK}
-                      strokeWidth="3"
-                    />
-                    <rect
-                      x="62"
-                      y="131"
-                      width="36"
-                      height="16"
-                      rx="6"
-                      fill={isFemale ? '#FBD17A' : '#53A6F2'}
-                      stroke={INK}
-                      strokeWidth="2.2"
-                    />
-                    <path d="M72 113 C72 106, 88 106, 88 113" fill="none" stroke={INK} strokeWidth="2.6" />
+                    <rect x="55" y="102" width="50" height="48" rx="11" fill={isFemale ? '#D97B93' : '#3E6A9C'} stroke={INK} strokeWidth="2.1" />
+                    <rect x="63" y="124" width="34" height="18" rx="5" fill={isFemale ? '#F3C77C' : '#5F8EC2'} stroke={INK} strokeWidth="1.8" />
+                    <path d="M72 102 C72 95, 88 95, 88 102" fill="none" stroke={INK} strokeWidth="2.1" />
                   </g>
                 )}
               </g>
             )}
           </g>
 
-          {/* ================= RIGHT ARM (near arm — waves / points / swings) ================= */}
+          {/* ================= RIGHT ARM ================= */}
           <g className="chibi2d-arm-r">
             <path
               d={
                 isSide
-                  ? 'M82 116 C89 125, 92 135, 88 144 C84 148, 77 145, 76 139 L74 123 Z'
-                  : 'M105 114 C116 122, 119 135, 114 144 C110 148, 103 145, 102 139 L98 124 Z'
+                  ? 'M82 106 C88 120, 91 138, 87 152 C83 156, 77 153, 76 146 L74 118 Z'
+                  : 'M105 104 C116 117, 119 136, 115 152 C111 156, 105 153, 103 146 L99 119 Z'
               }
-              fill={outfit.isAoDai ? outfit.topMain : skin.base}
+              fill={outfit.isAoDai ? outfit.topMain : outfit.isVest ? outfit.topCollar : skin.base}
               stroke={INK}
-              strokeWidth="2.8"
+              strokeWidth="2.1"
               strokeLinejoin="round"
             />
-            {!outfit.isAoDai && (
+            {!outfit.isAoDai && !outfit.isVest && (
               <path
                 d={
                   isSide
-                    ? 'M78 112 C88 114, 92 123, 87 129 L75 126 L75 112 Z'
-                    : 'M104 111 C114 114, 118 123, 113 129 L100 126 L99 112 Z'
+                    ? 'M78 100 C88 103, 92 116, 87 124 L75 120 L75 101 Z'
+                    : 'M103 99 C113 103, 117 116, 113 125 L101 121 L99 101 Z'
                 }
                 fill={outfit.topMain}
                 stroke={INK}
-                strokeWidth="2.8"
+                strokeWidth="2.1"
                 strokeLinejoin="round"
               />
             )}
             <circle
               cx={isSide ? '84' : '111'}
-              cy="143"
-              r="5.5"
+              cy="154"
+              r="5.2"
               fill={skin.base}
               stroke={INK}
-              strokeWidth="2.5"
+              strokeWidth="1.9"
             />
           </g>
 
-          {/* ================= NECK ================= */}
-          <rect x="74" y="100" width="12" height="12" rx="5" fill={skin.shade} stroke={INK} strokeWidth="2.2" />
+          {/* ================= READ POSE OPEN HERITAGE BOOK ================= */}
+          {isReading && !isBack && (
+            <g>
+              <path
+                d="M57 125 L80 131 L103 125 L100 147 L80 152 L60 147 Z"
+                fill="#357D68"
+                stroke={INK}
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M60 123 L80 128 L100 123 L98 143 L80 148 L62 143 Z"
+                fill="#FFF8E8"
+                stroke={INK}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              <line x1="80" y1="128" x2="80" y2="148" stroke={INK} strokeWidth="1.5" />
+            </g>
+          )}
 
-          {/* ================= HEAD ================= */}
+          {/* ================= NECK ================= */}
+          <rect x="74" y="84" width="12" height="14" rx="5" fill={skin.shade} stroke={INK} strokeWidth="1.9" />
+
+          {/* ================= HEAD (Natural THCS proportion ~31px radius vs 235px tall) ================= */}
           <g>
             {/* Ears */}
             {!isSide ? (
               <>
-                <circle cx="37" cy="75" r="7.5" fill={skin.base} stroke={INK} strokeWidth="2.8" />
-                <circle cx="123" cy="75" r="7.5" fill={skin.base} stroke={INK} strokeWidth="2.8" />
+                <ellipse cx="48" cy="60" rx="5.5" ry="7" fill={skin.base} stroke={INK} strokeWidth="2" />
+                <ellipse cx="112" cy="60" rx="5.5" ry="7" fill={skin.base} stroke={INK} strokeWidth="2" />
               </>
             ) : (
-              <circle cx="52" cy="75" r="7.5" fill={skin.base} stroke={INK} strokeWidth="2.8" />
+              <ellipse cx="59" cy="60" rx="5.5" ry="7" fill={skin.base} stroke={INK} strokeWidth="2" />
             )}
 
-            {/* Rounded cute chibi face / skull */}
-            <ellipse
-              cx="80"
-              cy="67"
-              rx={isSide ? '39' : '43'}
-              ry="39"
+            {/* Refined oval teen face shape */}
+            <path
+              d={
+                isSide
+                  ? 'M52 54 C52 28, 66 20, 81 20 C99 20, 110 34, 110 56 C110 73, 98 89, 82 89 C65 89, 52 74, 52 54 Z'
+                  : 'M50 53 C50 28, 63 20, 80 20 C97 20, 110 28, 110 53 C110 73, 97 89, 80 89 C63 89, 50 73, 50 53 Z'
+              }
               fill={skin.base}
               stroke={INK}
-              strokeWidth="3.2"
+              strokeWidth="2.2"
             />
 
-            {/* Soft warm cheek shadow along chin */}
+            {/* Soft chin shading */}
             {!isBack && (
               <path
-                d="M45 83 C56 102, 104 102, 115 83 C103 97, 57 97, 45 83 Z"
+                d="M58 75 C66 87, 94 87, 102 75 C94 84, 66 84, 58 75 Z"
                 fill={skin.shade}
-                opacity="0.35"
+                opacity="0.32"
               />
             )}
 
-            {/* ================= FACIAL FEATURES (FRONT & SIDE) ================= */}
+            {/* ================= FACIAL FEATURES (Ghibli/Anime warmth) ================= */}
             {!isBack && (
-              <g transform={isSide ? 'translate(10 0)' : undefined}>
-                {/* Rosy chibi cheeks */}
-                <ellipse cx={isSide ? '62' : '53'} cy="83" rx="7.5" ry="4.5" fill={skin.blush} opacity="0.58" />
-                {!isSide && (
-                  <ellipse cx="107" cy="83" rx="7.5" ry="4.5" fill={skin.blush} opacity="0.58" />
-                )}
-                {isSide && (
-                  <ellipse cx="100" cy="83" rx="6" ry="4" fill={skin.blush} opacity="0.55" />
-                )}
+              <g transform={isSide ? 'translate(8 0)' : undefined}>
+                {/* Subtle blush */}
+                <ellipse cx={isSide ? '68' : '61'} cy="68" rx="5.2" ry="3" fill={skin.blush} opacity="0.48" />
+                {!isSide && <ellipse cx="99" cy="68" rx="5.2" ry="3" fill={skin.blush} opacity="0.48" />}
 
                 {/* Eyes */}
                 <g className="chibi2d-eyes">
                   {isHappySquint ? (
                     <>
                       <path
-                        d={isSide ? 'M64 73 Q71 65 78 73' : 'M54 73 Q62 64 70 73'}
+                        d={isSide ? 'M67 59 Q73 53 79 59' : 'M61 59 Q67 52 73 59'}
                         fill="none"
                         stroke={INK}
-                        strokeWidth="3.6"
+                        strokeWidth="2.7"
                         strokeLinecap="round"
                       />
                       <path
-                        d={isSide ? 'M88 73 Q94 65 100 73' : 'M90 73 Q98 64 106 73'}
+                        d={isSide ? 'M86 59 Q91 53 96 59' : 'M87 59 Q93 52 99 59'}
                         fill="none"
                         stroke={INK}
-                        strokeWidth="3.6"
+                        strokeWidth="2.7"
                         strokeLinecap="round"
                       />
                     </>
                   ) : (
                     <>
                       {/* Left eye */}
-                      <ellipse
-                        cx={isSide ? '70' : '61'}
-                        cy="72"
-                        rx={isSide ? '7.5' : '8.5'}
-                        ry={isCurious ? '10.2' : '9.4'}
-                        fill="#2E1B12"
-                      />
-                      <ellipse
-                        cx={isSide ? '70' : '61'}
-                        cy="74"
-                        rx={isSide ? '5.2' : '6'}
-                        ry="5.5"
-                        fill="#6B4027"
-                      />
-                      <circle cx={isSide ? '73' : '64'} cy="68.5" r="3.1" fill="#FFFFFF" />
-                      <circle cx={isSide ? '67' : '58'} cy="75.5" r="1.5" fill="#FFFFFF" />
+                      <ellipse cx={isSide ? '72' : '67'} cy="58" rx={isSide ? '4.8' : '5.4'} ry={isCurious ? '6.6' : '6.1'} fill="#2E1D15" />
+                      <ellipse cx={isSide ? '72' : '67'} cy="59.5" rx={isSide ? '3.3' : '3.8'} ry="3.6" fill="#633D26" />
+                      <circle cx={isSide ? '73.8' : '69'} cy="55.5" r="2" fill="#FFFFFF" />
+                      <circle cx={isSide ? '70.5' : '65.3'} cy="60.5" r="1" fill="#FFFFFF" />
 
                       {/* Right eye */}
-                      <ellipse
-                        cx={isSide ? '95' : '99'}
-                        cy="72"
-                        rx={isSide ? '6.6' : '8.5'}
-                        ry={isCurious ? '10.2' : '9.4'}
-                        fill="#2E1B12"
-                      />
-                      <ellipse
-                        cx={isSide ? '95' : '99'}
-                        cy="74"
-                        rx={isSide ? '4.5' : '6'}
-                        ry="5.5"
-                        fill="#6B4027"
-                      />
-                      <circle cx={isSide ? '97' : '102'} cy="68.5" r="3.1" fill="#FFFFFF" />
-                      <circle cx={isSide ? '93' : '96'} cy="75.5" r="1.5" fill="#FFFFFF" />
+                      <ellipse cx={isSide ? '92' : '93'} cy="58" rx={isSide ? '4.3' : '5.4'} ry={isCurious ? '6.6' : '6.1'} fill="#2E1D15" />
+                      <ellipse cx={isSide ? '92' : '93'} cy="59.5" rx={isSide ? '3' : '3.8'} ry="3.6" fill="#633D26" />
+                      <circle cx={isSide ? '93.5' : '95'} cy="55.5" r="2" fill="#FFFFFF" />
+                      <circle cx={isSide ? '90.8' : '91.3'} cy="60.5" r="1" fill="#FFFFFF" />
                     </>
                   )}
                 </g>
+
+                {/* Subtle anime nose dot */}
+                <path
+                  d={isSide ? 'M84 64 L86 67 L83 68' : 'M79.5 64 L80.5 66.5'}
+                  fill="none"
+                  stroke={INK}
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
 
                 {/* Eyebrows */}
                 <path
                   d={
                     isDetermined
-                      ? isSide
-                        ? 'M63 59 L77 61'
-                        : 'M53 59 L69 61'
-                      : isSide
-                        ? 'M63 60 Q70 56 76 59'
-                        : 'M54 60 Q62 56 69 59'
+                      ? isSide ? 'M67 49 L77 51' : 'M61 49 L73 51'
+                      : isSide ? 'M67 50 Q72 47 77 49' : 'M61 50 Q67 47 73 49'
                   }
                   fill="none"
                   stroke={hair.shade}
-                  strokeWidth="2.4"
+                  strokeWidth="2"
                   strokeLinecap="round"
                 />
                 <path
                   d={
                     isDetermined
-                      ? isSide
-                        ? 'M88 61 L101 59'
-                        : 'M91 61 L107 59'
-                      : isSide
-                        ? 'M89 59 Q95 56 101 60'
-                        : 'M91 59 Q98 56 106 60'
+                      ? isSide ? 'M87 51 L96 49' : 'M87 51 L99 49'
+                      : isSide ? 'M87 49 Q92 47 96 50' : 'M87 49 Q93 47 99 50'
                   }
                   fill="none"
                   stroke={hair.shade}
-                  strokeWidth="2.4"
+                  strokeWidth="2"
                   strokeLinecap="round"
                 />
 
-                {/* Mouth */}
+                {/* Warm expressive mouth */}
                 <g className="chibi2d-mouth">
                   {isTalking ? (
-                    <ellipse
-                      cx={isSide ? '84' : '80'}
-                      cy="87"
-                      rx="6.2"
-                      ry="5.6"
-                      fill="#E56B6F"
-                      stroke={INK}
-                      strokeWidth="2.2"
-                    />
+                    <ellipse cx={isSide ? '82' : '80'} cy="74.5" rx="4.6" ry="4.1" fill="#DF7275" stroke={INK} strokeWidth="1.7" />
                   ) : isCurious ? (
-                    <circle
-                      cx={isSide ? '84' : '80'}
-                      cy="87"
-                      r="4.5"
-                      fill="#E56B6F"
-                      stroke={INK}
-                      strokeWidth="2.2"
-                    />
+                    <circle cx={isSide ? '82' : '80'} cy="74.5" r="3.2" fill="#DF7275" stroke={INK} strokeWidth="1.7" />
                   ) : (
                     <path
-                      d={
-                        isSide
-                          ? 'M76 84 Q84 95 92 84 Z'
-                          : 'M71 83 Q80 96 89 83 Z'
-                      }
-                      fill="#E56B6F"
+                      d={isSide ? 'M76 72 Q82 80 88 72' : 'M73 72 Q80 81 87 72'}
+                      fill="none"
                       stroke={INK}
-                      strokeWidth="2.3"
-                      strokeLinejoin="round"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
                     />
                   )}
                 </g>
 
-                {/* Glasses accessory */}
+                {/* Glasses */}
                 {hasGlasses && (
                   <g>
-                    <circle
-                      cx={isSide ? '70' : '61'}
-                      cy="72"
-                      r="11.5"
-                      fill="rgba(255,255,255,0.22)"
-                      stroke="#344054"
-                      strokeWidth="2.5"
-                    />
-                    <circle
-                      cx={isSide ? '95' : '99'}
-                      cy="72"
-                      r="11.5"
-                      fill="rgba(255,255,255,0.22)"
-                      stroke="#344054"
-                      strokeWidth="2.5"
-                    />
-                    <line
-                      x1={isSide ? '81.5' : '72.5'}
-                      y1="72"
-                      x2={isSide ? '83.5' : '87.5'}
-                      y2="72"
-                      stroke="#344054"
-                      strokeWidth="2.5"
-                    />
+                    <circle cx={isSide ? '72' : '67'} cy="58" r="8.5" fill="rgba(255,255,255,0.2)" stroke="#3D312A" strokeWidth="1.9" />
+                    <circle cx={isSide ? '92' : '93'} cy="58" r="8.5" fill="rgba(255,255,255,0.2)" stroke="#3D312A" strokeWidth="1.9" />
+                    <line x1={isSide ? '80.5' : '75.5'} y1="58" x2={isSide ? '83.5' : '84.5'} y2="58" stroke="#3D312A" strokeWidth="1.9" />
                   </g>
                 )}
               </g>
             )}
 
-            {/* ================= HAIR CAP & BANGS ================= */}
+            {/* ================= HAIR (Matches THCS homepage students & teachers) ================= */}
             {isBack ? (
               <g>
-                {/* Full back-of-head hair dome */}
                 <path
-                  d="M35 74 C32 36, 56 22, 80 22 C104 22, 128 36, 125 74 C124 94, 108 103, 80 103 C52 103, 36 94, 35 74 Z"
+                  d="M48 58 C46 28, 62 17, 80 17 C98 17, 114 28, 112 58 C111 77, 99 88, 80 88 C61 88, 49 77, 48 58 Z"
                   fill={hair.base}
                   stroke={INK}
-                  strokeWidth="3.2"
+                  strokeWidth="2.2"
                   strokeLinejoin="round"
                 />
-                {/* Glossy hair crown highlight arc */}
-                <path
-                  d="M52 44 Q80 32 108 44"
-                  fill="none"
-                  stroke={hair.highlight}
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  opacity="0.7"
-                />
-                {/* Girl twin pigtails from behind */}
+                <path d="M58 35 Q80 26 102 35" fill="none" stroke={hair.highlight} strokeWidth="3.8" strokeLinecap="round" opacity="0.65" />
                 {isFemale && (
                   <>
                     <path
-                      d="M37 56 C16 52, 14 82, 28 94 C39 99, 46 86, 42 71 Z"
+                      d="M72 78 C66 95, 70 112, 80 116 C90 112, 94 95, 88 78 Z"
                       fill={hair.base}
                       stroke={INK}
-                      strokeWidth="3"
+                      strokeWidth="2.1"
                     />
-                    <ellipse cx="38" cy="58" rx="5.5" ry="6.5" fill="#F26D8A" stroke={INK} strokeWidth="2.2" />
-                    <path
-                      d="M123 56 C144 52, 146 82, 132 94 C121 99, 114 86, 118 71 Z"
-                      fill={hair.base}
-                      stroke={INK}
-                      strokeWidth="3"
-                    />
-                    <ellipse cx="122" cy="58" rx="5.5" ry="6.5" fill="#F26D8A" stroke={INK} strokeWidth="2.2" />
+                    <ellipse cx="80" cy="79" rx="6" ry="3.8" fill="#F58220" stroke={INK} strokeWidth="1.6" />
                   </>
                 )}
               </g>
             ) : (
               <g>
-                {/* Front / Side fluffy bangs + crown */}
                 {isFemale ? (
+                  /* THCS Girl neat bangs & framing side locks */
                   <path
-                    d="M35 67 C33 34, 57 22, 80 22 C103 22, 127 34, 125 67 C121 56, 114 55, 112 63 C106 54, 96 54, 92 64 C85 52, 75 52, 68 64 C63 54, 53 54, 48 63 C45 55, 39 57, 35 67 Z"
+                    d="M48 57 C46 28, 62 17, 80 17 C98 17, 114 28, 112 57 C110 47, 104 45, 101 52 C96 43, 89 44, 86 52 C81 42, 74 43, 70 52 C65 44, 58 45, 55 53 C52 47, 49 50, 48 57 Z"
                     fill={hair.base}
                     stroke={INK}
-                    strokeWidth="3.2"
+                    strokeWidth="2.2"
                     strokeLinejoin="round"
                   />
                 ) : (
+                  /* THCS Boy natural neat layered hair */
                   <path
-                    d="M34 69 C28 45, 44 25, 67 22 L73 16 L82 22 C104 22, 128 36, 126 67 C121 55, 113 55, 108 64 C102 52, 92 52, 86 63 C79 51, 69 51, 63 63 C57 53, 47 54, 43 64 C40 57, 37 61, 34 69 Z"
+                    d="M47 58 C43 38, 55 19, 75 17 L81 14 L86 18 C103 19, 115 31, 113 57 C109 46, 102 45, 98 53 C93 43, 85 43, 81 52 C75 42, 68 43, 63 52 C58 44, 52 46, 47 58 Z"
                     fill={hair.base}
                     stroke={INK}
-                    strokeWidth="3.2"
+                    strokeWidth="2.2"
                     strokeLinejoin="round"
                   />
                 )}
-                {/* Soft storybook hair shine */}
                 <path
-                  d="M52 40 Q68 33 84 37 M94 39 Q104 42 110 47"
+                  d="M60 32 Q72 26 84 29 M91 31 Q98 33 103 37"
                   fill="none"
                   stroke={hair.highlight}
-                  strokeWidth="4.2"
+                  strokeWidth="3.2"
                   strokeLinecap="round"
-                  opacity="0.72"
+                  opacity="0.65"
                 />
               </g>
             )}
 
-            {/* Hair ribbon accessory */}
             {hasRibbon && (
-              <g transform={isSide ? 'translate(8 0)' : undefined}>
+              <g transform={isSide ? 'translate(6 0)' : undefined}>
                 <path
-                  d="M96 31 L111 24 L108 38 Z M96 31 L84 22 L86 36 Z"
+                  d="M92 25 L104 19 L102 31 Z M92 25 L82 18 L84 29 Z"
                   fill="#E4577A"
                   stroke={INK}
-                  strokeWidth="2.2"
+                  strokeWidth="1.8"
                   strokeLinejoin="round"
                 />
-                <circle cx="96" cy="31" r="4" fill="#FF9EB5" stroke={INK} strokeWidth="2" />
+                <circle cx="92" cy="25" r="3.4" fill="#FF9EB5" stroke={INK} strokeWidth="1.6" />
               </g>
             )}
 
-            {/* Heritage explorer sun hat accessory */}
             {hasHat && (
               <g>
-                <ellipse cx="80" cy="30" rx="46" ry="10.5" fill="#C9A86A" stroke={INK} strokeWidth="2.8" />
-                <path
-                  d="M52 29 C54 11, 106 11, 108 29 Z"
-                  fill="#DEC187"
-                  stroke={INK}
-                  strokeWidth="2.8"
-                />
-                <path d="M53 26 Q80 31 107 26" fill="none" stroke="#357D68" strokeWidth="4.5" />
+                <ellipse cx="80" cy="24" rx="38" ry="8.5" fill="#C9A86A" stroke={INK} strokeWidth="2.1" />
+                <path d="M56 23 C58 8, 102 8, 104 23 Z" fill="#DEC187" stroke={INK} strokeWidth="2.1" />
+                <path d="M57 20 Q80 24 103 20" fill="none" stroke="#357D68" strokeWidth="3.5" />
               </g>
             )}
           </g>

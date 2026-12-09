@@ -234,12 +234,70 @@ export function createGradeAccessRouter(db: DatabaseSync): Router {
       return;
     }
 
+    const existing = db
+      .prepare(
+        `SELECT id, class_code, class_name, grade_level, academic_year, teacher_id, teacher_ids_json
+           FROM school_classes
+          WHERE UPPER(class_code) = UPPER(?)`,
+      )
+      .get(classCode) as
+      | {
+          id: string;
+          class_code: string;
+          class_name: string;
+          grade_level: number;
+          academic_year: string;
+          teacher_id: string | null;
+          teacher_ids_json: string | null;
+        }
+      | undefined;
+
+    if (existing) {
+      if (!existing.teacher_id && teacherId) {
+        let teacherIds: string[] = [];
+        try {
+          const parsed = JSON.parse(existing.teacher_ids_json || '[]');
+          if (Array.isArray(parsed)) teacherIds = parsed.map(String);
+        } catch {
+          teacherIds = [];
+        }
+        if (!teacherIds.includes(teacherId)) teacherIds.push(teacherId);
+
+        db.prepare(
+          `UPDATE school_classes
+              SET teacher_id = ?,
+                  teacher_ids_json = ?,
+                  class_name = COALESCE(NULLIF(?, ''), class_name),
+                  academic_year = COALESCE(NULLIF(?, ''), academic_year),
+                  is_active = 1
+            WHERE id = ?`,
+        ).run(teacherId, JSON.stringify(teacherIds), className, academicYear, existing.id);
+
+        res.status(201).json({
+          ok: true,
+          schoolClass: {
+            id: existing.id,
+            classCode: existing.class_code,
+            className: className || existing.class_name,
+            gradeLevel: existing.grade_level,
+            academicYear: academicYear || existing.academic_year,
+            teacherId,
+          },
+        });
+        return;
+      }
+
+      res.status(409).json({ ok: false, message: `Lớp ${classCode} đã tồn tại.` });
+      return;
+    }
+
     const id = generateId('cls');
     try {
+      const teacherIdsJson = teacherId ? JSON.stringify([teacherId]) : '[]';
       db.prepare(
-        `INSERT INTO school_classes (id, class_code, class_name, grade_level, academic_year, teacher_id)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-      ).run(id, classCode, className, gradeLevel, academicYear, teacherId);
+        `INSERT INTO school_classes (id, class_code, class_name, grade_level, academic_year, teacher_id, teacher_ids_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      ).run(id, classCode, className, gradeLevel, academicYear, teacherId, teacherIdsJson);
 
       res.status(201).json({
         ok: true,
@@ -269,9 +327,9 @@ export function createGradeAccessRouter(db: DatabaseSync): Router {
       .prepare(
         `SELECT id, school_id, class_code, class_name, grade_level, academic_year
            FROM school_classes
-          WHERE id = ? AND is_active = 1`,
+          WHERE (id = ? OR UPPER(class_code) = UPPER(?)) AND is_active = 1`,
       )
-      .get(classId) as
+      .get(classId, classId) as
       | {
           id: string;
           school_id: string;
@@ -284,6 +342,30 @@ export function createGradeAccessRouter(db: DatabaseSync): Router {
 
     if (!schoolClass) {
       res.status(404).json({ ok: false, message: 'Lớp học không tồn tại hoặc chưa được mở.' });
+      return;
+    }
+
+    // V10.0 §04: Enforce access-code class lock so students cannot switch outside their granted class/grade
+    const boundCodeClass = db
+      .prepare(
+        `SELECT ac.class_id, sc.id AS school_class_id, sc.class_name, sc.grade_level
+           FROM access_code_redemptions r
+           INNER JOIN access_codes ac ON ac.id = r.access_code_id
+           INNER JOIN school_classes sc ON sc.id = ac.class_id OR UPPER(sc.class_code) = UPPER(ac.class_id)
+          WHERE r.user_id = ? AND ac.class_id IS NOT NULL
+          ORDER BY r.redeemed_at DESC
+          LIMIT 1`,
+      )
+      .get(auth.user.id) as
+      | { class_id: string; school_class_id: string; class_name: string; grade_level: number }
+      | undefined;
+
+    if (boundCodeClass && boundCodeClass.school_class_id !== schoolClass.id) {
+      res.status(403).json({
+        ok: false,
+        code: 'CLASS_LOCKED_BY_ACCESS_CODE',
+        message: `Tài khoản đã được gắn cố định vào lớp ${boundCodeClass.class_name} (Khối ${boundCodeClass.grade_level}) theo mã truy cập. Không thể tự chuyển sang lớp khác.`,
+      });
       return;
     }
 

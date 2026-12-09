@@ -68,21 +68,55 @@ import {
   ROBOT_DAU_STATION01_GREETING,
   type Hue01DialogueStep,
 } from '../station.dialogues';
+import hue01MuseumBackdrop from '../../../../assets/images/hue01_archaeology_museum_v10_1796748589956.jpg';
 import {
-  findHue01PathAStar,
-  findNearestHue01Zone,
-  HUE01_PLAYER_SPAWN,
+  Illustrated2DStage,
+  type StageHotspotConfig,
+  type StageNpcConfig,
+} from '../../../core/scenes/Illustrated2DStage';
+import { V10_SCENE_SPATIAL_CONFIGS, type Point2D } from '../../../core/scenes/WorldScaleSystem';
+import {
   HUE01_ZONES,
-  resolveHue01Movement,
   type Hue01ZoneAnchor,
   type WorldPoint,
 } from '../station.navigation';
 import { ensureHue01MissionsRegistered, HUE01_QUEST_DEFINITIONS } from '../station.quests';
-import {
-  hitTestHue01Zone,
-  renderHue01IsometricScene,
-  unprojectHue01Iso,
-} from './Hue01IsometricRenderer';
+
+const HUE01_MUSEUM_EXHIBITS: Record<
+  Hue01MissionId,
+  { pos: Point2D; standPos: Point2D; museumLabel: string; zoneId: string }
+> = {
+  H01_M01: {
+    pos: { x: 50, y: 58 },
+    standPos: { x: 49, y: 79 },
+    museumLabel: 'Hố khai quật mô phỏng',
+    zoneId: 'ZONE_B',
+  },
+  H01_M02: {
+    pos: { x: 74, y: 55 },
+    standPos: { x: 72, y: 76 },
+    museumLabel: 'Tủ hiện vật Sa Huỳnh',
+    zoneId: 'ZONE_C',
+  },
+  H01_M03: {
+    pos: { x: 84, y: 69 },
+    standPos: { x: 80, y: 86 },
+    museumLabel: 'Phục dựng Mộ chum',
+    zoneId: 'ZONE_D',
+  },
+  H01_M04: {
+    pos: { x: 39, y: 43 },
+    standPos: { x: 30, y: 66 },
+    museumLabel: 'Dòng thời gian cổ đại',
+    zoneId: 'ZONE_E',
+  },
+  H01_M05: {
+    pos: { x: 64, y: 40 },
+    standPos: { x: 64, y: 78 },
+    museumLabel: 'Kiến trúc Tháp Phú Diên',
+    zoneId: 'ZONE_F',
+  },
+};
 
 export interface Hue01StationSceneProps {
   playerConfig: CharacterConfigModel;
@@ -146,31 +180,21 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
     audioRef.current = new HeritageAudioEngine();
   }
 
-  // Canvas & continuous movement refs (zero 60Hz React re-renders!)
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const playerPosRef = useRef<WorldPoint>({ ...HUE01_PLAYER_SPAWN });
-  const playerFacingRef = useRef<{ x: number; y: number }>({ x: 0.4, y: -0.9 });
-  const pathQueueRef = useRef<WorldPoint[]>([]);
-  const keysPressedRef = useRef<Set<string>>(new Set());
-  const dpadVectorRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const cameraRef = useRef({ x: 50, y: 34, zoom: 0.92 });
-  const hoveredZoneRef = useRef<string | null>(null);
-  const clickRippleRef = useRef<{ x: number; y: number; startedAt: number } | null>(null);
-  const elapsedRef = useRef(0);
-  const cinematicStartRef = useRef<number | null>(null);
+  // Museum 2D state refs (lightweight, zero canvas thrash)
+  const playerPosRef = useRef<WorldPoint>({ ...V10_SCENE_SPATIAL_CONFIGS.hue01Museum.spawnPoint });
   const cinematicActiveRef = useRef(searchParams.get('autostart') !== '1');
-  const activeMinigameOpenRef = useRef(false);
   const completedMissionsRef = useRef<Set<string>>(new Set());
   const activeZoneIdRef = useRef<string | null>('ZONE_A');
-  const playerConfigRef = useRef(playerConfig);
-  playerConfigRef.current = playerConfig;
+  const [externalWalkReq, setExternalWalkReq] = useState<{
+    target: Point2D;
+    seq: number;
+    onArrived?: () => void;
+  } | null>(null);
 
   // React UI state
   const [cinematicActive, setCinematicActive] = useState(searchParams.get('autostart') !== '1');
   const [arrivalVisible, setArrivalVisible] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const reducedMotionRef = useRef(false);
-  reducedMotionRef.current = reducedMotion;
 
   const [gradeBand, setGradeBand] = useState<StudentGradeBand>('GRADE_6');
   const [questStates, setQuestStates] = useState<Record<string, QuestRuntimeState>>(() =>
@@ -189,7 +213,6 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
     missionId: Hue01MissionId;
     module: MinigameModule;
   } | null>(null);
-  activeMinigameOpenRef.current = Boolean(activeMinigame);
 
   const [questPanelOpen, setQuestPanelOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
@@ -284,7 +307,6 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
       }
       setQuestStates({ ...qe.getAllStates() });
     }
-    pathQueueRef.current = [];
     const mod = createHue01Minigame(missionId);
     void mod.preload().catch(() => null);
     setDialogueQueue(null);
@@ -496,233 +518,55 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
     [completionEval.allMandatoryMissionsDone, handleRequestOfficialStamp, showToast],
   );
 
-  // Main 2.5D Isometric Exploration Canvas Loop (mounted ONCE so HUD updates never reset canvas!)
+  // Auto-dismiss brief arrival banner after 3.8s
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!cinematicActive) return;
+    const t = window.setTimeout(() => {
+      cinematicActiveRef.current = false;
+      setCinematicActive(false);
+    }, reducedMotion ? 300 : 3800);
+    return () => window.clearTimeout(t);
+  }, [cinematicActive, reducedMotion]);
 
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.max(320, Math.round(rect.width * dpr));
-      canvas.height = Math.max(240, Math.round(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener('resize', resize);
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
-    if (ro && canvas.parentElement) ro.observe(canvas.parentElement);
-
+  // Keyboard [E] shortcut to interact with nearest exhibit / Archaeologist
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (activeMinigameOpenRef.current) return;
+      if (activeMinigame || dialogueQueue) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-
-      const k = e.key.toLowerCase();
-      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
-        if (cinematicActiveRef.current) {
-          cinematicActiveRef.current = false;
-          setCinematicActive(false);
-        }
-        pathQueueRef.current = [];
-        keysPressedRef.current.add(k);
-      } else if (k === 'e') {
-        const near = findNearestHue01Zone(playerPosRef.current);
-        if (near) {
-          window.dispatchEvent(new CustomEvent('hue01-interact-zone', { detail: near.zone.zoneId }));
-        }
+      if (e.key.toLowerCase() === 'e' && nearestZone) {
+        e.preventDefault();
+        openZoneInteraction(nearestZone);
       }
     };
-
-    const onKeyUp = (e: KeyboardEvent) => {
-      keysPressedRef.current.delete(e.key.toLowerCase());
-    };
-
     window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeMinigame, dialogueQueue, nearestZone, openZoneInteraction]);
 
-    let rafId = 0;
-    let lastTs = 0;
-    let lastRenderTs = 0;
-    let lastZoneSync = 0;
+  // Sync nearest museum bay when student moves inside the 2D museum gallery
+  const handleStagePlayerMove = useCallback((pos: Point2D) => {
+    playerPosRef.current = { x: pos.x, y: pos.y };
+    let closestZone: Hue01ZoneAnchor = HUE01_ZONES[0];
+    let bestDist = Math.hypot(pos.x - 24, pos.y - 79);
 
-    const step = (ts: number) => {
-      if (activeMinigameOpenRef.current) {
-        lastTs = ts;
-        rafId = requestAnimationFrame(step);
-        return;
+    for (const [mid, ex] of Object.entries(HUE01_MUSEUM_EXHIBITS) as Array<
+      [Hue01MissionId, (typeof HUE01_MUSEUM_EXHIBITS)[Hue01MissionId]]
+    >) {
+      const d = Math.hypot(pos.x - ex.standPos.x, pos.y - ex.standPos.y);
+      if (d < bestDist) {
+        bestDist = d;
+        const found = HUE01_ZONES.find((z) => z.associatedMissionId === mid);
+        if (found) closestZone = found;
       }
-      if (lastRenderTs && ts - lastRenderTs < 32) {
-        rafId = requestAnimationFrame(step);
-        return;
-      }
-      lastRenderTs = ts;
+    }
 
-      const dt = lastTs ? Math.min(0.06, (ts - lastTs) / 1000) : 0.033;
-      lastTs = ts;
-      elapsedRef.current += dt;
-
-      const rect = canvas.getBoundingClientRect();
-      const vw = rect.width;
-      const vh = rect.height;
-
-      // Handle 4.5s skippable Arrival Cinematic camera pan/zoom (§10)
-      if (cinematicActiveRef.current && !reducedMotionRef.current) {
-        if (cinematicStartRef.current === null) cinematicStartRef.current = elapsedRef.current;
-        const cElapsed = elapsedRef.current - cinematicStartRef.current;
-        const progress = Math.min(1, cElapsed / 4.5);
-        const ease = 1 - Math.pow(1 - progress, 3);
-        cameraRef.current.x = 52 + (playerPosRef.current.x + 16 - 52) * ease;
-        cameraRef.current.y = 26 + (playerPosRef.current.y - 16 - 26) * ease;
-        cameraRef.current.zoom = (vw < 640 ? 0.62 : 0.88) + 0.14 * ease;
-        if (progress >= 1) {
-          cinematicActiveRef.current = false;
-          setCinematicActive(false);
-        }
-      } else {
-        if (cinematicActiveRef.current && reducedMotionRef.current) {
-          cinematicActiveRef.current = false;
-          setCinematicActive(false);
-        }
-
-        // Player Movement (WASD / Arrow / D-Pad / A* Click-to-Move)
-        let isWalking = false;
-        if (!activeMinigameOpenRef.current) {
-          const keys = keysPressedRef.current;
-          let screenDx = dpadVectorRef.current.x;
-          let screenDy = dpadVectorRef.current.y;
-          if (keys.has('w') || keys.has('arrowup')) screenDy -= 1;
-          if (keys.has('s') || keys.has('arrowdown')) screenDy += 1;
-          if (keys.has('a') || keys.has('arrowleft')) screenDx -= 1;
-          if (keys.has('d') || keys.has('arrowright')) screenDx += 1;
-
-          const speed = 19.5;
-          if (screenDx !== 0 || screenDy !== 0) {
-            // Convert screen cardinal directions into isometric world axes
-            const worldDx = screenDx + screenDy;
-            const worldDy = screenDy - screenDx;
-            const len = Math.hypot(worldDx, worldDy) || 1;
-            const mx = (worldDx / len) * speed * dt;
-            const my = (worldDy / len) * speed * dt;
-            const next = resolveHue01Movement(playerPosRef.current, mx, my);
-            if (Math.hypot(next.x - playerPosRef.current.x, next.y - playerPosRef.current.y) > 0.005) {
-              playerFacingRef.current = { x: worldDx / len, y: worldDy / len };
-              playerPosRef.current = next;
-              isWalking = true;
-            }
-          } else if (pathQueueRef.current.length > 0) {
-            const target = pathQueueRef.current[0];
-            const vx = target.x - playerPosRef.current.x;
-            const vy = target.y - playerPosRef.current.y;
-            const dist = Math.hypot(vx, vy);
-            if (dist < 1.1) {
-              pathQueueRef.current.shift();
-            } else {
-              const stepDist = Math.min(dist, speed * dt);
-              const next = resolveHue01Movement(
-                playerPosRef.current,
-                (vx / dist) * stepDist,
-                (vy / dist) * stepDist,
-              );
-              playerFacingRef.current = { x: vx / dist, y: vy / dist };
-              playerPosRef.current = next;
-              isWalking = true;
-            }
-          }
-        }
-
-        // Smooth camera tracking keeping the player and nearby zones comfortably framed
-        const targetZoom = vw < 640 ? 0.52 : vw < 1024 ? 0.84 : 0.96;
-        const targetCamX = 50 * 0.38 + playerPosRef.current.x * 0.62;
-        const targetCamY = 45 * 0.38 + playerPosRef.current.y * 0.62;
-        const lerp = reducedMotionRef.current ? 1 : Math.min(1, dt * 4.5);
-        cameraRef.current.x += (targetCamX - cameraRef.current.x) * lerp;
-        cameraRef.current.y += (targetCamY - cameraRef.current.y) * lerp;
-        cameraRef.current.zoom += (targetZoom - cameraRef.current.zoom) * lerp;
-
-        // Throttled proximity check (~5Hz) so React HUD stays super responsive
-        if (elapsedRef.current - lastZoneSync > 0.18) {
-          lastZoneSync = elapsedRef.current;
-          const near = findNearestHue01Zone(playerPosRef.current);
-          const nextZoneId = near?.zone.zoneId ?? null;
-          if (nextZoneId !== activeZoneIdRef.current) {
-            activeZoneIdRef.current = nextZoneId;
-            setNearestZone(near?.zone ?? null);
-          }
-        }
-
-        renderHue01IsometricScene(ctx, {
-          width: vw,
-          height: vh,
-          elapsedSec: elapsedRef.current,
-          reducedMotion: reducedMotionRef.current,
-          camera: cameraRef.current,
-          player: {
-            x: playerPosRef.current.x,
-            y: playerPosRef.current.y,
-            facingX: playerFacingRef.current.x,
-            facingY: playerFacingRef.current.y,
-            isWalking,
-            config: playerConfigRef.current,
-          },
-          pathPreview: pathQueueRef.current,
-          completedMissions: completedMissionsRef.current,
-          activeZoneId: activeZoneIdRef.current,
-          hoveredZoneId: hoveredZoneRef.current,
-          clickRipple: clickRippleRef.current,
-        });
-        rafId = requestAnimationFrame(step);
-        return;
-      }
-
-      // Render during cinematic pan
-      renderHue01IsometricScene(ctx, {
-        width: vw,
-        height: vh,
-        elapsedSec: elapsedRef.current,
-        reducedMotion: reducedMotionRef.current,
-        camera: cameraRef.current,
-        player: {
-          x: playerPosRef.current.x,
-          y: playerPosRef.current.y,
-          facingX: playerFacingRef.current.x,
-          facingY: playerFacingRef.current.y,
-          isWalking: false,
-          config: playerConfigRef.current,
-        },
-        pathPreview: [],
-        completedMissions: completedMissionsRef.current,
-        activeZoneId: activeZoneIdRef.current,
-        hoveredZoneId: hoveredZoneRef.current,
-        clickRipple: null,
-      });
-      rafId = requestAnimationFrame(step);
-    };
-
-    rafId = requestAnimationFrame(step);
-    return () => {
-      cancelAnimationFrame(rafId);
-      ro?.disconnect();
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-    };
+    if (closestZone.zoneId !== activeZoneIdRef.current) {
+      activeZoneIdRef.current = closestZone.zoneId;
+      setNearestZone(closestZone);
+    }
   }, []);
 
-  // Wire keyboard [E] custom event to openZoneInteraction
-  useEffect(() => {
-    const handler = (ev: Event) => {
-      const zoneId = (ev as CustomEvent<string>).detail;
-      const z = HUE01_ZONES.find((item) => item.zoneId === zoneId);
-      if (z) openZoneInteraction(z);
-    };
-    window.addEventListener('hue01-interact-zone', handler);
-    return () => window.removeEventListener('hue01-interact-zone', handler);
-  }, [openZoneInteraction]);
-
-  // Expose invisible QA bridge for deterministic Playwright verification
+  // Expose invisible QA bridge for deterministic verification
   useEffect(() => {
     window.__HUE01_WORLD__ = {
       getSnapshot: () => ({
@@ -743,9 +587,13 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
         if (!z) return;
         cinematicActiveRef.current = false;
         setCinematicActive(false);
-        playerPosRef.current = { ...z.interactPoint };
+        const stand = z.associatedMissionId
+          ? HUE01_MUSEUM_EXHIBITS[z.associatedMissionId].standPos
+          : { x: 29, y: 84 };
+        playerPosRef.current = { ...stand };
         activeZoneIdRef.current = z.zoneId;
         setNearestZone(z);
+        setExternalWalkReq({ target: stand, seq: Date.now() });
       },
       openMission: (missionId: Hue01MissionId) => {
         cinematicActiveRef.current = false;
@@ -758,61 +606,55 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
     };
   }, [discoveries.length, launchMissionMinigame, reflections.length, stampGranted]);
 
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (cinematicActiveRef.current) {
-      cinematicActiveRef.current = false;
-      setCinematicActive(false);
-      return;
-    }
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const sx = e.clientX - rect.left;
-    const sy = e.clientY - rect.top;
+  // Build clean 2D Museum NPCs & Exhibit Hotspots (zero floating M01–M05 codes!)
+  const museumNpcs = useMemo<StageNpcConfig[]>(
+    () => [
+      {
+        id: 'hue01-archaeologist-npc',
+        name: 'Nhà khảo cổ học',
+        role: 'Hướng dẫn viên Bảo tàng Khảo cổ',
+        archetype: 'guide_archaeologist',
+        pos: { x: 24, y: 79 },
+        interactStandPos: { x: 30, y: 84 },
+        direction: 'right',
+        pose: dialogueQueue ? 'talk' : 'idle',
+        isAdult: true,
+        highlight: true,
+        testId: 'hue01-archaeologist-npc',
+        onInteract: () => {
+          const guideZone = HUE01_ZONES.find((z) => z.isMainGuideZone) ?? HUE01_ZONES[0];
+          openZoneInteraction(guideZone);
+        },
+      },
+    ],
+    [dialogueQueue, openZoneInteraction],
+  );
 
-    // Check if student clicked directly on one of the 6 zone anchors
-    const clickedZone = hitTestHue01Zone(sx, sy, cameraRef.current, rect.width, rect.height);
-    if (clickedZone) {
-      const dist = Math.hypot(
-        playerPosRef.current.x - clickedZone.interactPoint.x,
-        playerPosRef.current.y - clickedZone.interactPoint.y,
-      );
-      if (dist <= clickedZone.interactRadius + 4) {
-        openZoneInteraction(clickedZone);
-      } else {
-        pathQueueRef.current = findHue01PathAStar(playerPosRef.current, clickedZone.interactPoint);
-        clickRippleRef.current = {
-          x: clickedZone.interactPoint.x,
-          y: clickedZone.interactPoint.y,
-          startedAt: elapsedRef.current,
-        };
-      }
-      return;
-    }
+  const museumHotspots = useMemo<StageHotspotConfig[]>(() => {
+    const nextUnfinished = HUE01_QUEST_DEFINITIONS.find(
+      (q) => questStates[q.questId]?.state !== 'COMPLETED',
+    )?.questId;
 
-    // Free Click-to-Move A* pathfinding anywhere walkable on the 2.5D isometric plateau
-    const worldTarget = unprojectHue01Iso(sx, sy, cameraRef.current, rect.width, rect.height);
-    pathQueueRef.current = findHue01PathAStar(playerPosRef.current, worldTarget);
-    clickRippleRef.current = {
-      x: worldTarget.x,
-      y: worldTarget.y,
-      startedAt: elapsedRef.current,
-    };
-  };
-
-  const handleCanvasMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const hit = hitTestHue01Zone(
-      e.clientX - rect.left,
-      e.clientY - rect.top,
-      cameraRef.current,
-      rect.width,
-      rect.height,
-    );
-    hoveredZoneRef.current = hit?.zoneId ?? null;
-  };
+    return (Object.entries(HUE01_MUSEUM_EXHIBITS) as Array<
+      [Hue01MissionId, (typeof HUE01_MUSEUM_EXHIBITS)[Hue01MissionId]]
+    >).map(([missionId, ex]) => {
+      const done = completedMissionIds.includes(missionId);
+      const zone = HUE01_ZONES.find((z) => z.associatedMissionId === missionId);
+      return {
+        id: missionId,
+        label: ex.museumLabel,
+        pos: ex.pos,
+        interactStandPos: ex.standPos,
+        completed: done,
+        active: !done && nextUnfinished === missionId,
+        testId: `hue01-exhibit-${missionId}`,
+        onInteract: () => {
+          if (zone) openZoneInteraction(zone);
+          else launchMissionMinigame(missionId);
+        },
+      };
+    });
+  }, [completedMissionIds, launchMissionMinigame, openZoneInteraction, questStates]);
 
   const activeDialogue = dialogueQueue ? dialogueQueue[dialogueIndex] : null;
   const handleDialoguePrimary = () => {
@@ -849,13 +691,20 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
       data-station-id="HUE-01"
       className="relative h-screen w-screen overflow-hidden bg-[#ead9b1] select-none"
     >
-      {/* Full-Viewport 2.5D Hand-Painted Orthographic Isometric Archaeological World */}
-      <canvas
-        ref={canvasRef}
-        data-testid="hue01-iso-canvas"
-        onClick={handleCanvasClick}
-        onMouseMove={handleCanvasMove}
-        className="block h-full w-full cursor-pointer touch-none"
+      {/* Full-Viewport V10.0 Hand-Painted 2D Archaeological Museum Stage */}
+      <Illustrated2DStage
+        testId="hue01-museum-stage"
+        backdropSrc={hue01MuseumBackdrop}
+        backdropAlt="Bảo tàng Khảo cổ học Sa Huỳnh và Champa — Trạm 01 Mật mã vùng đất cổ"
+        spatial={V10_SCENE_SPATIAL_CONFIGS.hue01Museum}
+        playerConfig={playerConfig}
+        externalWalkRequest={externalWalkReq}
+        npcs={museumNpcs}
+        hotspots={museumHotspots}
+        disabled={Boolean(activeMinigame || dialogueQueue || reflectionOpen || passportOpen)}
+        reducedMotion={reducedMotion}
+        playerPoseOverride={dialogueQueue ? 'talk' : null}
+        onPlayerMove={handleStagePlayerMove}
       />
 
       {!cinematicActive && (
@@ -1004,54 +853,10 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
         </div>
       )}
 
-      {/* Mobile Touch D-Pad (shown only on small screens so touch exploration is effortless) */}
+      {/* Subtle Touch Hint on Mobile */}
       {!cinematicActive && !activeMinigame && (
-        <div
-          aria-label="Điều hướng cảm ứng"
-          className="fixed bottom-[82px] left-3 z-30 grid grid-cols-3 gap-1 sm:hidden"
-        >
-          <div />
-          <button
-            type="button"
-            aria-label="Đi lên"
-            onPointerDown={() => (dpadVectorRef.current = { x: 0, y: -1 })}
-            onPointerUp={() => (dpadVectorRef.current = { x: 0, y: 0 })}
-            onPointerLeave={() => (dpadVectorRef.current = { x: 0, y: 0 })}
-            className="h-10 w-10 rounded-xl border border-[#d4a446] bg-[#17392f]/90 text-xs font-black text-[#fff8e6]"
-          >
-            ▲
-          </button>
-          <div />
-          <button
-            type="button"
-            aria-label="Sang trái"
-            onPointerDown={() => (dpadVectorRef.current = { x: -1, y: 0 })}
-            onPointerUp={() => (dpadVectorRef.current = { x: 0, y: 0 })}
-            onPointerLeave={() => (dpadVectorRef.current = { x: 0, y: 0 })}
-            className="h-10 w-10 rounded-xl border border-[#d4a446] bg-[#17392f]/90 text-xs font-black text-[#fff8e6]"
-          >
-            ◀
-          </button>
-          <button
-            type="button"
-            aria-label="Đi xuống"
-            onPointerDown={() => (dpadVectorRef.current = { x: 0, y: 1 })}
-            onPointerUp={() => (dpadVectorRef.current = { x: 0, y: 0 })}
-            onPointerLeave={() => (dpadVectorRef.current = { x: 0, y: 0 })}
-            className="h-10 w-10 rounded-xl border border-[#d4a446] bg-[#17392f]/90 text-xs font-black text-[#fff8e6]"
-          >
-            ▼
-          </button>
-          <button
-            type="button"
-            aria-label="Sang phải"
-            onPointerDown={() => (dpadVectorRef.current = { x: 1, y: 0 })}
-            onPointerUp={() => (dpadVectorRef.current = { x: 0, y: 0 })}
-            onPointerLeave={() => (dpadVectorRef.current = { x: 0, y: 0 })}
-            className="h-10 w-10 rounded-xl border border-[#d4a446] bg-[#17392f]/90 text-xs font-black text-[#fff8e6]"
-          >
-            ▶
-          </button>
+        <div className="pointer-events-none fixed bottom-[82px] left-3 z-25 rounded-xl border border-[#DFC697] bg-[#FFFCF5]/92 px-3 py-1.5 text-xs font-bold text-[#243A36] shadow sm:hidden">
+          Chạm sàn bảo tàng hoặc tủ trưng bày để di chuyển
         </div>
       )}
 
@@ -1204,14 +1009,14 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
                         type="button"
                         onClick={() => {
                           setQuestPanelOpen(false);
-                          pathQueueRef.current = findHue01PathAStar(
-                            playerPosRef.current,
-                            zone.interactPoint,
-                          );
+                          const ex = HUE01_MUSEUM_EXHIBITS[q.questId as Hue01MissionId];
+                          if (ex) {
+                            setExternalWalkReq({ target: ex.standPos, seq: Date.now() });
+                          }
                         }}
                         className="rounded-lg border border-[#cbb78c] bg-[#faf4e4] px-2.5 py-1 text-[10.5px] font-bold text-[#354c44] hover:bg-[#efe2c4] cursor-pointer"
                       >
-                        Đi tới {zone.shortLabel}
+                        Đi tới khu trưng bày
                       </button>
                     )}
                     <button

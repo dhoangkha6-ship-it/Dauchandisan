@@ -26,6 +26,8 @@ export interface AccessCodeItem {
   targetRole: 'STUDENT' | 'TEACHER';
   classId: string | null;
   className: string | null;
+  classCode?: string | null;
+  gradeLevel?: number | null;
   allowedEmailsCount: number;
   maxUses: number;
   usedCount: number;
@@ -73,13 +75,19 @@ export interface AdminExtendedOverview {
   ok: boolean;
   classes: Array<{
     classId: string;
+    classCode?: string;
     className: string;
+    gradeLevel?: number | null;
     gradeBand: string;
     joinCode: string;
+    schoolId?: string;
     schoolYear: string;
+    academicYear?: string;
+    teacherIds?: string[];
     teacherName: string;
     studentCount: number;
     assignmentCount: number;
+    isActive?: boolean;
     createdAt: string;
   }>;
   stationStats: Array<{
@@ -125,12 +133,43 @@ export const adminAccessApi = {
         label: string;
         codeType: string;
         targetRole: string;
+        classId?: string | null;
+        className?: string | null;
+        gradeLevel?: number | null;
         maxUses: number;
         inviteLinkPath: string;
       }>;
     }>('/api/admin/access-codes', {
       method: 'POST',
       body: JSON.stringify(body),
+    }),
+  generateAllClassCodes: (body?: {
+    maxUses?: number;
+    accessDurationDays?: number | null;
+    registrationExpiresAt?: string | null;
+    labelSuffix?: string;
+    notes?: string;
+  }) =>
+    adminFetch<{
+      ok: boolean;
+      message: string;
+      created: Array<{
+        id: string;
+        rawCode: string;
+        maskedCode: string;
+        label: string;
+        codeType: string;
+        targetRole: string;
+        classId: string;
+        classCode: string;
+        className: string;
+        gradeLevel: number;
+        maxUses: number;
+        inviteLinkPath: string;
+      }>;
+    }>('/api/admin/access-codes/generate-all-classes', {
+      method: 'POST',
+      body: JSON.stringify(body ?? {}),
     }),
   updateAccessCode: (
     id: string,

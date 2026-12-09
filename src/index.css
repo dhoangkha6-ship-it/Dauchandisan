@@ -1,6 +1,18 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 
+@theme {
+  --color-heritage-green: #1f4f3c;
+  --color-heritage-green-light: #2b6850;
+  --color-heritage-green-dark: #15382a;
+  --color-heritage-gold: #c9922c;
+  --color-heritage-gold-light: #e4b44f;
+  --color-heritage-gold-dark: #9c6c18;
+  --color-parchment: #f4ebd8;
+  --color-parchment-light: #fffaf0;
+}
+
+
 @layer base {
   html,
   body,

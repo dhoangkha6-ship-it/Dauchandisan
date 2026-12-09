@@ -471,11 +471,27 @@ export function createAuthRouter(
     }
 
     let className: string | null = null;
+    let classCode: string | null = null;
+    let gradeLevel: number | null = null;
     if (check.row.class_id) {
-      const cls = db
-        .prepare(`SELECT class_name FROM teacher_classes WHERE class_id = ?`)
-        .get(check.row.class_id) as { class_name: string } | undefined;
-      className = cls?.class_name ?? null;
+      const sc = db
+        .prepare(
+          `SELECT class_name, class_code, grade_level FROM school_classes WHERE id = ? OR UPPER(class_code) = UPPER(?)`,
+        )
+        .get(check.row.class_id, check.row.class_id) as
+        | { class_name: string; class_code: string; grade_level: number }
+        | undefined;
+      if (sc) {
+        className = sc.class_name;
+        classCode = sc.class_code;
+        gradeLevel = sc.grade_level;
+      } else {
+        const cls = db
+          .prepare(`SELECT class_name, join_code FROM teacher_classes WHERE class_id = ?`)
+          .get(check.row.class_id) as { class_name: string; join_code: string } | undefined;
+        className = cls?.class_name ?? null;
+        classCode = cls?.join_code ?? null;
+      }
     }
 
     res.json({
@@ -487,6 +503,8 @@ export function createAuthRouter(
         codeType: check.row.code_type,
         targetRole: check.row.target_role,
         className,
+        classCode,
+        gradeLevel,
         remainingUses: Math.max(0, check.row.max_uses - check.row.used_count),
         expiresAt: check.row.registration_expires_at,
         accessDurationDays: check.row.access_duration_days,

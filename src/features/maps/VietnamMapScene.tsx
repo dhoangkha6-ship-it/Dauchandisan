@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import vietnamIllustratedMapImg from '../../assets/images/vietnam_illustrated_map_v7_1796738114406.jpg';
+import vietnamIllustratedMapImg from '../../assets/images/vietnam_illustrated_map_1796746802967.jpg';
 import { ROUTES } from '../../constants/routes';
 import { usePassportStore } from '../../stores/passportStore';
 import { useSessionStore } from '../../stores/sessionStore';
@@ -29,7 +29,7 @@ import {
 
 /**
  * Normalized percentage coordinates calibrated directly onto the 3:4 illustrated Vietnam map
- * (`vietnam_illustrated_map_v7_1796738114406.jpg`).
+ * (`vietnam_illustrated_map_1796746802967.jpg`).
  * Placing pins inside the exact same aspect-[3/4] image wrapper guarantees zero drift on zoom/pan/resize!
  */
 const ILLUSTRATED_REGION_COORDS: Record<string, { xPct: number; yPct: number }> = {

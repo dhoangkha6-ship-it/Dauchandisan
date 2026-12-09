@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
+  BookOpen,
   Compass,
+  Eye,
   Footprints,
   Hand,
   PartyPopper,
@@ -82,6 +84,9 @@ export function CharacterPreview({
       run: 'RUN',
       wave: 'WAVE',
       talk: 'TALK',
+      observe: 'POINT',
+      read: 'IDLE',
+      interact: 'RECEIVE',
       smile: 'IDLE',
       celebrate: 'CELEBRATE',
       sit: 'SIT',
@@ -186,7 +191,7 @@ export function CharacterPreview({
       {/* Live Preview Action Bar (6 interactive animations) + Outfit Summary */}
       <div className="relative z-10 space-y-2.5">
         <div
-          className="grid grid-cols-3 gap-1.5 sm:grid-cols-6"
+          className="grid grid-cols-4 gap-1.5 sm:grid-cols-8"
           role="group"
           aria-label="Hành động xem trước nhân vật"
         >
@@ -201,7 +206,7 @@ export function CharacterPreview({
             }`}
           >
             <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Đứng tự nhiên</span>
+            <span>Đứng</span>
           </button>
 
           <button
@@ -234,6 +239,34 @@ export function CharacterPreview({
 
           <button
             type="button"
+            data-testid="preview-action-observe"
+            onClick={() => handleSelectAction('observe')}
+            className={`inline-flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-[11px] font-bold transition ${
+              pose === 'observe'
+                ? 'border-[#357D68] bg-[#357D68] text-[#FFF8E8]'
+                : 'border-[#D9C7A3] bg-white/95 text-[#2F463F] hover:bg-[#EDF6F2]'
+            }`}
+          >
+            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Quan sát</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="preview-action-read"
+            onClick={() => handleSelectAction('read')}
+            className={`inline-flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-[11px] font-bold transition ${
+              pose === 'read'
+                ? 'border-[#357D68] bg-[#357D68] text-[#FFF8E8]'
+                : 'border-[#D9C7A3] bg-white/95 text-[#2F463F] hover:bg-[#EDF6F2]'
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Đọc sách</span>
+          </button>
+
+          <button
+            type="button"
             data-testid="preview-action-turn"
             onClick={handleTurn4Way}
             className={`inline-flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-[11px] font-bold transition ${
@@ -243,7 +276,7 @@ export function CharacterPreview({
             }`}
           >
             <RotateCw className={`h-3.5 w-3.5 ${autoTurning ? 'animate-spin' : ''}`} aria-hidden="true" />
-            <span>Quay 4 hướng</span>
+            <span>4 hướng</span>
           </button>
 
           <button

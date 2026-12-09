@@ -12,15 +12,15 @@ import { ROUTES } from '../../../constants/routes';
 import scenicVietnamBackdrop from '../../../assets/images/vietnam_heritage_hero_v2_1796725436901.jpg';
 import { useSessionStore } from '../../../stores/sessionStore';
 import { useUIStore } from '../../../stores/uiStore';
+import { CHARACTER_ASSET_REGISTRY } from '../../../config/CharacterAssetRegistry';
 import { resolvePostAuthRedirect } from '../validation/auth.validation';
 
 interface RouteLocationState {
   from?: string;
 }
 
-const STATIC_STUDENT_ILLUSTRATION =
-  '/assets/aistudio/_Pngtree_cute_chibi_school_boy_and_24333656_2ee538e2.png';
-const STATIC_TEACHER_ILLUSTRATION = '/assets/library/librarian-npc.png';
+const STATIC_STUDENT_ILLUSTRATION = CHARACTER_ASSET_REGISTRY.staticIllustrations.studentDuo;
+const STATIC_TEACHER_ILLUSTRATION = CHARACTER_ASSET_REGISTRY.staticIllustrations.teacherDuo;
 
 /**
  * SC-02A — V4.0 Clean Role Selection Screen with High-Quality Static Character Illustrations.
@@ -131,17 +131,14 @@ export function RoleSelectionPage() {
               <span className="text-xs font-semibold text-[#559B72]">THCS Lớp 6 · 7 · 8</span>
             </div>
 
-            {/* Static Semi-Chibi Student Illustration */}
-            <div className="relative z-10 my-4 flex h-[230px] w-full items-end justify-center sm:h-[255px]">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-1 h-6 w-56 rounded-full bg-[#243A36]/20 blur-md"
-              />
+            {/* Unified THCS Static Student Illustration (matches Homepage Key Art) */}
+            <div className="relative z-10 my-4 flex h-[230px] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#E5D4B3] bg-[#FFFDF7] sm:h-[255px]">
               <img
                 src={STATIC_STUDENT_ILLUSTRATION}
-                alt="Minh họa tĩnh hai bạn học sinh khám phá di sản Việt Nam"
+                alt="Minh họa tĩnh hai bạn học sinh THCS FPT School Huế khám phá di sản Việt Nam"
                 data-testid="role-student-illustration"
-                className="relative z-10 h-full w-auto max-w-full select-none object-contain drop-shadow-[0_10px_14px_rgba(36,58,54,0.18)]"
+                referrerPolicy="no-referrer"
+                className="relative z-10 h-full w-full select-none object-cover object-top"
                 draggable={false}
               />
             </div>
@@ -182,17 +179,14 @@ export function RoleSelectionPage() {
               <span className="text-xs font-semibold text-[#8F3A22]">Quản lý lớp · LMS 5K</span>
             </div>
 
-            {/* Static Semi-Chibi Teacher Illustration */}
-            <div className="relative z-10 my-4 flex h-[230px] w-full items-end justify-center sm:h-[255px]">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-1 h-6 w-40 rounded-full bg-[#243A36]/20 blur-md"
-              />
+            {/* Unified Dual Teacher Illustration (Thầy giáo & Cô giáo cùng phong cách 2D) */}
+            <div className="relative z-10 my-4 flex h-[230px] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#D4E2DA] bg-[#FFFDF7] sm:h-[255px]">
               <img
                 src={STATIC_TEACHER_ILLUSTRATION}
-                alt="Minh họa tĩnh cô giáo Việt Nam cầm sách đồng hành cùng học sinh"
+                alt="Minh họa tĩnh thầy giáo và cô giáo Việt Nam đồng hành cùng học sinh"
                 data-testid="role-teacher-illustration"
-                className="relative z-10 h-full w-auto max-w-full select-none object-contain drop-shadow-[0_10px_14px_rgba(36,58,54,0.18)]"
+                referrerPolicy="no-referrer"
+                className="relative z-10 h-full w-full select-none object-cover object-top"
                 draggable={false}
               />
             </div>

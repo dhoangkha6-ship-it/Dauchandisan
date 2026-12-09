@@ -1,10 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
+  Ban,
   CheckCircle2,
   Copy,
   Download,
   Eye,
   KeyRound,
+  Layers,
   Lock,
   Plus,
   RefreshCw,
@@ -54,6 +56,7 @@ export function AdminAccessCodesPage() {
   const [bulkCount, setBulkCount] = useState(1);
   const [notes, setNotes] = useState('');
   const [creating, setCreating] = useState(false);
+  const [generatingAllClasses, setGeneratingAllClasses] = useState(false);
 
   // Copy-once newly created codes modal
   const [createdReveal, setCreatedReveal] = useState<
@@ -63,6 +66,8 @@ export function AdminAccessCodesPage() {
       maskedCode: string;
       label: string;
       codeType: string;
+      className?: string | null;
+      gradeLevel?: number | null;
       inviteLinkPath: string;
     }>
   >([]);
@@ -151,6 +156,26 @@ export function AdminAccessCodesPage() {
     }
   };
 
+  const handleGenerateAllClasses = async () => {
+    setError(null);
+    setNotice(null);
+    setGeneratingAllClasses(true);
+    try {
+      const res = await adminAccessApi.generateAllClassCodes({
+        maxUses: Math.max(1, Number(maxUses) || 45),
+        accessDurationDays: accessDurationDays.trim() ? Math.max(1, Number(accessDurationDays)) : 180,
+        registrationExpiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
+      });
+      setCreatedReveal(res.created);
+      setNotice(res.message);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể khởi tạo mã cho 13 lớp.');
+    } finally {
+      setGeneratingAllClasses(false);
+    }
+  };
+
   const handleToggleLock = async (item: AccessCodeItem, nextStatus: 'ACTIVE' | 'LOCKED' | 'REVOKED') => {
     setError(null);
     setNotice(null);
@@ -233,6 +258,31 @@ export function AdminAccessCodesPage() {
     URL.revokeObjectURL(url);
   };
 
+  const exportCreatedRevealCsv = () => {
+    const header = ['Lop', 'Khoi', 'Nhan', 'MaTruyCap', 'LinkMoi'];
+    const rows = createdReveal.map((c) => [
+      `"${(c.className ?? '').replace(/"/g, '""')}"`,
+      c.gradeLevel ?? '',
+      `"${c.label.replace(/"/g, '""')}"`,
+      c.rawCode,
+      `"${window.location.origin}${c.inviteLinkPath}"`,
+    ]);
+    const csv = '\uFEFF' + [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dcds-ma-truy-cap-moi-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const selectedClassObj = classes.find((c) => c.classId === classId) ?? null;
+  const grade6Classes = classes.filter((c) => c.gradeLevel === 6);
+  const grade7Classes = classes.filter((c) => c.gradeLevel === 7);
+  const grade8Classes = classes.filter((c) => c.gradeLevel === 8);
+  const otherClasses = classes.filter((c) => !c.gradeLevel || ![6, 7, 8].includes(c.gradeLevel));
+
   const filtered = items.filter((it) => {
     if (filterStatus !== 'ALL' && it.status !== filterStatus) return false;
     if (filterType !== 'ALL' && it.codeType !== filterType) return false;
@@ -248,18 +298,30 @@ export function AdminAccessCodesPage() {
               <KeyRound className="h-5 w-5 text-[#b5872f]" />
               Tạo Mã truy cập mới (Access Code)
             </h2>
-            <p className="text-xs text-[#5b6961] mt-1">
-              Mã gốc chỉ được hiển thị duy nhất 1 lần ngay sau khi tạo và được lưu dưới dạng băm SHA-256 trên máy chủ.
+            <p className="text-xs text-[#4b5b53] mt-1">
+              Hệ thống đã sẵn sàng {classes.length} lớp học (Khối 6–8). Mã gốc chỉ hiển thị duy nhất 1 lần ngay sau khi tạo và được lưu dưới dạng băm SHA-256 trên máy chủ.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={exportCsv}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#dfd5be] bg-[#faf6ec] px-3 py-2 text-xs font-semibold text-[#1a4d3a] hover:bg-[#efe7d6] cursor-pointer"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Xuất CSV quản lý
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="btn-generate-all-13-classes"
+              disabled={generatingAllClasses}
+              onClick={() => void handleGenerateAllClasses()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#b5872f] bg-[#fff4d6] px-3.5 py-2 text-xs font-extrabold text-[#5a3b08] hover:bg-[#fae6b3] transition cursor-pointer disabled:opacity-60"
+            >
+              <Layers className="h-3.5 w-3.5" />
+              {generatingAllClasses ? 'Đang tạo cho 13 lớp...' : 'Tạo mã cho 13 lớp'}
+            </button>
+            <button
+              type="button"
+              onClick={exportCsv}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#cfc2a6] bg-[#faf6ec] px-3.5 py-2 text-xs font-bold text-[#1a4d3a] hover:bg-[#efe7d6] cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Xuất danh sách quản lý
+            </button>
+          </div>
         </div>
 
         {error && (
@@ -322,19 +384,70 @@ export function AdminAccessCodesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#28483E] mb-1">Gắn lớp học tự động (tùy chọn)</label>
+            <label className="block text-xs font-bold text-[#28483E] mb-1">
+              Gắn lớp học tự động ({classes.length} lớp)
+            </label>
             <select
+              data-testid="admin-access-class-select"
               value={classId}
-              onChange={(e) => setClassId(e.target.value)}
-              className="w-full rounded-xl border border-[#dfd5be] bg-white px-3 py-2.5 text-sm"
+              onChange={(e) => {
+                const nextId = e.target.value;
+                setClassId(nextId);
+                const matched = classes.find((c) => c.classId === nextId);
+                if (matched) {
+                  setPrefix((matched.classCode || matched.joinCode).toUpperCase().slice(0, 6));
+                  if (!label.trim()) {
+                    setLabel(
+                      `Lớp ${matched.className}${matched.gradeLevel ? ` (Khối ${matched.gradeLevel})` : ''} – FPT School Huế`,
+                    );
+                  }
+                }
+              }}
+              className="w-full rounded-xl border border-[#dfd5be] bg-white px-3 py-2.5 text-sm text-[#1e2d26]"
             >
               <option value="">-- Không gắn lớp cụ thể --</option>
-              {classes.map((c) => (
-                <option key={c.classId} value={c.classId}>
-                  {c.className} ({c.joinCode})
-                </option>
-              ))}
+              {grade6Classes.length > 0 && (
+                <optgroup label="Khối 6 (6 lớp)">
+                  {grade6Classes.map((c) => (
+                    <option key={c.classId} value={c.classId}>
+                      Lớp {c.className} — Khối 6 ({c.studentCount} HS)
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {grade7Classes.length > 0 && (
+                <optgroup label="Khối 7 (5 lớp)">
+                  {grade7Classes.map((c) => (
+                    <option key={c.classId} value={c.classId}>
+                      Lớp {c.className} — Khối 7 ({c.studentCount} HS)
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {grade8Classes.length > 0 && (
+                <optgroup label="Khối 8 (2 lớp)">
+                  {grade8Classes.map((c) => (
+                    <option key={c.classId} value={c.classId}>
+                      Lớp {c.className} — Khối 8 ({c.studentCount} HS)
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {otherClasses.length > 0 && (
+                <optgroup label="Lớp giáo viên khác">
+                  {otherClasses.map((c) => (
+                    <option key={c.classId} value={c.classId}>
+                      {c.className} ({c.joinCode})
+                    </option>
+                  ))}
+                </optgroup>
+              )}
             </select>
+            {selectedClassObj?.gradeLevel ? (
+              <p className="mt-1 text-[11px] font-semibold text-[#1f5c43]">
+                Tự động phân quyền học tập theo Khối {selectedClassObj.gradeLevel} (mã dạng HUE-{selectedClassObj.className}-XXXXXX)
+              </p>
+            ) : null}
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -422,11 +535,16 @@ export function AdminAccessCodesPage() {
           <div className="flex items-end">
             <button
               type="submit"
+              data-testid="btn-submit-create-access-code"
               disabled={creating}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-heritage-green hover:bg-heritage-green-light text-white font-bold text-xs py-3 px-4 transition cursor-pointer disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#123526] bg-[#1f4f3c] hover:bg-[#2a6850] text-[#fff8e6] font-extrabold text-xs py-3 px-4 shadow-sm transition cursor-pointer disabled:opacity-60"
             >
               <Plus className="h-4 w-4" />
-              {creating ? 'Đang khởi tạo...' : 'Tạo mã truy cập'}
+              {creating
+                ? 'Đang khởi tạo...'
+                : bulkCount > 1
+                  ? `Tạo mã hàng loạt (${bulkCount} mã)`
+                  : 'Tạo mã truy cập'}
             </button>
           </div>
         </form>
@@ -547,6 +665,16 @@ export function AdminAccessCodesPage() {
                             <Unlock className="h-3.5 w-3.5" /> Mở lại mã
                           </button>
                         ) : null}
+                        {item.status !== 'REVOKED' && (
+                          <button
+                            type="button"
+                            onClick={() => void handleToggleLock(item, 'REVOKED')}
+                            className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-white px-2 py-1 font-semibold text-rose-800 hover:bg-rose-50 cursor-pointer"
+                            title="Thu hồi mã truy cập vĩnh viễn (không thể sử dụng để đăng ký mới)"
+                          >
+                            <Ban className="h-3.5 w-3.5" /> Thu hồi mã
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => void openRevokeUsers(item)}
@@ -569,23 +697,49 @@ export function AdminAccessCodesPage() {
       <Modal
         open={createdReveal.length > 0}
         onClose={() => setCreatedReveal([])}
-        title="Lưu lại Mã truy cập ngay (chỉ hiển thị 1 lần)"
+        title={`Lưu lại ${createdReveal.length} Mã truy cập ngay (chỉ hiển thị 1 lần)`}
       >
         <div className="space-y-4 text-xs">
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-950">
             Vì lý do bảo mật, hệ thống chỉ lưu mã băm SHA-256 và không thể xem lại chuỗi mã gốc sau khi bạn đóng hộp thoại này.
           </div>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                copyText(
+                  'all-codes',
+                  createdReveal.map((c) => `${c.className ? `[${c.className}] ` : ''}${c.rawCode} (${c.label})`).join('\n'),
+                )
+              }
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#1f4f3c] bg-[#1f4f3c] px-3 py-1.5 text-xs font-bold text-[#fff8e6] hover:bg-[#2a6850] cursor-pointer"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              {copiedId === 'all-codes' ? 'Đã sao chép toàn bộ!' : 'Sao chép tất cả mã'}
+            </button>
+            <button
+              type="button"
+              onClick={exportCreatedRevealCsv}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#c9a96f] bg-[#fff4d6] px-3 py-1.5 text-xs font-bold text-[#4a3209] hover:bg-[#fae6b3] cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Xuất CSV mã gốc (1 lần)
+            </button>
+          </div>
           <div className="space-y-2.5 max-h-80 overflow-y-auto">
             {createdReveal.map((c) => {
               const fullInvite = `${window.location.origin}${c.inviteLinkPath}`;
               return (
-                <div key={c.id} className="rounded-xl border border-[#dfd5be] bg-[#faf7ef] p-3 space-y-2">
+                <div key={c.id} className="rounded-xl border border-[#dfd5be] bg-[#faf7ef] p-3 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-sm font-extrabold text-[#1a4d3a]">{c.rawCode}</span>
+                    <div>
+                      <span className="font-mono text-sm font-extrabold text-[#1a4d3a]">{c.rawCode}</span>
+                      <span className="ml-2 text-[11px] font-semibold text-[#5b6961]">{c.label}</span>
+                    </div>
                     <button
                       type="button"
                       onClick={() => copyText(c.id, c.rawCode)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#28483E] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#1f4f3c] px-2.5 py-1 text-[11px] font-bold text-[#fff8e6] hover:bg-[#2a6850] cursor-pointer"
                     >
                       <Copy className="h-3 w-3" /> {copiedId === c.id ? 'Đã sao chép!' : 'Sao chép mã'}
                     </button>

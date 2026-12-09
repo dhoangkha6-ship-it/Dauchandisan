@@ -50,6 +50,24 @@ export function generateSecureAccessCode(prefix = 'HUE'): string {
   return `DCDS-${safePrefix}-${suffix}`;
 }
 
+/**
+ * Generates classroom-bound CSPRNG access code in standard HUE-<CLASS>-<RANDOM6> format
+ * (e.g., HUE-6A1-K8P4M2, HUE-7A2-X9N3Q7, HUE-8A2-W5T2R8).
+ */
+export function generateClassFormattedAccessCode(classCode: string): string {
+  const safeClass = classCode
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 6) || 'CLASS';
+  const bytes = crypto.randomBytes(8);
+  let suffix = '';
+  for (let i = 0; i < 6; i += 1) {
+    suffix += CODE_ALPHABET[bytes[i] % CODE_ALPHABET.length];
+  }
+  return `HUE-${safeClass}-${suffix}`;
+}
+
 export function maskAccessCode(rawCode: string): string {
   const clean = normalizeAccessCode(rawCode);
   if (clean.length <= 6) return '***';
@@ -191,7 +209,15 @@ export function redeemAccessCodeInTransaction(
     expectedRole: 'STUDENT' | 'TEACHER';
     email?: string | null;
   },
-): { ok: boolean; code?: string; message: string; linkedClassCode?: string | null; accessCodeId?: string } {
+): {
+  ok: boolean;
+  code?: string;
+  message: string;
+  linkedClassCode?: string | null;
+  linkedClassId?: string | null;
+  linkedGradeLevel?: number | null;
+  accessCodeId?: string;
+} {
   const check = validateAccessCodeOnly(db, {
     rawCode: params.rawCode,
     expectedRole: params.expectedRole,
@@ -256,23 +282,118 @@ export function redeemAccessCodeInTransaction(
        updated_at = excluded.updated_at`,
   ).run(params.userId, row.id, row.created_by ?? 'ACCESS_CODE', now, expiresAt, now);
 
-  // Auto-link classroom join_code if access code is bound to a classroom
+  // Auto-link classroom & grade membership atomically if access code is bound to a class
   let linkedClassCode: string | null = null;
+  let linkedClassId: string | null = null;
+  let linkedGradeLevel: number | null = null;
   if (row.class_id) {
-    const cls = db
-      .prepare(`SELECT join_code FROM teacher_classes WHERE class_id = ?`)
-      .get(row.class_id) as { join_code: string } | undefined;
-    if (cls?.join_code) {
-      linkedClassCode = cls.join_code;
+    // 1. Check authoritative school_classes table first (includes all 13 seeded classes)
+    const schoolCls = db
+      .prepare(
+        `SELECT id, school_id, class_code, class_name, grade_level, academic_year
+           FROM school_classes
+          WHERE id = ? OR UPPER(class_code) = UPPER(?)`,
+      )
+      .get(row.class_id, row.class_id) as
+      | {
+          id: string;
+          school_id: string;
+          class_code: string;
+          class_name: string;
+          grade_level: number;
+          academic_year: string;
+        }
+      | undefined;
+
+    if (schoolCls) {
+      linkedClassCode = schoolCls.class_code.toUpperCase();
+      linkedClassId = schoolCls.id;
+      linkedGradeLevel = schoolCls.grade_level;
       db.prepare(`UPDATE users SET class_code = ?, updated_at = ? WHERE id = ?`).run(
-        cls.join_code,
+        linkedClassCode,
         now,
         params.userId,
       );
+      if (params.expectedRole === 'STUDENT') {
+        db.prepare(
+          `INSERT INTO student_class_memberships
+            (student_id, school_id, class_id, grade_level, academic_year, membership_status, selected_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?)
+           ON CONFLICT(student_id) DO UPDATE SET
+             school_id = excluded.school_id,
+             class_id = excluded.class_id,
+             grade_level = excluded.grade_level,
+             academic_year = excluded.academic_year,
+             membership_status = 'ACTIVE',
+             updated_at = excluded.updated_at`,
+        ).run(
+          params.userId,
+          schoolCls.school_id,
+          schoolCls.id,
+          schoolCls.grade_level,
+          schoolCls.academic_year,
+          now,
+          now,
+        );
+      }
+    } else {
+      // 2. Fallback to teacher_classes (legacy compatibility)
+      const cls = db
+        .prepare(`SELECT join_code, class_name FROM teacher_classes WHERE class_id = ?`)
+        .get(row.class_id) as { join_code: string; class_name: string } | undefined;
+      if (cls?.join_code) {
+        linkedClassCode = cls.join_code;
+        db.prepare(`UPDATE users SET class_code = ?, updated_at = ? WHERE id = ?`).run(
+          cls.join_code,
+          now,
+          params.userId,
+        );
+        // Also link to matching school_class if class_name/join_code aligns
+        const matchingSchoolCls = db
+          .prepare(
+            `SELECT id, school_id, class_code, grade_level, academic_year
+               FROM school_classes
+              WHERE UPPER(class_code) = UPPER(?) OR UPPER(class_name) = UPPER(?)`,
+          )
+          .get(cls.join_code, cls.class_name) as
+          | { id: string; school_id: string; class_code: string; grade_level: number; academic_year: string }
+          | undefined;
+        if (matchingSchoolCls && params.expectedRole === 'STUDENT') {
+          linkedClassId = matchingSchoolCls.id;
+          linkedGradeLevel = matchingSchoolCls.grade_level;
+          db.prepare(
+            `INSERT INTO student_class_memberships
+              (student_id, school_id, class_id, grade_level, academic_year, membership_status, selected_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?)
+             ON CONFLICT(student_id) DO UPDATE SET
+               school_id = excluded.school_id,
+               class_id = excluded.class_id,
+               grade_level = excluded.grade_level,
+               academic_year = excluded.academic_year,
+               membership_status = 'ACTIVE',
+               updated_at = excluded.updated_at`,
+          ).run(
+            params.userId,
+            matchingSchoolCls.school_id,
+            matchingSchoolCls.id,
+            matchingSchoolCls.grade_level,
+            matchingSchoolCls.academic_year,
+            now,
+            now,
+          );
+        }
+      }
     }
   }
 
-  return { ok: true, message: 'Kích hoạt mã truy cập thành công.', linkedClassCode, accessCodeId: row.id };
+  return {
+    ok: true,
+    message: 'Kích hoạt mã truy cập thành công.',
+    linkedClassCode,
+    linkedClassId,
+    linkedGradeLevel,
+    accessCodeId: row.id,
+  };
 }
 
 /**

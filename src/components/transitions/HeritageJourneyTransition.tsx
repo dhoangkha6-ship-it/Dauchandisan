@@ -6,18 +6,18 @@ import {
   type JourneyTransitionSpec,
 } from './journeyTransitionLogic';
 
-import vietnamMapArt from '../../assets/images/vietnam_illustrated_map_v7_1796738114406.jpg';
-import hueBirdseyeArt from '../../assets/images/hue_birdseye_adventure_map_1796738119994.jpg';
+import vietnamMapArt from '../../assets/images/vietnam_illustrated_map_1796746802967.jpg';
+import hueBirdseyeArt from '../../assets/images/hue_birdseye_map_1796746807795.jpg';
 import fptCampusArt from '../../assets/images/fpt_hue_campus_cinematic_1796363512478.jpg';
 import fptLibraryArt from '../../assets/images/fpt_hue_library_cinematic_1796363519214.jpg';
 import hue01Art from '../../assets/images/hue01_phu_dien_tower_iso_1796562465954.jpg';
-import hue02Art from '../../assets/images/hue02_historical_hue_vista_1796738117501.jpg';
+import hue02Art from '../../assets/images/hue_historical_vista_1796746804243.jpg';
 import hue03Art from '../../assets/images/hue03_dai_noi_aerial_v2_1796725438770.jpg';
 import hue04Art from '../../assets/images/hue04_archive_gallery_v2_1796725439381.jpg';
 import hue05Art from '../../assets/images/hue05_lang_sinh_workshop_v2_1796725440623.jpg';
 import hue06Art from '../../assets/images/hue06_nha_ruong_cultural_v2_1796725441123.jpg';
 import hue07Art from '../../assets/images/hue07_hue_nature_vista_v2_1796725440972.jpg';
-import hue08Art from '../../assets/images/hue08_modern_heritage_city_1796738118741.jpg';
+import hue08Art from '../../assets/images/hue_modern_heritage_1796746805025.jpg';
 
 const STATION_ARTWORK: Record<string, string> = {
   'HUE-01': hue01Art,

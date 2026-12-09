@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Box,
   CheckCircle2,
+  Eye,
   HelpCircle,
+  Landmark,
   Maximize2,
   Minimize2,
   Music2,
@@ -12,6 +14,8 @@ import {
   ShieldCheck,
   Sparkles,
   X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import ngoMonArtwork from '../../../../assets/images/ngo_mon_hue_heritage_backdrop_1796348863283.jpg';
 import daiNoiAerialArtwork from '../../../../assets/images/hue03_dai_noi_aerial_v2_1796725438770.jpg';
@@ -108,7 +112,7 @@ export function Hue03MissionGameModal({
   onComplete,
   onClose,
 }: Hue03MissionModalProps) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const [hintTier, setHintTier] = useState<0 | 1 | 2 | 3>(0);
   const meta = MISSION_TITLES[missionId];
   const mapping = HUE03_COMPETENCY_MAPPINGS[missionId];
@@ -122,11 +126,15 @@ export function Hue03MissionGameModal({
       aria-modal="true"
       aria-label={meta.title}
       data-testid={`hue03-mission-modal-${missionId}`}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#243A36]/50 p-2 sm:p-4"
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#182926]/65 ${
+        expanded ? 'p-0 sm:p-2' : 'p-2 sm:p-4'
+      }`}
     >
       <div
-        className={`animate-feedback-pop flex flex-col overflow-hidden rounded-[28px] border-2 border-[#EBD9B5] bg-[#FFFCF5] shadow-2xl ${
-          expanded ? 'h-[96vh] w-[98vw]' : 'max-h-[93vh] w-full max-w-6xl'
+        className={`animate-feedback-pop flex flex-col overflow-hidden border-2 border-[#EBD9B5] bg-[#FFFCF5] shadow-2xl ${
+          expanded
+            ? 'h-screen w-screen rounded-none sm:h-[calc(100vh-16px)] sm:w-[calc(100vw-16px)] sm:rounded-[22px]'
+            : 'max-h-[93vh] w-full max-w-6xl rounded-[28px]'
         }`}
       >
         {/* Top Activity Header */}
@@ -556,15 +564,8 @@ function M01CitadelBuilderGame({
 }
 
 /* ============================================================================
- * H03_M02 — TRUY TÌM HOA VĂN (Magnifying Glass Discovery + Classification)
+ * H03_M02 — TRUY TÌM HOA VĂN (Interactive Zoom/Pan Magnifier + Honest Scope)
  * ========================================================================== */
-const MOTIF_PINS: Record<string, { x: number; y: number; badge: string }> = {
-  MOTIF_DRAGON: { x: 48, y: 24, badge: '1' },
-  MOTIF_PHOENIX: { x: 68, y: 38, badge: '2' },
-  MOTIF_BOTANICAL: { x: 30, y: 56, badge: '3' },
-  MOTIF_MANDARIN: { x: 80, y: 72, badge: '4' },
-};
-
 function M02MotifMagnifierGame({
   userId,
   audioEnabled,
@@ -577,24 +578,83 @@ function M02MotifMagnifierGame({
   const [attempt] = useState(() => loadOrCreateMissionAttempt(userId, 'H03_M02'));
   const [foundIds, setFoundIds] = useState<string[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeScope, setActiveScope] = useState<'HOANG_THANH_NGO_MON' | 'LANG_TAM_NGUYEN'>(
+    'HOANG_THANH_NGO_MON',
+  );
   const [classified, setClassified] = useState<Record<string, MotifCategory>>({});
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  // Interactive Zoom, Drag-to-Pan & Circular Magnifying Glass Loupe
+  const [zoom, setZoom] = useState<number>(1);
+  const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [loupeEnabled, setLoupeEnabled] = useState<boolean>(true);
+  const [loupePos, setLoupePos] = useState<{ xPct: number; yPct: number; visible: boolean }>({
+    xPct: 50,
+    yPct: 50,
+    visible: false,
+  });
+  const dragRef = useRef<{ active: boolean; startX: number; startY: number; origX: number; origY: number }>({
+    active: false,
+    startX: 0,
+    startY: 0,
+    origX: 0,
+    origY: 0,
+  });
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   const shuffledCategories = useMemo(
     () => shuffleItemsDeterministic(H03_M02_MOTIF_CATEGORIES, `${attempt.attemptId}::cats`),
     [attempt.attemptId],
   );
 
+  const ngoMonHotspots = useMemo(
+    () => H03_M02_MOTIF_HOTSPOTS.filter((m) => m.assetGroup === 'HOANG_THANH_NGO_MON'),
+    [],
+  );
+  const langTamHotspots = useMemo(
+    () => H03_M02_MOTIF_HOTSPOTS.filter((m) => m.assetGroup === 'LANG_TAM_NGUYEN'),
+    [],
+  );
+
   const activeMotif = H03_M02_MOTIF_HOTSPOTS.find((m) => m.id === activeId) ?? null;
   const allSolved = H03_M02_MOTIF_HOTSPOTS.every((m) => classified[m.id] === m.correctCategory);
 
+  const clampPan = (nx: number, ny: number, z: number) => {
+    const maxOffset = Math.max(0, (z - 1) * 240);
+    return {
+      x: Math.max(-maxOffset, Math.min(maxOffset, nx)),
+      y: Math.max(-maxOffset, Math.min(maxOffset, ny)),
+    };
+  };
+
   const handleInspectSpot = (id: string) => {
+    const spot = H03_M02_MOTIF_HOTSPOTS.find((m) => m.id === id);
+    if (!spot) return;
+
     if (!foundIds.includes(id)) {
       setFoundIds((prev) => [...prev, id]);
       playHeritageFeedbackTone('DISCOVER', audioEnabled);
     }
     setActiveId(id);
+    setActiveScope(spot.assetGroup);
     setFeedback(null);
+
+    if (spot.assetGroup === 'HOANG_THANH_NGO_MON') {
+      const targetZoom = Math.min(2.4, spot.zoomTarget);
+      setZoom(targetZoom);
+      // Center zoomed viewport gently toward the clicked normalized hotspot
+      const offsetX = (0.5 - spot.normalizedX) * 320 * (targetZoom - 1);
+      const offsetY = (0.5 - spot.normalizedY) * 220 * (targetZoom - 1);
+      setPan(clampPan(offsetX, offsetY, targetZoom));
+    } else {
+      setZoom(1);
+      setPan({ x: 0, y: 0 });
+    }
+  };
+
+  const handleResetView = () => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
   };
 
   const handleClassify = (cat: MotifCategory) => {
@@ -610,66 +670,274 @@ function M02MotifMagnifierGame({
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
-      {/* Left 65%: Illustrated Architecture Magnifying Search */}
+    <div className="grid gap-6 lg:grid-cols-[1.75fr_1fr]">
+      {/* Left 65%: Interactive Magnifier & Scope-Separated Historical Study Stage */}
       <div className="space-y-3">
-        <div className="relative overflow-hidden rounded-3xl border-2 border-[#EBD9B5] bg-[#FFF8E8]">
-          <img
-            src={ngoMonArtwork}
-            alt="Bức tranh kiến trúc Ngọ Môn và góc trưng bày hoa văn cung đình Huế"
-            className="h-[360px] w-full object-cover sm:h-[420px]"
-            draggable={false}
-          />
-          {H03_M02_MOTIF_HOTSPOTS.map((m) => {
-            const pin = MOTIF_PINS[m.id];
-            const solved = classified[m.id] === m.correctCategory;
-            const found = foundIds.includes(m.id);
-            return (
-              <button
-                key={m.id}
-                type="button"
-                data-testid={`m02-pin-${m.id}`}
-                onClick={() => handleInspectSpot(m.id)}
-                style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 flex h-12 w-12 items-center justify-center rounded-full border-3 font-extrabold shadow-lg transition cursor-pointer ${
-                  solved
-                    ? 'border-white bg-[#2F7D57] text-white'
-                    : activeId === m.id
-                      ? 'border-white bg-[#9C2824] text-[#FFF8E8] scale-110'
-                      : found
-                        ? 'border-[#243A36] bg-[#F8CC65] text-[#243A36]'
-                        : 'border-[#243A36] bg-[#FFF8E8]/95 text-[#28584C] hover:scale-110'
-                }`}
-                aria-label={`Soi kính lúp: ${m.title}`}
-              >
-                {solved ? <CheckCircle2 className="h-6 w-6" /> : <Search className="h-5 w-5" />}
-              </button>
-            );
-          })}
-          <div className="absolute right-3 bottom-3 rounded-xl bg-[#FFFCF5]/95 px-3 py-1.5 text-sm font-bold text-[#243A36] shadow-sm">
-            Điểm số 4: Thẻ quan sát khu vực trưng bày tượng lăng tẩm
+        {/* Historical Scope Switcher — Strictly separates Ngọ Môn from Lăng tẩm */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#EBD9B5] bg-[#FFF8E8] p-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveScope('HOANG_THANH_NGO_MON');
+                handleResetView();
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition cursor-pointer ${
+                activeScope === 'HOANG_THANH_NGO_MON'
+                  ? 'bg-[#28584C] text-[#FFF8E8]'
+                  : 'bg-white text-[#243A36] border border-[#EBD9B5] hover:bg-[#F5ECD8]'
+              }`}
+            >
+              <Landmark className="h-4 w-4" />
+              <span>Kiến trúc Ngọ Môn – Hoàng thành ({ngoMonHotspots.length} điểm)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveScope('LANG_TAM_NGUYEN');
+                if (langTamHotspots[0]) handleInspectSpot(langTamHotspots[0].id);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition cursor-pointer ${
+                activeScope === 'LANG_TAM_NGUYEN'
+                  ? 'bg-[#9C2824] text-[#FFF8E8]'
+                  : 'bg-white text-[#243A36] border border-[#EBD9B5] hover:bg-[#F5ECD8]'
+              }`}
+            >
+              <Eye className="h-4 w-4" />
+              <span>Hồ sơ Lăng tẩm triều Nguyễn ({langTamHotspots.length} điểm)</span>
+            </button>
           </div>
+
+          {activeScope === 'HOANG_THANH_NGO_MON' && (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setLoupeEnabled((v) => !v)}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  loupeEnabled
+                    ? 'bg-[#9C2824] text-[#FFF8E8]'
+                    : 'border border-[#EBD9B5] bg-white text-[#243A36]'
+                }`}
+              >
+                <Search className="h-3.5 w-3.5" />
+                <span>{loupeEnabled ? 'Kính lúp: Bật' : 'Kính lúp: Tắt'}</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Phóng to ảnh kiến trúc"
+                onClick={() => setZoom((z) => Math.min(2.8, Number((z + 0.35).toFixed(2))))}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#EBD9B5] bg-white text-[#243A36] hover:bg-[#F5ECD8] cursor-pointer"
+              >
+                <ZoomIn className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Thu nhỏ ảnh kiến trúc"
+                onClick={() => {
+                  const next = Math.max(1, Number((zoom - 0.35).toFixed(2)));
+                  setZoom(next);
+                  setPan((p) => clampPan(p.x, p.y, next));
+                }}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#EBD9B5] bg-white text-[#243A36] hover:bg-[#F5ECD8] cursor-pointer"
+              >
+                <ZoomOut className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Đặt lại khung nhìn"
+                onClick={handleResetView}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#EBD9B5] bg-white text-[#243A36] hover:bg-[#F5ECD8] cursor-pointer"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Discovered Motif Collection Strip */}
+        {/* Visual Observation Viewport */}
+        {activeScope === 'HOANG_THANH_NGO_MON' ? (
+          <div
+            ref={stageRef}
+            onPointerDown={(e) => {
+              if (zoom <= 1) return;
+              dragRef.current = {
+                active: true,
+                startX: e.clientX,
+                startY: e.clientY,
+                origX: pan.x,
+                origY: pan.y,
+              };
+            }}
+            onPointerMove={(e) => {
+              const rect = stageRef.current?.getBoundingClientRect();
+              if (rect) {
+                const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+                const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+                setLoupePos({ xPct, yPct, visible: true });
+              }
+              if (dragRef.current.active) {
+                const dx = e.clientX - dragRef.current.startX;
+                const dy = e.clientY - dragRef.current.startY;
+                setPan(clampPan(dragRef.current.origX + dx, dragRef.current.origY + dy, zoom));
+              }
+            }}
+            onPointerUp={() => {
+              dragRef.current.active = false;
+            }}
+            onPointerLeave={() => {
+              dragRef.current.active = false;
+              setLoupePos((prev) => ({ ...prev, visible: false }));
+            }}
+            className={`relative h-[380px] w-full overflow-hidden rounded-3xl border-2 border-[#EBD9B5] bg-[#FFF8E8] select-none sm:h-[460px] ${
+              zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-crosshair'
+            }`}
+          >
+            <div
+              className="relative h-full w-full transition-transform duration-200 ease-out"
+              style={{
+                transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+                transformOrigin: '50% 50%',
+              }}
+            >
+              <img
+                src={ngoMonArtwork}
+                alt="Kiến trúc Ngọ Môn – Lầu Ngũ Phụng Hoàng thành Huế"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+                draggable={false}
+              />
+              {ngoMonHotspots.map((m) => {
+                const solved = classified[m.id] === m.correctCategory;
+                const found = foundIds.includes(m.id);
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    data-testid={`m02-pin-${m.id}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleInspectSpot(m.id);
+                    }}
+                    style={{
+                      left: `${m.normalizedX * 100}%`,
+                      top: `${m.normalizedY * 100}%`,
+                    }}
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border-2 font-extrabold shadow-lg transition cursor-pointer ${
+                      solved
+                        ? 'border-white bg-[#2F7D57] text-white'
+                        : activeId === m.id
+                          ? 'border-white bg-[#9C2824] text-[#FFF8E8] scale-110'
+                          : found
+                            ? 'border-[#243A36] bg-[#F8CC65] text-[#243A36]'
+                            : 'border-[#243A36] bg-[#FFF8E8]/95 text-[#28584C] hover:scale-110'
+                    }`}
+                    aria-label={`Soi kính lúp: ${m.title}`}
+                  >
+                    {solved ? <CheckCircle2 className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Interactive Circular Magnifying Glass Loupe */}
+            {loupeEnabled && loupePos.visible && zoom === 1 && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute z-20 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-[#F8CC65] shadow-2xl ring-2 ring-[#243A36]/60"
+                style={{
+                  left: `${loupePos.xPct}%`,
+                  top: `${loupePos.yPct}%`,
+                  backgroundImage: `url(${ngoMonArtwork})`,
+                  backgroundRepeat: 'no-repeat',
+                  backgroundSize: '260% 260%',
+                  backgroundPosition: `${loupePos.xPct}% ${loupePos.yPct}%`,
+                }}
+              />
+            )}
+
+            <div className="pointer-events-none absolute bottom-3 left-3 rounded-xl bg-[#243A36]/85 px-3 py-1.5 text-xs font-bold text-[#FFF8E8]">
+              Mức phóng đại: {zoom.toFixed(1)}× {zoom > 1 ? '· Kéo ảnh để di chuyển' : '· Di chuột để soi kính lúp'}
+            </div>
+          </div>
+        ) : (
+          /* Dedicated Lăng tẩm Study Plate — Never pins tomb statues onto Ngọ Môn */
+          <div className="flex min-h-[380px] flex-col justify-between rounded-3xl border-2 border-[#D9B98A] bg-gradient-to-br from-[#FFF9EE] via-[#FAF1DC] to-[#F3E5C8] p-6 sm:min-h-[460px]">
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#9C2824]/30 bg-[#9C2824]/10 px-3 py-1.5 text-xs font-extrabold text-[#9C2824]">
+                <Landmark className="h-4 w-4" />
+                <span>HỒ SƠ CHUYÊN ĐỀ TÁCH BIỆT · KHU VỰC LĂNG TẨM TRIỀU NGUYỄN</span>
+              </div>
+
+              <h4 className="font-serif text-2xl font-bold text-[#243A36]">
+                Tượng Quan văn – Quan võ tại Sân Bái Đình
+              </h4>
+
+              <p className="text-base leading-relaxed text-[#3E5953]">
+                Khác với các hoa văn trang trí kiến trúc trên mái và vòm cổng Ngọ Môn trong Hoàng thành,
+                hệ thống <strong>tượng đá Quan văn – Quan võ</strong> được tạc nguyên khối và đặt thành hai hàng
+                nghiêm trang dọc sân bái đình tại các khu <strong>lăng tẩm vua Nguyễn</strong> (như lăng Gia Long, Minh Mạng, Tự Đức, Khải Định).
+              </p>
+
+              <div className="rounded-2xl border border-dashed border-[#B78B4C] bg-[#FFFCF5] p-4 text-sm text-[#4A3A28]">
+                <p className="font-extrabold text-[#7D4F1D]">
+                  Minh bạch tư liệu hình ảnh (Chờ bổ sung ảnh chụp thực tế cận cảnh):
+                </p>
+                <p className="mt-1 leading-relaxed">
+                  Hệ thống không gán nhầm tượng quan lăng tẩm lên ảnh Ngọ Môn và không dùng ảnh minh họa sai vị trí.
+                  Khi nhà trường tải lên ảnh tư liệu thực tế sân bái đình lăng tẩm, ảnh cận cảnh sẽ hiển thị tại khung hồ sơ này.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5D3B3] pt-4">
+              {langTamHotspots.map((m) => {
+                const solved = classified[m.id] === m.correctCategory;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => handleInspectSpot(m.id)}
+                    className={`inline-flex items-center gap-2 rounded-2xl border-2 px-4 py-2.5 text-sm font-extrabold transition cursor-pointer ${
+                      solved
+                        ? 'border-[#2F7D57] bg-[#E7F6EE] text-[#2F7D57]'
+                        : 'border-[#9C2824] bg-[#9C2824] text-[#FFF8E8] hover:bg-[#7F1D1D]'
+                    }`}
+                  >
+                    {solved ? <CheckCircle2 className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+                    <span>{solved ? 'Đã phân loại: ' : 'Mở phiếu quan sát: '}{m.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Discovered Motif Collection Strip (always exposes accessible trigger for all 4 motifs) */}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {H03_M02_MOTIF_HOTSPOTS.map((m) => {
             const solved = classified[m.id] === m.correctCategory;
+            const isSeparateScope = m.assetGroup === 'LANG_TAM_NGUYEN';
             return (
               <button
                 key={m.id}
                 type="button"
+                data-testid={isSeparateScope ? `m02-pin-${m.id}` : `m02-card-${m.id}`}
                 onClick={() => handleInspectSpot(m.id)}
                 className={`rounded-2xl border-2 p-3 text-left text-sm font-bold transition cursor-pointer ${
                   solved
                     ? 'border-[#2F7D57] bg-[#E7F6EE] text-[#2F7D57]'
                     : activeId === m.id
                       ? 'border-[#28584C] bg-[#FFF8E8] text-[#243A36]'
-                      : 'border-[#EBD9B5] bg-white text-[#58726B]'
+                      : 'border-[#EBD9B5] bg-white text-[#58726B] hover:border-[#28584C]/50'
                 }`}
               >
-                {solved ? '✓ ' : '🔍 '}
-                {m.title}
+                <div className="flex items-center gap-1">
+                  <span>{solved ? '✓' : '🔍'}</span>
+                  <span className="truncate">{m.title}</span>
+                </div>
+                <p className="mt-1 text-[11px] font-semibold text-[#58726B]">
+                  {isSeparateScope ? 'Khu vực Lăng tẩm' : 'Kiến trúc Ngọ Môn'}
+                </p>
               </button>
             );
           })}
@@ -683,12 +951,18 @@ function M02MotifMagnifierGame({
             Bộ sưu tập hoa văn ({Object.keys(classified).length}/{H03_M02_MOTIF_HOTSPOTS.length})
           </p>
           {activeMotif ? (
-            <div className="mt-3 space-y-4">
-              <h3 className="v5-activity-title font-bold text-[#243A36]">{activeMotif.title}</h3>
+            <div className="mt-3 space-y-3.5">
+              <div>
+                <h3 className="v5-activity-title font-bold text-[#243A36]">{activeMotif.title}</h3>
+                <p className="mt-1 text-xs font-bold text-[#9C2824]">{activeMotif.locationLabel}</p>
+              </div>
               <p className="v5-learning-body text-[#3E5953]">{activeMotif.description}</p>
-              <p className="text-sm font-medium text-[#58726B]">{activeMotif.sourceNote}</p>
+              <div className="rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] px-3.5 py-2.5 text-sm font-semibold text-[#243A36]">
+                {activeMotif.observationQuestion}
+              </div>
+              <p className="text-xs font-medium text-[#58726B]">{activeMotif.sourceNote}</p>
 
-              <div className="space-y-2.5 pt-2">
+              <div className="space-y-2.5 pt-1">
                 <p className="text-base font-extrabold text-[#243A36]">
                   Phân loại nhóm hình tượng:
                 </p>
@@ -713,8 +987,8 @@ function M02MotifMagnifierGame({
               </div>
             </div>
           ) : (
-            <div className="mt-4 rounded-2xl bg-[#FFF8E8] p-5 text-lg font-semibold text-[#3E5953]">
-              Chạm vào 4 kính lúp phát sáng trên bức tranh bên trái để khám phá và phân loại hoa văn cung đình!
+            <div className="mt-4 rounded-2xl bg-[#FFF8E8] p-5 text-base font-semibold text-[#3E5953]">
+              Chạm vào 3 điểm kính lúp trên kiến trúc Ngọ Môn và 1 hồ sơ tách biệt tại khu vực Lăng tẩm để quan sát, phóng to và phân loại nhóm hình tượng!
             </div>
           )}
 

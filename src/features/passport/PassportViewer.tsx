@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Compass, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Compass, Volume2, VolumeX, X } from 'lucide-react';
 import type { CharacterConfigModel } from '../character/types/character.types';
 import {
   usePassportStore,
@@ -80,6 +80,33 @@ export function PassportViewer({
   );
   const [desktopIndex, setDesktopIndex] = useState(initialView === 'inside' ? 1 : 0);
   const [mobileIndex, setMobileIndex] = useState(initialView === 'inside' ? 1 : 0);
+  const [sfxEnabled, setSfxEnabled] = useState(true);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+
+  const playPageTurnSound = useCallback(() => {
+    if (!sfxEnabled || reducedMotion || typeof window === 'undefined') return;
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioCtxRef.current) audioCtxRef.current = new AudioCtx();
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') void ctx.resume();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(160, now + 0.085);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.095);
+    } catch {
+      // Optional audio feedback fails silently in headless/restricted contexts
+    }
+  }, [reducedMotion, sfxEnabled]);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
@@ -98,25 +125,28 @@ export function PassportViewer({
   const currentIndex = isMobile ? mobileIndex : desktopIndex;
 
   const goPrev = useCallback(() => {
+    playPageTurnSound();
     if (isMobile) {
       setMobileIndex((i) => Math.max(0, i - 1));
     } else {
       setDesktopIndex((i) => Math.max(0, i - 1));
     }
-  }, [isMobile]);
+  }, [isMobile, playPageTurnSound]);
 
   const goNext = useCallback(() => {
+    playPageTurnSound();
     if (isMobile) {
       setMobileIndex((i) => Math.min(MOBILE_PAGES.length - 1, i + 1));
     } else {
       setDesktopIndex((i) => Math.min(DESKTOP_SPREADS.length - 1, i + 1));
     }
-  }, [isMobile]);
+  }, [isMobile, playPageTurnSound]);
 
   const openInside = useCallback(() => {
+    playPageTurnSound();
     setDesktopIndex(1);
     setMobileIndex(1);
-  }, []);
+  }, [playPageTurnSound]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -163,6 +193,16 @@ export function PassportViewer({
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSfxEnabled((v) => !v)}
+            aria-label={sfxEnabled ? 'Tắt âm thanh lật trang' : 'Bật âm thanh lật trang'}
+            title={sfxEnabled ? 'Tắt âm thanh lật trang' : 'Bật âm thanh lật trang'}
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-[#BBDAD0] bg-[#FFF8E8] text-[#254037] shadow-xs transition hover:bg-[#D9EFE5]"
+          >
+            {sfxEnabled ? <Volume2 className="h-4 w-4" aria-hidden="true" /> : <VolumeX className="h-4 w-4" aria-hidden="true" />}
+          </button>
+
           {worldMapUnlocked && onGoToWorldMap ? (
             <button
               type="button"
@@ -200,6 +240,8 @@ export function PassportViewer({
               <PassportCover
                 explorerDisplayName={character.displayName || explorerDisplayName}
                 explorerCode={explorerCode}
+                earnedStampsCount={summary.earnedStampsCount}
+                totalStampsCount={summary.totalSlotsCount || 8}
                 onOpenBook={openInside}
               />
             </div>
@@ -216,7 +258,11 @@ export function PassportViewer({
                     reducedMotion={reducedMotion}
                   />
                 ) : (
-                  <PassportStampPage pageNumber={3} slots={hueSlotsPage3} />
+                  <PassportStampPage
+                    pageNumber={3}
+                    slots={hueSlotsPage3}
+                    reducedMotion={reducedMotion}
+                  />
                 )}
               </div>
 
@@ -235,7 +281,11 @@ export function PassportViewer({
                     onGoToWorldMap={onGoToWorldMap}
                   />
                 ) : (
-                  <PassportStampPage pageNumber={4} slots={hueSlotsPage4} />
+                  <PassportStampPage
+                    pageNumber={4}
+                    slots={hueSlotsPage4}
+                    reducedMotion={reducedMotion}
+                  />
                 )}
               </div>
             </div>
@@ -259,8 +309,20 @@ export function PassportViewer({
                   onGoToWorldMap={onGoToWorldMap}
                 />
               )}
-              {mobileIndex === 3 && <PassportStampPage pageNumber={3} slots={hueSlotsPage3} />}
-              {mobileIndex === 4 && <PassportStampPage pageNumber={4} slots={hueSlotsPage4} />}
+              {mobileIndex === 3 && (
+                <PassportStampPage
+                  pageNumber={3}
+                  slots={hueSlotsPage3}
+                  reducedMotion={reducedMotion}
+                />
+              )}
+              {mobileIndex === 4 && (
+                <PassportStampPage
+                  pageNumber={4}
+                  slots={hueSlotsPage4}
+                  reducedMotion={reducedMotion}
+                />
+              )}
             </div>
           )}
         </PassportPageTransition>

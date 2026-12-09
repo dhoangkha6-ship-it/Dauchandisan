@@ -1,36 +1,32 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
   BookOpen,
-  ChevronDown,
-  ChevronUp,
   Compass,
-  Eye,
   MapPin,
-  Minus,
-  Plus,
-  RotateCcw,
   Shirt,
   Sparkles,
+  Star,
   X,
 } from 'lucide-react';
 import dauRobotArt from '../../../assets/images/dau_companion_robot_1796363517223.jpg';
+import fptLibrarySceneArt from '../../../assets/images/fpt_library_2d_scene_v10_1796748591130.jpg';
 import { ROUTES } from '../../../constants/routes';
-import { CharacterGender, PassportStatus } from '../../../domain/types/enums';
+import { PassportStatus } from '../../../domain/types/enums';
+import {
+  Illustrated2DStage,
+  type StageHotspotConfig,
+  type StageNpcConfig,
+} from '../../../heritage/core/scenes/Illustrated2DStage';
+import {
+  V10_SCENE_SPATIAL_CONFIGS,
+  type Point2D,
+} from '../../../heritage/core/scenes/WorldScaleSystem';
 import { useCharacterStore } from '../../../stores/characterStore';
 import { usePassportStore } from '../../../stores/passportStore';
 import { useSessionStore } from '../../../stores/sessionStore';
 import { useUIStore } from '../../../stores/uiStore';
-import {
-  createDefaultCharacterDraft,
-  HAIR_COLOR_CATALOG,
-  OUTFIT_CATALOG,
-  SKIN_TONE_CATALOG,
-} from '../../character/config/characterCatalog';
+import { createDefaultCharacterDraft } from '../../character/config/characterCatalog';
 import { characterService } from '../../character/services/character.service';
 import type { CharacterConfigModel } from '../../character/types/character.types';
 import { DAU_COMPANION_IDENTITY } from '../../companion/dauCompanionConfig';
@@ -46,35 +42,13 @@ import { PassportReveal, passportService, PassportViewer } from '../../passport'
 import { DEFAULT_SCHOOL_PROGRESS, type SchoolProgressModel } from '../config/schoolSceneConfig';
 import { schoolService } from '../services/school.service';
 import {
-  computeIsometricDoorStates,
   findFloorPlanPath,
-  findNearestFloorPlanInteraction,
-  FLOORPLAN_ANCHORS,
-  FLOORPLAN_V2,
-  getFloorPlanZone,
   getFloorZoneDisplayMeta,
-  resolveFloorPlanCollision,
   type FloorZoneId,
   type IsoInteractionTargetId,
   type NearbyFloorInteraction,
 } from './FloorPlanNavigation';
-import {
-  createInitialIsoCamera,
-  panIsoCameraByScreenDelta,
-  screenToWorld,
-  updateIsoCamera,
-  type FloorPoint,
-  type IsoCameraState,
-} from './IsometricProjection';
-import { IsometricRenderer, type IsoPlayerRenderState } from './IsometricRenderer';
-import {
-  createLivingIsoNpcs,
-  updateLivingIsoNpcs,
-  vectorToCardinal8,
-  type Cardinal8,
-  type IsoActorAnimState,
-  type LivingIsoNpc,
-} from './LivingNpcSystem';
+import type { FloorPoint } from './IsometricProjection';
 
 export interface SchoolIsometricMapProps {
   initialArea: 'entrance' | 'library';
@@ -94,12 +68,12 @@ const ISO_LANDMARK_CARDS: Record<
   nov20_stage: {
     title: 'Tiểu cảnh 20/11 · Tri ân Thầy Cô',
     subtitle: 'Sảnh chính FPT School Huế (Góc trên bên phải)',
-    body: 'Khu vực tiểu cảnh hoa rực rỡ kỷ niệm Ngày Nhà giáo Việt Nam 20/11 nằm trang trọng tại Sảnh chính. Đây là điểm check-in văn hóa học đường của FPT School Huế — để vào Thư viện, em hãy quay sang phía bên trái sảnh và bước qua cửa kính tự động nhé!',
+    body: 'Khu vực tiểu cảnh hoa rực rỡ kỷ niệm Ngày Nhà giáo Việt Nam 20/11 nằm trang trọng tại Sảnh chính. Đây là điểm check-in văn hóa học đường của FPT School Huế — để vào Thư viện, em hãy rẽ sang phía bên trái sảnh và bước qua cửa kính tự động nhé!',
   },
   fstar_corner: {
     title: 'F-STAR CORNER · Góc Vinh Danh Học Sinh',
     subtitle: 'Khu vực phía trên bên trái (Ngoài vách kính Thư viện)',
-    body: 'Không gian trưng bày những ngôi sao F-Star xuất sắc cùng chứng nhận Oxford Quality của FPT School Huế. Khu vực này nằm bên ngoài vách kính phía trên Thư viện và kết nối trực tiếp với Sảnh chính qua lối đi phía trên.',
+    body: 'Không gian trưng bày những ngôi sao F-Star xuất sắc cùng chứng nhận Oxford Quality của FPT School Huế. Khu vực này nằm bên ngoài vách kính phía trên Thư viện và kết nối trực tiếp với Sảnh chính.',
   },
   lobby_piano: {
     title: 'Góc Âm nhạc Piano & Bàn Cờ Vua Sảnh chính',
@@ -108,23 +82,23 @@ const ISO_LANDMARK_CARDS: Record<
   },
   bookshelf_1: {
     title: 'Tủ sách số 1 · Lịch sử & Địa lí Việt Nam',
-    subtitle: 'Thư viện FPT School Huế (Kệ ngang hàng dưới)',
+    subtitle: 'Thư viện FPT School Huế',
     body: 'Tập hợp tư liệu lịch sử dựng nước, bản đồ di sản và tri thức địa lí Việt Nam giúp nhà thám hiểm nhỏ chuẩn bị kiến thức cho hành trình khám phá.',
   },
   bookshelf_2: {
     title: 'Tủ sách số 2 · Di sản Văn hóa Cố đô Huế',
-    subtitle: 'Thư viện FPT School Huế (Kệ ngang hàng trên)',
+    subtitle: 'Thư viện FPT School Huế',
     body: 'Chuyên đề về Quần thể Di tích Cố đô Huế, Kinh thành, Nhã nhạc cung đình và kiến trúc lăng tẩm triều Nguyễn.',
   },
   bookshelf_3: {
     title: 'Tủ sách số 3 · Kiến thức Khám phá & Bảo tồn',
-    subtitle: 'Thư viện FPT School Huế (Kệ dọc phía trong)',
+    subtitle: 'Thư viện FPT School Huế',
     body: 'Các đầu sách kỹ năng ghi chép thực địa, bảo tồn di sản văn hóa và phương pháp học tập trải nghiệm.',
   },
   bookshelf_4: {
     title: 'Tủ sách số 4 · Khoa học & Sáng tạo Học đường',
-    subtitle: 'Thư viện FPT School Huế (Kệ dọc gần dãy bàn đọc)',
-    body: 'Kho tàng sách khoa học, công nghệ sáng tạo và lịch sử thế giới nằm ngay bên cạnh 4 bàn đọc sách đón nắng.',
+    subtitle: 'Thư viện FPT School Huế',
+    body: 'Kho tàng sách khoa học, công nghệ sáng tạo và lịch sử thế giới nằm ngay bên cạnh dãy bàn đọc sách đón nắng.',
   },
 };
 
@@ -147,34 +121,21 @@ const TEACHER_DIALOGUE_LINES: ReadonlyArray<{
   },
   {
     speaker: 'Cô giáo hướng dẫn',
-    text: 'Em hãy bước thẳng qua cửa kính chính vào Sảnh lớn, nhìn ngay sang bên trái sẽ thấy cửa kính tự động vào Thư viện. Cô thủ thư đang chờ em tại quầy INFORMATION gần cửa vào nhé!',
+    text: 'Em hãy đi sang phía bên trái sảnh, bước qua cửa kính tự động vào Thư viện. Cô thủ thư đang chờ em tại quầy INFORMATION gần cửa vào nhé!',
     primaryLabel: 'Em đi vào Thư viện ngay!',
   },
 ];
 
-function resolveCharacterPalette(cfg: CharacterConfigModel): {
-  skinColor: string;
-  hairColor: string;
-  shirtColor: string;
-  pantsColor: string;
-} {
-  const skin =
-    SKIN_TONE_CATALOG.find((s) => s.id === cfg.skinToneId)?.swatchColor ?? '#f5cfa8';
-  const hair =
-    HAIR_COLOR_CATALOG.find((h) => h.id === cfg.hairColorId)?.swatchColor ?? '#3b2416';
-  const outfit = OUTFIT_CATALOG.find((o) => o.id === cfg.outfitId);
-  const shirtColor = outfit?.swatchColor ?? '#f26f1d';
-  const pantsColor = cfg.outfitId === 'outfit_white_shirt' ? '#1e293b' : '#243046';
-  return { skinColor: skin, hairColor: hair, shirtColor, pantsColor };
+function inferZoneFromStagePos(pos: Point2D): FloorZoneId {
+  if (pos.x <= 53 && pos.y >= 49) return 'LIBRARY';
+  if (pos.x <= 53 && pos.y < 49) return 'FSTAR_CORNER';
+  if (pos.x > 66 && pos.y > 83) return 'MAIN_ENTRANCE';
+  return 'MAIN_LOBBY';
 }
 
-/**
- * Exact §23 contextual Robot AI DẤU messages locked to the Authoritative Floor Plan
- * (ZERO Hallway #5, ZERO behind-20/11).
- */
 function getPhase066DauGuidance(params: {
   zone: FloorZoneId;
-  playerPos: FloorPoint;
+  playerPos: Point2D;
   hasPassport: boolean;
   worldMapUnlocked: boolean;
 }): { title: string; message: string; actionHint: string } {
@@ -191,10 +152,10 @@ function getPhase066DauGuidance(params: {
 
   if (zone === 'MAIN_ENTRANCE') {
     return {
-      title: 'Bước qua Cổng chính',
+      title: 'Bước vào Sảnh chính FPT School Huế',
       message:
-        'Chúng ta đã đến FPT School Huế rồi! Hãy bước qua cửa chính để bắt đầu hành trình nhé.',
-      actionHint: 'Đi thẳng lên (W / ↑) qua cửa kính chính vào Sảnh lớn',
+        'Chúng ta đã đến FPT School Huế rồi! Hãy đi qua Sảnh lớn và rẽ trái vào Thư viện nhé.',
+      actionHint: 'Nhấp sàn bên trái hoặc dùng phím A / ← hướng về Cửa kính Thư viện',
     };
   }
 
@@ -202,8 +163,8 @@ function getPhase066DauGuidance(params: {
     return {
       title: 'Thư viện ở ngay bên trái Sảnh!',
       message:
-        'Bạn có thấy khu vực thư viện ở bên trái không? Hãy đi sang trái và bước qua cửa kính để gặp cô thủ thư nhé!',
-      actionHint: 'Rẽ trái (A / ←) hướng về Cửa kính Thư viện',
+        'Bạn có thấy không gian Thư viện qua vách kính bên trái không? Hãy bước qua cửa kính để gặp cô thủ thư nhé!',
+      actionHint: 'Đi qua lối cửa kính sang Thư viện bên trái',
     };
   }
 
@@ -211,19 +172,18 @@ function getPhase066DauGuidance(params: {
     return {
       title: 'Khu vực F-STAR CORNER',
       message:
-        'Đây là góc vinh danh F-STAR CORNER nằm bên ngoài vách kính phía trên Thư viện. Để vào Thư viện, hãy quay lại Sảnh chính rồi bước qua cửa kính bên trái nhé!',
+        'Đây là góc vinh danh F-STAR CORNER nằm bên ngoài vách kính phía trên Thư viện. Để vào Thư viện, hãy quay lại Sảnh chính rồi bước qua cửa kính nhé!',
       actionHint: 'Đi về Sảnh chính → Cửa kính Thư viện',
     };
   }
 
-  // Inside LIBRARY
-  const distToLibrarian = Math.hypot(playerPos.x - 26.2, playerPos.y - 77.2);
-  if (distToLibrarian < 14.5) {
+  const distToLibrarian = Math.hypot(playerPos.x - 42, playerPos.y - 80);
+  if (distToLibrarian < 16) {
     return {
       title: 'Quầy INFORMATION · Cô Thủ Thư',
       message:
         'Đây là nơi bạn sẽ nhận hộ chiếu di sản và chính thức bắt đầu hành trình khám phá.',
-      actionHint: 'Nhấn [E] hoặc chạm vào nút gặp Cô thủ thư',
+      actionHint: 'Nhấn [E] hoặc chạm vào Cô thủ thư tại quầy INFORMATION',
     };
   }
 
@@ -235,21 +195,13 @@ function getPhase066DauGuidance(params: {
   };
 }
 
-// Natural walking & click-to-walk navigation (V7.0 Part C: no shortcut teleport buttons)
+// Natural walking & click-to-walk navigation (no shortcut teleport buttons)
 
 /**
- * Phase 06.6 — Authoritative 2.5D Hand-Painted Isometric Game Map for FPT School Huế
+ * V10.0 Reconstructed Hand-Painted 2D FPT School Huế Main Lobby & Library
  * (`/student/school` & `/student/library`).
- *
- * Strictly reconstructs the official Floor Plan without mirroring:
- *   - Bottom-Right: Main School Entrance + Teacher Guide
- *   - Right Half: Main Lobby (Giant Chessboard, Upright Piano, Plants)
- *   - Upper-Right: Nov 20 Floral Decoration Stage (standalone, NOT a portal)
- *   - Upper-Left: F-STAR CORNER (outside Library, reached via external upper lobby walkway)
- *   - Lower-Left: Sunlit Library (4 Vertical Reading Tables on left, Vertical Shelves 4 & 3,
- *                 Horizontal Shelves 2 & 1, Lower-Right Curved INFORMATION Desk + Librarian)
- *   - Right Boundary of Library: Automatic Sliding Double Glass Entrance (ONLY doorway into Library)
- *   - Top Boundary of Library: Solid Transparent Upper Glass Partition (impassable)
+ * Uses `fpt_library_2d_scene_v10` + `Illustrated2DStage` + `WorldScaleSystem` walkable/collision polygons
+ * + unified THCS `ChibiSprite2D` student + 2D Librarian & Male/Female Teachers.
  */
 export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
   const navigate = useNavigate();
@@ -258,35 +210,32 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
   const sessionDisplayName = useSessionStore((s) => s.displayName ?? '');
   const reducedMotion = useUIStore((s) => s.reducedMotion);
 
-  // Canvas & Renderer Refs
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const rendererRef = useRef<IsometricRenderer | null>(null);
-
   // Persistent Progress State
   const [schoolProgress, setSchoolProgress] = useState<SchoolProgressModel>(DEFAULT_SCHOOL_PROGRESS);
   const [libraryProgress, setLibraryProgress] = useState<LibraryProgressModel>(DEFAULT_LIBRARY_PROGRESS);
   const [hydrating, setHydrating] = useState(true);
 
-  // HUD & Interactive States
-  const initialSpawn: FloorPoint =
+  const initialSpawn: Point2D =
     initialArea === 'library'
-      ? { x: FLOORPLAN_V2.spawns.library.x, y: FLOORPLAN_V2.spawns.library.y }
-      : { x: FLOORPLAN_V2.spawns.entrance.x, y: FLOORPLAN_V2.spawns.entrance.y };
+      ? { x: 38, y: 60 }
+      : { ...V10_SCENE_SPATIAL_CONFIGS.fptLibrary.spawnPoint };
 
-  const [zone, setZone] = useState<FloorZoneId>(getFloorPlanZone(initialSpawn));
-  const [playerPosSnapshot, setPlayerPosSnapshot] = useState<FloorPoint>(initialSpawn);
+  const [zone, setZone] = useState<FloorZoneId>(inferZoneFromStagePos(initialSpawn));
+  const [playerPosSnapshot, setPlayerPosSnapshot] = useState<Point2D>(initialSpawn);
+  const playerPosRef = useRef<Point2D>(initialSpawn);
   const [nearby, setNearby] = useState<NearbyFloorInteraction | null>(null);
-  const [overviewMode, setOverviewMode] = useState(false);
-  const [dockExpanded, setDockExpanded] = useState(true);
   const [dauHelpOpen, setDauHelpOpen] = useState(false);
+  const [externalWalkReq, setExternalWalkReq] = useState<{
+    target: Point2D;
+    seq: number;
+    onArrived?: () => void;
+  } | null>(null);
 
   // Teacher, Librarian, Landmark, Passport States
   const [teacherStep, setTeacherStep] = useState<TeacherStep | null>(null);
   const [librarianOpen, setLibrarianOpen] = useState(false);
   const [librarianNodeId, setLibrarianNodeId] = useState<LibraryDialogueNodeId>('welcome_01');
   const [issuingPassport, setIssuingPassport] = useState(false);
-  const [passportHandoffActive, setPassportHandoffActive] = useState(false);
   const [revealOpen, setRevealOpen] = useState(false);
   const [passportOverlayOpen, setPassportOverlayOpen] = useState(false);
   const [openPostPassportAfterOverlay, setOpenPostPassportAfterOverlay] = useState(false);
@@ -346,132 +295,16 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
     sessionDisplayName,
   ]);
 
-  const playerPalette = useMemo(() => resolveCharacterPalette(characterConfig), [characterConfig]);
-
   const hasPassport =
     passportState.passportStatus === PassportStatus.ISSUED || libraryProgress.passportReceived;
-
-  // Mutable Game Engine State (isolated from React render cycle for 60 FPS smoothness)
-  const simRef = useRef<{
-    camera: IsoCameraState;
-    playerPos: FloorPoint;
-    playerFacing: Cardinal8;
-    playerAnim: IsoActorAnimState;
-    playerPhase: number;
-    blinkTimer: number;
-    isBlinking: boolean;
-    robotPos: FloorPoint;
-    npcs: LivingIsoNpc[];
-    path: FloorPoint[];
-    pendingInteract: IsoInteractionTargetId | null;
-    keys: Set<string>;
-    mainDoorOpen: number;
-    libraryDoorOpen: number;
-    clickRipple: { pos: FloorPoint; age: number } | null;
-    handoffTimer: number | null;
-    elapsedSec: number;
-    overviewMode: boolean;
-    movementLocked: boolean;
-    teacherTalking: boolean;
-    librarianTalking: boolean;
-    reducedMotion: boolean;
-    passportIssued: boolean;
-    nearby: NearbyFloorInteraction | null;
-    zone: FloorZoneId;
-    playerVisual: {
-      displayName: string;
-      gender: 'MALE' | 'FEMALE';
-      skinColor: string;
-      hairColor: string;
-      shirtColor: string;
-      pantsColor: string;
-      hasBackpack: boolean;
-      hasCamera: boolean;
-      hasGlasses: boolean;
-    };
-  }>({
-    camera: createInitialIsoCamera(initialSpawn, 1.04),
-    playerPos: { ...initialSpawn },
-    playerFacing: initialArea === 'library' ? 'W' : 'N',
-    playerAnim: 'IDLE',
-    playerPhase: 0,
-    blinkTimer: 2.2,
-    isBlinking: false,
-    robotPos: { x: initialSpawn.x + 3.2, y: initialSpawn.y + 1.4 },
-    npcs: createLivingIsoNpcs(),
-    path: [],
-    pendingInteract: null,
-    keys: new Set<string>(),
-    mainDoorOpen: 0,
-    libraryDoorOpen: 0,
-    clickRipple: null,
-    handoffTimer: null,
-    elapsedSec: 0,
-    overviewMode: false,
-    movementLocked: false,
-    teacherTalking: false,
-    librarianTalking: false,
-    reducedMotion,
-    passportIssued: hasPassport,
-    nearby: null,
-    zone: getFloorPlanZone(initialSpawn),
-    playerVisual: {
-      displayName: characterConfig.displayName || 'Nhà khám phá trẻ',
-      gender: characterConfig.gender === CharacterGender.FEMALE ? 'FEMALE' : 'MALE',
-      skinColor: playerPalette.skinColor,
-      hairColor: playerPalette.hairColor,
-      shirtColor: playerPalette.shirtColor,
-      pantsColor: playerPalette.pantsColor,
-      hasBackpack:
-        characterConfig.accessoryIds.length === 0 ||
-        characterConfig.accessoryIds.some((a) => a.includes('backpack')),
-      hasCamera: characterConfig.accessoryIds.some((a) => a.includes('camera')),
-      hasGlasses: characterConfig.accessoryIds.some((a) => a.includes('glasses')),
-    },
-  });
-
-  // Sync live appearance & flags into simulation ref without tearing down canvas loop
-  useEffect(() => {
-    simRef.current.playerVisual = {
-      displayName: characterConfig.displayName || 'Nhà khám phá trẻ',
-      gender: characterConfig.gender === CharacterGender.FEMALE ? 'FEMALE' : 'MALE',
-      skinColor: playerPalette.skinColor,
-      hairColor: playerPalette.hairColor,
-      shirtColor: playerPalette.shirtColor,
-      pantsColor: playerPalette.pantsColor,
-      hasBackpack:
-        characterConfig.accessoryIds.length === 0 ||
-        characterConfig.accessoryIds.some((a) => a.includes('backpack')),
-      hasCamera: characterConfig.accessoryIds.some((a) => a.includes('camera')),
-      hasGlasses: characterConfig.accessoryIds.some((a) => a.includes('glasses')),
-    };
-  }, [characterConfig, playerPalette]);
-
-  useEffect(() => {
-    simRef.current.passportIssued = hasPassport;
-  }, [hasPassport]);
-
-  useEffect(() => {
-    simRef.current.reducedMotion = reducedMotion;
-  }, [reducedMotion]);
 
   const isModalOpen =
     dauHelpOpen ||
     teacherStep !== null ||
     librarianOpen ||
-    passportHandoffActive ||
     revealOpen ||
     passportOverlayOpen ||
     activeLandmark !== null;
-
-  useEffect(() => {
-    simRef.current.movementLocked = isModalOpen;
-    simRef.current.teacherTalking = teacherStep !== null;
-    simRef.current.librarianTalking = librarianOpen || passportHandoffActive;
-    if (isModalOpen) {
-      simRef.current.keys.clear();
-    }
-  }, [isModalOpen, teacherStep, librarianOpen, passportHandoffActive]);
 
   // Hydrate persisted SQLite Character, School, Library & Passport state
   useEffect(() => {
@@ -561,309 +394,64 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
     }
   }, [hasPassport, libraryProgress.librarianMet, libraryProgress.libraryIntroCompleted]);
 
-  const handleInteractTargetRef = useRef<(id: IsoInteractionTargetId) => void>(() => {});
-  handleInteractTargetRef.current = (id: IsoInteractionTargetId) => {
-    if (id === 'teacher') {
-      handleOpenTeacher();
-      return;
-    }
-    if (id === 'librarian') {
-      handleOpenLibrarian();
-      return;
-    }
-    setActiveLandmark(ISO_LANDMARK_CARDS[id]);
-  };
-
-  // Zone transitions persist progress seamlessly
-  const handleZoneEnteredRef = useRef<(nextZone: FloorZoneId) => void>(() => {});
-  handleZoneEnteredRef.current = (nextZone: FloorZoneId) => {
-    setZone(nextZone);
-    if (nextZone === 'LIBRARY' && !libraryProgress.libraryIntroStarted) {
-      void libraryApi
-        .saveProgress({ libraryIntroStarted: true, lastVisitedRoute: ROUTES.STUDENT_LIBRARY })
-        .then((saved) => setLibraryProgress(saved))
-        .catch(() => {});
-    }
-  };
-
-  // Toggle Overview Mode (`Toàn cảnh sơ đồ`)
-  const applyOverviewMode = useCallback((enabled: boolean, snapImmediate = false) => {
-    setOverviewMode(enabled);
-    const sim = simRef.current;
-    sim.overviewMode = enabled;
-    sim.camera.targetZoom = enabled ? 0.68 : 1.05;
-    if (enabled) {
-      sim.camera.targetFocusX = 46;
-      sim.camera.targetFocusY = 56;
-      sim.camera.panOffsetX = 0;
-      sim.camera.panOffsetY = 0;
-      if (snapImmediate) {
-        sim.camera.focusX = 46;
-        sim.camera.focusY = 56;
-        sim.camera.zoom = 0.68;
+  const handleInteractTarget = useCallback(
+    (id: IsoInteractionTargetId) => {
+      if (id === 'teacher') {
+        handleOpenTeacher();
+        return;
       }
-    } else if (snapImmediate) {
-      sim.camera.focusX = sim.playerPos.x;
-      sim.camera.focusY = sim.playerPos.y;
-      sim.camera.targetFocusX = sim.playerPos.x;
-      sim.camera.targetFocusY = sim.playerPos.y;
-      sim.camera.zoom = 1.05;
-    }
-  }, []);
-
-  const walkToPoint = useCallback(
-    (target: FloorPoint, interactOnArrival?: IsoInteractionTargetId) => {
-      const sim = simRef.current;
-      const path = findFloorPlanPath(sim.playerPos, target);
-      sim.path = path;
-      sim.pendingInteract = interactOnArrival ?? null;
-      sim.clickRipple = { pos: target, age: 0 };
-      if (sim.overviewMode) {
-        applyOverviewMode(false);
+      if (id === 'librarian') {
+        handleOpenLibrarian();
+        return;
       }
-      if (path.length === 0 && interactOnArrival) {
-        handleInteractTargetRef.current(interactOnArrival);
-      }
+      setActiveLandmark(ISO_LANDMARK_CARDS[id]);
     },
-    [applyOverviewMode],
+    [handleOpenLibrarian, handleOpenTeacher],
   );
 
-  // Main High-DPI 2.5D Isometric Render & Simulation Loop
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const container = containerRef.current;
-    if (!canvas || !container) return;
-
-    if (!rendererRef.current) {
-      rendererRef.current = new IsometricRenderer();
-    }
-    const renderer = rendererRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let width = Math.max(container.clientWidth, 1);
-    let height = Math.max(container.clientHeight, 1);
-
-    const resizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(container.clientWidth, 1);
-      height = Math.max(container.clientHeight, 1);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resizeCanvas();
-
-    const ro = new ResizeObserver(resizeCanvas);
-    ro.observe(container);
-
-    let rafId = 0;
-    let lastTime = performance.now();
-    let lastHudSync = 0;
-
-    const tick = (now: number) => {
-      const dt = Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.08);
-      lastTime = now;
-      const sim = simRef.current;
-      sim.elapsedSec += dt;
-
-      // 1. Player natural blinking
-      sim.blinkTimer -= dt;
-      if (sim.blinkTimer <= 0) {
-        if (sim.isBlinking) {
-          sim.isBlinking = false;
-          sim.blinkTimer = 2.8 + (sim.elapsedSec % 2.1);
-        } else {
-          sim.isBlinking = true;
-          sim.blinkTimer = 0.13;
+  // Sync player zone & nearest prompt as student moves through the 2D school/library
+  const handleStagePlayerMove = useCallback(
+    (pos: Point2D) => {
+      playerPosRef.current = pos;
+      setPlayerPosSnapshot(pos);
+      const nextZone = inferZoneFromStagePos(pos);
+      if (nextZone !== zone) {
+        setZone(nextZone);
+        if (nextZone === 'LIBRARY' && !libraryProgress.libraryIntroStarted) {
+          void libraryApi
+            .saveProgress({ libraryIntroStarted: true, lastVisitedRoute: ROUTES.STUDENT_LIBRARY })
+            .then((saved) => setLibraryProgress(saved))
+            .catch(() => {});
         }
       }
 
-      // 2. Player movement (WASD / Arrows cancel active click path; otherwise follow A* waypoints)
-      let moving = false;
-      if (!sim.movementLocked) {
-        let kx = 0;
-        let ky = 0;
-        if (sim.keys.has('KeyA') || sim.keys.has('ArrowLeft')) kx -= 1;
-        if (sim.keys.has('KeyD') || sim.keys.has('ArrowRight')) kx += 1;
-        if (sim.keys.has('KeyW') || sim.keys.has('ArrowUp')) ky -= 1;
-        if (sim.keys.has('KeyS') || sim.keys.has('ArrowDown')) ky += 1;
-
-        const brisk = sim.keys.has('ShiftLeft') || sim.keys.has('ShiftRight');
-        const walkSpeed = brisk ? 16.5 : 12.6;
-
-        if (kx !== 0 || ky !== 0) {
-          sim.path = [];
-          sim.pendingInteract = null;
-          if (sim.overviewMode) {
-            sim.overviewMode = false;
-            sim.camera.targetZoom = 1.05;
-            setOverviewMode(false);
-          }
-          const len = Math.hypot(kx, ky);
-          const nx = (kx / len) * walkSpeed * dt;
-          const ny = (ky / len) * walkSpeed * dt;
-          const resolved = resolveFloorPlanCollision(
-            sim.playerPos,
-            sim.playerPos.x + nx,
-            sim.playerPos.y + ny,
-            1.2,
-          );
-          const movedDist = Math.hypot(resolved.x - sim.playerPos.x, resolved.y - sim.playerPos.y);
-          sim.playerPos.x = resolved.x;
-          sim.playerPos.y = resolved.y;
-          sim.playerFacing = vectorToCardinal8(kx, ky, sim.playerFacing);
-          if (movedDist > 0.01) moving = true;
-        } else if (sim.path.length > 0) {
-          const wp = sim.path[0];
-          const dx = wp.x - sim.playerPos.x;
-          const dy = wp.y - sim.playerPos.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 0.75) {
-            sim.path.shift();
-            if (sim.path.length === 0 && sim.pendingInteract) {
-              const targetToOpen = sim.pendingInteract;
-              sim.pendingInteract = null;
-              handleInteractTargetRef.current(targetToOpen);
-            }
-          } else {
-            const step = Math.min(dist, walkSpeed * dt);
-            const resolved = resolveFloorPlanCollision(
-              sim.playerPos,
-              sim.playerPos.x + (dx / dist) * step,
-              sim.playerPos.y + (dy / dist) * step,
-              1.18,
-            );
-            const movedDist = Math.hypot(resolved.x - sim.playerPos.x, resolved.y - sim.playerPos.y);
-            sim.playerPos.x = resolved.x;
-            sim.playerPos.y = resolved.y;
-            sim.playerFacing = vectorToCardinal8(dx, dy, sim.playerFacing);
-            if (movedDist > 0.008) {
-              moving = true;
-            } else {
-              // Avoid stalling if blocked near destination
-              sim.path.shift();
-            }
-          }
-        }
-      }
-
-      // 3. Player animation state & Passport handoff arc
-      if (sim.handoffTimer !== null) {
-        sim.handoffTimer += dt;
-        sim.playerAnim = 'RECEIVE_PASSPORT';
-        if (sim.handoffTimer >= 1.35) {
-          sim.handoffTimer = null;
-          setPassportHandoffActive(false);
-          setRevealOpen(true);
-        }
+      const dLibrarian = Math.hypot(pos.x - 40, pos.y - 80);
+      const dTeacher = Math.hypot(pos.x - 76, pos.y - 74);
+      if (dLibrarian < 16) {
+        setNearby({
+          id: 'librarian',
+          label: 'Cô thủ thư',
+          actionPrompt: 'Trò chuyện với Cô thủ thư (Quầy INFORMATION)',
+          distance: dLibrarian,
+        });
+      } else if (dTeacher < 16) {
+        setNearby({
+          id: 'teacher',
+          label: 'Cô giáo hướng dẫn',
+          actionPrompt: 'Trò chuyện với Cô giáo hướng dẫn',
+          distance: dTeacher,
+        });
       } else {
-        sim.playerAnim = moving ? 'WALK' : 'IDLE';
+        setNearby(null);
       }
-      sim.playerPhase += dt * (moving ? 1.85 : 0.8);
+    },
+    [libraryProgress.libraryIntroStarted, zone],
+  );
 
-      // 4. Companion Robot DẤU smooth trailing hover behind/beside student
-      const desiredRobotX = sim.playerPos.x + (sim.playerPos.x > 82 ? -3.4 : 3.2);
-      const desiredRobotY = sim.playerPos.y + (sim.playerPos.y > 104 ? -2.2 : 1.6);
-      const rEase = 1 - Math.exp(-dt * 3.4);
-      sim.robotPos.x += (desiredRobotX - sim.robotPos.x) * rEase;
-      sim.robotPos.y += (desiredRobotY - sim.robotPos.y) * rEase;
-
-      // 5. Update 14 Living Independent NPCs
-      updateLivingIsoNpcs(sim.npcs, sim.playerPos, dt, {
-        teacherTalking: sim.teacherTalking,
-        librarianTalking: sim.librarianTalking,
-        reducedMotion: sim.reducedMotion,
-      });
-
-      // 6. Automatic Sliding Doors (Main Entrance & Right Library Glass Entrance)
-      const actorList: FloorPoint[] = [sim.playerPos, ...sim.npcs.map((n) => n.pos)];
-      const doorTargets = computeIsometricDoorStates(actorList);
-      const doorEase = 1 - Math.exp(-dt * 6.5);
-      sim.mainDoorOpen += (doorTargets.mainDoorOpen - sim.mainDoorOpen) * doorEase;
-      sim.libraryDoorOpen += (doorTargets.libraryDoorOpen - sim.libraryDoorOpen) * doorEase;
-
-      // 7. Click ripple decay
-      if (sim.clickRipple) {
-        sim.clickRipple.age += dt;
-        if (sim.clickRipple.age > 0.8) sim.clickRipple = null;
-      }
-
-      // 8. Smooth Follow / Overview Camera
-      updateIsoCamera(sim.camera, sim.playerPos, dt, 2.4, sim.overviewMode);
-
-      // 9. Zone & Nearby Interaction detection
-      const nextZone = getFloorPlanZone(sim.playerPos);
-      if (nextZone !== sim.zone) {
-        sim.zone = nextZone;
-        handleZoneEnteredRef.current(nextZone);
-      }
-
-      const nextNearby = findNearestFloorPlanInteraction(sim.playerPos);
-      const nearbyChanged =
-        (sim.nearby?.id ?? null) !== (nextNearby?.id ?? null) ||
-        Math.abs((sim.nearby?.distance ?? 0) - (nextNearby?.distance ?? 0)) > 1.2;
-      if (nearbyChanged) {
-        sim.nearby = nextNearby;
-        setNearby(nextNearby);
-      }
-
-      // Throttled playerPos snapshot for DẤU contextual guidance (~5Hz)
-      if (now - lastHudSync > 220) {
-        lastHudSync = now;
-        setPlayerPosSnapshot({ x: sim.playerPos.x, y: sim.playerPos.y });
-      }
-
-      // 10. Render Complete 8-Layer Hand-Painted 2.5D Isometric Frame
-      const playerRender: IsoPlayerRenderState = {
-        pos: sim.playerPos,
-        facing: sim.playerFacing,
-        animState: sim.playerAnim,
-        animPhase: sim.playerPhase,
-        isBlinking: sim.isBlinking,
-        displayName: sim.playerVisual.displayName,
-        gender: sim.playerVisual.gender,
-        skinColor: sim.playerVisual.skinColor,
-        hairColor: sim.playerVisual.hairColor,
-        shirtColor: sim.playerVisual.shirtColor,
-        pantsColor: sim.playerVisual.pantsColor,
-        hasBackpack: sim.playerVisual.hasBackpack,
-        hasCamera: sim.playerVisual.hasCamera,
-        hasGlasses: sim.playerVisual.hasGlasses,
-        holdingPassport: sim.passportIssued && sim.zone === 'LIBRARY',
-      };
-
-      renderer.render(ctx, width, height, {
-        camera: sim.camera,
-        player: playerRender,
-        robotPos: sim.robotPos,
-        npcs: sim.npcs,
-        mainDoorOpen: sim.mainDoorOpen,
-        libraryDoorOpen: sim.libraryDoorOpen,
-        passportIssued: sim.passportIssued,
-        passportHandoffProgress:
-          sim.handoffTimer !== null ? Math.min(1, sim.handoffTimer / 1.35) : null,
-        clickRipple: sim.clickRipple,
-        nearby: sim.nearby,
-        elapsedSec: sim.elapsedSec,
-      });
-
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    rafId = window.requestAnimationFrame(tick);
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      ro.disconnect();
-    };
-  }, []);
-
-  // Keyboard Controls (WASD / Arrows / E / H / V / Escape)
+  // Keyboard shortcuts (E / H / Escape)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-
       if (e.code === 'Escape') {
         setDauHelpOpen(false);
         setActiveLandmark(null);
@@ -871,200 +459,130 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
         setLibrarianOpen(false);
         return;
       }
-
-      if (e.code === 'KeyV' && !isModalOpen) {
-        e.preventDefault();
-        applyOverviewMode(!simRef.current.overviewMode);
-        return;
-      }
-
       if (e.code === 'KeyH') {
         e.preventDefault();
         setDauHelpOpen((prev) => !prev);
         return;
       }
-
-      if (e.code === 'KeyE' && !isModalOpen && simRef.current.nearby) {
+      if (e.code === 'KeyE' && !isModalOpen && nearby) {
         e.preventDefault();
-        handleInteractTargetRef.current(simRef.current.nearby.id);
-        return;
-      }
-
-      if (
-        [
-          'KeyW',
-          'KeyA',
-          'KeyS',
-          'KeyD',
-          'ArrowUp',
-          'ArrowDown',
-          'ArrowLeft',
-          'ArrowRight',
-          'ShiftLeft',
-          'ShiftRight',
-        ].includes(e.code)
-      ) {
-        simRef.current.keys.add(e.code);
+        handleInteractTarget(nearby.id);
       }
     };
-
-    const onKeyUp = (e: KeyboardEvent) => {
-      simRef.current.keys.delete(e.code);
-    };
-
-    const onBlur = () => {
-      simRef.current.keys.clear();
-    };
-
     window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    window.addEventListener('blur', onBlur);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-      window.removeEventListener('blur', onBlur);
-    };
-  }, [applyOverviewMode, isModalOpen]);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleInteractTarget, isModalOpen, nearby]);
 
-  // QA & Automated Walkthrough Bridge (`window.__FPT_ISO_WORLD__`)
+  // QA Bridge (`window.__FPT_ISO_WORLD__`) kept compatible
   useEffect(() => {
     const bridge = {
-      getSnapshot: () => {
-        const sim = simRef.current;
-        return {
-          renderTech: '2.5D_HAND_PAINTED_ISOMETRIC_PHASE_06_6',
-          playerPos: { x: Number(sim.playerPos.x.toFixed(2)), y: Number(sim.playerPos.y.toFixed(2)) },
-          zone: sim.zone,
-          overviewMode: sim.overviewMode,
-          zoom: Number(sim.camera.zoom.toFixed(2)),
-          mainDoorOpen: Number(sim.mainDoorOpen.toFixed(2)),
-          libraryDoorOpen: Number(sim.libraryDoorOpen.toFixed(2)),
-          npcCount: sim.npcs.length,
-          seatedNpcCount: sim.npcs.filter((n) => n.behavior === 'SIT_READ').length,
-          nearby: sim.nearby,
-          passportIssued: sim.passportIssued,
-          remainingWaypoints: sim.path.length,
-        };
-      },
-      setOverviewMode: (enabled: boolean, snap = true) => applyOverviewMode(enabled, snap),
-      walkToPoint: (x: number, y: number) => walkToPoint({ x, y }),
-      walkToTarget: (id: IsoInteractionTargetId) => {
-        const anchor = FLOORPLAN_ANCHORS.find((a) => a.id === id);
-        if (anchor) walkToPoint(anchor.pos, id);
-      },
+      getSnapshot: () => ({
+        renderTech: 'V10_HAND_PAINTED_2D_ILLUSTRATED_STAGE',
+        playerPos: {
+          x: Number(playerPosRef.current.x.toFixed(2)),
+          y: Number(playerPosRef.current.y.toFixed(2)),
+        },
+        zone,
+        nearby,
+        passportIssued: hasPassport,
+      }),
+      walkToPoint: (x: number, y: number) =>
+        setExternalWalkReq({ target: { x, y }, seq: Date.now() }),
       computePath: (toX: number, toY: number) =>
-        findFloorPlanPath(simRef.current.playerPos, { x: toX, y: toY }),
-      interactTarget: (id: IsoInteractionTargetId) => handleInteractTargetRef.current(id),
-      teleportForQa: (x: number, y: number) => {
-        const sim = simRef.current;
-        sim.path = [];
-        sim.pendingInteract = null;
-        sim.playerPos.x = x;
-        sim.playerPos.y = y;
-        sim.camera.focusX = x;
-        sim.camera.focusY = y;
-        sim.camera.targetFocusX = x;
-        sim.camera.targetFocusY = y;
-        sim.camera.panOffsetX = 0;
-        sim.camera.panOffsetY = 0;
-        const z = getFloorPlanZone(sim.playerPos);
-        sim.zone = z;
-        handleZoneEnteredRef.current(z);
-        setPlayerPosSnapshot({ x, y });
-        const nb = findNearestFloorPlanInteraction(sim.playerPos);
-        sim.nearby = nb;
-        setNearby(nb);
-      },
+        findFloorPlanPath(playerPosRef.current as FloorPoint, { x: toX, y: toY }),
+      interactTarget: (id: IsoInteractionTargetId) => handleInteractTarget(id),
     };
     (window as unknown as Record<string, unknown>).__FPT_ISO_WORLD__ = bridge;
     return () => {
       delete (window as unknown as Record<string, unknown>).__FPT_ISO_WORLD__;
     };
-  }, [applyOverviewMode, walkToPoint]);
+  }, [handleInteractTarget, hasPassport, nearby, zone]);
 
-  // Pointer Drag-to-Pan vs Click-to-Walk/Interact + Wheel Zoom
-  const dragRef = useRef({
-    active: false,
-    startX: 0,
-    startY: 0,
-    lastX: 0,
-    lastY: 0,
-    movedPx: 0,
-  });
+  // Unified 2D NPCs (Librarian + Female Teacher + Male Teacher matching THCS 2D style)
+  const schoolNpcs = useMemo<StageNpcConfig[]>(
+    () => [
+      {
+        id: 'fpt-librarian-npc',
+        name: 'Cô thủ thư',
+        role: 'Quầy INFORMATION · Thư viện FPT School Huế',
+        archetype: 'librarian',
+        pos: { x: 43, y: 80 },
+        interactStandPos: { x: 38, y: 84 },
+        direction: 'left',
+        pose: librarianOpen ? 'talk' : 'wave',
+        isAdult: true,
+        highlight: !hasPassport,
+        testId: 'fpt-librarian-npc',
+        onInteract: handleOpenLibrarian,
+      },
+      {
+        id: 'fpt-teacher-female-npc',
+        name: 'Cô giáo hướng dẫn',
+        role: 'Sảnh chính FPT School Huế',
+        archetype: 'teacher_female',
+        pos: { x: 80, y: 74 },
+        interactStandPos: { x: 74, y: 78 },
+        direction: 'left',
+        pose: teacherStep !== null ? 'talk' : 'idle',
+        isAdult: true,
+        highlight: !schoolProgress.schoolIntroCompleted,
+        testId: 'fpt-teacher-female-npc',
+        onInteract: handleOpenTeacher,
+      },
+      {
+        id: 'fpt-teacher-male-npc',
+        name: 'Thầy giáo Đồng hành',
+        role: 'Cố vấn Hành trình Di sản',
+        archetype: 'teacher_male',
+        pos: { x: 69, y: 54 },
+        interactStandPos: { x: 64, y: 58 },
+        direction: 'front',
+        pose: 'idle',
+        isAdult: true,
+        testId: 'fpt-teacher-male-npc',
+        onInteract: handleOpenTeacher,
+      },
+    ],
+    [
+      handleOpenLibrarian,
+      handleOpenTeacher,
+      hasPassport,
+      librarianOpen,
+      schoolProgress.schoolIntroCompleted,
+      teacherStep,
+    ],
+  );
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isModalOpen) return;
-    if ((e.target as HTMLElement).closest('button, [role="dialog"]')) return;
-    dragRef.current = {
-      active: true,
-      startX: e.clientX,
-      startY: e.clientY,
-      lastX: e.clientX,
-      lastY: e.clientY,
-      movedPx: 0,
-    };
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current.active) return;
-    const dx = e.clientX - dragRef.current.lastX;
-    const dy = e.clientY - dragRef.current.lastY;
-    dragRef.current.lastX = e.clientX;
-    dragRef.current.lastY = e.clientY;
-    dragRef.current.movedPx += Math.hypot(dx, dy);
-
-    if (dragRef.current.movedPx > 7 && containerRef.current) {
-      panIsoCameraByScreenDelta(simRef.current.camera, dx, dy, containerRef.current.clientWidth);
-    }
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current.active) return;
-    const wasClick = dragRef.current.movedPx <= 7;
-    dragRef.current.active = false;
-    if (!wasClick || isModalOpen || !containerRef.current) return;
-
-    const rect = containerRef.current.getBoundingClientRect();
-    const sx = e.clientX - rect.left;
-    const sy = e.clientY - rect.top;
-    const worldPt = screenToWorld(sx, sy, simRef.current.camera, rect.width, rect.height);
-
-    // Check if click landed near an interactive anchor
-    let clickedAnchor: (typeof FLOORPLAN_ANCHORS)[number] | null = null;
-    let bestDist = 7.2;
-    for (const anchor of FLOORPLAN_ANCHORS) {
-      const d = Math.hypot(worldPt.x - anchor.pos.x, worldPt.y - anchor.pos.y);
-      if (d < bestDist) {
-        bestDist = d;
-        clickedAnchor = anchor;
-      }
-    }
-
-    if (clickedAnchor) {
-      const distPlayer = Math.hypot(
-        simRef.current.playerPos.x - clickedAnchor.pos.x,
-        simRef.current.playerPos.y - clickedAnchor.pos.y,
-      );
-      if (distPlayer <= clickedAnchor.radius + 1.2) {
-        // Respect glass wall barrier even on direct click
-        const validNearby = findNearestFloorPlanInteraction(simRef.current.playerPos);
-        if (validNearby && validNearby.id === clickedAnchor.id) {
-          handleInteractTargetRef.current(clickedAnchor.id);
-          return;
-        }
-      }
-      walkToPoint(clickedAnchor.pos, clickedAnchor.id);
-    } else {
-      walkToPoint(worldPt);
-    }
-  };
-
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    if (isModalOpen) return;
-    const sim = simRef.current;
-    const delta = e.deltaY > 0 ? -0.08 : 0.08;
-    sim.camera.targetZoom = Math.max(0.7, Math.min(1.55, sim.camera.targetZoom + delta));
-  };
+  // Clean interactive school/library landmarks
+  const schoolHotspots = useMemo<StageHotspotConfig[]>(
+    () => [
+      {
+        id: 'bookshelf_2',
+        label: 'Kệ sách Cố đô Huế',
+        pos: { x: 18, y: 49 },
+        interactStandPos: { x: 18, y: 54 },
+        icon: <BookOpen className="h-5 w-5 text-[#28584C]" />,
+        onInteract: () => setActiveLandmark(ISO_LANDMARK_CARDS.bookshelf_2),
+      },
+      {
+        id: 'fstar_corner',
+        label: 'F-STAR CORNER',
+        pos: { x: 43, y: 31 },
+        interactStandPos: { x: 58, y: 52 },
+        icon: <Star className="h-5 w-5 text-[#D97706]" />,
+        onInteract: () => setActiveLandmark(ISO_LANDMARK_CARDS.fstar_corner),
+      },
+      {
+        id: 'nov20_stage',
+        label: 'Tiểu cảnh 20/11',
+        pos: { x: 81, y: 45 },
+        interactStandPos: { x: 78, y: 55 },
+        icon: <Sparkles className="h-5 w-5 text-[#C2410C]" />,
+        onInteract: () => setActiveLandmark(ISO_LANDMARK_CARDS.nov20_stage),
+      },
+    ],
+    [],
+  );
 
   // Teacher Dialogue Progression
   const handleAdvanceTeacher = async () => {
@@ -1095,7 +613,7 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
         missionStatus: 'COMPLETED',
       }));
     }
-    flashToast('Hãy bước qua cửa chính vào Sảnh lớn, rồi rẽ trái qua cửa kính vào Thư viện nhé!');
+    flashToast('Hãy đi sang trái qua cửa kính vào Thư viện gặp Cô thủ thư tại quầy INFORMATION nhé!');
   };
 
   // Librarian Dialogue Choices & Idempotent SQLite Passport Issuance
@@ -1120,7 +638,6 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
         if (issuingPassport) return;
         setIssuingPassport(true);
         try {
-          // Ensure library eligibility milestone is persisted in SQLite BEFORE atomic passport issuance
           const preSaved = await libraryApi
             .saveProgress({
               libraryIntroStarted: true,
@@ -1154,18 +671,13 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
               missionStatus: 'PASSPORT_ISSUED',
             }));
           }
-          simRef.current.passportIssued = true;
           setLibrarianOpen(false);
 
           if (bundle.alreadyIssued && libraryProgress.libraryIntroCompleted) {
             setPassportOverlayOpen(true);
             flashToast('Em đã sở hữu Hộ chiếu Di sản này rồi!');
-          } else if (reducedMotion) {
-            setRevealOpen(true);
           } else {
-            // Smooth 2.5D flying passport handoff from Librarian Desk to Student
-            setPassportHandoffActive(true);
-            simRef.current.handoffTimer = 0;
+            setRevealOpen(true);
           }
         } catch (err) {
           flashToast(
@@ -1264,34 +776,30 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
   });
   const activeTeacherLine = teacherStep !== null ? TEACHER_DIALOGUE_LINES[teacherStep] : null;
 
-  const holdKey = (code: string, pressed: boolean) => {
-    if (pressed) simRef.current.keys.add(code);
-    else simRef.current.keys.delete(code);
-  };
-
   return (
     <div
-      ref={containerRef}
       data-testid="school-isometric-map"
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={() => {
-        dragRef.current.active = false;
-      }}
-      onWheel={handleWheel}
       className="relative h-[calc(100vh-4rem)] min-h-[600px] w-full overflow-hidden select-none bg-[#ece6d5]"
-      style={{ touchAction: 'none' }}
     >
-      {/* Full-bleed High-DPI 2.5D Hand-Painted Isometric Canvas */}
-      <canvas
-        ref={canvasRef}
-        aria-label="Bản đồ 2.5D Isometric FPT School Huế — Sảnh chính và Thư viện"
-        className="block h-full w-full cursor-grab active:cursor-grabbing"
+      {/* Full-Bleed Hand-Painted 2D FPT School Huế Lobby & Library Stage */}
+      <Illustrated2DStage
+        testId="fpt-library-2d-stage"
+        backdropSrc={fptLibrarySceneArt}
+        backdropAlt="Không gian 2D Sảnh chính và Thư viện FPT School Huế"
+        spatial={V10_SCENE_SPATIAL_CONFIGS.fptLibrary}
+        playerConfig={characterConfig}
+        initialPos={initialSpawn}
+        externalWalkRequest={externalWalkReq}
+        npcs={schoolNpcs}
+        hotspots={schoolHotspots}
+        disabled={isModalOpen}
+        reducedMotion={reducedMotion}
+        playerPoseOverride={librarianOpen || teacherStep !== null ? 'talk' : null}
+        onPlayerMove={handleStagePlayerMove}
       />
 
       {/* ==================== TOP-LEFT COMPACT ZONE & QUEST CARD ==================== */}
-      <div className="pointer-events-none fixed top-[4.6rem] left-4 z-20 flex max-w-xs flex-col gap-2">
+      <div className="pointer-events-none fixed top-[4.6rem] left-4 z-25 flex max-w-xs flex-col gap-2">
         <div className="pointer-events-auto rounded-2xl border border-[#dec9a0] bg-[#fcf9f2]/96 px-3.5 py-2.5 shadow-md">
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 shrink-0 text-[#d97706]" aria-hidden="true" />
@@ -1308,27 +816,13 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
                 ? 'Đã có Hộ chiếu Di sản — mở Bản đồ Việt Nam để khởi hành!'
                 : zone === 'LIBRARY'
                   ? 'Gặp cô thủ thư tại quầy INFORMATION để nhận Hộ chiếu Di sản.'
-                  : 'Bước qua cửa chính vào Sảnh, rẽ trái qua cửa kính vào Thư viện.'}
+                  : 'Đi sang trái qua cửa kính vào Thư viện gặp cô thủ thư.'}
           </div>
         </div>
       </div>
 
       {/* ==================== TOP-RIGHT COMPACT ACTIONS ==================== */}
-      <div className="fixed top-[4.6rem] right-4 z-20 flex flex-wrap items-center justify-end gap-2">
-        <button
-          type="button"
-          data-testid="iso-overview-toggle-btn"
-          onClick={() => applyOverviewMode(!overviewMode)}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold shadow-sm transition cursor-pointer ${
-            overviewMode
-              ? 'border-[#d97706] bg-[#284e40] text-[#f8f1dd]'
-              : 'border-[#dec9a0] bg-[#fcf9f2]/92 text-[#224438] hover:bg-[#f3e9d2]'
-          }`}
-        >
-          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{overviewMode ? 'Theo chân nhân vật' : 'Toàn cảnh sơ đồ'}</span>
-        </button>
-
+      <div className="fixed top-[4.6rem] right-4 z-25 flex flex-wrap items-center justify-end gap-2">
         {hasPassport && (
           <button
             type="button"
@@ -1346,7 +840,7 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
             type="button"
             data-testid="iso-open-worldmap-btn"
             onClick={() => navigate(ROUTES.STUDENT_WORLD_MAP)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#284e40] px-3 py-1.5 text-xs font-bold text-[#f8f1dd] shadow-sm hover:bg-[#346553] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#1f4f3c] px-3 py-1.5 text-xs font-bold text-[#fff8e6] shadow-sm hover:bg-[#2a6750] cursor-pointer"
           >
             <Compass className="h-3.5 w-3.5 text-[#f0cb75]" aria-hidden="true" />
             <span>Bản đồ Việt Nam</span>
@@ -1367,7 +861,7 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
       {toastText && (
         <div
           role="status"
-          className="pointer-events-none fixed top-20 left-1/2 z-30 -translate-x-1/2 rounded-xl border border-[#e5a237] bg-[#284e40]/95 px-4 py-2 text-xs font-semibold text-[#fbf7ee] shadow-lg"
+          className="pointer-events-none fixed top-20 left-1/2 z-30 -translate-x-1/2 rounded-xl border border-[#e5a237] bg-[#1f4f3c]/95 px-4 py-2 text-xs font-semibold text-[#fbf7ee] shadow-lg"
         >
           {toastText}
         </div>
@@ -1375,12 +869,12 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
 
       {/* ==================== PROXIMITY INTERACTION PROMPT ==================== */}
       {nearby && !isModalOpen && (
-        <div className="fixed bottom-24 left-1/2 z-20 -translate-x-1/2">
+        <div className="fixed bottom-20 left-1/2 z-25 -translate-x-1/2">
           <button
             type="button"
             data-testid="iso-interact-prompt-btn"
-            onClick={() => handleInteractTargetRef.current(nearby.id)}
-            className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#e5a237] bg-[#284e40] px-4 py-2 text-xs font-bold text-[#f8f1dd] shadow-xl transition hover:scale-[1.02] hover:bg-[#336452] cursor-pointer"
+            onClick={() => handleInteractTarget(nearby.id)}
+            className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#e5a237] bg-[#1f4f3c] px-4 py-2 text-xs font-bold text-[#fff8e6] shadow-xl transition hover:scale-[1.02] hover:bg-[#2a6750] cursor-pointer"
           >
             <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[#f59e0b] text-[11px] font-black text-[#1d2e26]">
               E
@@ -1390,119 +884,20 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
         </div>
       )}
 
-      {/* ==================== MOBILE TOUCH D-PAD ==================== */}
-      {!isModalOpen && (
-        <div className="fixed bottom-24 left-4 z-20 grid grid-cols-3 gap-1 sm:hidden">
-          <div />
-          <button
-            type="button"
-            aria-label="Đi lên"
-            onPointerDown={() => holdKey('ArrowUp', true)}
-            onPointerUp={() => holdKey('ArrowUp', false)}
-            onPointerLeave={() => holdKey('ArrowUp', false)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#dec9a0] bg-[#fcf9f2]/92 text-[#224438] shadow"
-          >
-            <ArrowUp className="h-4 w-4" />
-          </button>
-          <div />
-          <button
-            type="button"
-            aria-label="Đi sang trái"
-            onPointerDown={() => holdKey('ArrowLeft', true)}
-            onPointerUp={() => holdKey('ArrowLeft', false)}
-            onPointerLeave={() => holdKey('ArrowLeft', false)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#dec9a0] bg-[#fcf9f2]/92 text-[#224438] shadow"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Đi xuống"
-            onPointerDown={() => holdKey('ArrowDown', true)}
-            onPointerUp={() => holdKey('ArrowDown', false)}
-            onPointerLeave={() => holdKey('ArrowDown', false)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#dec9a0] bg-[#fcf9f2]/92 text-[#224438] shadow"
-          >
-            <ArrowDown className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Đi sang phải"
-            onPointerDown={() => holdKey('ArrowRight', true)}
-            onPointerUp={() => holdKey('ArrowRight', false)}
-            onPointerLeave={() => holdKey('ArrowRight', false)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#dec9a0] bg-[#fcf9f2]/92 text-[#224438] shadow"
-          >
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-      )}
-
-      {/* ==================== BOTTOM COLLAPSIBLE EXPLORATION DOCK ==================== */}
-      <div className="fixed right-4 bottom-4 left-4 z-20 mx-auto flex max-w-4xl flex-col items-center">
-        <div className="flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-[#dec9a0] bg-[#fcf9f2]/96 px-3 py-2 shadow-lg">
-          <button
-            type="button"
-            onClick={() => setDockExpanded((v) => !v)}
-            aria-label={dockExpanded ? 'Thu gọn thanh điều khiển' : 'Mở thanh điều khiển'}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#e3d2b0] bg-white text-[#4b3820] hover:bg-[#f4e8cd] cursor-pointer"
-          >
-            {dockExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
-          </button>
-
-          {dockExpanded && (
-            <>
-              <div className="flex items-center gap-1 border-r border-[#e4d5b6] pr-2">
-                <button
-                  type="button"
-                  aria-label="Thu nhỏ bản đồ"
-                  onClick={() => {
-                    simRef.current.camera.targetZoom = Math.max(
-                      0.7,
-                      simRef.current.camera.targetZoom - 0.14,
-                    );
-                  }}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#e5d6b7] bg-white text-[#3f311c] hover:bg-[#f4e8cd] cursor-pointer"
-                >
-                  <Minus className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Phóng to bản đồ"
-                  onClick={() => {
-                    simRef.current.camera.targetZoom = Math.min(
-                      1.55,
-                      simRef.current.camera.targetZoom + 0.14,
-                    );
-                  }}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#e5d6b7] bg-white text-[#3f311c] hover:bg-[#f4e8cd] cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Đặt lại góc nhìn"
-                  onClick={() => applyOverviewMode(false, false)}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#e5d6b7] bg-white text-[#3f311c] hover:bg-[#f4e8cd] cursor-pointer"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </>
-          )}
-
+      {/* ==================== BOTTOM COMPACT HELPER BAR ==================== */}
+      <div className="fixed right-4 bottom-4 left-4 z-25 mx-auto flex max-w-3xl justify-center">
+        <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-[#dec9a0] bg-[#fcf9f2]/96 px-3.5 py-2 shadow-lg">
           <button
             type="button"
             data-testid="iso-dau-helper-btn"
             onClick={() => setDauHelpOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#f26f1d] px-3 py-1 text-xs font-bold text-white shadow-sm hover:bg-[#dc5d10] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#f26f1d] px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-[#dc5d10] cursor-pointer"
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Robot DẤU (H)</span>
           </button>
-
-          <span className="hidden pl-1 text-[10px] font-medium text-[#755e3d] lg:inline">
-            WASD / Nhấp sàn để đi · Kéo để lia · Cuộn để thu phóng
+          <span className="text-xs font-medium text-[#5c482e]">
+            WASD / Mũi tên hoặc chạm sàn để di chuyển · Chạm Cô thủ thư tại quầy INFORMATION để nhận Hộ chiếu
           </span>
         </div>
       </div>
@@ -1519,6 +914,7 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
             <img
               src={dauRobotArt}
               alt={DAU_COMPANION_IDENTITY.name}
+              referrerPolicy="no-referrer"
               className="h-14 w-14 shrink-0 rounded-xl border border-[#e7cfa3] object-cover"
             />
             <div className="min-w-0 flex-1">
@@ -1538,7 +934,7 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
               <p className="mt-1 text-xs leading-relaxed font-medium text-[#2c2011]">
                 {dauGuidance.message}
               </p>
-              <p className="mt-2 text-[11px] font-bold text-[#284e40]">
+              <p className="mt-2 text-[11px] font-bold text-[#1f4f3c]">
                 Gợi ý: {dauGuidance.actionHint}
               </p>
             </div>
@@ -1550,9 +946,9 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
                 type="button"
                 onClick={() => {
                   setDauHelpOpen(false);
-                  walkToPoint({ x: 32.5, y: 70 });
+                  setExternalWalkReq({ target: { x: 42, y: 58 }, seq: Date.now() });
                 }}
-                className="rounded-xl bg-[#284e40] px-3 py-1.5 text-xs font-bold text-[#f8f1dd] hover:bg-[#346553] cursor-pointer"
+                className="rounded-xl bg-[#1f4f3c] px-3 py-1.5 text-xs font-bold text-[#fff8e6] hover:bg-[#2a6750] cursor-pointer"
               >
                 Dẫn đường vào Thư viện
               </button>
@@ -1562,9 +958,13 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
                 type="button"
                 onClick={() => {
                   setDauHelpOpen(false);
-                  walkToPoint({ x: 26.2, y: 76.5 }, 'librarian');
+                  setExternalWalkReq({
+                    target: { x: 38, y: 84 },
+                    seq: Date.now(),
+                    onArrived: handleOpenLibrarian,
+                  });
                 }}
-                className="rounded-xl bg-[#284e40] px-3 py-1.5 text-xs font-bold text-[#f8f1dd] hover:bg-[#346553] cursor-pointer"
+                className="rounded-xl bg-[#1f4f3c] px-3 py-1.5 text-xs font-bold text-[#fff8e6] hover:bg-[#2a6750] cursor-pointer"
               >
                 Đến quầy cô Thủ thư
               </button>
@@ -1576,7 +976,7 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
                   setDauHelpOpen(false);
                   navigate(ROUTES.STUDENT_WORLD_MAP);
                 }}
-                className="rounded-xl bg-[#284e40] px-3 py-1.5 text-xs font-bold text-[#f8f1dd] hover:bg-[#346553] cursor-pointer"
+                className="rounded-xl bg-[#1f4f3c] px-3 py-1.5 text-xs font-bold text-[#fff8e6] hover:bg-[#2a6750] cursor-pointer"
               >
                 Mở Bản đồ Việt Nam
               </button>
@@ -1595,15 +995,15 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
         >
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-sm font-extrabold text-[#284e40]">{activeTeacherLine.speaker}</p>
-              <p className="text-[11px] font-semibold text-[#714b32]">Cổng chính FPT School Huế</p>
+              <p className="text-sm font-extrabold text-[#1f4f3c]">{activeTeacherLine.speaker}</p>
+              <p className="text-[11px] font-semibold text-[#714b32]">Sảnh chính FPT School Huế</p>
             </div>
             <span className="rounded-lg bg-[#ecdfc2] px-2 py-0.5 text-[11px] font-bold text-[#6c5229]">
               {(teacherStep ?? 0) + 1}/{TEACHER_DIALOGUE_LINES.length}
             </span>
           </div>
 
-          <p className="mt-2.5 text-sm leading-relaxed font-medium text-[#2c2011]">
+          <p className="mt-2.5 text-base leading-relaxed font-medium text-[#2c2011]">
             {activeTeacherLine.text}
           </p>
 
@@ -1611,7 +1011,7 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
             <button
               type="button"
               onClick={() => setTeacherStep(null)}
-              className="rounded-xl border border-[#dfd0b1] bg-white px-3 py-1.5 text-xs font-bold text-[#5d4728] hover:bg-[#f2e7cc] cursor-pointer"
+              className="rounded-xl border border-[#dfd0b1] bg-white px-3.5 py-2 text-xs font-bold text-[#5d4728] hover:bg-[#f2e7cc] cursor-pointer"
             >
               Để sau
             </button>
@@ -1619,9 +1019,9 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
               type="button"
               data-testid="teacher-dialogue-next-btn"
               onClick={() => void handleAdvanceTeacher()}
-              className="rounded-xl bg-[#284e40] px-4 py-2 text-xs font-bold text-[#f8f1dd] hover:bg-[#346553] cursor-pointer"
+              className="rounded-xl bg-[#1f4f3c] px-4 py-2 text-xs font-bold text-[#fff8e6] hover:bg-[#2a6750] cursor-pointer"
             >
-              {activeTeacherLine.primaryLabel}
+              {activeTeacherLine.primaryLabel || 'Tiếp tục'}
             </button>
           </div>
         </div>
@@ -1655,7 +1055,7 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
               {activeLandmark.subtitle}
             </p>
             <h2
-              className="mt-1 text-lg font-bold text-[#284e40]"
+              className="mt-1 text-lg font-bold text-[#1f4f3c]"
               style={{ fontFamily: "'Lora', Georgia, serif" }}
             >
               {activeLandmark.title}

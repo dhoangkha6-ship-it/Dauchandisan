@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Compass, FastForward, School } from 'lucide-react';
 const hueBirdseyeAdventureMap = new URL(
-  '../../../assets/images/hue_birdseye_adventure_map_1796738119994.jpg',
+  '../../../assets/images/hue_birdseye_map_1796746807795.jpg',
   import.meta.url,
 ).href;
 import { CharacterGender } from '../../../domain/types/enums';

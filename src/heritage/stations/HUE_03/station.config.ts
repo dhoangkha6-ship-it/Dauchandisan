@@ -131,6 +131,44 @@ export const HUE03_REFERENCE_ASSETS = {
   artifactGlbStatus: 'ASSET_REQUIRED' as const,
 } as const;
 
+export type Hue03AssetVerificationStatus =
+  | 'VERIFIED_DISTINCT_PHOTO'
+  | 'DUPLICATE_PENDING_DISTINCT_PHOTO'
+  | 'PENDING_VERIFIED_PHOTO';
+
+export const HUE03_ASSET_VERIFICATION_MANIFEST = {
+  ngoMonKyDai: {
+    path: HUE03_REFERENCE_ASSETS.ngoMonKyDai,
+    status: 'VERIFIED_DISTINCT_PHOTO' as Hue03AssetVerificationStatus,
+    scope: 'Mặt tiền Ngọ Môn & Lầu Ngũ Phụng',
+  },
+  daiNoiOverview: {
+    path: HUE03_REFERENCE_ASSETS.daiNoiOverview,
+    status: 'VERIFIED_DISTINCT_PHOTO' as Hue03AssetVerificationStatus,
+    scope: 'Toàn cảnh Đại Nội Huế',
+  },
+  daiNoiTopdown: {
+    path: HUE03_REFERENCE_ASSETS.daiNoiTopdown,
+    status: 'DUPLICATE_PENDING_DISTINCT_PHOTO' as Hue03AssetVerificationStatus,
+    scope: 'Ảnh từ trên cao trục Ngọ Môn – Điện Thái Hòa (hiện dùng chung tệp với toàn cảnh, chờ ảnh riêng)',
+  },
+  kinhThanhAerial: {
+    path: HUE03_REFERENCE_ASSETS.kinhThanhAerial,
+    status: 'DUPLICATE_PENDING_DISTINCT_PHOTO' as Hue03AssetVerificationStatus,
+    scope: 'Ảnh toàn cảnh Kinh thành Huế từ trên cao (chờ ảnh tư liệu riêng biệt)',
+  },
+  langTamMandarinCloseup: {
+    path: null,
+    status: 'PENDING_VERIFIED_PHOTO' as Hue03AssetVerificationStatus,
+    scope: 'Ảnh cận cảnh tượng Quan văn – Quan võ tại sân bái đình lăng tẩm triều Nguyễn',
+  },
+  dienThaiHoaMotifCloseup: {
+    path: null,
+    status: 'PENDING_VERIFIED_PHOTO' as Hue03AssetVerificationStatus,
+    scope: 'Ảnh cận cảnh hoa văn kiến trúc Điện Thái Hòa & Cửu Đỉnh',
+  },
+} as const;
+
 export const HUE03_STATION_CONFIG = {
   canonicalStationId: 'HUE-03' as const,
   aliasStationId: 'HUE_03' as const,

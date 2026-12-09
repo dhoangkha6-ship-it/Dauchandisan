@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { authenticateBearerRequest, type AuthContext } from './authRoutes.ts';
 import {
   createNotification,
+  generateClassFormattedAccessCode,
   generateSecureAccessCode,
   getAccessPolicySettings,
   maskAccessCode,
@@ -59,14 +60,24 @@ export function createAdminAccessControlRouter(db: DatabaseSync): Router {
     const rows = db
       .prepare(
         `SELECT ac.*,
-          c.class_name,
+          COALESCE(sc.class_name, c.class_name) AS resolved_class_name,
+          COALESCE(sc.class_code, c.join_code) AS resolved_class_code,
+          sc.grade_level AS resolved_grade_level,
           u.display_name AS creator_name
          FROM access_codes ac
+         LEFT JOIN school_classes sc ON sc.id = ac.class_id OR UPPER(sc.class_code) = UPPER(ac.class_id)
          LEFT JOIN teacher_classes c ON c.class_id = ac.class_id
          LEFT JOIN users u ON u.id = ac.created_by
          ORDER BY ac.created_at DESC`,
       )
-      .all() as unknown as Array<DbAccessCodeRow & { class_name?: string | null; creator_name?: string | null }>;
+      .all() as unknown as Array<
+      DbAccessCodeRow & {
+        resolved_class_name?: string | null;
+        resolved_class_code?: string | null;
+        resolved_grade_level?: number | null;
+        creator_name?: string | null;
+      }
+    >;
 
     const nowMs = Date.now();
     const items = rows.map((r) => {
@@ -83,7 +94,9 @@ export function createAdminAccessControlRouter(db: DatabaseSync): Router {
         codeType: r.code_type,
         targetRole: r.target_role,
         classId: r.class_id,
-        className: r.class_name ?? null,
+        className: r.resolved_class_name ?? null,
+        classCode: r.resolved_class_code ?? null,
+        gradeLevel: typeof r.resolved_grade_level === 'number' ? r.resolved_grade_level : null,
         maxUses: r.max_uses,
         usedCount: r.used_count,
         remainingUses: Math.max(0, r.max_uses - r.used_count),
@@ -147,7 +160,33 @@ export function createAdminAccessControlRouter(db: DatabaseSync): Router {
     }
 
     const now = new Date().toISOString();
-    const created: Array<{ id: string; rawCode: string; maskedCode: string; label: string }> = [];
+    let resolvedSchoolClass: { id: string; class_code: string; class_name: string; grade_level: number } | undefined;
+    if (classId) {
+      resolvedSchoolClass = db
+        .prepare(
+          `SELECT id, class_code, class_name, grade_level
+             FROM school_classes
+            WHERE id = ? OR UPPER(class_code) = UPPER(?)`,
+        )
+        .get(classId, classId) as
+        | { id: string; class_code: string; class_name: string; grade_level: number }
+        | undefined;
+    }
+
+    const storedClassId = resolvedSchoolClass ? resolvedSchoolClass.id : classId;
+    const created: Array<{
+      id: string;
+      rawCode: string;
+      maskedCode: string;
+      label: string;
+      codeType: string;
+      targetRole: string;
+      classId: string | null;
+      className: string | null;
+      gradeLevel: number | null;
+      maxUses: number;
+      inviteLinkPath: string;
+    }> = [];
 
     db.exec('BEGIN IMMEDIATE');
     try {
@@ -155,7 +194,9 @@ export function createAdminAccessControlRouter(db: DatabaseSync): Router {
         const rawCode =
           quantity === 1 && typeof body.customCode === 'string' && body.customCode.trim().length >= 8
             ? normalizeAccessCode(body.customCode)
-            : generateSecureAccessCode(customPrefix);
+            : resolvedSchoolClass
+              ? generateClassFormattedAccessCode(resolvedSchoolClass.class_code)
+              : generateSecureAccessCode(customPrefix);
         const codeHash = hashToken(rawCode);
         const maskedCode = maskAccessCode(rawCode);
         const id = generateId('ACD');
@@ -176,7 +217,7 @@ export function createAdminAccessControlRouter(db: DatabaseSync): Router {
           itemLabel,
           codeType,
           targetRole,
-          classId,
+          storedClassId,
           JSON.stringify(perCodeEmails),
           maxUses,
           startsAt,
@@ -196,9 +237,12 @@ export function createAdminAccessControlRouter(db: DatabaseSync): Router {
           label: itemLabel,
           codeType,
           targetRole,
+          classId: storedClassId,
+          className: resolvedSchoolClass?.class_name ?? null,
+          gradeLevel: resolvedSchoolClass?.grade_level ?? null,
           maxUses,
           inviteLinkPath: `${inviteRolePath}?tab=register&code=${encodeURIComponent(rawCode)}`,
-        } as never);
+        });
       }
 
       recordAdminAuditLog(db, {
@@ -206,12 +250,12 @@ export function createAdminAccessControlRouter(db: DatabaseSync): Router {
         actorDisplayName: actor.display_name,
         actionType: 'ACCESS_CODE_CREATED',
         summary: `Tạo ${created.length} mã truy cập (${codeType} / ${targetRole}): ${label}`,
-        details: { count: created.length, codeType, targetRole, maxUses },
+        details: { count: created.length, codeType, targetRole, maxUses, classId: storedClassId },
         ipAddress: extractClientIp(req),
       });
 
       db.exec('COMMIT');
-    } catch (err) {
+    } catch {
       db.exec('ROLLBACK');
       res.status(409).json({
         ok: false,
@@ -225,6 +269,171 @@ export function createAdminAccessControlRouter(db: DatabaseSync): Router {
       message: `Đã tạo ${created.length} mã truy cập. Vui lòng sao chép ngay — hệ thống chỉ lưu bản băm bảo mật.`,
       created,
       createdCodes: created,
+    });
+  });
+
+  // POST /api/admin/access-codes/generate-all-classes — V10.0 §04 One-click generator for all 13 official classes
+  router.post('/access-codes/generate-all-classes', (req: AdminAccessReq, res: Response) => {
+    const actor = req.adminContext!.user;
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const maxUses = Math.max(1, Math.min(500, Number(body.maxUses ?? 45) || 45));
+    const accessDurationDays =
+      body.accessDurationDays !== undefined && body.accessDurationDays !== null && Number(body.accessDurationDays) > 0
+        ? Math.min(1095, Math.floor(Number(body.accessDurationDays)))
+        : 180;
+    const registrationExpiresAt =
+      typeof body.registrationExpiresAt === 'string' && body.registrationExpiresAt.trim()
+        ? body.registrationExpiresAt.trim()
+        : null;
+    const labelSuffix = String(body.labelSuffix ?? 'FPT School Huế (2026-2027)').trim().slice(0, 60);
+    const notes = String(body.notes ?? 'Khởi tạo hàng loạt cho toàn bộ 13 lớp học FPT School Huế').trim().slice(0, 300);
+
+    const activeClasses = db
+      .prepare(
+        `SELECT id, class_code, class_name, grade_level, academic_year
+           FROM school_classes
+          WHERE is_active = 1
+          ORDER BY grade_level ASC, class_code ASC`,
+      )
+      .all() as Array<{
+      id: string;
+      class_code: string;
+      class_name: string;
+      grade_level: number;
+      academic_year: string;
+    }>;
+
+    if (activeClasses.length === 0) {
+      res.status(400).json({ ok: false, message: 'Chưa có danh sách lớp học đang hoạt động trong hệ thống.' });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const created: Array<{
+      id: string;
+      rawCode: string;
+      maskedCode: string;
+      label: string;
+      codeType: 'CLASSROOM';
+      targetRole: 'STUDENT';
+      classId: string;
+      classCode: string;
+      className: string;
+      gradeLevel: number;
+      maxUses: number;
+      inviteLinkPath: string;
+    }> = [];
+
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      for (const cls of activeClasses) {
+        const rawCode = generateClassFormattedAccessCode(cls.class_code);
+        const codeHash = hashToken(rawCode);
+        const maskedCode = maskAccessCode(rawCode);
+        const id = generateId('ACD');
+        const itemLabel = `Lớp ${cls.class_name} (Khối ${cls.grade_level}) – ${labelSuffix}`;
+
+        db.prepare(
+          `INSERT INTO access_codes
+            (id, code_hash, masked_code, label, code_type, target_role, class_id, allowed_emails_json, max_uses, used_count, starts_at, registration_expires_at, access_duration_days, status, notes, created_by, created_at, updated_at)
+           VALUES (?, ?, ?, ?, 'CLASSROOM', 'STUDENT', ?, '[]', ?, 0, NULL, ?, ?, 'ACTIVE', ?, ?, ?, ?)`,
+        ).run(
+          id,
+          codeHash,
+          maskedCode,
+          itemLabel,
+          cls.id,
+          maxUses,
+          registrationExpiresAt,
+          accessDurationDays,
+          notes,
+          actor.id,
+          now,
+          now,
+        );
+
+        created.push({
+          id,
+          rawCode,
+          maskedCode,
+          label: itemLabel,
+          codeType: 'CLASSROOM',
+          targetRole: 'STUDENT',
+          classId: cls.id,
+          classCode: cls.class_code,
+          className: cls.class_name,
+          gradeLevel: cls.grade_level,
+          maxUses,
+          inviteLinkPath: `/auth/student?tab=register&code=${encodeURIComponent(rawCode)}`,
+        });
+      }
+
+      recordAdminAuditLog(db, {
+        actorUserId: actor.id,
+        actorDisplayName: actor.display_name,
+        actionType: 'ACCESS_CODES_BULK_ALL_CLASSES',
+        summary: `Tạo mã truy cập lớp học cho toàn bộ ${created.length} lớp (Khối 6–8).`,
+        details: { count: created.length, maxUses, accessDurationDays },
+        ipAddress: extractClientIp(req),
+      });
+      db.exec('COMMIT');
+    } catch {
+      db.exec('ROLLBACK');
+      res.status(500).json({ ok: false, message: 'Không thể khởi tạo mã cho 13 lớp. Vui lòng thử lại.' });
+      return;
+    }
+
+    res.status(201).json({
+      ok: true,
+      message: `Đã khởi tạo ${created.length} mã truy cập riêng cho từng lớp học. Hãy sao chép hoặc xuất CSV ngay bây giờ.`,
+      created,
+      createdCodes: created,
+    });
+  });
+
+  // GET /api/admin/classes — List all 13 official school classes with metadata & counts
+  router.get('/classes', (_req: AdminAccessReq, res: Response) => {
+    const rows = db
+      .prepare(
+        `SELECT sc.id, sc.school_id, sc.class_code, sc.class_name, sc.grade_level, sc.academic_year,
+                sc.teacher_id, sc.teacher_ids_json, sc.is_active, sc.created_at,
+                u.display_name AS teacher_name,
+                (SELECT COUNT(*) FROM student_class_memberships m WHERE m.class_id = sc.id AND m.membership_status = 'ACTIVE') AS member_count
+           FROM school_classes sc
+           LEFT JOIN users u ON u.id = sc.teacher_id
+          WHERE sc.is_active = 1
+          ORDER BY sc.grade_level ASC, sc.class_code ASC`,
+      )
+      .all() as Array<Record<string, unknown>>;
+
+    res.json({
+      ok: true,
+      classes: rows.map((c) => {
+        let teacherIds: string[] = [];
+        try {
+          const parsed = JSON.parse(String(c.teacher_ids_json ?? '[]'));
+          if (Array.isArray(parsed)) teacherIds = parsed.map(String);
+        } catch {
+          teacherIds = [];
+        }
+        if (typeof c.teacher_id === 'string' && c.teacher_id && !teacherIds.includes(c.teacher_id)) {
+          teacherIds.unshift(c.teacher_id);
+        }
+        return {
+          classId: String(c.id),
+          classCode: String(c.class_code).toUpperCase(),
+          className: String(c.class_name).toUpperCase(),
+          gradeLevel: Number(c.grade_level),
+          gradeBand: `GRADE_${Number(c.grade_level)}`,
+          schoolId: String(c.school_id),
+          academicYear: String(c.academic_year),
+          teacherIds,
+          teacherName: typeof c.teacher_name === 'string' ? c.teacher_name : 'Chưa phân công',
+          studentCount: Number(c.member_count ?? 0),
+          isActive: Boolean(c.is_active),
+          createdAt: String(c.created_at),
+        };
+      }),
     });
   });
 
@@ -669,9 +878,23 @@ export function createAdminAccessControlRouter(db: DatabaseSync): Router {
     res.json({ ok: true, result });
   });
 
-  // GET /api/admin/overview-extended — Real Classes, Passports, AI Usage & System Report Data
+  // GET /api/admin/overview-extended — Real Classes (13 official school_classes + teacher_classes), Passports, AI Usage & System Report Data
   router.get('/overview-extended', (_req: AdminAccessReq, res: Response) => {
-    const classes = db
+    const schoolClasses = db
+      .prepare(
+        `SELECT sc.id, sc.school_id, sc.class_code, sc.class_name, sc.grade_level, sc.academic_year,
+                sc.teacher_id, sc.teacher_ids_json, sc.is_active, sc.created_at,
+                u.display_name AS teacher_name,
+                (SELECT COUNT(*) FROM student_class_memberships m WHERE m.class_id = sc.id AND m.membership_status = 'ACTIVE') AS member_count,
+                (SELECT COUNT(*) FROM users s WHERE s.role = 'STUDENT' AND UPPER(COALESCE(s.class_code,'')) = UPPER(sc.class_code)) AS legacy_student_count
+           FROM school_classes sc
+           LEFT JOIN users u ON u.id = sc.teacher_id
+          WHERE sc.is_active = 1
+          ORDER BY sc.grade_level ASC, sc.class_code ASC`,
+      )
+      .all() as Array<Record<string, unknown>>;
+
+    const teacherClasses = db
       .prepare(
         `SELECT c.*, u.display_name AS teacher_name,
           (SELECT COUNT(*) FROM users s WHERE s.role = 'STUDENT' AND UPPER(COALESCE(s.class_code,'')) = UPPER(c.join_code)) AS student_count,
@@ -681,6 +904,80 @@ export function createAdminAccessControlRouter(db: DatabaseSync): Router {
          ORDER BY c.created_at DESC`,
       )
       .all() as Array<Record<string, unknown>>;
+
+    const seenCodes = new Set<string>();
+    const mergedClasses: Array<{
+      classId: string;
+      classCode: string;
+      className: string;
+      gradeLevel: number | null;
+      gradeBand: string;
+      joinCode: string;
+      schoolId: string;
+      schoolYear: string;
+      academicYear: string;
+      teacherIds: string[];
+      teacherName: string;
+      studentCount: number;
+      assignmentCount: number;
+      isActive: boolean;
+      createdAt: string;
+    }> = [];
+
+    for (const c of schoolClasses) {
+      const codeUpper = String(c.class_code).toUpperCase();
+      seenCodes.add(codeUpper);
+      let teacherIds: string[] = [];
+      try {
+        const parsed = JSON.parse(String(c.teacher_ids_json ?? '[]'));
+        if (Array.isArray(parsed)) teacherIds = parsed.map(String);
+      } catch {
+        teacherIds = [];
+      }
+      if (typeof c.teacher_id === 'string' && c.teacher_id && !teacherIds.includes(c.teacher_id)) {
+        teacherIds.unshift(c.teacher_id);
+      }
+      const gradeLevel = Number(c.grade_level);
+      mergedClasses.push({
+        classId: String(c.id),
+        classCode: codeUpper,
+        className: String(c.class_name).toUpperCase(),
+        gradeLevel,
+        gradeBand: `GRADE_${gradeLevel}`,
+        joinCode: codeUpper,
+        schoolId: String(c.school_id ?? 'FPT-SCHOOL-HUE'),
+        schoolYear: String(c.academic_year ?? '2026-2027'),
+        academicYear: String(c.academic_year ?? '2026-2027'),
+        teacherIds,
+        teacherName: typeof c.teacher_name === 'string' ? c.teacher_name : 'FPT School Huế',
+        studentCount: Math.max(Number(c.member_count ?? 0), Number(c.legacy_student_count ?? 0)),
+        assignmentCount: 0,
+        isActive: Boolean(c.is_active),
+        createdAt: String(c.created_at),
+      });
+    }
+
+    for (const c of teacherClasses) {
+      const joinUpper = String(c.join_code ?? '').toUpperCase();
+      if (seenCodes.has(joinUpper)) continue;
+      mergedClasses.push({
+        classId: String(c.class_id),
+        classCode: joinUpper,
+        className: String(c.class_name),
+        gradeLevel: null,
+        gradeBand: String(c.grade_band),
+        joinCode: joinUpper,
+        schoolId: 'FPT-SCHOOL-HUE',
+        schoolYear: String(c.school_year),
+        academicYear: String(c.school_year),
+        teacherIds: c.teacher_user_id ? [String(c.teacher_user_id)] : [],
+        teacherName: String(c.teacher_name ?? 'Giáo viên'),
+        studentCount: Number(c.student_count ?? 0),
+        assignmentCount: Number(c.assignment_count ?? 0),
+        isActive: true,
+        createdAt: String(c.created_at),
+      });
+    }
 
     const stationStats = db
       .prepare(
@@ -713,17 +1010,7 @@ export function createAdminAccessControlRouter(db: DatabaseSync): Router {
 
     res.json({
       ok: true,
-      classes: classes.map((c) => ({
-        classId: String(c.class_id),
-        className: String(c.class_name),
-        gradeBand: String(c.grade_band),
-        joinCode: String(c.join_code),
-        schoolYear: String(c.school_year),
-        teacherName: String(c.teacher_name ?? 'Giáo viên'),
-        studentCount: Number(c.student_count ?? 0),
-        assignmentCount: Number(c.assignment_count ?? 0),
-        createdAt: String(c.created_at),
-      })),
+      classes: mergedClasses,
       stationStats: stationStats.map((s) => ({
         stationId: String(s.station_id),
         startedCount: Number(s.started_count ?? 0),

@@ -208,4 +208,72 @@ export function runV9Migrations(db: DatabaseSync): void {
   for (const [id, kw, sev] of defaultKeywords) {
     insertKw.run(id, kw, sev);
   }
+
+  // V10.0: Safely add teacher_ids_json column if missing (non-destructive)
+  try {
+    db.exec(`ALTER TABLE school_classes ADD COLUMN teacher_ids_json TEXT NOT NULL DEFAULT '[]'`);
+  } catch {
+    // Column already exists
+  }
+
+  // V10.0 §04: Idempotently seed/upsert all 13 official FPT School Huế classes
+  seedOfficialSchoolClasses(db);
 }
+
+export interface OfficialSchoolClassSeed {
+  classId: string;
+  classCode: string;
+  className: string;
+  gradeLevel: 6 | 7 | 8;
+  schoolId: string;
+  academicYear: string;
+}
+
+export const OFFICIAL_FPT_SCHOOL_HUE_CLASSES: readonly OfficialSchoolClassSeed[] = [
+  // Khối 6 (6 lớp)
+  { classId: 'CLS-6A1', classCode: '6A1', className: '6A1', gradeLevel: 6, schoolId: 'FPT-SCHOOL-HUE', academicYear: '2026-2027' },
+  { classId: 'CLS-6A2', classCode: '6A2', className: '6A2', gradeLevel: 6, schoolId: 'FPT-SCHOOL-HUE', academicYear: '2026-2027' },
+  { classId: 'CLS-6A3', classCode: '6A3', className: '6A3', gradeLevel: 6, schoolId: 'FPT-SCHOOL-HUE', academicYear: '2026-2027' },
+  { classId: 'CLS-6A4', classCode: '6A4', className: '6A4', gradeLevel: 6, schoolId: 'FPT-SCHOOL-HUE', academicYear: '2026-2027' },
+  { classId: 'CLS-6A5', classCode: '6A5', className: '6A5', gradeLevel: 6, schoolId: 'FPT-SCHOOL-HUE', academicYear: '2026-2027' },
+  { classId: 'CLS-6A6', classCode: '6A6', className: '6A6', gradeLevel: 6, schoolId: 'FPT-SCHOOL-HUE', academicYear: '2026-2027' },
+  // Khối 7 (5 lớp)
+  { classId: 'CLS-7A1', classCode: '7A1', className: '7A1', gradeLevel: 7, schoolId: 'FPT-SCHOOL-HUE', academicYear: '2026-2027' },
+  { classId: 'CLS-7A2', classCode: '7A2', className: '7A2', gradeLevel: 7, schoolId: 'FPT-SCHOOL-HUE', academicYear: '2026-2027' },
+  { classId: 'CLS-7A3', classCode: '7A3', className: '7A3', gradeLevel: 7, schoolId: 'FPT-SCHOOL-HUE', academicYear: '2026-2027' },
+  { classId: 'CLS-7A4', classCode: '7A4', className: '7A4', gradeLevel: 7, schoolId: 'FPT-SCHOOL-HUE', academicYear: '2026-2027' },
+  { classId: 'CLS-7A5', classCode: '7A5', className: '7A5', gradeLevel: 7, schoolId: 'FPT-SCHOOL-HUE', academicYear: '2026-2027' },
+  // Khối 8 (2 lớp)
+  { classId: 'CLS-8A1', classCode: '8A1', className: '8A1', gradeLevel: 8, schoolId: 'FPT-SCHOOL-HUE', academicYear: '2026-2027' },
+  { classId: 'CLS-8A2', classCode: '8A2', className: '8A2', gradeLevel: 8, schoolId: 'FPT-SCHOOL-HUE', academicYear: '2026-2027' },
+] as const;
+
+/**
+ * Idempotent upsert for the 13 official classes.
+ * Never deletes existing classes, teachers, or student memberships.
+ */
+export function seedOfficialSchoolClasses(db: DatabaseSync): void {
+  const upsert = db.prepare(
+    `INSERT INTO school_classes
+      (id, school_id, class_code, class_name, grade_level, academic_year, is_active, teacher_ids_json)
+     VALUES (?, ?, ?, ?, ?, ?, 1, '[]')
+     ON CONFLICT(class_code) DO UPDATE SET
+       class_name = UPPER(excluded.class_name),
+       grade_level = excluded.grade_level,
+       school_id = COALESCE(NULLIF(school_classes.school_id, ''), excluded.school_id),
+       academic_year = COALESCE(NULLIF(school_classes.academic_year, ''), excluded.academic_year),
+       is_active = 1`,
+  );
+
+  for (const cls of OFFICIAL_FPT_SCHOOL_HUE_CLASSES) {
+    upsert.run(
+      cls.classId,
+      cls.schoolId,
+      cls.classCode.toUpperCase(),
+      cls.className.toUpperCase(),
+      cls.gradeLevel,
+      cls.academicYear,
+    );
+  }
+}
+

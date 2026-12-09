@@ -15,10 +15,16 @@ import {
   X,
 } from 'lucide-react';
 import { ROUTES } from '../../../../constants/routes';
+import hue02MuseumBackdrop from '../../../../assets/images/hue02_historical_museum_v10_1796748592094.jpg';
 import type { CharacterConfigModel } from '../../../../features/character';
 import { passportService, PassportViewer } from '../../../../features/passport';
 import { usePassportStore } from '../../../../stores/passportStore';
-import { useUIStore } from '../../../../stores/uiStore';
+import {
+  Illustrated2DStage,
+  type StageHotspotConfig,
+  type StageNpcConfig,
+} from '../../../core/scenes/Illustrated2DStage';
+import { V10_SCENE_SPATIAL_CONFIGS, type Point2D } from '../../../core/scenes/WorldScaleSystem';
 import { AiLearningCompanion } from '../../../core/ai/AiLearningCompanion';
 import { DauCompanionDrawer } from '../../../core/ai/DauCompanionDrawer';
 import { ReflectionModal } from '../../../core/assessment/ReflectionModal';
@@ -63,14 +69,40 @@ import {
   HUE02_DAU_HINTS,
 } from '../station.content';
 import {
-  clampHue02Movement,
-  HUE02_PLAYER_SPAWN,
   HUE02_ZONES,
-  renderHue02IsometricScene,
-  unprojectHue02Iso,
-  type Hue02Point,
   type Hue02ZoneSpec,
 } from './Hue02IsometricRenderer';
+
+const HUE02_MUSEUM_EXHIBITS: Record<
+  Hue02MissionId,
+  { pos: Point2D; standPos: Point2D; museumLabel: string }
+> = {
+  H02_M01: {
+    pos: { x: 52, y: 45 },
+    standPos: { x: 52, y: 66 },
+    museumLabel: 'Niên biểu Lịch sử',
+  },
+  H02_M02: {
+    pos: { x: 38, y: 60 },
+    standPos: { x: 52, y: 76 },
+    museumLabel: 'Bản đồ Thuận Hóa',
+  },
+  H02_M03: {
+    pos: { x: 70, y: 48 },
+    standPos: { x: 67, y: 71 },
+    museumLabel: 'Chân dung Nhân vật',
+  },
+  H02_M04: {
+    pos: { x: 84, y: 62 },
+    standPos: { x: 79, y: 83 },
+    museumLabel: 'Tủ Sử liệu Cổ',
+  },
+  H02_M05: {
+    pos: { x: 72, y: 79 },
+    standPos: { x: 63, y: 89 },
+    museumLabel: 'Bàn Khôi phục Sử ký',
+  },
+};
 
 interface Hue02StationSceneProps {
   playerConfig: CharacterConfigModel;
@@ -85,9 +117,7 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
   const navigate = useNavigate();
   const earnedStampsCount = usePassportStore((s) => s.summary.earnedStampsCount);
   const totalStampsCount = usePassportStore((s) => s.summary.totalSlotsCount || 8);
-  const graphicsQuality = useUIStore((s) => s.graphicsQuality);
 
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const busRef = useRef<GameplayEventBus | null>(null);
   const discoveryRef = useRef<DiscoveryAndKnowledgeSystem | null>(null);
   const dauRef = useRef<AiLearningCompanion | null>(null);
@@ -122,24 +152,14 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
   const [audioSettings, setAudioSettings] = useState<AudioChannelSettings>(() =>
     audioRef.current!.getSettings(),
   );
+  const [externalWalkReq, setExternalWalkReq] = useState<{
+    target: Point2D;
+    seq: number;
+    onArrived?: () => void;
+  } | null>(null);
 
-  // Mutable animation loop refs (zero setState per frame!)
-  const playerRef = useRef({
-    x: HUE02_PLAYER_SPAWN.x,
-    y: HUE02_PLAYER_SPAWN.y,
-    facingX: 0,
-    facingY: 1,
-    isWalking: false,
-    target: null as Hue02Point | null,
-  });
-  const keysRef = useRef<Set<string>>(new Set());
-  const hoverZoneRef = useRef<string | null>(null);
   const nearestZoneRef = useRef<Hue02ZoneSpec | null>(HUE02_ZONES[0]);
   const [nearestZone, setNearestZone] = useState<Hue02ZoneSpec | null>(HUE02_ZONES[0]);
-  const rippleRef = useRef<{ x: number; y: number; startedAt: number } | null>(null);
-  const elapsedRef = useRef(0);
-  const completedRef = useRef(completedMissions);
-  completedRef.current = completedMissions;
 
   // Hydrate persisted SQLite progress for HUE-02
   useEffect(() => {
@@ -162,7 +182,7 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
     };
   }, []);
 
-  // Keyboard navigation (WASD / Arrows / Enter)
+  // Keyboard Enter/E shortcut to interact with nearest exhibit or Historian NPC
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -175,158 +195,37 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
       ) {
         return;
       }
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       const key = e.key.toLowerCase();
-      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
-        keysRef.current.add(key);
-        playerRef.current.target = null;
-      } else if (key === 'enter' || key === 'e') {
+      if (key === 'enter' || key === 'e') {
         const z = nearestZoneRef.current;
         if (z?.isGuide) setGuideOpen(true);
         else if (z?.missionId) setActiveMission(z.missionId);
       }
     };
-    const onKeyUp = (e: KeyboardEvent) => {
-      keysRef.current.delete(e.key.toLowerCase());
-    };
     window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-    };
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeMission, reflectionOpen, journalOpen, passportOpen, dauOpen, stampModalOpen]);
 
-  // Single requestAnimationFrame game loop
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let rafId = 0;
-    let lastTs = performance.now();
-    let lastZoneCheck = 0;
-
-    const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTs) / 1000);
-      lastTs = now;
-      elapsedRef.current += dt;
-
-      const dpr = graphicsQuality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, graphicsQuality === 'high' ? 2 : 1.5);
-      const rect = canvas.getBoundingClientRect();
-      const targetW = Math.max(320, Math.round(rect.width * dpr));
-      const targetH = Math.max(240, Math.round(rect.height * dpr));
-      if (canvas.width !== targetW || canvas.height !== targetH) {
-        canvas.width = targetW;
-        canvas.height = targetH;
+  const handleStagePlayerMove = (pos: Point2D) => {
+    let closest: Hue02ZoneSpec = HUE02_ZONES[0];
+    let bestDist = Math.hypot(pos.x - 28, pos.y - 83);
+    for (const [mid, ex] of Object.entries(HUE02_MUSEUM_EXHIBITS) as Array<
+      [Hue02MissionId, (typeof HUE02_MUSEUM_EXHIBITS)[Hue02MissionId]]
+    >) {
+      const d = Math.hypot(pos.x - ex.standPos.x, pos.y - ex.standPos.y);
+      if (d < bestDist) {
+        bestDist = d;
+        const found = HUE02_ZONES.find((z) => z.missionId === mid);
+        if (found) closest = found;
       }
-
-      // Movement update
-      const p = playerRef.current;
-      let vx = 0;
-      let vy = 0;
-      const keys = keysRef.current;
-      if (keys.has('w') || keys.has('arrowup')) {
-        vx -= 1;
-        vy -= 1;
-      }
-      if (keys.has('s') || keys.has('arrowdown')) {
-        vx += 1;
-        vy += 1;
-      }
-      if (keys.has('a') || keys.has('arrowleft')) {
-        vx -= 1;
-        vy += 1;
-      }
-      if (keys.has('d') || keys.has('arrowright')) {
-        vx += 1;
-        vy -= 1;
-      }
-
-      if (vx !== 0 || vy !== 0) {
-        const len = Math.hypot(vx, vy) || 1;
-        const speed = 22;
-        const next = clampHue02Movement(
-          { x: p.x, y: p.y },
-          { x: p.x + (vx / len) * speed * dt, y: p.y + (vy / len) * speed * dt },
-        );
-        p.facingX = vx / len;
-        p.facingY = vy / len;
-        p.x = next.x;
-        p.y = next.y;
-        p.isWalking = true;
-      } else if (p.target) {
-        const dx = p.target.x - p.x;
-        const dy = p.target.y - p.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 1.2) {
-          p.target = null;
-          p.isWalking = false;
-        } else {
-          const speed = 24;
-          const step = Math.min(dist, speed * dt);
-          const next = clampHue02Movement(
-            { x: p.x, y: p.y },
-            { x: p.x + (dx / dist) * step, y: p.y + (dy / dist) * step },
-          );
-          p.facingX = dx / dist;
-          p.facingY = dy / dist;
-          p.x = next.x;
-          p.y = next.y;
-          p.isWalking = true;
-        }
-      } else {
-        p.isWalking = false;
-      }
-
-      // Nearest zone check (throttled ~5Hz to avoid React re-renders)
-      if (elapsedRef.current - lastZoneCheck > 0.2) {
-        lastZoneCheck = elapsedRef.current;
-        let closest: Hue02ZoneSpec | null = null;
-        let bestDist = Infinity;
-        for (const z of HUE02_ZONES) {
-          const d = Math.hypot(p.x - z.interactPoint.x, p.y - z.interactPoint.y);
-          if (d <= z.interactRadius && d < bestDist) {
-            bestDist = d;
-            closest = z;
-          }
-        }
-        if (closest?.zoneId !== nearestZoneRef.current?.zoneId) {
-          nearestZoneRef.current = closest;
-          setNearestZone(closest);
-        }
-      }
-
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      const zoom = rect.width < 640 ? 0.72 : rect.width < 1024 ? 0.88 : 1.04;
-      renderHue02IsometricScene(ctx, {
-        width: rect.width,
-        height: rect.height,
-        elapsedSec: elapsedRef.current,
-        reducedMotion,
-        camera: { x: 50, y: 52, zoom },
-        player: {
-          x: p.x,
-          y: p.y,
-          facingX: p.facingX,
-          facingY: p.facingY,
-          isWalking: p.isWalking,
-          config: playerConfig,
-        },
-        completedMissions: completedRef.current,
-        activeZoneId: nearestZoneRef.current?.zoneId ?? null,
-        hoveredZoneId: hoverZoneRef.current,
-        clickRipple: rippleRef.current,
-      });
-      ctx.restore();
-
-      rafId = window.requestAnimationFrame(frame);
-    };
-
-    rafId = window.requestAnimationFrame(frame);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [graphicsQuality, playerConfig, reducedMotion]);
+    }
+    if (closest.zoneId !== nearestZoneRef.current?.zoneId) {
+      nearestZoneRef.current = closest;
+      setNearestZone(closest);
+    }
+  };
 
   const completionCheck = useMemo(
     () => evaluateHue02Completion(gradeBand, completedMissions, hasReflection),
@@ -335,38 +234,46 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
 
   const policy = HUE02_GRADE_POLICIES[gradeBand];
 
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const zoom = rect.width < 640 ? 0.72 : rect.width < 1024 ? 0.88 : 1.04;
-    const worldPt = unprojectHue02Iso(
-      e.clientX - rect.left,
-      e.clientY - rect.top,
-      { x: 50, y: 52, zoom },
-      rect.width,
-      rect.height,
-    );
+  const museumNpcs = useMemo<StageNpcConfig[]>(
+    () => [
+      {
+        id: 'hue02-historian-npc',
+        name: HUE02_STATION_CONFIG.mainGuideName,
+        role: 'Hướng dẫn viên Bảo tàng Lịch sử',
+        archetype: 'guide_historian',
+        pos: { x: 28, y: 83 },
+        interactStandPos: { x: 35, y: 88 },
+        direction: 'right',
+        pose: guideOpen ? 'talk' : 'idle',
+        isAdult: true,
+        highlight: true,
+        testId: 'hue02-historian-npc',
+        onInteract: () => setGuideOpen(true),
+      },
+    ],
+    [guideOpen],
+  );
 
-    // Check if clicked directly on a zone table/hotspot
-    const clickedZone = HUE02_ZONES.find(
-      (z) => Math.hypot(worldPt.x - z.center.x, worldPt.y - z.center.y) < 10.5,
+  const museumHotspots = useMemo<StageHotspotConfig[]>(() => {
+    const nextReqId = findNextRequiredMissionId(
+      policy.requiredMissionIds,
+      Array.from(completedMissions),
     );
-    if (clickedZone) {
-      playerRef.current.target = { ...clickedZone.interactPoint };
-      rippleRef.current = { x: clickedZone.interactPoint.x, y: clickedZone.interactPoint.y, startedAt: elapsedRef.current };
-      if (clickedZone.isGuide) {
-        setGuideOpen(true);
-      } else if (clickedZone.missionId) {
-        setActiveMission(clickedZone.missionId);
-      }
-      return;
-    }
-
-    const clamped = clampHue02Movement({ x: playerRef.current.x, y: playerRef.current.y }, worldPt);
-    playerRef.current.target = clamped;
-    rippleRef.current = { x: clamped.x, y: clamped.y, startedAt: elapsedRef.current };
-  };
+    return HUE02_MISSION_IDS.map((mid) => {
+      const ex = HUE02_MUSEUM_EXHIBITS[mid];
+      const done = completedMissions.has(mid);
+      return {
+        id: mid,
+        label: ex.museumLabel,
+        pos: ex.pos,
+        interactStandPos: ex.standPos,
+        completed: done,
+        active: !done && nextReqId === mid,
+        testId: `hue02-exhibit-${mid}`,
+        onInteract: () => setActiveMission(mid),
+      };
+    });
+  }, [completedMissions, policy.requiredMissionIds]);
 
   const handleMissionSuccess = async (
     missionId: Hue02MissionId,
@@ -531,12 +438,20 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
         onToggleReducedMotion={() => setReducedMotion((v) => !v)}
       />
 
-      {/* Interactive 2.5D Isometric Canvas */}
-      <canvas
-        ref={canvasRef}
-        onClick={handleCanvasClick}
-        aria-label="Không gian 2.5D Trạm 02 Theo dòng lịch sử"
-        className="h-full w-full cursor-pointer block"
+      {/* Full-Viewport V10.0 Hand-Painted 2D Historical Museum Stage */}
+      <Illustrated2DStage
+        testId="hue02-museum-stage"
+        backdropSrc={hue02MuseumBackdrop}
+        backdropAlt="Bảo tàng Lịch sử Thuận Hóa – Phú Xuân — Trạm 02 Theo dòng lịch sử"
+        spatial={V10_SCENE_SPATIAL_CONFIGS.hue02Museum}
+        playerConfig={playerConfig}
+        externalWalkRequest={externalWalkReq}
+        npcs={museumNpcs}
+        hotspots={museumHotspots}
+        disabled={Boolean(activeMission || guideOpen || reflectionOpen || passportOpen)}
+        reducedMotion={reducedMotion}
+        playerPoseOverride={guideOpen ? 'talk' : null}
+        onPlayerMove={handleStagePlayerMove}
       />
 
       {/* Brief Auto-Collapsing Arrival Banner */}
@@ -614,7 +529,9 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
                 type="button"
                 data-testid={`hue02-open-${mid}`}
                 onClick={() => {
-                  playerRef.current.target = { ...zone.interactPoint };
+                  const ex = HUE02_MUSEUM_EXHIBITS[mid];
+                  if (ex) setExternalWalkReq({ target: ex.standPos, seq: Date.now() });
+                  setDrawerOpen(false);
                   setActiveMission(mid);
                 }}
                 className={`flex w-full items-center justify-between rounded-xl border px-2.5 py-1.5 text-left text-xs transition cursor-pointer ${
@@ -891,17 +808,19 @@ function Hue02MissionModal({
   ) => Promise<void>;
 }) {
   const meta = HUE02_COMPETENCY_MAPPINGS[missionId];
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   return (
     <div
       data-testid={`hue02-modal-${missionId}`}
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-[#243A36]/52 p-3 sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#243A36]/65 p-0 sm:p-2"
     >
       <div
-        className={`flex flex-col overflow-hidden rounded-3xl border-2 border-[#F5BF53] bg-[#FFFCF5] text-[#243A36] shadow-2xl transition-all ${
-          expanded ? 'h-[94vh] w-[96vw] max-w-6xl' : 'max-h-[92vh] w-full max-w-5xl'
+        className={`flex flex-col overflow-hidden border-[#F5BF53] bg-[#FFFCF5] text-[#243A36] shadow-2xl transition-all ${
+          expanded
+            ? 'h-screen w-screen rounded-none border-0 sm:h-[calc(100vh-16px)] sm:w-[calc(100vw-16px)] sm:rounded-2xl sm:border-2'
+            : 'max-h-[92vh] w-full max-w-5xl rounded-3xl border-2'
         }`}
       >
         {/* Header */}

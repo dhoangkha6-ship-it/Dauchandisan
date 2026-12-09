@@ -3,7 +3,7 @@ import type {
   PassportRegionRecord,
   PassportSummaryStats,
 } from '../../stores/passportStore';
-import vietnamIllustratedMapImg from '../../assets/images/vietnam_illustrated_map_v7_1796738114406.jpg';
+import vietnamIllustratedMapImg from '../../assets/images/vietnam_illustrated_map_1796746802967.jpg';
 
 interface PassportJourneyPageProps {
   regions: PassportRegionRecord[];

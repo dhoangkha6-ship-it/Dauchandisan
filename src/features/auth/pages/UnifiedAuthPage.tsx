@@ -25,10 +25,10 @@ import { ROUTES } from '../../../constants/routes';
 import { UserRole } from '../../../domain/types/enums';
 import scenicVietnamBackdrop from '../../../assets/images/vietnam_heritage_hero_v2_1796725436901.jpg';
 import { useSessionStore } from '../../../stores/sessionStore';
+import { CHARACTER_ASSET_REGISTRY } from '../../../config/CharacterAssetRegistry';
 
-const STATIC_STUDENT_ILLUSTRATION =
-  '/assets/aistudio/_Pngtree_cute_chibi_school_boy_and_24333656_2ee538e2.png';
-const STATIC_TEACHER_ILLUSTRATION = '/assets/library/librarian-npc.png';
+const STATIC_STUDENT_ILLUSTRATION = CHARACTER_ASSET_REGISTRY.staticIllustrations.studentDuo;
+const STATIC_TEACHER_ILLUSTRATION = CHARACTER_ASSET_REGISTRY.staticIllustrations.teacherDuo;
 import { useUIStore } from '../../../stores/uiStore';
 import { AUTH_CONFIG, parseAuthPortalRole } from '../config/auth.config';
 import { authService } from '../services/auth.service';
@@ -788,27 +788,25 @@ export function UnifiedAuthPage({
             </p>
           </div>
 
-          {/* Crisp Static Semi-Chibi Character Illustration (Zero Block/Procedural Avatars) */}
-          <div className="relative z-10 my-3 flex flex-1 items-end justify-center">
-            <div className="relative flex h-[230px] w-full max-w-[390px] items-end justify-center sm:h-[300px]">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-1 h-7 w-56 rounded-full bg-[#243A36]/20 blur-md"
-              />
+          {/* Unified V10.0 Static Character Illustration (Matches Homepage Key Art & Dual Teachers) */}
+          <div className="relative z-10 my-3 flex flex-1 items-center justify-center">
+            <div className="relative flex h-[240px] w-full max-w-[410px] items-center justify-center overflow-hidden rounded-2xl border border-[#E5D4B3] bg-[#FFFDF7] shadow-[0_12px_26px_rgba(36,58,54,0.12)] sm:h-[295px]">
               {isTeacher ? (
                 <img
                   src={STATIC_TEACHER_ILLUSTRATION}
-                  alt="Minh họa tĩnh cô giáo Việt Nam đồng hành cùng học sinh"
+                  alt="Minh họa tĩnh thầy giáo và cô giáo Việt Nam đồng hành cùng học sinh"
                   data-testid="auth-teacher-illustration"
-                  className="relative z-10 h-full w-auto max-w-full select-none object-contain drop-shadow-[0_12px_16px_rgba(36,58,54,0.2)]"
+                  referrerPolicy="no-referrer"
+                  className="relative z-10 h-full w-full select-none object-cover object-top"
                   draggable={false}
                 />
               ) : (
                 <img
                   src={STATIC_STUDENT_ILLUSTRATION}
-                  alt="Minh họa tĩnh hai bạn nhỏ học sinh khám phá Dấu Chân Di Sản"
+                  alt="Minh họa tĩnh hai bạn học sinh THCS khám phá Dấu Chân Di Sản"
                   data-testid="auth-student-illustration"
-                  className="relative z-10 h-full w-auto max-w-full select-none object-contain drop-shadow-[0_12px_16px_rgba(36,58,54,0.2)]"
+                  referrerPolicy="no-referrer"
+                  className="relative z-10 h-full w-full select-none object-cover object-top"
                   draggable={false}
                 />
               )}
