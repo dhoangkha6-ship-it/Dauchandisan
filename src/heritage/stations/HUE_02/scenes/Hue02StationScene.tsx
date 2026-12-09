@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowUpDown,
@@ -445,6 +446,13 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
         backdropAlt="Bảo tàng Lịch sử Thuận Hóa – Phú Xuân — Trạm 02 Theo dòng lịch sử"
         spatial={V10_SCENE_SPATIAL_CONFIGS.hue02Museum}
         playerConfig={playerConfig}
+        sceneState={
+          activeMission
+            ? 'MISSION_ACTIVE'
+            : guideOpen
+              ? 'NPC_DIALOGUE'
+              : 'EXPLORATION'
+        }
         externalWalkRequest={externalWalkReq}
         npcs={museumNpcs}
         hotspots={museumHotspots}
@@ -808,63 +816,53 @@ function Hue02MissionModal({
   ) => Promise<void>;
 }) {
   const meta = HUE02_COMPETENCY_MAPPINGS[missionId];
-  const [expanded, setExpanded] = useState(true);
-  return (
+  const modalNode = (
     <div
       data-testid={`hue02-modal-${missionId}`}
+      data-mission-mode="FULLSCREEN_IMMERSIVE"
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#243A36]/65 p-0 sm:p-2"
+      className="fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#FFFCF5] text-[#243A36]"
     >
-      <div
-        className={`flex flex-col overflow-hidden border-[#F5BF53] bg-[#FFFCF5] text-[#243A36] shadow-2xl transition-all ${
-          expanded
-            ? 'h-screen w-screen rounded-none border-0 sm:h-[calc(100vh-16px)] sm:w-[calc(100vw-16px)] sm:rounded-2xl sm:border-2'
-            : 'max-h-[92vh] w-full max-w-5xl rounded-3xl border-2'
-        }`}
-      >
-        {/* Header */}
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBD9B5] bg-[#28584C] px-5 py-4 text-[#FFF8E8]">
-          <div>
-            <p className="font-mono text-xs font-bold text-[#F8CC65]">
-              TRẠM 02 · {missionId} · {gradeBand === 'GRADE_7' ? 'LỚP 7' : 'LỚP 8'} · NGUỒN: {meta.sourcePages}
+      <div className="flex h-full w-full flex-col overflow-hidden">
+        {/* Compact Top Bar */}
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#EBD9B5] bg-[#1E4B3E] px-5 py-3 text-[#FFF8E8]">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold tracking-wide text-[#F8CC65] sm:text-sm">
+              Trạm 02 · Theo dòng lịch sử · {gradeBand === 'GRADE_7' ? 'Lớp 7' : 'Lớp 8'}
             </p>
-            <h2 className="v5-activity-title mt-0.5 text-[#FFF8E8]">
-              {missionId === 'H02_M01' && 'H02_M01 · Cỗ máy thời gian'}
-              {missionId === 'H02_M02' && 'H02_M02 · Mảnh ghép Thuận Hóa'}
-              {missionId === 'H02_M03' && 'H02_M03 · Nhân vật bí ẩn'}
-              {missionId === 'H02_M04' && 'H02_M04 · Sử liệu biết nói'}
-              {missionId === 'H02_M05' && 'H02_M05 · Khôi phục sử ký'}
+            <h2
+              className="mt-0.5 truncate font-display font-bold leading-snug text-[#FFF8E8]"
+              style={{ fontSize: 'clamp(1.35rem, 2.05vw, 2rem)' }}
+            >
+              {missionId === 'H02_M01' && 'Cỗ máy thời gian'}
+              {missionId === 'H02_M02' && 'Mảnh ghép Thuận Hóa'}
+              {missionId === 'H02_M03' && 'Nhân vật bí ẩn'}
+              {missionId === 'H02_M04' && 'Sử liệu biết nói'}
+              {missionId === 'H02_M05' && 'Khôi phục sử ký'}
             </h2>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={onRequestHint}
-              className="rounded-xl border border-[#F8CC65]/70 bg-[#216654] px-3.5 py-2 text-sm font-bold text-[#FFF8E8] hover:bg-[#2A7A65] cursor-pointer"
+              className="inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-[#F8CC65]/70 bg-[#2A6352] px-4 py-2 text-sm font-bold text-[#FFF8E8] hover:bg-[#347763]"
             >
               Gợi ý Robot DẤU
             </button>
             <button
               type="button"
-              onClick={() => setExpanded((v) => !v)}
-              aria-label={expanded ? 'Thu nhỏ khung nhiệm vụ' : 'Mở rộng khung nhiệm vụ'}
-              className="rounded-xl bg-white/15 p-2 text-white hover:bg-white/25 cursor-pointer"
-            >
-              {expanded ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
-            </button>
-            <button
-              type="button"
               onClick={onClose}
               aria-label="Đóng nhiệm vụ"
-              className="rounded-xl bg-white/15 p-2 text-white hover:bg-white/25 cursor-pointer"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#A8382B] px-4 py-2 text-sm font-bold text-[#FFF8E8] hover:bg-[#8E2D22]"
             >
               <X className="h-5 w-5" />
+              <span className="hidden sm:inline">Thoát</span>
             </button>
           </div>
         </header>
 
-        {/* Body */}
+        {/* Full-Bleed Gameplay Body */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
           {missionId === 'H02_M01' && (
             <M01TimelineGame gradeBand={gradeBand} onComplete={onComplete} />
@@ -884,9 +882,19 @@ function Hue02MissionModal({
             />
           )}
         </div>
+
+        {/* Compact Source Footer */}
+        <footer className="shrink-0 border-t border-[#EBD9B5] bg-[#FFF8E8] px-5 py-2 text-xs font-medium text-[#58726B] sm:text-sm">
+          Nguồn kiến thức: {meta.sourcePages}
+        </footer>
       </div>
     </div>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalNode, document.body);
+  }
+  return modalNode;
 }
 
 /** H02_M01 — Interactive Timeline Ordering (4 milestones for Grade 7 or Grade 8) */
