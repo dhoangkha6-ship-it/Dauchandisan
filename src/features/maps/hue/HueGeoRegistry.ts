@@ -113,9 +113,9 @@ export const HUE_STATION_GEO_REGISTRY: ReadonlyArray<HueGeoAnchorRecord> = [
       { xPct: 40.5, yPct: 42.6 },
       { xPct: 35.0, yPct: 34.4 },
     ],
-    routeSource: 'Tuyến đường bộ xác minh từ Tổ hợp Giáo dục FPT đến Hoàng thành Huế (Ảnh tham chiếu 01)',
+    routeSource: 'Tuyến đường bộ xác minh từ Tổ hợp Giáo dục FPT đến Hoàng thành Huế (/assets/verified/hue_fpt_to_citadel_route.jpg)',
     canvasAnchorPct: { xPct: 35.0, yPct: 34.4 },
-    updatedAt: '2026-12-08',
+    updatedAt: '2026-12-09',
   },
   {
     stationId: 'HUE-04',

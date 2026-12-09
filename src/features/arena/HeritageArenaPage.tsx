@@ -241,10 +241,10 @@ export function HeritageArenaPage() {
             </Link>
             <div>
               <h1 className="font-display text-2xl font-bold text-[#1E4B3E] sm:text-3xl">
-                ĐẤU TRƯỜNG TRÍ TUỆ
+                ĐẤU TRƯỜNG DI SẢN
               </h1>
               <p className="text-xs font-medium text-[#536D65] sm:text-sm">
-                Sân chơi mật thư, Morse, bản đồ & tư duy di sản · Điểm thi đấu độc lập với điểm chính khóa
+                Sân chơi mật thư, Morse, bản đồ, tư duy & thi vượt cấp · Tách biệt hoàn toàn với điểm chính khóa & Hộ chiếu
               </p>
             </div>
           </div>
@@ -279,8 +279,8 @@ export function HeritageArenaPage() {
                   {(
                     [
                       ['PRACTICE', 'Luyện tập cá nhân'],
-                      ['DUEL_1V1', 'Đấu trí 1v1'],
-                      ['INTERCLASS', 'Thách đấu vượt lớp'],
+                      ['DUEL_1V1', 'Thách đấu 1v1'],
+                      ['INTERCLASS', 'Thi vượt cấp / Liên lớp'],
                     ] as const
                   ).map(([id, label]) => (
                     <button

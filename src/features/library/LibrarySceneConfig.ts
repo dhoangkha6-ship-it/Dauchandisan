@@ -42,7 +42,7 @@ export const LIBRARY_SCENE_METADATA = {
   subtitle: 'FPT School Huế',
   locationLabel: 'Thư viện',
   assets: {
-    interiorBg: '/assets/library/library-interior-bg.webp',
+    interiorBg: '/assets/verified/fpt_hue_library_modern.jpg',
     deskProp: '/assets/library/library-desk-prop.png',
     tableProp: '/assets/library/library-table-prop.png',
     librarianNpc: '/assets/library/librarian-npc.png',
