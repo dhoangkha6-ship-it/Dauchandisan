@@ -46,7 +46,10 @@ import {
   NpcGuideDialogue,
   StationCompletionSummaryModal,
 } from '../../core/journey/GuidedJourneyUI';
-import { findNextRequiredMissionId } from '../../core/journey/missionSequenceController';
+import {
+  computeSequentialMissionStatuses,
+  findNextRequiredMissionId,
+} from '../../core/journey/missionSequenceController';
 import { heritageProgressService } from '../../core/progress/HeritageProgressService';
 import { HeritageGameplayHUD } from '../components/HeritageGameplayHUD';
 import { FullscreenMissionPlayer } from '../components/FullscreenMissionPlayer';
@@ -231,6 +234,27 @@ export function ReusableIsometricStationScene({
   const [studentGrade, setStudentGrade] = useState<CurriculumGradeLevel>(
     inferredGrade ?? (spec.stationId === 'HUE-06' ? 'GRADE_6' : spec.stationId === 'HUE-08' ? 'GRADE_8' : 'GRADE_7'),
   );
+  const [hasMetGuide, setHasMetGuide] = useState(false);
+
+  // V11.1 §6: Always synchronize authoritative gradeLevel from server `/api/grade-access/me`
+  useEffect(() => {
+    let active = true;
+    const headers: Record<string, string> = {};
+    if (sessionToken) headers.Authorization = `Bearer ${sessionToken}`;
+    void fetch('/api/grade-access/me', { headers, credentials: 'include' })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!active || !d?.ok || !d?.membership?.gradeLevel) return;
+        const lvl = Number(d.membership.gradeLevel);
+        if (lvl === 6 || lvl === 7 || lvl === 8) {
+          setStudentGrade(`GRADE_${lvl}` as CurriculumGradeLevel);
+        }
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, [sessionToken]);
 
   const busRef = useRef<GameplayEventBus | null>(null);
   const discoveryRef = useRef<DiscoveryAndKnowledgeSystem | null>(null);
@@ -591,6 +615,8 @@ export function ReusableIsometricStationScene({
         onDismiss={() => setArrivalVisible(false)}
       />
 
+      {/* Exploration World & Top Strip — Completely unmounted during MISSION_ACTIVE (V11.2.1 §6) */}
+      {!activeMission && (
       <div className="mx-auto max-w-6xl space-y-3">
         {/* Clean Minimal Top Station Strip (No permanent mission list!) */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/95 px-4 py-3 shadow-sm">
@@ -886,8 +912,10 @@ export function ReusableIsometricStationScene({
             ) : null,
           )}
 
-          {/* Real Multiplayer Peers, Friend Interaction, Moderated Chat & Temporary Bubbles (V9.0 §12–§16) */}
-          <SocialAndPresenceOverlay roomId={`station_${spec.stationId}`} playerPos={playerPos} />
+          {/* Real Multiplayer Peers, Friend Interaction, Moderated Chat & Temporary Bubbles (Unmounted during MISSION_ACTIVE) */}
+          {!activeMission && (
+            <SocialAndPresenceOverlay roomId={`station_${spec.stationId}`} playerPos={playerPos} />
+          )}
 
           {/* Minimal Bottom Helper Prompt */}
           <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
@@ -911,9 +939,10 @@ export function ReusableIsometricStationScene({
           </div>
         </section>
       </div>
+      )}
 
       {/* Collapsible Lộ trình & Mở rộng Drawer (Hidden by default on arrival!) */}
-      {drawerOpen && (
+      {!activeMission && drawerOpen && (
         <aside
           data-testid={`journey-drawer-${spec.stationId}`}
           aria-label="Lộ trình và hoạt động mở rộng"
@@ -935,52 +964,64 @@ export function ReusableIsometricStationScene({
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <label className="text-sm font-bold text-[#28584C]" htmlFor={`grade-select-${spec.stationId}`}>
-              Tuyến khối lớp:
-            </label>
-            <select
-              id={`grade-select-${spec.stationId}`}
-              value={studentGrade}
-              onChange={(e) => setStudentGrade(e.target.value as CurriculumGradeLevel)}
-              className="rounded-xl border border-[#CDB891] bg-white px-3 py-1.5 text-sm font-bold"
-            >
-              <option value="GRADE_6">Tuyến Lớp 6</option>
-              <option value="GRADE_7">Tuyến Lớp 7</option>
-              <option value="GRADE_8">Tuyến Lớp 8</option>
-            </select>
+            <span className="rounded-xl border border-[#BCE0CF] bg-[#EEF8F3] px-3 py-1.5 text-sm font-extrabold text-[#1E4B3E]">
+              Tuyến chính khóa: {GRADE_LABELS[studentGrade]}
+            </span>
             <SourceCitationButton stationId={spec.stationId} />
           </div>
 
           <div className="mt-4 space-y-2.5">
-            {spec.missions.map((m) => {
-              const done = Boolean(completedMissions[m.missionId]);
-              const isReq = requiredForGrade.includes(m.missionId);
-              return (
-                <button
-                  key={m.missionId}
-                  type="button"
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    setActiveMission(m);
-                  }}
-                  className={`flex w-full items-center justify-between gap-3 rounded-2xl border-2 px-3.5 py-3 text-left transition cursor-pointer ${
-                    done
-                      ? 'border-[#79B98A] bg-[#EFFAF3]'
-                      : 'border-[#EBD9B5] bg-white hover:border-[#F8CC65]'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <p className="text-xs font-extrabold uppercase text-[#28584C]">
-                      {m.missionId} · {isReq ? 'Chính khóa' : 'Mở rộng'}
-                    </p>
-                    <p className="text-base font-extrabold text-[#243A36]">{m.title}</p>
-                  </div>
-                  <span className="shrink-0 rounded-xl bg-[#28584C] px-3 py-1 text-xs font-extrabold text-[#FFF8E8]">
-                    {done ? 'Chơi lại' : 'Mở'}
-                  </span>
-                </button>
+            {(() => {
+              const completedIds = Object.keys(completedMissions).filter((id) => completedMissions[id]);
+              const lockMap = computeSequentialMissionStatuses(
+                requiredForGrade,
+                completedIds,
+                hasMetGuide || completedIds.length > 0,
+                null,
               );
-            })}
+              return spec.missions
+                .filter((m) => requiredForGrade.includes(m.missionId))
+                .map((m, idx) => {
+                  const status = lockMap[m.missionId] ?? 'LOCKED';
+                  const done = status === 'COMPLETED';
+                  const locked = status === 'LOCKED';
+                  return (
+                    <button
+                      key={m.missionId}
+                      type="button"
+                      disabled={locked}
+                      onClick={() => {
+                        if (locked) return;
+                        setDrawerOpen(false);
+                        setActiveMission(m);
+                      }}
+                      className={`flex w-full items-center justify-between gap-3 rounded-2xl border-2 px-3.5 py-3 text-left transition ${
+                        locked
+                          ? 'border-[#E6DEC9] bg-[#F7F3E8] opacity-65 cursor-not-allowed'
+                          : done
+                            ? 'border-[#79B98A] bg-[#EFFAF3] cursor-pointer'
+                            : 'border-[#EBD9B5] bg-white hover:border-[#F8CC65] cursor-pointer'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold uppercase text-[#28584C]">
+                          Chặng {idx + 1} · {done ? 'Đã hoàn thành' : locked ? 'Chưa mở khóa' : 'Sẵn sàng khám phá'}
+                        </p>
+                        <p className="text-base font-extrabold text-[#243A36]">{m.title}</p>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-xl px-3 py-1 text-xs font-extrabold ${
+                          locked
+                            ? 'bg-[#D7CEBC] text-[#5B5344]'
+                            : 'bg-[#28584C] text-[#FFF8E8]'
+                        }`}
+                      >
+                        {done ? 'Xem lại' : locked ? 'Khóa' : 'Mở'}
+                      </span>
+                    </button>
+                  );
+                });
+            })()}
           </div>
         </aside>
       )}
@@ -1053,13 +1094,24 @@ export function ReusableIsometricStationScene({
         />
       )}
 
-      {/* Active Mission — Fullscreen Immersive MissionPlayer (V9.0 §06) */}
+      {/* Active Mission — Fullscreen Immersive MissionStage (V11.2.1) */}
       {activeMission && (
         <FullscreenMissionPlayer
           testId={`mission-modal-${activeMission.missionId}`}
           title={activeMission.title}
           stationSubtitle={`Trạm ${spec.stationNumber} · ${spec.stationTitle}`}
           progressLabel={`${GRADE_LABELS[studentGrade]} · ${requiredCompletedCount}/${requiredForGrade.length}`}
+          layoutMode={
+            activeMission.gameType === 'SEQUENCE_TIMELINE'
+              ? 'TIMELINE'
+              : activeMission.gameType === 'CITY_BUILDER' || activeMission.gameType === 'PAINTING_WORKSHOP'
+                ? 'SIMULATION'
+                : activeMission.gameType === 'HOTSPOT_MATCH'
+                  ? 'INVESTIGATION'
+                  : activeMission.gameType === 'SCENARIO_DECISION' || activeMission.gameType === 'CHART_DATA_LAB'
+                    ? 'QUIZ'
+                    : 'DEFAULT'
+          }
           npcSpeaker={spec.npc.name}
           npcIntro={activeMission.npcIntro}
           muted={audioSettings.muted}
