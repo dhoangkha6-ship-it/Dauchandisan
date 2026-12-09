@@ -23,6 +23,41 @@ export type GuidedJourneyPhase =
 
 export type GradeTrackKey = 'GRADE_6' | 'GRADE_7' | 'GRADE_8';
 
+export type MissionLockStatus = 'LOCKED' | 'AVAILABLE' | 'IN_PROGRESS' | 'COMPLETED';
+
+/**
+ * V11.1 §7 — Deterministic Sequential Mission Locking Engine.
+ * - Before meeting the station guide NPC (`hasMetGuide === false`), all uncompleted missions are LOCKED.
+ * - After meeting the NPC, ONLY the first uncompleted mission in the student's grade track is AVAILABLE;
+ *   all subsequent missions remain LOCKED until the prior mission is COMPLETED.
+ * - Already COMPLETED missions remain accessible for review/replay without duplicating stamps.
+ */
+export function computeSequentialMissionStatuses(
+  requiredMissionIds: readonly string[],
+  completedMissionIds: ReadonlySet<string> | readonly string[],
+  hasMetGuide: boolean,
+  activeMissionId: string | null = null,
+): Record<string, MissionLockStatus> {
+  const doneSet =
+    completedMissionIds instanceof Set ? completedMissionIds : new Set(completedMissionIds);
+  const statuses: Record<string, MissionLockStatus> = {};
+  let unlockedNext = false;
+
+  for (const id of requiredMissionIds) {
+    if (doneSet.has(id)) {
+      statuses[id] = 'COMPLETED';
+    } else if (!hasMetGuide) {
+      statuses[id] = 'LOCKED';
+    } else if (!unlockedNext) {
+      statuses[id] = activeMissionId === id ? 'IN_PROGRESS' : 'AVAILABLE';
+      unlockedNext = true;
+    } else {
+      statuses[id] = 'LOCKED';
+    }
+  }
+  return statuses;
+}
+
 export interface GuidedMissionSummary {
   missionId: string;
   title: string;

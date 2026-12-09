@@ -73,7 +73,17 @@ export const DEFAULT_SERVER_STATION_POLICIES: Record<string, OfficialStationComp
     },
     requiresReflection: true,
   },
-  'HUE-04': { stationId: 'HUE-04', stampId: 'STAMP-HUE-04', requiredQuestIds: [], requiresReflection: true },
+  'HUE-04': {
+    stationId: 'HUE-04',
+    stampId: 'STAMP-HUE-04',
+    requiredQuestIds: ['H04_M01', 'H04_M02', 'H04_M03', 'H04_M04', 'H04_M05'],
+    gradeRequiredQuests: {
+      GRADE_6: ['H04_M01', 'H04_M05'],
+      GRADE_7: ['H04_M01', 'H04_M02', 'H04_M05'],
+      GRADE_8: ['H04_M01', 'H04_M02', 'H04_M03', 'H04_M04', 'H04_M05'],
+    },
+    requiresReflection: true,
+  },
   'HUE-05': {
     stationId: 'HUE-05',
     stampId: 'STAMP-HUE-05',
@@ -473,6 +483,32 @@ export function createHeritageGameplayRouter(
         allowedGrades: gradeCheck.allowedGrades,
       });
       return;
+    }
+
+    // V11.1 §7: Server-side sequential mission locking for the student's grade track
+    if (gradeCheck.studentGrade && !gradeCheck.isEnrichment) {
+      const stationPolicy = policies[stationId];
+      const gradeKey = `GRADE_${gradeCheck.studentGrade}`;
+      const trackIds = stationPolicy?.gradeRequiredQuests?.[gradeKey] ?? stationPolicy?.requiredQuestIds ?? [];
+      const missionIdx = trackIds.indexOf(questId);
+      if (missionIdx > 0) {
+        const prevMissionId = trackIds[missionIdx - 1];
+        const prevDone = db
+          .prepare(
+            `SELECT state FROM heritage_quest_progress
+              WHERE user_id = ? AND station_id = ? AND quest_id = ? AND state = 'COMPLETED'`,
+          )
+          .get(userId, stationId, prevMissionId);
+        if (!prevDone) {
+          res.status(403).json({
+            ok: false,
+            code: 'PREREQUISITE_MISSION_LOCKED',
+            message: 'Em cần hoàn thành nhiệm vụ trước đó trong tuyến học tập để mở khóa nhiệm vụ này.',
+            requiredPrerequisite: prevMissionId,
+          });
+          return;
+        }
+      }
     }
 
     const body = (req.body ?? {}) as Record<string, unknown>;

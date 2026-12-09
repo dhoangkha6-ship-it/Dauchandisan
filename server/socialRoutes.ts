@@ -262,6 +262,41 @@ export function createSocialRouter(db: DatabaseSync): Router {
     });
   });
 
+  router.get('/friends/search', (req: Request, res: Response) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+
+    const q = String(req.query.q ?? '').trim();
+    const pattern = q ? `%${q}%` : '%';
+    const rows = db
+      .prepare(
+        `SELECT u.id, u.display_name, u.class_code, p.explorer_code
+           FROM users u
+           LEFT JOIN passports p ON p.user_id = u.id
+          WHERE u.role = 'STUDENT' AND u.account_status = 'ACTIVE' AND u.id != ?
+            AND (u.display_name LIKE ? COLLATE NOCASE OR COALESCE(p.explorer_code, '') LIKE ? COLLATE NOCASE OR COALESCE(u.class_code, '') LIKE ? COLLATE NOCASE)
+          ORDER BY u.display_name ASC
+          LIMIT 25`,
+      )
+      .all(auth.user.id, pattern, pattern, pattern) as Array<{
+      id: string;
+      display_name: string;
+      class_code: string | null;
+      explorer_code: string | null;
+    }>;
+
+    res.json({
+      ok: true,
+      students: rows.map((r) => ({
+        playerId: r.id,
+        nickname: r.display_name,
+        classCode: r.class_code,
+        explorerCode: r.explorer_code,
+        online: multiplayerHub.isUserOnline(r.id),
+      })),
+    });
+  });
+
   router.get('/friends', (req: Request, res: Response) => {
     const auth = requireAuth(req, res);
     if (!auth) return;
