@@ -12,7 +12,7 @@ export const HUE04_STATION_SPEC: IsometricStationThemeSpec = {
   stampId: 'STAMP-HUE-04',
   stampName: 'NGƯỜI GÌN GIỮ KÝ ỨC',
   stampColors: { primary: '#8B3A2B', secondary: '#C98924', accent: '#F8CC65' },
-  worldTheme: 'CULTURAL_NHA_RUONG',
+  worldTheme: 'HISTORICAL_ARCHIVE',
   disclaimerBanner: 'Không gian trưng bày tư liệu lịch sử 2D theo Tài liệu GDĐP Huế.',
   npc: {
     id: 'npc_h04_minhtam',
@@ -20,8 +20,8 @@ export const HUE04_STATION_SPEC: IsometricStationThemeSpec = {
     role: 'Hướng dẫn viên Phòng trưng bày Lịch sử Huế',
     greeting:
       'Chào em đến với không gian “Dấu chân người đi trước”! Nơi đây lưu giữ ký ức về các nhân vật lịch sử, phong trào yêu nước và những năm tháng tuổi trẻ của Chủ tịch Hồ Chí Minh tại Huế.',
-    x: 20,
-    y: 66,
+    x: 24,
+    y: 84,
   },
   gradeRequiredMissions: {
     GRADE_6: ['H04_M01', 'H04_M05'],
@@ -257,7 +257,7 @@ export const HUE04_STATION_SPEC: IsometricStationThemeSpec = {
       sequenceSteps: [
         {
           id: 'seq_1885',
-          orderIndex: 0,
+          orderIndex: 1,
           label: 'Sự kiện Kinh thành Huế & Cần Vương',
           eraOrZone: 'Năm 1885',
           description: 'Khởi đầu phong trào Cần Vương chống thực dân Pháp.',
@@ -265,15 +265,15 @@ export const HUE04_STATION_SPEC: IsometricStationThemeSpec = {
         },
         {
           id: 'seq_1896',
-          orderIndex: 1,
+          orderIndex: 2,
           label: 'Thành lập Trường Quốc Học Huế',
           eraOrZone: 'Năm 1896',
           description: 'Ngôi trường hiện đại bên bờ Nam sông Hương.',
-          color: '#28584C',
+          color: '#194C42',
         },
         {
           id: 'seq_1908',
-          orderIndex: 2,
+          orderIndex: 3,
           label: 'Phong trào chống thuế Trung Kì',
           eraOrZone: 'Năm 1908',
           description: 'Cuộc đấu tranh sôi nổi của nhân dân Thừa Thiên Huế.',
@@ -281,7 +281,7 @@ export const HUE04_STATION_SPEC: IsometricStationThemeSpec = {
         },
         {
           id: 'seq_1945',
-          orderIndex: 3,
+          orderIndex: 4,
           label: 'Cách mạng tháng Tám thắng lợi',
           eraOrZone: 'Tháng 8/1945',
           description: 'Nhân dân Thừa Thiên Huế giành chính quyền về tay nhân dân.',

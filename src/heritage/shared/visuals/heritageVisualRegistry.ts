@@ -85,11 +85,11 @@ export const STATION_VISUAL_SPECS: Readonly<Record<string, StationVisualSpec>> =
   'HUE-04': {
     stationId: 'HUE-04',
     domain: 'HERITAGE_ARCHIVE',
-    badgeLabel: 'Phòng Lưu trữ Di sản Huế',
-    environmentCaption: 'Không gian trưng bày tư liệu văn học & lịch sử yêu nước',
-    primaryColor: '#28584C',
-    accentColor: '#E98B59',
-    surfaceTint: '#FFF8E8',
+    badgeLabel: 'Ký ức Lịch sử & Nhân vật Huế',
+    environmentCaption: 'Làng Dương Nỗ · Trường Quốc Học · Phong trào yêu nước (1885–1945)',
+    primaryColor: '#8B3A2B',
+    accentColor: '#D9A441',
+    surfaceTint: '#FFF9ED',
     defaultMotif: 'SCROLL_ARCHIVE',
   },
   'HUE-05': {
@@ -135,6 +135,51 @@ export const STATION_VISUAL_SPECS: Readonly<Record<string, StationVisualSpec>> =
 };
 
 const MISSION_CUE_MAP: Readonly<Record<string, Omit<MissionVisualCue, 'missionId'>>> = {
+  H04_M01: {
+    stationId: 'HUE-04',
+    specimenTag: 'Phòng trưng bày Sử liệu Huế',
+    caption: 'Quan sát tủ tư liệu Làng Dương Nỗ, Trường Quốc Học và truyền thống yêu nước xứ Huế',
+    motif: 'SCROLL_ARCHIVE',
+    primaryColor: '#8B3A2B',
+    accentColor: '#D9A441',
+    highlights: ['Làng Dương Nỗ', 'Trường Quốc Học Huế', 'Phong trào chống thuế 1908'],
+  },
+  H04_M02: {
+    stationId: 'HUE-04',
+    specimenTag: 'Hồ sơ Nhân vật & Di tích',
+    caption: 'Phân loại chính xác các nhân vật yêu nước tiêu biểu và di tích lưu niệm trên đất Huế',
+    motif: 'IMPERIAL_GATE',
+    primaryColor: '#8B3A2B',
+    accentColor: '#194C42',
+    highlights: ['Phan Bội Châu', 'Nguyễn Tất Thành', '112 Mai Thúc Loan'],
+  },
+  H04_M03: {
+    stationId: 'HUE-04',
+    specimenTag: 'Dấu chân tuổi trẻ tại Huế',
+    caption: 'Lần theo 3 điểm di tích lưu niệm gắn với 10 năm tuổi thơ và niên thiếu của Nguyễn Tất Thành',
+    motif: 'SCROLL_ARCHIVE',
+    primaryColor: '#795039',
+    accentColor: '#D9A441',
+    highlights: ['112 Mai Thúc Loan', 'Nhà lưu niệm Dương Nỗ', 'Trường Quốc Học (1908)'],
+  },
+  H04_M04: {
+    stationId: 'HUE-04',
+    specimenTag: 'Trục thời gian 1885–1945',
+    caption: 'Phục dựng trình tự các sự kiện yêu nước và cách mạng tiêu biểu tại Thừa Thiên Huế',
+    motif: 'SCROLL_ARCHIVE',
+    primaryColor: '#8B3A2B',
+    accentColor: '#F28B30',
+    highlights: ['Kinh thành Huế 1885', 'Quốc Học 1896', 'Chống thuế 1908', 'Tháng Tám 1945'],
+  },
+  H04_M05: {
+    stationId: 'HUE-04',
+    specimenTag: 'Gìn giữ Ký ức Lịch sử',
+    caption: 'Ứng xử văn minh tại di tích lưu niệm và lan tỏa kiến thức lịch sử từ nguồn tin cậy',
+    motif: 'IMPERIAL_GATE',
+    primaryColor: '#194C42',
+    accentColor: '#D9A441',
+    highlights: ['Bảo vệ hiện vật di tích', 'Kiểm chứng nguồn GDĐP', 'Trách nhiệm thế hệ trẻ'],
+  },
   H05_M01: {
     stationId: 'HUE-05',
     specimenTag: 'Bản đồ làng nghề Huế',

@@ -4,73 +4,75 @@
  * ============================================================================ */
 
 :root {
-  /* Core V5.0 Bright Daylight Surfaces */
-  --color-cream: #FFF8E8;
+  /* Core V11.3 Bright Daylight High-Contrast Heritage Palette */
+  --color-cream: #FFF9ED;
   --color-ivory: #FFFCF5;
   --color-sky: #A3DCF2;
   --color-sky-soft: #DFF3FF;
-  --color-sand: #EBD9B5;
+  --color-sand: #E6D4AE;
 
-  /* Brand Heritage & Adventure Accents (V5.0 Official Palette) */
-  --color-heritage-green: #28584C;
-  --color-nature-green: #79B98A;
-  --color-sunshine-gold: #F8CC65;
-  --color-warm-coral: #F09B78;
-  --color-hue-violet: #B9A1DC;
+  /* Official Brand Heritage & FPT Accents (V11.3) */
+  --color-heritage-green: #194C42;
+  --color-nature-green: #2F7D57;
+  --color-sunshine-gold: #D9A441;
+  --color-fpt-orange: #F28B30;
+  --color-earth-brown: #795039;
+  --color-warm-coral: #F28B30;
+  --color-hue-violet: #6D4C9E;
 
   /* Semantic Aliases (preserved for full backward compatibility) */
-  --color-bg-paper: #FFF8E8;
+  --color-bg-paper: #FFF9ED;
   --color-bg-parchment: #FFFCF5;
   --color-bg-surface: #FFFFFF;
-  --color-bg-muted: #F5ECD8;
-  --color-bg-dark-emerald: #28584C;
-  --color-bg-dark-slate: #1D443A;
+  --color-bg-muted: #F6ECD9;
+  --color-bg-dark-emerald: #194C42;
+  --color-bg-dark-slate: #133A32;
 
-  --color-primary: #28584C;
-  --color-primary-hover: #1E473D;
-  --color-primary-soft: #E5F3EC;
+  --color-primary: #194C42;
+  --color-primary-hover: #133A32;
+  --color-primary-soft: #E6F4EF;
 
-  --color-imperial-red: #B83D32;
-  --color-imperial-red-hover: #9E3026;
-  --color-imperial-gold: #F8CC65;
-  --color-imperial-gold-soft: #FDF1CF;
-  --color-ochre: #F09B78;
+  --color-imperial-red: #9E3026;
+  --color-imperial-red-hover: #81241C;
+  --color-imperial-gold: #D9A441;
+  --color-imperial-gold-soft: #FBF0D3;
+  --color-ochre: #F28B30;
 
-  /* High-Contrast Daylight Text Hierarchy */
-  --color-text-primary: #243A36;
-  --color-text-secondary: #3E5953;
-  --color-text-muted: #58726B;
-  --color-text-on-dark: #FFF8E8;
+  /* High-Contrast Daylight Text Hierarchy (>= 4.5:1 on #FFF9ED and #FFFFFF) */
+  --color-text-primary: #20332E;
+  --color-text-secondary: #344D46;
+  --color-text-muted: #4C645D;
+  --color-text-on-dark: #FFF9ED;
 
   /* Warm Sand & Subtle Borders */
-  --color-border-subtle: #EBD9B5;
-  --color-border-strong: #D9C092;
+  --color-border-subtle: #DFCBA4;
+  --color-border-strong: #C5AA78;
 
   /* Semantic Feedback */
-  --color-success: #2F7D57;
+  --color-success: #1E6B47;
   --color-success-bg: #E7F6EE;
-  --color-warning: #B77014;
-  --color-warning-bg: #FFF4DC;
-  --color-danger: #C5392F;
+  --color-warning: #8C520D;
+  --color-warning-bg: #FFF3D6;
+  --color-danger: #A82B22;
   --color-danger-bg: #FDECEC;
-  --color-info: #257099;
-  --color-info-bg: #E5F4FC;
+  --color-info: #1C5B80;
+  --color-info-bg: #E6F4FC;
 
-  /* Typography — Max 3 Vietnamese-Ready Fonts */
-  --font-display: 'Lora', Georgia, 'Times New Roman', serif;
+  /* Typography — Clean Vietnamese Be Vietnam Pro Primary + Lora Display Accent */
+  --font-display: 'Be Vietnam Pro', 'Lora', system-ui, sans-serif;
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* V9.0 Classroom & Projector-Readable Educational Type Scale */
-  --text-station-title: clamp(1.875rem, 2.6vw, 2.75rem); /* 30–44px */
+  /* V11.3 Standardized Vietnamese Classroom & Projector Type Scale */
+  --text-station-title: clamp(1.875rem, 2.5vw, 2.5rem); /* 30–40px */
   --text-mission-title: clamp(1.75rem, 2.25vw, 2.25rem); /* 28–36px */
-  --text-activity-title: clamp(1.625rem, 2.1vw, 2.25rem); /* 26–36px */
+  --text-activity-title: clamp(1.5rem, 2vw, 2rem); /* 24–32px */
   --text-question: clamp(1.375rem, 1.75vw, 1.75rem); /* 22–28px */
   --text-learning-body: clamp(1.125rem, 1.35vw, 1.375rem); /* 18–22px */
-  --text-npc-dialogue: clamp(1.125rem, 1.35vw, 1.375rem); /* 18–22px */
-  --text-answer-option: clamp(1.125rem, 1.45vw, 1.5rem); /* 18–24px */
-  --text-game-button: clamp(1.0625rem, 1.25vw, 1.25rem); /* 17–20px */
-  --text-source-caption: 0.9375rem; /* 15px */
+  --text-npc-dialogue: clamp(1.125rem, 1.3vw, 1.3125rem); /* 18–21px */
+  --text-answer-option: clamp(1.125rem, 1.35vw, 1.375rem); /* 18–22px */
+  --text-game-button: clamp(1rem, 1.2vw, 1.1875rem); /* 16–19px */
+  --text-source-caption: 0.9375rem; /* 15px (14–16px spec) */
 
   /* Elevation & Depth (soft warm daylight shadows) */
   --shadow-sm: 0 2px 6px rgba(36, 58, 54, 0.06);

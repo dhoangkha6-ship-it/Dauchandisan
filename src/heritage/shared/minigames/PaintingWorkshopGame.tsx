@@ -89,9 +89,9 @@ export function PaintingWorkshopGame({
   };
 
   return (
-    <div data-testid="painting-workshop-game" className="space-y-4 text-xs text-[#17322b]">
+    <div data-testid="painting-workshop-game" className="space-y-4 text-base text-[#20332E]">
       {/* Stepper */}
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
           { n: 1 as const, label: '1. Ván in' },
           { n: 2 as const, label: '2. In nét đen' },
@@ -100,12 +100,12 @@ export function PaintingWorkshopGame({
         ].map((s) => (
           <div
             key={s.n}
-            className={`rounded-xl border px-2 py-1.5 text-center font-extrabold ${
+            className={`rounded-xl border-2 px-3 py-2.5 text-center text-sm font-extrabold ${
               step === s.n
-                ? 'border-[#18594b] bg-[#18594b] text-[#fff8e8]'
+                ? 'border-[#194C42] bg-[#194C42] text-[#FFF9ED]'
                 : step > s.n
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                  : 'border-[#dfd0b1] bg-[#faf5e8] text-[#5e736b]'
+                  ? 'border-[#194C42] bg-[#E5F6EE] text-[#194C42]'
+                  : 'border-[#CBB890] bg-[#FFF9ED] text-[#20332E]'
             }`}
           >
             {step > s.n ? '✓ ' : ''}
@@ -114,8 +114,8 @@ export function PaintingWorkshopGame({
         ))}
       </div>
 
-      <p className="rounded-xl border border-[#e3d2a8] bg-[#fffaf0] px-3 py-1.5 text-[11px] text-[#6c4812]">
-        <strong>Lưu ý sư phạm:</strong> Mẫu hoa sen – sông Hương dưới đây là <em>mẫu thực hành mô phỏng quy trình 4 bước</em> (GDĐP Lớp 7, tr. 38–40), không phải mộc bản tín ngưỡng gốc và không chấm thẩm mỹ theo một đáp án duy nhất.
+      <p className="rounded-xl border-2 border-[#D9A441] bg-[#FFF9ED] px-4 py-2.5 text-sm font-semibold text-[#20332E]">
+        <strong className="text-[#795039]">Lưu ý sư phạm:</strong> Mẫu hoa sen – sông Hương dưới đây là <em>mẫu thực hành mô phỏng quy trình 4 bước</em> (GDĐP Lớp 7, tr. 38–40), không phải mộc bản tín ngưỡng gốc và không chấm thẩm mỹ theo một đáp án duy nhất.
       </p>
 
       {/* STEP 1: Chuẩn bị ván in */}
@@ -154,7 +154,7 @@ export function PaintingWorkshopGame({
               type="button"
               disabled={carvedCount < 4}
               onClick={() => setStep(2)}
-              className="rounded-xl bg-[#18594b] px-4 py-2 font-extrabold text-[#fff8e8] disabled:opacity-45 cursor-pointer"
+              className="min-h-[46px] rounded-xl bg-[#194C42] px-5 py-2.5 text-base font-extrabold text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] cursor-pointer"
             >
               Sang Bước 2: In bản nét đen →
             </button>
@@ -164,16 +164,16 @@ export function PaintingWorkshopGame({
 
       {/* STEP 2: In bản nét đen */}
       {step === 2 && (
-        <div className="rounded-2xl border border-[#d6c6a4] bg-white p-4 space-y-3">
-          <p className="font-extrabold text-[#18594b]">
+        <div className="rounded-2xl border-2 border-[#CBB890] bg-white p-4 space-y-3">
+          <p className="text-lg font-extrabold text-[#194C42]">
             Bước 2: Bôi mực đen lên ván → Đặt giấy dó → Ấn in & chờ khô bản nét
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             <button
               type="button"
               onClick={() => setInkApplied(true)}
-              className={`rounded-xl border px-3 py-2 font-bold cursor-pointer ${
-                inkApplied ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-[#cdb891] bg-[#faf5e8]'
+              className={`min-h-[44px] rounded-xl border-2 px-4 py-2 text-base font-bold cursor-pointer ${
+                inkApplied ? 'border-[#194C42] bg-[#E5F6EE] text-[#194C42]' : 'border-[#CBB890] bg-[#FFF9ED] text-[#20332E]'
               }`}
             >
               {inkApplied ? '✓ Đã bôi mực đen' : '1. Quét mực đen lên ván'}
@@ -182,8 +182,8 @@ export function PaintingWorkshopGame({
               type="button"
               disabled={!inkApplied}
               onClick={() => setPaperPlaced(true)}
-              className={`rounded-xl border px-3 py-2 font-bold disabled:opacity-40 cursor-pointer ${
-                paperPlaced ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-[#cdb891] bg-[#faf5e8]'
+              className={`min-h-[44px] rounded-xl border-2 px-4 py-2 text-base font-bold disabled:bg-[#EAE3D5] disabled:text-[#6E675C] cursor-pointer ${
+                paperPlaced ? 'border-[#194C42] bg-[#E5F6EE] text-[#194C42]' : 'border-[#CBB890] bg-[#FFF9ED] text-[#20332E]'
               }`}
             >
               {paperPlaced ? '✓ Đã đặt giấy dó & ấn in' : '2. Đặt giấy dó & ấn in'}
@@ -192,8 +192,8 @@ export function PaintingWorkshopGame({
               type="button"
               disabled={!paperPlaced}
               onClick={() => setPrintDry(true)}
-              className={`rounded-xl border px-3 py-2 font-bold disabled:opacity-40 cursor-pointer ${
-                printDry ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : 'border-[#cdb891] bg-[#faf5e8]'
+              className={`min-h-[44px] rounded-xl border-2 px-4 py-2 text-base font-bold disabled:bg-[#EAE3D5] disabled:text-[#6E675C] cursor-pointer ${
+                printDry ? 'border-[#194C42] bg-[#E5F6EE] text-[#194C42]' : 'border-[#CBB890] bg-[#FFF9ED] text-[#20332E]'
               }`}
             >
               {printDry ? '✓ Bản nét đen đã khô' : '3. Chờ bản in khô ráo'}
@@ -201,8 +201,8 @@ export function PaintingWorkshopGame({
           </div>
 
           {paperPlaced && (
-            <div className="rounded-xl border border-[#dfd0b1] bg-[#faf6ea] p-3 text-center">
-              <p className="text-[11px] font-bold text-[#3b5249]">
+            <div className="rounded-xl border-2 border-[#D9A441] bg-[#FFF9ED] p-3.5 text-center">
+              <p className="text-base font-bold text-[#20332E]">
                 {printDry
                   ? 'Bản nét đen trên giấy dó đã khô hoàn toàn — sẵn sàng tô màu thủ công!'
                   : 'Bản nét đen đã hiện rõ trên giấy dó. Hãy bấm "Chờ bản in khô ráo" để tiếp tục.'}
@@ -215,7 +215,7 @@ export function PaintingWorkshopGame({
               type="button"
               disabled={!printDry}
               onClick={() => setStep(3)}
-              className="rounded-xl bg-[#18594b] px-4 py-2 font-extrabold text-[#fff8e8] disabled:opacity-45 cursor-pointer"
+              className="min-h-[46px] rounded-xl bg-[#194C42] px-5 py-2.5 text-base font-extrabold text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] cursor-pointer"
             >
               Sang Bước 3: Tô màu thủ công →
             </button>
@@ -374,7 +374,7 @@ export function PaintingWorkshopGame({
                     type="button"
                     disabled={history.length === 0}
                     onClick={undoPaint}
-                    className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl border border-[#cdb891] bg-white py-1.5 font-bold disabled:opacity-40 cursor-pointer"
+                    className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-1 rounded-xl border-2 border-[#CBB890] bg-white py-2 font-bold text-[#20332E] disabled:bg-[#EAE3D5] disabled:text-[#6E675C] cursor-pointer"
                   >
                     <Undo2 className="h-3.5 w-3.5" /> Hoàn tác
                   </button>
@@ -393,7 +393,7 @@ export function PaintingWorkshopGame({
                   type="button"
                   disabled={coloredCount < 3}
                   onClick={() => setStep(4)}
-                  className="w-full rounded-xl bg-[#18594b] py-2 font-extrabold text-[#fff8e8] disabled:opacity-45 cursor-pointer"
+                  className="min-h-[46px] w-full rounded-xl bg-[#194C42] py-2.5 font-extrabold text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] cursor-pointer"
                 >
                   Sang Bước 4: Phơi tranh →
                 </button>
@@ -453,7 +453,7 @@ export function PaintingWorkshopGame({
                       },
                     })
                   }
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#9c2824] py-2.5 font-extrabold text-[#fff8e8] disabled:opacity-45 cursor-pointer"
+                  className="min-h-[48px] w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#194C42] py-3 font-extrabold text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] cursor-pointer"
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   <span>Lưu tác phẩm & Hoàn thành</span>

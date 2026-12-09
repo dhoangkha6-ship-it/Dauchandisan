@@ -109,19 +109,19 @@ export function CulturalCardEditorGame({
   };
 
   return (
-    <div data-testid="cultural-card-editor" className="grid gap-4 lg:grid-cols-[1fr_320px] text-xs text-[#17322b]">
+    <div data-testid="cultural-card-editor" className="grid gap-5 lg:grid-cols-[1.25fr_1fr] text-base text-[#20332E]">
       {/* Editor Form */}
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap gap-1.5">
+      <div className="space-y-3.5">
+        <div className="flex flex-wrap gap-2">
           {MOTIFS.map((m) => (
             <button
               key={m.id}
               type="button"
               onClick={() => setMotif(m.id)}
-              className={`rounded-xl border px-2.5 py-1 font-bold cursor-pointer ${
+              className={`min-h-[44px] rounded-xl border-2 px-3.5 py-2 text-sm font-extrabold cursor-pointer transition ${
                 motif === m.id
-                  ? 'border-[#18594b] bg-[#eef7f4] text-[#18594b]'
-                  : 'border-[#d6c6a4] bg-white'
+                  ? 'border-[#194C42] bg-[#194C42] text-[#FFF9ED]'
+                  : 'border-[#CBB890] bg-white text-[#20332E] hover:bg-[#FFF9ED]'
               }`}
             >
               {m.label}
@@ -130,17 +130,17 @@ export function CulturalCardEditorGame({
         </div>
 
         <div>
-          <label className="font-extrabold text-[#184f40]">Tiêu đề thẻ giới thiệu văn hóa Huế</label>
+          <label className="text-base font-extrabold text-[#194C42]">Tiêu đề thẻ giới thiệu văn hóa Huế</label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-[#cdb891] bg-[#fdfaf2] px-3 py-2 font-bold"
+            className="mt-1.5 min-h-[46px] w-full rounded-xl border-2 border-[#CBB890] bg-white px-3.5 py-2 text-base font-bold text-[#20332E]"
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label className="font-extrabold text-[#184f40]">Ba dữ kiện chính xác theo sách GDĐP</label>
+        <div className="space-y-2">
+          <label className="text-base font-extrabold text-[#194C42]">Ba dữ kiện chính xác theo sách GDĐP</label>
           {[
             { val: fact1, set: setFact1, ph: 'Dữ kiện 1...' },
             { val: fact2, set: setFact2, ph: 'Dữ kiện 2...' },
@@ -152,73 +152,73 @@ export function CulturalCardEditorGame({
               value={row.val}
               onChange={(e) => row.set(e.target.value)}
               placeholder={row.ph}
-              className="w-full rounded-xl border border-[#cdb891] bg-white px-3 py-1.5"
+              className="min-h-[44px] w-full rounded-xl border-2 border-[#CBB890] bg-white px-3.5 py-2 text-base text-[#20332E]"
             />
           ))}
         </div>
 
         <div>
-          <label className="font-extrabold text-[#184f40]">Cảm nhận cá nhân (1–2 câu)</label>
+          <label className="text-base font-extrabold text-[#194C42]">Cảm nhận cá nhân (1–2 câu)</label>
           <textarea
-            rows={2}
+            rows={3}
             value={reflection}
             onChange={(e) => setReflection(e.target.value)}
             placeholder="Ví dụ: Em rất tự hào về âm nhạc và văn học Huế và muốn giới thiệu nét đẹp này tới bạn bè..."
-            className="mt-1 w-full rounded-xl border border-[#cdb891] bg-white p-2.5"
+            className="mt-1.5 w-full rounded-xl border-2 border-[#CBB890] bg-white p-3 text-base text-[#20332E]"
           />
         </div>
 
         <div>
-          <label className="font-extrabold text-[#184f40]">Thông tin nguồn học liệu</label>
+          <label className="text-base font-extrabold text-[#194C42]">Thông tin nguồn học liệu</label>
           <input
             type="text"
             value={sourceText}
             onChange={(e) => setSourceText(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-[#cdb891] bg-[#fdfaf2] px-3 py-1.5 text-[11px]"
+            className="mt-1.5 min-h-[44px] w-full rounded-xl border-2 border-[#CBB890] bg-[#FFF9ED] px-3.5 py-2 text-sm font-semibold text-[#20332E]"
           />
         </div>
       </div>
 
       {/* Live Preview + Actions */}
-      <div className="space-y-3">
-        <div className="overflow-hidden rounded-2xl border-2 border-[#d4a446] bg-[#fffaf0] shadow-md">
-          <div className="px-4 py-3 text-[#fff8e8]" style={{ backgroundColor: selectedMotif.accent }}>
-            <p className="font-mono text-[10px] uppercase tracking-wider text-[#f7dca0]">
+      <div className="space-y-3.5">
+        <div className="overflow-hidden rounded-2xl border-2 border-[#D9A441] bg-[#FFF9ED] shadow-md">
+          <div className="px-4 py-3.5 text-[#FFF9ED]" style={{ backgroundColor: selectedMotif.accent }}>
+            <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#FFE4A3]">
               Thẻ Sứ giả Văn hóa Huế
             </p>
-            <h4 className="mt-0.5 font-display text-sm font-black">{title || 'Tiêu đề thẻ'}</h4>
+            <h4 className="mt-0.5 font-display text-lg font-black">{title || 'Tiêu đề thẻ'}</h4>
           </div>
-          <div className="space-y-2 p-3.5 text-[11px]">
-            <ul className="list-disc pl-4 space-y-1 text-[#244038]">
+          <div className="space-y-3 p-4 text-base">
+            <ul className="list-disc pl-5 space-y-1.5 text-[#20332E]">
               <li>{fact1}</li>
               <li>{fact2}</li>
               <li>{fact3}</li>
             </ul>
-            <p className="rounded-xl bg-[#f5efe0] p-2 italic text-[#5e4214]">
+            <p className="rounded-xl border border-[#DFD0B1] bg-white p-3 italic text-[#795039]">
               "{reflection || 'Hãy viết 1–2 câu cảm nhận của em...'}"
             </p>
-            <p className="text-[10px] font-bold text-[#5e736b]">Nguồn: {sourceText}</p>
+            <p className="text-sm font-bold text-[#194C42]">Nguồn: {sourceText}</p>
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#e3d2a8] bg-[#fffaf0] p-2.5 text-[10px] text-[#6c4812]">
-          <strong>Rubric GV chấm (tối đa 8 điểm):</strong> Kiến thức chính xác (0–2) · Ví dụ cụ thể (0–2) · Diễn đạt rõ ràng (0–2) · Trân trọng văn hóa (0–2).
+        <div className="rounded-xl border-2 border-[#D9A441] bg-[#FFF9ED] p-3 text-sm text-[#20332E]">
+          <strong className="text-[#795039]">Rubric GV chấm (tối đa 8 điểm):</strong> Kiến thức chính xác (0–2) · Ví dụ cụ thể (0–2) · Diễn đạt rõ ràng (0–2) · Trân trọng văn hóa (0–2).
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setDraftSaved(true)}
-            className="flex-1 rounded-xl border border-[#cdb891] bg-white py-2 font-bold cursor-pointer"
+            className="min-h-[46px] flex-1 rounded-xl border-2 border-[#CBB890] bg-white px-4 py-2 text-base font-bold text-[#20332E] hover:bg-[#FFF9ED] cursor-pointer"
           >
             {draftSaved ? '✓ Đã lưu nháp' : 'Lưu bản nháp'}
           </button>
           <button
             type="button"
             onClick={downloadCardPng}
-            className="inline-flex items-center gap-1 rounded-xl border border-[#18594b] bg-white px-3 py-2 font-extrabold text-[#18594b] cursor-pointer"
+            className="inline-flex min-h-[46px] items-center gap-1.5 rounded-xl border-2 border-[#194C42] bg-white px-4 py-2 text-base font-extrabold text-[#194C42] hover:bg-[#E5F6EE] cursor-pointer"
           >
-            <Download className="h-3.5 w-3.5" /> PNG
+            <Download className="h-4 w-4" /> Tải PNG
           </button>
         </div>
 
@@ -246,9 +246,9 @@ export function CulturalCardEditorGame({
               },
             })
           }
-          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#6c3483] py-2.5 font-extrabold text-[#fff8e8] disabled:opacity-45 cursor-pointer"
+          className="min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#194C42] py-3 text-base font-extrabold text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] hover:bg-[#133C34] cursor-pointer"
         >
-          <CheckCircle2 className="h-4 w-4" />
+          <CheckCircle2 className="h-5 w-5" />
           <span>Gửi thẻ cho thầy cô nhận xét</span>
         </button>
       </div>

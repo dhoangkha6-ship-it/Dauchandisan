@@ -1076,30 +1076,32 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
         </aside>
       )}
 
-      {/* Shared Phase 09 Minimalist HUD */}
-      <HeritageGameplayHUD
-        stationLabel={`Trạm 01 · ${HUE01_STATION_CONFIG.stationTitle}`}
-        sceneLabel={`Tháp Phú Diên · ${completedMissionIds.length}/5 nhiệm vụ · ${HUE01_GRADE_POLICIES[gradeBand].label}`}
-        studentDisplayName={playerConfig.displayName}
-        earnedStampsCount={earnedStampsCount}
-        totalStampsCount={totalStampsCount}
-        activeQuestCount={5 - completedMissionIds.length}
-        discoveriesCount={discoveries.length}
-        audioSettings={audioSettings}
-        reducedMotion={reducedMotion}
-        onBackToMap={() => navigate(ROUTES.STUDENT_MAP_HUE)}
-        onOpenPassport={() => setPassportOpen(true)}
-        onOpenInventory={() =>
-          showToast(
-            `Túi đồ khảo cổ: Chổi khảo cổ, Kính lúp, Hộ chiếu Di sản và ${discoveries.length} hồ sơ hiện vật đã ghi nhận.`,
-          )
-        }
-        onOpenJournal={() => setJournalOpen(true)}
-        onToggleQuests={() => setQuestPanelOpen((v) => !v)}
-        onToggleDau={() => setDauOpen((v) => !v)}
-        onUpdateAudio={(patch) => setAudioSettings(audioRef.current!.updateSettings(patch))}
-        onToggleReducedMotion={() => setReducedMotion((v) => !v)}
-      />
+      {/* Shared Phase 09 Minimalist HUD (unmounted during MISSION_ACTIVE) */}
+      {!activeMinigame && (
+        <HeritageGameplayHUD
+          stationLabel={`Trạm 01 · ${HUE01_STATION_CONFIG.stationTitle}`}
+          sceneLabel={`Tháp Phú Diên · ${completedMissionIds.length}/5 nhiệm vụ · ${HUE01_GRADE_POLICIES[gradeBand].label}`}
+          studentDisplayName={playerConfig.displayName}
+          earnedStampsCount={earnedStampsCount}
+          totalStampsCount={totalStampsCount}
+          activeQuestCount={5 - completedMissionIds.length}
+          discoveriesCount={discoveries.length}
+          audioSettings={audioSettings}
+          reducedMotion={reducedMotion}
+          onBackToMap={() => navigate(ROUTES.STUDENT_MAP_HUE)}
+          onOpenPassport={() => setPassportOpen(true)}
+          onOpenInventory={() =>
+            showToast(
+              `Túi đồ khảo cổ: Chổi khảo cổ, Kính lúp, Hộ chiếu Di sản và ${discoveries.length} hồ sơ hiện vật đã ghi nhận.`,
+            )
+          }
+          onOpenJournal={() => setJournalOpen(true)}
+          onToggleQuests={() => setQuestPanelOpen((v) => !v)}
+          onToggleDau={() => setDauOpen((v) => !v)}
+          onUpdateAudio={(patch) => setAudioSettings(audioRef.current!.updateSettings(patch))}
+          onToggleReducedMotion={() => setReducedMotion((v) => !v)}
+        />
+      )}
 
       {/* Independent Canvas Minigame Host (§22) */}
       {activeMinigame && (

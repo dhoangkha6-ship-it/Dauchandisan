@@ -176,9 +176,9 @@ export function SustainableCityBuilderGame({
     balanceExplain.trim().length >= 10;
 
   return (
-    <div data-testid="sustainable-city-builder" className="space-y-4 text-xs text-[#17322b]">
+    <div data-testid="sustainable-city-builder" className="space-y-4 text-base text-[#20332E]">
       {/* 3-Stage Stepper */}
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {[
           { n: 1 as const, label: 'Chặng 1: 5 mốc đô thị hóa' },
           { n: 2 as const, label: 'Chặng 2: Quy hoạch Huế (100đ)' },
@@ -186,12 +186,12 @@ export function SustainableCityBuilderGame({
         ].map((s) => (
           <div
             key={s.n}
-            className={`rounded-xl border px-2.5 py-1.5 text-center font-extrabold ${
+            className={`rounded-xl border-2 px-3 py-2.5 text-center text-sm font-extrabold ${
               stage === s.n
-                ? 'border-[#18594b] bg-[#18594b] text-[#fff8e8]'
+                ? 'border-[#194C42] bg-[#194C42] text-[#FFF9ED]'
                 : stage > s.n
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                  : 'border-[#dfd0b1] bg-[#faf5e8] text-[#5e736b]'
+                  ? 'border-[#194C42] bg-[#E5F6EE] text-[#194C42]'
+                  : 'border-[#CBB890] bg-[#FFF9ED] text-[#20332E]'
             }`}
           >
             {stage > s.n ? '✓ ' : ''}
@@ -203,42 +203,44 @@ export function SustainableCityBuilderGame({
       {/* STAGE 1 */}
       {stage === 1 && (
         <div className="space-y-3">
-          <p className="rounded-xl border border-[#e3d2a8] bg-[#fffaf0] px-3 py-2 text-[11px] text-[#6c4812]">
-            Sắp xếp 5 mốc phân kỳ đô thị hóa Huế theo <strong>Hình 3.1, trang 62 (GDĐP Lớp 8)</strong>. Lưu ý: mốc <strong>1804</strong> là phân kỳ đô thị hóa theo tài liệu, không nhầm với năm 1802 lập triều Nguyễn.
+          <p className="rounded-xl border-2 border-[#D9A441] bg-[#FFF9ED] px-4 py-3 text-base text-[#20332E]">
+            Sắp xếp 5 mốc phân kỳ đô thị hóa Huế theo <strong className="text-[#194C42]">Hình 3.1, trang 62 (GDĐP Lớp 8)</strong>. Lưu ý: mốc <strong className="text-[#795039]">1804</strong> là phân kỳ đô thị hóa theo tài liệu, không nhầm với năm 1802 lập triều Nguyễn.
           </p>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             {milestones.map((m, idx) => (
-              <div key={m.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#d6c6a4] bg-white p-2.5">
+              <div key={m.id} className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#CBB890] bg-white p-3.5">
                 <div>
-                  <p className="font-extrabold text-[#18594b]">{idx + 1}. {m.label}</p>
-                  <p className="text-[11px] text-[#455e56]">{m.desc}</p>
+                  <p className="text-base font-extrabold text-[#194C42]">{idx + 1}. {m.label}</p>
+                  <p className="text-sm leading-relaxed text-[#20332E]">{m.desc}</p>
                 </div>
-                <div className="flex gap-1">
+                <div className="flex gap-1.5">
                   <button
                     type="button"
+                    aria-label="Di chuyển mốc lên"
                     disabled={idx === 0}
                     onClick={() => moveMilestone(idx, -1)}
-                    className="rounded-lg border border-[#cdb891] bg-[#faf5e8] p-1.5 disabled:opacity-35 cursor-pointer"
+                    className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border-2 border-[#CBB890] bg-[#FFF9ED] text-[#20332E] disabled:bg-[#EAE3D5] disabled:text-[#787062] cursor-pointer"
                   >
-                    <ArrowUp className="h-3.5 w-3.5" />
+                    <ArrowUp className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
+                    aria-label="Di chuyển mốc xuống"
                     disabled={idx === milestones.length - 1}
                     onClick={() => moveMilestone(idx, 1)}
-                    className="rounded-lg border border-[#cdb891] bg-[#faf5e8] p-1.5 disabled:opacity-35 cursor-pointer"
+                    className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border-2 border-[#CBB890] bg-[#FFF9ED] text-[#20332E] disabled:bg-[#EAE3D5] disabled:text-[#787062] cursor-pointer"
                   >
-                    <ArrowDown className="h-3.5 w-3.5" />
+                    <ArrowDown className="h-4 w-4" />
                   </button>
                 </div>
               </div>
             ))}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <button
               type="button"
               onClick={checkTimeline}
-              className="rounded-xl border border-[#18594b] bg-[#eef7f4] px-3.5 py-2 font-extrabold text-[#18594b] cursor-pointer"
+              className="min-h-[46px] rounded-xl border-2 border-[#194C42] bg-[#E5F6EE] px-4 py-2 text-base font-extrabold text-[#194C42] hover:bg-[#D4EFE2] cursor-pointer"
             >
               Kiểm tra 5 mốc đô thị hóa
             </button>
@@ -246,7 +248,7 @@ export function SustainableCityBuilderGame({
               type="button"
               disabled={!timelineOk}
               onClick={() => setStage(2)}
-              className="rounded-xl bg-[#18594b] px-4 py-2 font-extrabold text-[#fff8e8] disabled:opacity-45 cursor-pointer"
+              className="min-h-[46px] rounded-xl bg-[#194C42] px-5 py-2 text-base font-extrabold text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] cursor-pointer"
             >
               Mở không gian Huế tương lai →
             </button>
@@ -411,7 +413,7 @@ export function SustainableCityBuilderGame({
                 type="button"
                 disabled={selectedIds.length === 0}
                 onClick={() => setSelectedIds((p) => p.slice(0, -1))}
-                className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl border border-[#cdb891] bg-white py-1.5 font-bold disabled:opacity-40 cursor-pointer"
+                className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-1 rounded-xl border-2 border-[#CBB890] bg-white py-2 font-bold text-[#20332E] disabled:bg-[#EAE3D5] disabled:text-[#6E675C] cursor-pointer"
               >
                 <Undo2 className="h-3.5 w-3.5" /> Hoàn tác
               </button>
@@ -436,7 +438,7 @@ export function SustainableCityBuilderGame({
               type="button"
               disabled={selectedIds.length < 3}
               onClick={() => setStage(3)}
-              className="w-full rounded-xl bg-[#18594b] py-2 font-extrabold text-[#fff8e8] disabled:opacity-45 cursor-pointer"
+              className="min-h-[46px] w-full rounded-xl bg-[#194C42] py-2.5 font-extrabold text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] cursor-pointer"
             >
               Sang Chặng 3: Phản biện ({selectedIds.length}/3+ dự án) →
             </button>
@@ -516,7 +518,7 @@ export function SustainableCityBuilderGame({
                   },
                 })
               }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#9c2824] px-4 py-2.5 font-extrabold text-[#fff8e8] disabled:opacity-45 cursor-pointer"
+              className="min-h-[48px] inline-flex items-center gap-1.5 rounded-xl bg-[#194C42] px-5 py-3 font-extrabold text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] cursor-pointer"
             >
               <CheckCircle2 className="h-4 w-4" />
               <span>Gửi bản quy hoạch cho thầy cô</span>

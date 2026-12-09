@@ -3,7 +3,6 @@ import {
   ArrowDown,
   ArrowUp,
   CheckCircle2,
-  Droplets,
   HelpCircle,
   RotateCcw,
   Sparkles,
@@ -27,6 +26,11 @@ import {
   HeritageMotifIcon,
   MissionVisualHeaderBanner,
 } from '../visuals/HeritageVisualCueCard';
+import {
+  HeritageMediaInspector,
+  HueNatureSimulationStage,
+  HueSoundPreviewPanel,
+} from './HeritageMediaInspector';
 
 interface SharedGameProps {
   mission: SharedMissionSpec;
@@ -53,6 +57,7 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
   const attemptScope = `${mission.missionId}_${activeGrade}`;
   const [attempt, setAttempt] = useState(() => loadOrCreateMissionAttempt('student', attemptScope));
   const [explored, setExplored] = useState<Record<string, boolean>>({});
+  const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
   const [selectedLeft, setSelectedLeft] = useState<string | null>(null);
   const [matched, setMatched] = useState<Record<string, boolean>>({});
   const [followUpAns, setFollowUpAns] = useState<Record<string, string>>(
@@ -168,64 +173,96 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
         </div>
       )}
 
-      {/* Stage 1: Visual Specimen Hotspots */}
+      {/* HUE-06 Acoustic Study Synth Panel for Music Missions */}
+      {(mission.missionId === 'H06_M04' || mission.missionId === 'H06_M05') && (
+        <HueSoundPreviewPanel />
+      )}
+
+      {/* Stage 1: V11.3 65/35 Interactive Visual Inspector + Specimen Exploration */}
       {hotspots.length > 0 && (
         <div className="space-y-3">
-          <p className="v5-activity-title text-[#28584C]">
-            Chặng 1: Chạm khám phá hiện vật & tư liệu ({Object.keys(explored).length}/{hotspots.length})
+          <p className="v5-activity-title text-[#194C42]">
+            Chặng 1: Quan sát hiện vật & chạm khám phá tư liệu ({Object.keys(explored).length}/{hotspots.length})
           </p>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {hotspots.map((h) => {
-              const isOpen = Boolean(explored[h.id]);
-              const motif = getItemVisualGlyph(h.label, `${h.tag} ${h.detail}`);
-              return (
-                <button
-                  key={h.id}
-                  type="button"
-                  onClick={() => setExplored((p) => ({ ...p, [h.id]: true }))}
-                  className={`rounded-2xl border-2 p-4 text-left transition cursor-pointer ${
-                    isOpen
-                      ? 'border-[#559B72] bg-[#EFFAF3] shadow-xs'
-                      : 'border-[#EBD9B5] bg-[#FFFCF5] hover:border-[#F5BF53] hover:bg-[#FFF8E8]'
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="shrink-0 rounded-xl border border-[#EBD9B5] bg-white p-1.5">
-                      <HeritageMotifIcon motif={motif} className="h-11 w-11" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span className="text-base font-extrabold text-[#243A36]">{h.label}</span>
-                        {isOpen ? (
-                          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#559B72]" />
-                        ) : (
-                          <span className="rounded-lg bg-[#FFF2CC] px-2 py-0.5 text-xs font-extrabold text-[#7A5110]">
-                            Khám phá
-                          </span>
-                        )}
+          <div className="grid gap-4 lg:grid-cols-[1.55fr_1fr] lg:items-start">
+            <HeritageMediaInspector
+              stationId={mission.stationId}
+              missionId={mission.missionId}
+              hotspots={hotspots}
+              explored={explored}
+              activeHotspotId={activeHotspotId}
+              onSelectHotspot={(id) => {
+                setActiveHotspotId(id);
+                setExplored((p) => ({ ...p, [id]: true }));
+              }}
+            />
+
+            <div className="space-y-3">
+              {hotspots.map((h, idx) => {
+                const isOpen = Boolean(explored[h.id]);
+                const isActive = activeHotspotId === h.id;
+                const motif = getItemVisualGlyph(h.label, `${h.tag} ${h.detail}`);
+                return (
+                  <button
+                    key={h.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveHotspotId(h.id);
+                      setExplored((p) => ({ ...p, [h.id]: true }));
+                    }}
+                    className={`w-full rounded-2xl border-2 p-4 text-left transition cursor-pointer ${
+                      isActive
+                        ? 'border-[#F28B30] bg-[#FFF9ED] ring-2 ring-[#D9A441]'
+                        : isOpen
+                          ? 'border-[#194C42] bg-[#EFFAF3]'
+                          : 'border-[#CBB890] bg-white hover:border-[#194C42] hover:bg-[#FFF9ED]'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="shrink-0 rounded-xl border-2 border-[#E2D3B2] bg-[#FFF9ED] p-1.5">
+                        <HeritageMotifIcon motif={motif} className="h-10 w-10" />
                       </div>
-                      <p className="mt-0.5 text-sm font-bold text-[#A85A18]">{h.tag}</p>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-base font-extrabold text-[#20332E]">
+                            {idx + 1}. {h.label}
+                          </span>
+                          {isOpen ? (
+                            <CheckCircle2 className="h-5 w-5 shrink-0 text-[#194C42]" />
+                          ) : (
+                            <span className="rounded-lg bg-[#D9A441] px-2.5 py-0.5 text-xs font-extrabold text-[#20332E]">
+                              Mở tư liệu
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-0.5 text-sm font-bold text-[#795039]">{h.tag}</p>
+                      </div>
                     </div>
-                  </div>
-                  {isOpen && (
-                    <p className="mt-3 rounded-xl bg-white/90 p-3 text-base leading-relaxed text-[#2F4C44]">
-                      {h.detail}
-                    </p>
-                  )}
-                </button>
-              );
-            })}
+                    {isOpen && (
+                      <p className="mt-2.5 rounded-xl border border-[#DCECE4] bg-white p-3 text-base leading-relaxed text-[#20332E]">
+                        {h.detail}
+                      </p>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
 
-      {/* Stage 2: Matching (Shuffled Right Column) */}
+      {/* Stage 2: Matching (Shuffled Right Column — Zero Dimmed Unselected Options!) */}
       {pairs.length > 0 && (
-        <div className="space-y-3">
-          <p className="v5-activity-title text-[#28584C]">
-            Chặng {hotspots.length > 0 ? '2' : '1'}: Ghép cặp kiến thức chính xác (
-            {Object.keys(matched).length}/{pairs.length})
-          </p>
+        <div className="space-y-3 rounded-2xl border-2 border-[#D9A441] bg-[#FFF9ED] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="v5-activity-title text-[#194C42]">
+              Chặng {hotspots.length > 0 ? '2' : '1'}: Ghép cặp kiến thức chính xác (
+              {Object.keys(matched).length}/{pairs.length})
+            </p>
+            <span className="text-sm font-bold text-[#795039]">
+              {selectedLeft ? 'Đang chọn cột trái — chạm thẻ tương ứng bên phải' : 'Chạm 1 thẻ cột trái trước rồi ghép với cột phải'}
+            </span>
+          </div>
           <div className="grid gap-3.5 md:grid-cols-2">
             <div className="space-y-2.5">
               {pairs.map((p) => {
@@ -237,12 +274,12 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
                     type="button"
                     disabled={done}
                     onClick={() => setSelectedLeft(p.id)}
-                    className={`w-full rounded-2xl border-2 px-4 py-3 text-left text-base font-bold transition cursor-pointer ${
+                    className={`min-h-[52px] w-full rounded-2xl border-2 px-4 py-3 text-left text-base font-extrabold transition cursor-pointer ${
                       done
-                        ? 'border-emerald-400 bg-emerald-50 text-emerald-900'
+                        ? 'border-[#194C42] bg-[#E5F6EE] text-[#194C42]'
                         : active
-                          ? 'border-[#9C2824] bg-[#FFF3E8] ring-2 ring-[#F8CC65]'
-                          : 'border-[#D6C6A4] bg-white hover:bg-[#FAF5E8]'
+                          ? 'border-[#F28B30] bg-[#194C42] text-[#FFF9ED] ring-3 ring-[#D9A441]'
+                          : 'border-[#CBB890] bg-white text-[#20332E] hover:border-[#194C42] hover:bg-[#F5EBD4]'
                     }`}
                   >
                     {done ? '✓ ' : ''}
@@ -258,14 +295,20 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
                   <button
                     key={p.id}
                     type="button"
-                    disabled={done || !selectedLeft}
-                    onClick={() => handleRightClick(p.id)}
-                    className={`w-full rounded-2xl border-2 px-4 py-3 text-left text-base transition cursor-pointer ${
+                    disabled={done}
+                    onClick={() => {
+                      if (!selectedLeft) {
+                        setHintText('Hãy chạm chọn một thẻ ở cột bên trái trước, rồi chạm thẻ giải nghĩa bên phải để ghép cặp nhé!');
+                        return;
+                      }
+                      handleRightClick(p.id);
+                    }}
+                    className={`min-h-[52px] w-full rounded-2xl border-2 px-4 py-3 text-left text-base font-semibold transition cursor-pointer ${
                       done
-                        ? 'border-emerald-400 bg-emerald-50 font-bold text-emerald-900'
+                        ? 'border-[#194C42] bg-[#E5F6EE] font-extrabold text-[#194C42]'
                         : selectedLeft
-                          ? 'border-[#28584C]/55 bg-[#F4FBF8] font-semibold hover:bg-[#E5F4EF]'
-                          : 'border-[#E2D7BE] bg-[#FAF7F0] text-[#5C6E67]'
+                          ? 'border-[#194C42] bg-white text-[#20332E] hover:bg-[#E7F5EE]'
+                          : 'border-[#CBB890] bg-white text-[#20332E] hover:border-[#D9A441]'
                     }`}
                   >
                     {done ? '✓ ' : ''}
@@ -356,7 +399,7 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
                   : undefined,
             });
           }}
-          className="v5-game-btn rounded-2xl bg-[#28584C] px-6 py-3 text-[#FFF8E8] disabled:opacity-45 hover:bg-[#1E473D] cursor-pointer"
+          className="v5-game-btn min-h-[48px] rounded-2xl bg-[#194C42] px-6 py-3 text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] hover:bg-[#133C34] cursor-pointer"
         >
           Xác nhận hoàn thành nhiệm vụ
         </button>
@@ -430,6 +473,8 @@ export function CategorySortingGame({ mission, onComplete }: SharedGameProps) {
         progressCurrent={doneSortSteps}
         progressTotal={totalSortSteps}
       />
+
+      {mission.missionId === 'H06_M05' && <HueSoundPreviewPanel />}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-base font-bold text-[#2E4D44]">
@@ -594,7 +639,7 @@ export function CategorySortingGame({ mission, onComplete }: SharedGameProps) {
               summaryText: `Phân loại hoàn chỉnh ${mission.title} (${mission.sourceRef}, tr.${mission.printedPage}).`,
             });
           }}
-          className="v5-game-btn rounded-2xl bg-[#28584C] px-6 py-3 text-[#FFF8E8] disabled:opacity-45 hover:bg-[#1E473D] cursor-pointer"
+          className="v5-game-btn min-h-[48px] rounded-2xl bg-[#194C42] px-6 py-3 text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] hover:bg-[#133C34] cursor-pointer"
         >
           Hoàn thành phân loại
         </button>
@@ -672,45 +717,10 @@ export function SequenceTimelineGame({ mission, onComplete }: SharedGameProps) {
         progressTotal={seqTotal}
       />
 
-      {/* Organic 2D Terrain / Water Journey Visual Preview */}
+      {/* V11.3 Rich Multi-Layered 2D Terrain & Water Flow Simulation Stage */}
       {(mission.sequenceVisualMode === 'TERRAIN_SLOPE' ||
         mission.sequenceVisualMode === 'WATER_JOURNEY') && (
-        <div className="overflow-hidden rounded-2xl border-2 border-[#BFE3F2] bg-gradient-to-b from-[#DFF3FF] to-[#EEF9F1] p-4">
-          <svg viewBox="0 0 560 132" className="h-36 w-full">
-            <circle cx="510" cy="24" r="14" fill="#F8CC65" />
-            <ellipse cx="140" cy="22" rx="28" ry="8" fill="#FFFFFF" opacity="0.9" />
-            <ellipse cx="340" cy="26" rx="34" ry="9" fill="#FFFFFF" opacity="0.85" />
-            <path
-              d="M0,132 L0,30 Q80,14 140,56 Q220,86 310,94 Q420,104 560,106 L560,132 Z"
-              fill={checkedOk ? '#79B98A' : '#85B39A'}
-            />
-            <path
-              d="M360,100 Q440,108 560,105 L560,132 L350,132 Z"
-              fill={checkedOk ? '#2A9D8F' : '#65B1C7'}
-            />
-            {checkedOk && (
-              <path
-                d="M70,38 Q180,78 330,96 T540,108"
-                fill="none"
-                stroke="#38BDF8"
-                strokeWidth="4.5"
-                strokeDasharray="8 6"
-              />
-            )}
-            <text x="16" y="18" fontSize="12" fontWeight="bold" fill="#243A36">
-              Tây (Dãy Trường Sơn · Bạch Mã)
-            </text>
-            <text x="395" y="18" fontSize="12" fontWeight="bold" fill="#243A36">
-              Đông (Tam Giang · Biển Đông)
-            </text>
-          </svg>
-          {checkedOk && mission.sequenceVisualMode === 'WATER_JOURNEY' && (
-            <p className="mt-2 flex items-center gap-2 text-base font-bold text-[#1B6E7D]">
-              <Droplets className="h-5 w-5" />
-              <span>Giọt nước mô phỏng đã chảy thông suốt từ vùng núi → sông → đồng bằng → đầm phá → biển!</span>
-            </p>
-          )}
-        </div>
+        <HueNatureSimulationStage mode={mission.sequenceVisualMode} checkedOk={checkedOk} />
       )}
 
       <div className="space-y-2.5">
@@ -739,7 +749,7 @@ export function SequenceTimelineGame({ mission, onComplete }: SharedGameProps) {
                 aria-label="Di chuyển lên"
                 disabled={idx === 0}
                 onClick={() => move(idx, -1)}
-                className="rounded-xl border border-[#CDB891] bg-[#FAF5E8] p-2 disabled:opacity-35 hover:bg-[#EFE2C5] cursor-pointer"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border-2 border-[#CBB890] bg-[#FFF9ED] text-[#20332E] disabled:bg-[#EAE3D5] disabled:text-[#787062] hover:bg-[#EFE2C5] cursor-pointer"
               >
                 <ArrowUp className="h-4 w-4" />
               </button>
@@ -748,7 +758,7 @@ export function SequenceTimelineGame({ mission, onComplete }: SharedGameProps) {
                 aria-label="Di chuyển xuống"
                 disabled={idx === order.length - 1}
                 onClick={() => move(idx, 1)}
-                className="rounded-xl border border-[#CDB891] bg-[#FAF5E8] p-2 disabled:opacity-35 hover:bg-[#EFE2C5] cursor-pointer"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border-2 border-[#CBB890] bg-[#FFF9ED] text-[#20332E] disabled:bg-[#EAE3D5] disabled:text-[#787062] hover:bg-[#EFE2C5] cursor-pointer"
               >
                 <ArrowDown className="h-4 w-4" />
               </button>
@@ -834,7 +844,7 @@ export function SequenceTimelineGame({ mission, onComplete }: SharedGameProps) {
               summaryText: `Hoàn thiện trình tự ${mission.title} (${mission.sourceRef}, tr.${mission.printedPage}).`,
             });
           }}
-          className="v5-game-btn rounded-2xl bg-[#28584C] px-6 py-3 text-[#FFF8E8] disabled:opacity-45 hover:bg-[#1E473D] cursor-pointer"
+          className="v5-game-btn min-h-[48px] rounded-2xl bg-[#194C42] px-6 py-3 text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] hover:bg-[#133C34] cursor-pointer"
         >
           Xác nhận hoàn thành
         </button>
@@ -1163,7 +1173,7 @@ export function ChartDataLabGame({ mission, onComplete }: SharedGameProps) {
               },
             });
           }}
-          className="v5-game-btn rounded-2xl bg-[#28584C] px-6 py-3 text-[#FFF8E8] disabled:opacity-45 hover:bg-[#1E473D] cursor-pointer"
+          className="v5-game-btn min-h-[48px] rounded-2xl bg-[#194C42] px-6 py-3 text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] hover:bg-[#133C34] cursor-pointer"
         >
           Lưu kết quả phân tích
         </button>
@@ -1362,7 +1372,7 @@ export function ScenarioDecisionGame({ mission, onComplete }: SharedGameProps) {
               artifactPayload: mission.openPrompt ? { text: openText.trim() } : undefined,
             });
           }}
-          className="v5-game-btn rounded-2xl bg-[#28584C] px-6 py-3 text-[#FFF8E8] disabled:opacity-45 hover:bg-[#1E473D] cursor-pointer"
+          className="v5-game-btn min-h-[48px] rounded-2xl bg-[#194C42] px-6 py-3 text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] hover:bg-[#133C34] cursor-pointer"
         >
           {mission.openPrompt ? 'Gửi bài để thầy cô nhận xét' : 'Hoàn thành nhiệm vụ'}
         </button>

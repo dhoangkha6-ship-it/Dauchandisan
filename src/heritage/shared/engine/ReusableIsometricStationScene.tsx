@@ -11,6 +11,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import hue04Backdrop from '../../../assets/images/hue04_archive_gallery_v2_1796725439381.jpg';
 import hue05Backdrop from '../../../assets/images/hue05_lang_sinh_workshop_v2_1796725440623.jpg';
 import hue06Backdrop from '../../../assets/images/hue06_nha_ruong_cultural_v2_1796725441123.jpg';
 import hue07Backdrop from '../../../assets/images/hue07_hue_nature_vista_v2_1796725440972.jpg';
@@ -23,7 +24,10 @@ import {
   V10_SCENE_SPATIAL_CONFIGS,
   computeCharacterHeightPx,
   computeDepthZIndex,
+  findWalkablePath,
+  isSegmentWalkable,
   resolveWalkablePosition,
+  type Point2D,
   type SceneSpatialMetadata,
 } from '../../core/scenes/WorldScaleSystem';
 import { getMissionVisualCue } from '../visuals/heritageVisualRegistry';
@@ -90,8 +94,17 @@ const THEME_PALETTES: Record<
     backdrop?: string;
   }
 > = {
+  HISTORICAL_ARCHIVE: {
+    sky: 'from-[#F4E6CE] via-[#FFF9ED] to-[#ECE0CA]',
+    ground: '#E7D5B6',
+    water: '#3BA3C8',
+    accent: '#8B3A2B',
+    landmark: 'Phòng trưng bày Ký ức & Nhân vật Lịch sử xứ Huế',
+    guideArchetype: 'GUIDE_HISTORIAN',
+    backdrop: hue04Backdrop,
+  },
   CRAFT_WORKSHOP: {
-    sky: 'from-[#DFF3FF] via-[#FFF8E8] to-[#F3E6CC]',
+    sky: 'from-[#DFF3FF] via-[#FFF9ED] to-[#F3E6CC]',
     ground: '#EBD9B5',
     water: '#3BA3C8',
     accent: '#A8422D',
@@ -100,7 +113,7 @@ const THEME_PALETTES: Record<
     backdrop: hue05Backdrop,
   },
   CULTURAL_NHA_RUONG: {
-    sky: 'from-[#E4F2FC] via-[#FFF8E8] to-[#EFE5F6]',
+    sky: 'from-[#E4F2FC] via-[#FFF9ED] to-[#EFE5F6]',
     ground: '#E8DEC8',
     water: '#3BA3C8',
     accent: '#5B3E8C',
@@ -112,16 +125,16 @@ const THEME_PALETTES: Record<
     sky: 'from-[#C8EBFA] via-[#EEFAFB] to-[#DFF2E5]',
     ground: '#BCE0C2',
     water: '#2A9D8F',
-    accent: '#28584C',
+    accent: '#194C42',
     landmark: 'Thiên nhiên Huế: Rừng Bạch Mã → Sông Hương → Đầm phá Tam Giang',
     guideArchetype: 'GUIDE_ECOLOGIST',
     backdrop: hue07Backdrop,
   },
   HERITAGE_CITY: {
-    sky: 'from-[#CBEBFB] via-[#F2FAF9] to-[#FFF8E8]',
+    sky: 'from-[#CBEBFB] via-[#F2FAF9] to-[#FFF9ED]',
     ground: '#DCEFD9',
     water: '#3BA3C8',
-    accent: '#28584C',
+    accent: '#194C42',
     landmark: 'Mô hình đô thị di sản Huế Xanh – Sáng – Bền vững bên bờ Sông Hương',
     guideArchetype: 'GUIDE_PLANNER',
   },
@@ -131,84 +144,11 @@ const THEME_SPATIAL_CONFIGS: Record<
   IsometricStationThemeSpec['worldTheme'],
   SceneSpatialMetadata
 > = {
+  HISTORICAL_ARCHIVE: V10_SCENE_SPATIAL_CONFIGS.hue04Archive,
   CRAFT_WORKSHOP: V10_SCENE_SPATIAL_CONFIGS.hue05Workshop,
-  CULTURAL_NHA_RUONG: {
-    sceneId: 'HUE-06',
-    sceneName: 'Không gian Nhà rường & Nhã nhạc Huế',
-    backgroundAspectRatio: 16 / 9,
-    walkablePolygons: [
-      [
-        { x: 10, y: 66 },
-        { x: 90, y: 66 },
-        { x: 94, y: 95 },
-        { x: 6, y: 95 },
-      ],
-    ],
-    collisionPolygons: [
-      // Central antique wooden tea table
-      [
-        { x: 38, y: 64 },
-        { x: 62, y: 64 },
-        { x: 62, y: 78 },
-        { x: 38, y: 78 },
-      ],
-    ],
-    perspective: {
-      minY: 66,
-      maxY: 95,
-      minHeightRatio: 0.21,
-      maxHeightRatio: 0.28,
-      minPx: 108,
-      maxPx: 205,
-    },
-    spawnPoint: { x: 24, y: 88 },
-  },
-  NATURE_RESERVE: {
-    sceneId: 'HUE-07',
-    sceneName: 'Thiên nhiên Huế · Bạch Mã – Sông Hương – Tam Giang',
-    backgroundAspectRatio: 16 / 9,
-    walkablePolygons: [
-      [
-        { x: 8, y: 68 },
-        { x: 92, y: 68 },
-        { x: 95, y: 96 },
-        { x: 5, y: 96 },
-      ],
-    ],
-    collisionPolygons: [],
-    perspective: {
-      minY: 68,
-      maxY: 96,
-      minHeightRatio: 0.20,
-      maxHeightRatio: 0.28,
-      minPx: 104,
-      maxPx: 200,
-    },
-    spawnPoint: { x: 26, y: 88 },
-  },
-  HERITAGE_CITY: {
-    sceneId: 'HUE-08',
-    sceneName: 'Đô thị Di sản Huế Xanh – Thông minh',
-    backgroundAspectRatio: 16 / 9,
-    walkablePolygons: [
-      [
-        { x: 6, y: 68 },
-        { x: 94, y: 68 },
-        { x: 96, y: 96 },
-        { x: 4, y: 96 },
-      ],
-    ],
-    collisionPolygons: [],
-    perspective: {
-      minY: 68,
-      maxY: 96,
-      minHeightRatio: 0.20,
-      maxHeightRatio: 0.28,
-      minPx: 104,
-      maxPx: 200,
-    },
-    spawnPoint: { x: 26, y: 88 },
-  },
+  CULTURAL_NHA_RUONG: V10_SCENE_SPATIAL_CONFIGS.hue06CulturalHouse,
+  NATURE_RESERVE: V10_SCENE_SPATIAL_CONFIGS.hue07NatureReserve,
+  HERITAGE_CITY: V10_SCENE_SPATIAL_CONFIGS.hue08HeritageCity,
 };
 
 /**
@@ -378,11 +318,28 @@ export function ReusableIsometricStationScene({
     };
   }, [spec.stationId]);
 
-  // Keyboard WASD / Arrow movement inside the 2D sunlit world
+  const playerPosRef = useRef<Point2D>({ ...stationSpatial.spawnPoint });
+  const pathQueueRef = useRef<Point2D[]>([]);
+  const walkArrivalCbRef = useRef<(() => void) | null>(null);
+  const walkRafRef = useRef<number>(0);
+
+  useEffect(() => {
+    playerPosRef.current = { ...stationSpatial.spawnPoint };
+    pathQueueRef.current = [];
+    walkArrivalCbRef.current = null;
+  }, [stationSpatial]);
+
+  useEffect(() => {
+    return () => {
+      if (walkRafRef.current) window.cancelAnimationFrame(walkRafRef.current);
+    };
+  }, []);
+
+  // Keyboard WASD / Arrow movement inside the 2D sunlit world with segment collision guard
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (activeMission || reflectionOpen || passportOpen || journalOpen || drawerOpen) return;
-      const step = 3.5;
+      const step = 3.2;
       let dx = 0;
       let dy = 0;
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
@@ -403,34 +360,102 @@ export function ReusableIsometricStationScene({
       }
       if (dx !== 0 || dy !== 0) {
         e.preventDefault();
+        pathQueueRef.current = [];
+        walkArrivalCbRef.current = null;
         setIsWalking(true);
-        setPlayerPos((p) =>
-          resolveWalkablePosition({ x: p.x + dx, y: p.y + dy }, p, stationSpatial),
-        );
-        window.setTimeout(() => setIsWalking(false), 260);
+        const cur = playerPosRef.current;
+        const resolved = resolveWalkablePosition({ x: cur.x + dx, y: cur.y + dy }, cur, stationSpatial);
+        const safeNext = isSegmentWalkable(cur, resolved, stationSpatial, 0.5) ? resolved : cur;
+        playerPosRef.current = safeNext;
+        setPlayerPos(safeNext);
+        window.setTimeout(() => setIsWalking(false), 220);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeMission, drawerOpen, journalOpen, passportOpen, reflectionOpen, stationSpatial]);
 
+  // V11.3 — A* Obstacle-Avoidance Pathfinding Walk (never cuts through tables, vitrines, or water)
   const walkTo = (x: number, y: number, after?: () => void) => {
-    const resolved = resolveWalkablePosition({ x, y }, playerPos, stationSpatial);
-    setPlayerDir(
-      resolved.x < playerPos.x - 2
-        ? 'LEFT'
-        : resolved.x > playerPos.x + 2
-          ? 'RIGHT'
-          : resolved.y < playerPos.y - 2
-            ? 'BACK'
-            : 'FRONT',
-    );
-    setIsWalking(true);
-    setPlayerPos(resolved);
-    window.setTimeout(() => {
+    if (walkRafRef.current) {
+      window.cancelAnimationFrame(walkRafRef.current);
+      walkRafRef.current = 0;
+    }
+    const start = playerPosRef.current;
+    const waypoints = findWalkablePath(start, { x, y }, stationSpatial);
+    const finalDest = waypoints[waypoints.length - 1] ?? resolveWalkablePosition({ x, y }, start, stationSpatial);
+
+    if (reducedMotion || Math.hypot(finalDest.x - start.x, finalDest.y - start.y) < 1.5) {
+      playerPosRef.current = finalDest;
+      setPlayerPos(finalDest);
       setIsWalking(false);
       after?.();
-    }, reducedMotion ? 40 : 280);
+      return;
+    }
+
+    pathQueueRef.current = waypoints;
+    walkArrivalCbRef.current = after ?? null;
+    setIsWalking(true);
+
+    let lastTs = performance.now();
+    const speedPctPerSec = 30;
+
+    const stepFrame = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.008, (now - lastTs) / 1000));
+      lastTs = now;
+
+      const queue = pathQueueRef.current;
+      if (queue.length === 0) {
+        setIsWalking(false);
+        walkRafRef.current = 0;
+        const cb = walkArrivalCbRef.current;
+        walkArrivalCbRef.current = null;
+        cb?.();
+        return;
+      }
+
+      const target = queue[0];
+      const cur = playerPosRef.current;
+      const dx = target.x - cur.x;
+      const dy = target.y - cur.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < 1.2) {
+        playerPosRef.current = target;
+        setPlayerPos(target);
+        queue.shift();
+        if (queue.length === 0) {
+          setIsWalking(false);
+          walkRafRef.current = 0;
+          const cb = walkArrivalCbRef.current;
+          walkArrivalCbRef.current = null;
+          cb?.();
+          return;
+        }
+      } else {
+        const move = Math.min(dist, speedPctPerSec * dt);
+        const candidate = {
+          x: cur.x + (dx / dist) * move,
+          y: cur.y + (dy / dist) * move,
+        };
+        const resolved = resolveWalkablePosition(candidate, cur, stationSpatial);
+        playerPosRef.current = resolved;
+        setPlayerPos(resolved);
+        setPlayerDir(
+          Math.abs(dx) >= Math.abs(dy)
+            ? dx < 0
+              ? 'LEFT'
+              : 'RIGHT'
+            : dy < 0
+              ? 'BACK'
+              : 'FRONT',
+        );
+      }
+
+      walkRafRef.current = window.requestAnimationFrame(stepFrame);
+    };
+
+    walkRafRef.current = window.requestAnimationFrame(stepFrame);
   };
 
   const handleMissionComplete = async (result: MissionCompletionResult) => {
@@ -606,14 +631,16 @@ export function ReusableIsometricStationScene({
       data-render-engine="HAND_PAINTED_2D_GUIDED_STATION"
       className={`min-h-screen bg-gradient-to-b ${palette.sky} px-3 pb-24 pt-20 text-[#243A36]`}
     >
-      {/* Brief Auto-Collapsing Arrival Banner */}
-      <ArrivalStationBanner
-        stationNumber={spec.stationNumber}
-        title={spec.stationTitle}
-        subtitle={`Gặp ${spec.npc.name} để bắt đầu hành trình ${GRADE_LABELS[studentGrade]}`}
-        visible={arrivalVisible}
-        onDismiss={() => setArrivalVisible(false)}
-      />
+      {/* Brief Auto-Collapsing Arrival Banner (Hidden during MISSION_ACTIVE) */}
+      {!activeMission && (
+        <ArrivalStationBanner
+          stationNumber={spec.stationNumber}
+          title={spec.stationTitle}
+          subtitle={`Gặp ${spec.npc.name} để bắt đầu hành trình ${GRADE_LABELS[studentGrade]}`}
+          visible={arrivalVisible}
+          onDismiss={() => setArrivalVisible(false)}
+        />
+      )}
 
       {/* Exploration World & Top Strip — Completely unmounted during MISSION_ACTIVE (V11.2.1 §6) */}
       {!activeMission && (
@@ -872,7 +899,6 @@ export function ReusableIsometricStationScene({
                   left: `${playerPos.x}%`,
                   top: `${playerPos.y}%`,
                   zIndex: studentZ,
-                  transition: reducedMotion ? 'none' : 'left 260ms ease-out, top 260ms ease-out',
                 }}
                 className="pointer-events-none absolute -translate-x-1/2 -translate-y-full flex flex-col items-center"
               >
@@ -997,10 +1023,10 @@ export function ReusableIsometricStationScene({
                       }}
                       className={`flex w-full items-center justify-between gap-3 rounded-2xl border-2 px-3.5 py-3 text-left transition ${
                         locked
-                          ? 'border-[#E6DEC9] bg-[#F7F3E8] opacity-65 cursor-not-allowed'
+                          ? 'border-[#D7CEBC] bg-[#F2EDE0] text-[#4E4638] cursor-not-allowed'
                           : done
-                            ? 'border-[#79B98A] bg-[#EFFAF3] cursor-pointer'
-                            : 'border-[#EBD9B5] bg-white hover:border-[#F8CC65] cursor-pointer'
+                            ? 'border-[#2E7D5C] bg-[#EFFAF3] cursor-pointer'
+                            : 'border-[#D9A441] bg-white hover:border-[#F28B30] cursor-pointer'
                       }`}
                     >
                       <div className="min-w-0">
@@ -1194,25 +1220,25 @@ export function ReusableIsometricStationScene({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#243A36]/55 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#194C42]/75 p-4"
         >
           <form
             onSubmit={(e) => void handleSaveReflectionAndClaimStamp(e)}
-            className="w-full max-w-xl space-y-4 rounded-3xl border-2 border-[#F8CC65] bg-[#FFFCF5] p-6 text-base shadow-2xl"
+            className="w-full max-w-xl space-y-4 rounded-3xl border-2 border-[#D9A441] bg-[#FFF9ED] p-6 text-base text-[#20332E] shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-xl font-black text-[#243A36]">
+              <h3 className="font-display text-xl font-black text-[#194C42]">
                 Phản tư & Khắc dấu {spec.stampName}
               </h3>
               <button
                 type="button"
                 onClick={() => setReflectionOpen(false)}
-                className="rounded-xl bg-[#EFE5CF] p-1.5 cursor-pointer"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-[#EFE5CF] p-2 text-[#20332E] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <p className="text-base text-[#455E56]">
+            <p className="text-base text-[#20332E]">
               Tiến độ tuyến <strong>{GRADE_LABELS[studentGrade]}</strong>:{' '}
               <strong>
                 {requiredCompletedCount}/{requiredForGrade.length}
@@ -1225,27 +1251,27 @@ export function ReusableIsometricStationScene({
               value={reflectionImpression}
               onChange={(e) => setReflectionImpression(e.target.value)}
               placeholder="Điều em ấn tượng nhất sau khi khám phá trạm này..."
-              className="w-full rounded-xl border border-[#CDB891] bg-white p-3 text-base"
+              className="w-full rounded-xl border-2 border-[#CDB891] bg-white p-3 text-base text-[#20332E]"
             />
             <input
               type="text"
               value={reflectionAction}
               onChange={(e) => setReflectionAction(e.target.value)}
               placeholder="Một việc em có thể làm để giữ gìn giá trị di sản này..."
-              className="w-full rounded-xl border border-[#CDB891] bg-white px-3.5 py-2.5 text-base"
+              className="w-full rounded-xl border-2 border-[#CDB891] bg-white px-3.5 py-2.5 text-base text-[#20332E]"
             />
             <div className="flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setReflectionOpen(false)}
-                className="rounded-xl border border-[#CDB891] bg-white px-4 py-2.5 text-base font-bold cursor-pointer"
+                className="min-h-[44px] rounded-xl border-2 border-[#CDB891] bg-white px-4 py-2.5 text-base font-bold text-[#20332E] cursor-pointer"
               >
                 Đóng
               </button>
               <button
                 type="submit"
                 disabled={!allRequiredDone || reflectionImpression.trim().length < 6}
-                className="rounded-xl bg-[#9C2824] px-5 py-2.5 text-base font-extrabold text-[#FFF8E8] disabled:opacity-45 cursor-pointer"
+                className="min-h-[44px] rounded-xl bg-[#194C42] px-5 py-2.5 text-base font-extrabold text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] cursor-pointer"
               >
                 Xác thực & Khắc dấu
               </button>
@@ -1254,28 +1280,30 @@ export function ReusableIsometricStationScene({
         </div>
       )}
 
-      {/* Unified Minimalist Gameplay HUD */}
-      <HeritageGameplayHUD
-        stationLabel={`Trạm ${spec.stationNumber} · ${spec.stationTitle}`}
-        sceneLabel={`Tuyến ${GRADE_LABELS[studentGrade]} (${requiredCompletedCount}/${requiredForGrade.length})`}
-        studentDisplayName={playerConfig.displayName}
-        earnedStampsCount={earnedStampsCount}
-        totalStampsCount={totalStampsCount}
-        activeQuestCount={Math.max(0, requiredForGrade.length - requiredCompletedCount)}
-        discoveriesCount={progress?.discoveries.length ?? 0}
-        audioSettings={audioSettings}
-        reducedMotion={reducedMotion}
-        onBackToMap={() => navigate(ROUTES.STUDENT_MAP_HUE)}
-        onOpenPassport={() => setPassportOpen(true)}
-        onOpenInventory={() =>
-          setStatusNotice(`Hành trang hiện giữ Hộ chiếu Di sản và Sổ tay khám phá (${progress?.discoveries.length ?? 0} ghi nhận).`)
-        }
-        onOpenJournal={() => setJournalOpen(true)}
-        onToggleQuests={() => setDrawerOpen((v) => !v)}
-        onToggleDau={() => setDauOpen((v) => !v)}
-        onUpdateAudio={(patch) => setAudioSettings(audioRef.current!.updateSettings(patch))}
-        onToggleReducedMotion={() => setReducedMotion((v) => !v)}
-      />
+      {/* Unified Minimalist Gameplay HUD — Unmounted during MISSION_ACTIVE (V11.3) */}
+      {!activeMission && (
+        <HeritageGameplayHUD
+          stationLabel={`Trạm ${spec.stationNumber} · ${spec.stationTitle}`}
+          sceneLabel={`Tuyến ${GRADE_LABELS[studentGrade]} (${requiredCompletedCount}/${requiredForGrade.length})`}
+          studentDisplayName={playerConfig.displayName}
+          earnedStampsCount={earnedStampsCount}
+          totalStampsCount={totalStampsCount}
+          activeQuestCount={Math.max(0, requiredForGrade.length - requiredCompletedCount)}
+          discoveriesCount={progress?.discoveries.length ?? 0}
+          audioSettings={audioSettings}
+          reducedMotion={reducedMotion}
+          onBackToMap={() => navigate(ROUTES.STUDENT_MAP_HUE)}
+          onOpenPassport={() => setPassportOpen(true)}
+          onOpenInventory={() =>
+            setStatusNotice(`Hành trang hiện giữ Hộ chiếu Di sản và Sổ tay khám phá (${progress?.discoveries.length ?? 0} ghi nhận).`)
+          }
+          onOpenJournal={() => setJournalOpen(true)}
+          onToggleQuests={() => setDrawerOpen((v) => !v)}
+          onToggleDau={() => setDauOpen((v) => !v)}
+          onUpdateAudio={(patch) => setAudioSettings(audioRef.current!.updateSettings(patch))}
+          onToggleReducedMotion={() => setReducedMotion((v) => !v)}
+        />
+      )}
 
       {dauOpen && (
         <DauCompanionDrawer

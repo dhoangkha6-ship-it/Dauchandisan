@@ -162,7 +162,12 @@ export interface IsometricStationThemeSpec {
   stampId: string;
   stampName: string;
   stampColors: { primary: string; secondary: string; accent: string };
-  worldTheme: 'CRAFT_WORKSHOP' | 'CULTURAL_NHA_RUONG' | 'NATURE_RESERVE' | 'HERITAGE_CITY';
+  worldTheme:
+    | 'HISTORICAL_ARCHIVE'
+    | 'CRAFT_WORKSHOP'
+    | 'CULTURAL_NHA_RUONG'
+    | 'NATURE_RESERVE'
+    | 'HERITAGE_CITY';
   disclaimerBanner: string;
   npc: {
     id: string;

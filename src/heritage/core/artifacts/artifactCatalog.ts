@@ -250,11 +250,11 @@ export const HERITAGE_ARTIFACT_CATALOG: readonly HeritageArtifactSpec[] = [
     id: 'ART_SA_HUYNH_JAR_REAL',
     stationId: 'HUE-01',
     missionId: 'H01_M02',
-    name: 'Mộ chum gốm văn hóa Sa Huỳnh (Ảnh tư liệu bảo tàng & khai quật)',
+    name: 'Mộ chum gốm văn hóa Sa Huỳnh (Bản vẽ nghiên cứu khảo cổ)',
     era: 'Văn hóa Sa Huỳnh (khoảng 2.500–2.000 năm trước)',
     material: 'Đất nung thô pha cát',
     provenanceType: 'HIGH_RES_PHOTO_VIEW',
-    provenanceLabel: 'Ảnh tư liệu khảo cổ học thật (chế độ quan sát ảnh độ phân giải cao)',
+    provenanceLabel: 'Bản minh họa phục dựng hiện vật theo tư liệu GDĐP (chế độ quan sát độ phân giải cao)',
     summary:
       'Mộ chum đất nung là loại hình táng thức đặc trưng của cư dân văn hóa Sa Huỳnh phân bố tại khu vực duyên hải miền Trung và Huế.',
     features: [
@@ -265,19 +265,19 @@ export const HERITAGE_ARTIFACT_CATALOG: readonly HeritageArtifactSpec[] = [
     photoUrl: '/assets/verified/artifact_sa_huynh_jar_real.jpg',
     supports3DModel: false,
     hotspots: [
-      { id: 'hs_lid', label: 'Nắp đậy gốm', description: 'Nắp hình nón cụt úp kín miệng chum bảo vệ di cốt và đồ tùy táng.', photoX: 48, photoY: 18 },
-      { id: 'hs_body', label: 'Thân chum đất nung', description: 'Chế tác thủ công, nung ở nhiệt độ cao, dấu vết ghép phục dựng khảo cổ.', photoX: 50, photoY: 56 },
+      { id: 'hs_lid', label: 'Miệng chum loe đều', description: 'Miệng loe tròn tạo dáng trên bàn xoay, thường đi kèm nắp gốm hình nón cụt.', photoX: 48, photoY: 22 },
+      { id: 'hs_body', label: 'Thân chum đất nung & hoa văn khắc vạch', description: 'Chế tác thủ công, nung ở nhiệt độ cao, trang trí đường sóng nước và băng hình học.', photoX: 50, photoY: 56 },
     ],
   },
   {
     id: 'ART_PHU_DIEN_TOWER_REAL',
     stationId: 'HUE-01',
     missionId: 'H01_M05',
-    name: 'Tháp Chăm Phú Diên (Ảnh thực tế di tích)',
+    name: 'Tháp Chăm Phú Diên (Minh họa kiến trúc phục dựng)',
     era: 'Văn hóa Chăm-pa (thế kỷ VIII)',
     material: 'Gạch nung Chăm cổ',
     provenanceType: 'HIGH_RES_PHOTO_VIEW',
-    provenanceLabel: 'Ảnh thực tế di tích tại xã Phú Diên, Phú Vang, Huế',
+    provenanceLabel: 'Minh họa phục dựng kiến trúc Tháp Chăm Phú Diên (xã Phú Diên, Phú Vang, Huế)',
     summary:
       'Ngôi tháp Chăm cổ phát hiện dưới cồn cát ven biển năm 2001, hiện được bảo tồn trong nhà kính bảo vệ trước tác động gió biển.',
     features: [
@@ -288,19 +288,19 @@ export const HERITAGE_ARTIFACT_CATALOG: readonly HeritageArtifactSpec[] = [
     photoUrl: '/assets/verified/hue_phu_dien_tower_real.jpg',
     supports3DModel: false,
     hotspots: [
-      { id: 'hs_arch', label: 'Vòm cửa gạch cuốn', description: 'Cấu trúc cuốn vòm giật cấp bằng gạch nung đặc trưng Chăm-pa.', photoX: 50, photoY: 36 },
-      { id: 'hs_roof', label: 'Nhà kính bảo tồn', description: 'Mái kính bảo vệ gạch cổ khỏi nắng gió và hơi muối biển.', photoX: 25, photoY: 16 },
+      { id: 'hs_arch', label: 'Vòm cửa gạch cuốn', description: 'Cấu trúc cuốn vòm giật cấp bằng gạch nung đặc trưng Chăm-pa.', photoX: 44, photoY: 58 },
+      { id: 'hs_roof', label: 'Tầng mái giật cấp', description: 'Các tầng mái thu nhỏ dần lên đỉnh, xây bằng gạch mài chập khít.', photoX: 50, photoY: 22 },
     ],
   },
   {
     id: 'ART_NGO_MON_REAL',
     stationId: 'HUE-03',
     missionId: 'H03_M01',
-    name: 'Ngọ Môn — Hoàng thành Huế (Ảnh thực tế)',
+    name: 'Ngọ Môn — Hoàng thành Huế (Minh họa kiến trúc chuẩn hóa)',
     era: 'Triều Minh Mạng (xây dựng năm 1833)',
     material: 'Đá thanh, gạch vồ, gỗ lim, ngói hoàng lưu ly & thanh lưu ly',
     provenanceType: 'HIGH_RES_PHOTO_VIEW',
-    provenanceLabel: 'Ảnh thực tế quần thể Di tích Cố đô Huế',
+    provenanceLabel: 'Minh họa kiến trúc chuẩn hóa Quần thể Di tích Cố đô Huế',
     summary:
       'Cổng chính phía Nam của Hoàng thành Huế gồm đài thành hình chữ U và lầu Ngũ Phụng phía trên, nơi tổ chức các đại lễ triều Nguyễn.',
     features: [
@@ -319,11 +319,11 @@ export const HERITAGE_ARTIFACT_CATALOG: readonly HeritageArtifactSpec[] = [
     id: 'ART_HO_QUYEN_REAL',
     stationId: 'HUE-03',
     missionId: 'H03_M02',
-    name: 'Di tích Hổ Quyền (Ảnh thực tế)',
+    name: 'Di tích Hổ Quyền (Minh họa kiến trúc phục dựng)',
     era: 'Triều Minh Mạng (xây dựng năm 1830)',
     material: 'Gạch vồ, đá thanh, vữa vôi',
     provenanceType: 'HIGH_RES_PHOTO_VIEW',
-    provenanceLabel: 'Ảnh thực tế di tích Hổ Quyền tại Huế',
+    provenanceLabel: 'Minh họa kiến trúc phục dựng di tích Hổ Quyền tại Huế theo tư liệu GDĐP',
     summary:
       'Đấu trường hình vành khăn độc đáo thời Nguyễn, nơi tổ chức các trận đấu giữa voi và hổ nhằm luyện tập tượng binh.',
     features: [
@@ -334,7 +334,7 @@ export const HERITAGE_ARTIFACT_CATALOG: readonly HeritageArtifactSpec[] = [
     photoUrl: '/assets/verified/hue_ho_quyen_real.jpg',
     supports3DModel: false,
     hotspots: [
-      { id: 'hs_stairs', label: 'Bậc thang khán đài', description: 'Lối lên khán đài quan sát của quan lại và hoàng tộc.', photoX: 68, photoY: 58 },
+      { id: 'hs_stairs', label: 'Bậc thang khán đài', description: 'Lối lên khán đài quan sát của quan lại và hoàng tộc.', photoX: 64, photoY: 66 },
       { id: 'hs_arch_gate', label: 'Cổng vòm chuồng đấu', description: 'Cổng vòm gạch kiên cố dẫn vào sân đấu bên trong.', photoX: 36, photoY: 52 },
     ],
   },

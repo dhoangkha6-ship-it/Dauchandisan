@@ -417,27 +417,29 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
       data-testid="hue02-station-scene"
       className="relative h-screen w-screen overflow-hidden bg-[#d8c5a0] text-[#1c2b26]"
     >
-      {/* Unified Phase 09 HUD */}
-      <HeritageGameplayHUD
-        stationLabel="Trạm 02 · Theo dòng lịch sử"
-        sceneLabel={`Tuyến ${gradeBand === 'GRADE_7' ? 'Lớp 7' : 'Lớp 8'}: ${requiredDoneCount}/${policy.requiredMissionIds.length} nhiệm vụ`}
-        isSandbox={false}
-        studentDisplayName={playerConfig.displayName}
-        earnedStampsCount={earnedStampsCount}
-        totalStampsCount={totalStampsCount}
-        activeQuestCount={policy.requiredMissionIds.length - requiredDoneCount}
-        discoveriesCount={discoveryRef.current?.getDiscoveries().length ?? 0}
-        audioSettings={audioSettings}
-        reducedMotion={reducedMotion}
-        onBackToMap={() => navigate(ROUTES.STUDENT_MAP_HUE)}
-        onOpenPassport={() => setPassportOpen(true)}
-        onOpenInventory={() => navigate(ROUTES.STUDENT_INVENTORY)}
-        onOpenJournal={() => setJournalOpen(true)}
-        onToggleQuests={() => setGuideOpen((v) => !v)}
-        onToggleDau={() => handleRequestHint('HINT_L1')}
-        onUpdateAudio={(patch) => setAudioSettings(audioRef.current!.updateSettings(patch))}
-        onToggleReducedMotion={() => setReducedMotion((v) => !v)}
-      />
+      {/* Unified Phase 09 HUD (unmounted during MISSION_ACTIVE) */}
+      {!activeMission && (
+        <HeritageGameplayHUD
+          stationLabel="Trạm 02 · Theo dòng lịch sử"
+          sceneLabel={`Tuyến ${gradeBand === 'GRADE_7' ? 'Lớp 7' : 'Lớp 8'}: ${requiredDoneCount}/${policy.requiredMissionIds.length} nhiệm vụ`}
+          isSandbox={false}
+          studentDisplayName={playerConfig.displayName}
+          earnedStampsCount={earnedStampsCount}
+          totalStampsCount={totalStampsCount}
+          activeQuestCount={policy.requiredMissionIds.length - requiredDoneCount}
+          discoveriesCount={discoveryRef.current?.getDiscoveries().length ?? 0}
+          audioSettings={audioSettings}
+          reducedMotion={reducedMotion}
+          onBackToMap={() => navigate(ROUTES.STUDENT_MAP_HUE)}
+          onOpenPassport={() => setPassportOpen(true)}
+          onOpenInventory={() => navigate(ROUTES.STUDENT_INVENTORY)}
+          onOpenJournal={() => setJournalOpen(true)}
+          onToggleQuests={() => setGuideOpen((v) => !v)}
+          onToggleDau={() => handleRequestHint('HINT_L1')}
+          onUpdateAudio={(patch) => setAudioSettings(audioRef.current!.updateSettings(patch))}
+          onToggleReducedMotion={() => setReducedMotion((v) => !v)}
+        />
+      )}
 
       {/* Full-Viewport V10.0 Hand-Painted 2D Historical Museum Stage */}
       <Illustrated2DStage
@@ -463,34 +465,38 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
       />
 
       {/* Brief Auto-Collapsing Arrival Banner */}
-      <ArrivalStationBanner
-        stationNumber="02"
-        title="Theo dòng lịch sử"
-        subtitle="Gặp Người giữ sử liệu để khôi phục dòng sử Thuận Hóa – Phú Xuân"
-        visible={arrivalVisible}
-        onDismiss={() => setArrivalVisible(false)}
-      />
+      {!activeMission && (
+        <ArrivalStationBanner
+          stationNumber="02"
+          title="Theo dòng lịch sử"
+          subtitle="Gặp Người giữ sử liệu để khôi phục dòng sử Thuận Hóa – Phú Xuân"
+          visible={arrivalVisible}
+          onDismiss={() => setArrivalVisible(false)}
+        />
+      )}
 
-      {/* Compact Top-Left Guided Controls (No permanent mission sidebar blocking scene!) */}
-      <div className="pointer-events-auto fixed left-3 top-20 z-25 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          data-testid="hue02-toggle-drawer-btn"
-          onClick={() => setDrawerOpen((v) => !v)}
-          className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFCF5]/96 px-4 py-2 text-sm font-extrabold text-[#243A36] shadow-md hover:bg-[#FFF3D1] cursor-pointer"
-        >
-          <GraduationCap className="h-4 w-4 text-[#28584C]" />
-          <span>{drawerOpen ? 'Thu gọn lộ trình' : `Lộ trình ${gradeBand === 'GRADE_7' ? 'Lớp 7' : 'Lớp 8'} (${requiredDoneCount}/${policy.requiredMissionIds.length})`}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setGuideOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-2xl border border-[#28584C] bg-[#28584C] px-4 py-2 text-sm font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#1E473D] cursor-pointer"
-        >
-          <Sparkles className="h-4 w-4 text-[#F8CC65]" />
-          <span>Gặp Người giữ sử liệu</span>
-        </button>
-      </div>
+      {/* Compact Top-Left Guided Controls (Unmounted during MISSION_ACTIVE) */}
+      {!activeMission && (
+        <div className="pointer-events-auto fixed left-3 top-20 z-25 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-testid="hue02-toggle-drawer-btn"
+            onClick={() => setDrawerOpen((v) => !v)}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-2 border-[#D9A441] bg-[#FFF9ED] px-4 py-2 text-sm font-extrabold text-[#20332E] shadow-md hover:bg-[#F5E7C8] cursor-pointer"
+          >
+            <GraduationCap className="h-4 w-4 text-[#194C42]" />
+            <span>{drawerOpen ? 'Thu gọn lộ trình' : `Lộ trình ${gradeBand === 'GRADE_7' ? 'Lớp 7' : 'Lớp 8'} (${requiredDoneCount}/${policy.requiredMissionIds.length})`}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setGuideOpen(true)}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#194C42] bg-[#194C42] px-4 py-2 text-sm font-extrabold text-[#FFF9ED] shadow-md hover:bg-[#133A32] cursor-pointer"
+          >
+            <Sparkles className="h-4 w-4 text-[#D9A441]" />
+            <span>Gặp Người giữ sử liệu</span>
+          </button>
+        </div>
+      )}
 
       {/* Collapsible Grade 7 / Grade 8 Track Selector & Mission Drawer */}
       {drawerOpen && (
@@ -683,7 +689,7 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#243A36]/45 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#194C42]/80 p-4"
         >
           <div className="w-full max-w-2xl rounded-3xl border-4 border-double border-[#9c2824] bg-[#fdf6e3] p-6 text-[#231914] shadow-2xl">
             <div className="flex items-start justify-between">
@@ -822,18 +828,18 @@ function Hue02MissionModal({
       data-mission-mode="FULLSCREEN_IMMERSIVE"
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#FFFCF5] text-[#243A36]"
+      className="fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#FFF9ED] text-[#20332E] opacity-100"
     >
       <div className="flex h-full w-full flex-col overflow-hidden">
-        {/* Compact Top Bar */}
-        <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#EBD9B5] bg-[#1E4B3E] px-5 py-3 text-[#FFF8E8]">
+        {/* Compact High-Contrast Top Bar */}
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-2 border-[#D9A441] bg-[#194C42] px-5 py-3 text-[#FFF9ED]">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold tracking-wide text-[#F8CC65] sm:text-sm">
+            <p className="text-sm font-bold tracking-wide text-[#F8CC65]">
               Trạm 02 · Theo dòng lịch sử · {gradeBand === 'GRADE_7' ? 'Lớp 7' : 'Lớp 8'}
             </p>
             <h2
-              className="mt-0.5 truncate font-display font-bold leading-snug text-[#FFF8E8]"
-              style={{ fontSize: 'clamp(1.35rem, 2.05vw, 2rem)' }}
+              className="mt-0.5 truncate font-display font-bold leading-snug text-[#FFF9ED]"
+              style={{ fontSize: 'var(--text-mission-title, clamp(1.75rem, 2.25vw, 2.25rem))' }}
             >
               {missionId === 'H02_M01' && 'Cỗ máy thời gian'}
               {missionId === 'H02_M02' && 'Mảnh ghép Thuận Hóa'}
@@ -846,7 +852,7 @@ function Hue02MissionModal({
             <button
               type="button"
               onClick={onRequestHint}
-              className="inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-[#F8CC65]/70 bg-[#2A6352] px-4 py-2 text-sm font-bold text-[#FFF8E8] hover:bg-[#347763]"
+              className="inline-flex min-h-[44px] cursor-pointer items-center rounded-xl bg-[#F28B30] px-4 py-2 text-sm font-extrabold text-[#20332E] hover:bg-[#FF9C45]"
             >
               Gợi ý Robot DẤU
             </button>
@@ -854,7 +860,7 @@ function Hue02MissionModal({
               type="button"
               onClick={onClose}
               aria-label="Đóng nhiệm vụ"
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#A8382B] px-4 py-2 text-sm font-bold text-[#FFF8E8] hover:bg-[#8E2D22]"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#A8382B] px-4 py-2 text-sm font-extrabold text-[#FFF9ED] hover:bg-[#8E2D22]"
             >
               <X className="h-5 w-5" />
               <span className="hidden sm:inline">Thoát</span>

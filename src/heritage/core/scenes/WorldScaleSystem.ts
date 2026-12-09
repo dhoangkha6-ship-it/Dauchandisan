@@ -227,6 +227,221 @@ export function resolveWalkablePosition(
 }
 
 /**
+ * Checks that the entire straight segment AB stays on walkable floor and never tunnels
+ * through tables, vitrines, glass walls, excavation pits, or water.
+ */
+export function isSegmentWalkable(
+  a: Point2D,
+  b: Point2D,
+  metadata: SceneSpatialMetadata,
+  stepSize = 0.85,
+): boolean {
+  const dist = Math.hypot(b.x - a.x, b.y - a.y);
+  const steps = Math.max(2, Math.ceil(dist / Math.max(0.25, stepSize)));
+  for (let i = 1; i <= steps; i += 1) {
+    const t = i / steps;
+    const p: Point2D = {
+      x: a.x + (b.x - a.x) * t,
+      y: a.y + (b.y - a.y) * t,
+    };
+    if (!isWalkablePoint(p, metadata)) return false;
+  }
+  return true;
+}
+
+/**
+ * V11.3 — 2D Grid A* Pathfinding with Line-of-Sight String Pulling.
+ * Guarantees click-to-move and NPC/hotspot navigation smoothly routes AROUND
+ * reading tables, glass walls, museum vitrines, craft tables, and water bodies.
+ */
+export function findWalkablePath(
+  from: Point2D,
+  to: Point2D,
+  metadata: SceneSpatialMetadata,
+): Point2D[] {
+  const start = isWalkablePoint(from, metadata)
+    ? from
+    : resolveWalkablePosition(from, metadata.spawnPoint, metadata);
+  const goal = resolveWalkablePosition(to, start, metadata);
+
+  if (Math.hypot(goal.x - start.x, goal.y - start.y) < 1.2) {
+    return [goal];
+  }
+
+  // Fast path: clear line of sight along walkable floor
+  if (isSegmentWalkable(start, goal, metadata)) {
+    return [goal];
+  }
+
+  const CELL = 2; // 2% grid spacing (51x51 = 2601 cells max — sub-millisecond A*)
+  const COLS = 51;
+  const ROWS = 51;
+  const toGrid = (v: number) => Math.max(0, Math.min(50, Math.round(v / CELL)));
+  const toWorld = (c: number, r: number): Point2D => ({ x: c * CELL, y: r * CELL });
+  const keyOf = (c: number, r: number) => r * COLS + c;
+
+  // Precompute walkable grid mask
+  const walkable = new Uint8Array(COLS * ROWS);
+  for (let r = 0; r < ROWS; r += 1) {
+    for (let c = 0; c < COLS; c += 1) {
+      if (isWalkablePoint(toWorld(c, r), metadata)) {
+        walkable[keyOf(c, r)] = 1;
+      }
+    }
+  }
+
+  const findNearestWalkableCell = (pt: Point2D): [number, number] | null => {
+    const bc = toGrid(pt.x);
+    const br = toGrid(pt.y);
+    if (walkable[keyOf(bc, br)]) return [bc, br];
+    for (let rad = 1; rad <= 5; rad += 1) {
+      let best: [number, number] | null = null;
+      let bestDist = Infinity;
+      for (let dr = -rad; dr <= rad; dr += 1) {
+        for (let dc = -rad; dc <= rad; dc += 1) {
+          const nc = bc + dc;
+          const nr = br + dr;
+          if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+          if (!walkable[keyOf(nc, nr)]) continue;
+          const wp = toWorld(nc, nr);
+          const d = (wp.x - pt.x) ** 2 + (wp.y - pt.y) ** 2;
+          if (d < bestDist) {
+            bestDist = d;
+            best = [nc, nr];
+          }
+        }
+      }
+      if (best) return best;
+    }
+    return null;
+  };
+
+  const startCell = findNearestWalkableCell(start);
+  const goalCell = findNearestWalkableCell(goal);
+  if (!startCell || !goalCell) return [goal];
+
+  const startKey = keyOf(startCell[0], startCell[1]);
+  const goalKey = keyOf(goalCell[0], goalCell[1]);
+  if (startKey === goalKey) return [goal];
+
+  const gScore = new Float32Array(COLS * ROWS).fill(Infinity);
+  const fScore = new Float32Array(COLS * ROWS).fill(Infinity);
+  const cameFrom = new Int32Array(COLS * ROWS).fill(-1);
+  const closed = new Uint8Array(COLS * ROWS);
+  const openSet: number[] = [startKey];
+  const inOpen = new Uint8Array(COLS * ROWS);
+  inOpen[startKey] = 1;
+
+  const heuristic = (c: number, r: number) =>
+    Math.hypot(c - goalCell[0], r - goalCell[1]);
+
+  gScore[startKey] = 0;
+  fScore[startKey] = heuristic(startCell[0], startCell[1]);
+
+  const DIRS: readonly [number, number, number][] = [
+    [1, 0, 1],
+    [-1, 0, 1],
+    [0, 1, 1],
+    [0, -1, 1],
+    [1, 1, Math.SQRT2],
+    [-1, 1, Math.SQRT2],
+    [1, -1, Math.SQRT2],
+    [-1, -1, Math.SQRT2],
+  ];
+
+  let found = false;
+  let closestReachedKey = startKey;
+  let closestReachedDist = heuristic(startCell[0], startCell[1]);
+
+  while (openSet.length > 0) {
+    let bestIdx = 0;
+    let current = openSet[0];
+    let bestF = fScore[current];
+    for (let i = 1; i < openSet.length; i += 1) {
+      const k = openSet[i];
+      if (fScore[k] < bestF) {
+        bestF = fScore[k];
+        bestIdx = i;
+        current = k;
+      }
+    }
+
+    if (current === goalKey) {
+      found = true;
+      break;
+    }
+
+    openSet.splice(bestIdx, 1);
+    inOpen[current] = 0;
+    closed[current] = 1;
+
+    const cc = current % COLS;
+    const cr = Math.floor(current / COLS);
+    const hCur = heuristic(cc, cr);
+    if (hCur < closestReachedDist) {
+      closestReachedDist = hCur;
+      closestReachedKey = current;
+    }
+
+    for (const [dc, dr, cost] of DIRS) {
+      const nc = cc + dc;
+      const nr = cr + dr;
+      if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+      const nk = keyOf(nc, nr);
+      if (closed[nk] || !walkable[nk]) continue;
+      // Prevent cutting diagonally across obstacle corners
+      if (dc !== 0 && dr !== 0) {
+        if (!walkable[keyOf(cc + dc, cr)] || !walkable[keyOf(cc, cr + dr)]) continue;
+      }
+      const tentativeG = gScore[current] + cost;
+      if (tentativeG < gScore[nk]) {
+        cameFrom[nk] = current;
+        gScore[nk] = tentativeG;
+        fScore[nk] = tentativeG + heuristic(nc, nr);
+        if (!inOpen[nk]) {
+          openSet.push(nk);
+          inOpen[nk] = 1;
+        }
+      }
+    }
+  }
+
+  const endKey = found ? goalKey : closestReachedKey;
+  const rawPoints: Point2D[] = [];
+  let trace = endKey;
+  while (trace !== -1 && trace !== startKey) {
+    const tc = trace % COLS;
+    const tr = Math.floor(trace / COLS);
+    rawPoints.push(toWorld(tc, tr));
+    trace = cameFrom[trace];
+  }
+  rawPoints.reverse();
+  if (found) {
+    rawPoints.push(goal);
+  }
+  if (rawPoints.length === 0) return [goal];
+
+  // String-pulling simplification for crisp, natural straight-segment movement
+  const smoothed: Point2D[] = [];
+  let anchor: Point2D = start;
+  let idx = 0;
+  while (idx < rawPoints.length) {
+    let furthest = idx;
+    for (let j = rawPoints.length - 1; j > idx; j -= 1) {
+      if (isSegmentWalkable(anchor, rawPoints[j], metadata)) {
+        furthest = j;
+        break;
+      }
+    }
+    smoothed.push(rawPoints[furthest]);
+    anchor = rawPoints[furthest];
+    idx = furthest + 1;
+  }
+
+  return smoothed;
+}
+
+/**
  * Computes normalized perspective scale factor (0..1 interpolation between minHeightRatio and maxHeightRatio).
  */
 export function computePerspectiveHeightRatio(
@@ -465,5 +680,167 @@ export const V10_SCENE_SPATIAL_CONFIGS = {
         bounds: { x: 30, y: 62, width: 40, height: 22 },
       },
     ],
+  } satisfies SceneSpatialMetadata,
+
+  /** Station 04 — Dấu chân người đi trước (Historical & Revolutionary Archive Gallery) */
+  hue04Archive: {
+    sceneId: 'HUE-04',
+    sceneName: 'Không gian Tư liệu & Ký ức Lịch sử xứ Huế',
+    backgroundAspectRatio: 16 / 9,
+    walkablePolygons: [
+      [
+        { x: 10, y: 62 },
+        { x: 90, y: 62 },
+        { x: 94, y: 95 },
+        { x: 6, y: 95 },
+      ],
+    ],
+    collisionPolygons: [
+      // Left historical vitrine showcase
+      [
+        { x: 6, y: 58 },
+        { x: 24, y: 58 },
+        { x: 24, y: 74 },
+        { x: 6, y: 74 },
+      ],
+      // Central archival reading & timeline display table
+      [
+        { x: 38, y: 64 },
+        { x: 62, y: 64 },
+        { x: 62, y: 79 },
+        { x: 38, y: 79 },
+      ],
+      // Right memorial bust & document vitrine
+      [
+        { x: 76, y: 58 },
+        { x: 94, y: 58 },
+        { x: 94, y: 74 },
+        { x: 76, y: 74 },
+      ],
+    ],
+    perspective: {
+      minY: 62,
+      maxY: 95,
+      minHeightRatio: 0.20,
+      maxHeightRatio: 0.28,
+      minPx: 100,
+      maxPx: 205,
+    },
+    spawnPoint: { x: 20, y: 86 },
+  } satisfies SceneSpatialMetadata,
+
+  /** Station 06 — Thanh âm xứ Huế (Nhà rường & Không gian Âm nhạc – Văn hóa) */
+  hue06CulturalHouse: {
+    sceneId: 'HUE-06',
+    sceneName: 'Không gian Nhà rường & Thanh âm xứ Huế',
+    backgroundAspectRatio: 16 / 9,
+    walkablePolygons: [
+      [
+        { x: 8, y: 64 },
+        { x: 92, y: 64 },
+        { x: 94, y: 95 },
+        { x: 6, y: 95 },
+      ],
+    ],
+    collisionPolygons: [
+      // Central carved wooden tea & traditional instrument stand
+      [
+        { x: 36, y: 63 },
+        { x: 64, y: 63 },
+        { x: 64, y: 78 },
+        { x: 36, y: 78 },
+      ],
+    ],
+    perspective: {
+      minY: 64,
+      maxY: 95,
+      minHeightRatio: 0.20,
+      maxHeightRatio: 0.29,
+      minPx: 102,
+      maxPx: 208,
+    },
+    spawnPoint: { x: 22, y: 87 },
+  } satisfies SceneSpatialMetadata,
+
+  /** Station 07 — Địa lý & Thiên nhiên Huế (Bạch Mã – Sông Hương – Phá Tam Giang) */
+  hue07NatureReserve: {
+    sceneId: 'HUE-07',
+    sceneName: 'Đài quan sát Thiên nhiên & Hệ sinh thái Huế',
+    backgroundAspectRatio: 16 / 9,
+    walkablePolygons: [
+      // Wooden boardwalk & safe riverbank observation path ONLY (strictly below water & cliff)
+      [
+        { x: 8, y: 68 },
+        { x: 92, y: 68 },
+        { x: 95, y: 95 },
+        { x: 5, y: 95 },
+      ],
+    ],
+    collisionPolygons: [
+      // Upper Perfume River & Lagoon water channel (character NEVER walks on water!)
+      [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+        { x: 100, y: 68 },
+        { x: 0, y: 68 },
+      ],
+      // Center hydrological measurement pillar & relief map table
+      [
+        { x: 43, y: 71 },
+        { x: 57, y: 71 },
+        { x: 57, y: 81 },
+        { x: 43, y: 81 },
+      ],
+    ],
+    perspective: {
+      minY: 68,
+      maxY: 95,
+      minHeightRatio: 0.20,
+      maxHeightRatio: 0.28,
+      minPx: 100,
+      maxPx: 205,
+    },
+    spawnPoint: { x: 18, y: 86 },
+  } satisfies SceneSpatialMetadata,
+
+  /** Station 08 — Đô thị Di sản & Phát triển Bền vững (Phố cổ – Sông Hương – Huế Xanh) */
+  hue08HeritageCity: {
+    sceneId: 'HUE-08',
+    sceneName: 'Không gian Đô thị Di sản & Tương lai Xanh Huế',
+    backgroundAspectRatio: 16 / 9,
+    walkablePolygons: [
+      // Pedestrian riverside promenade ONLY (excludes river water and urban scale model)
+      [
+        { x: 8, y: 66 },
+        { x: 92, y: 66 },
+        { x: 95, y: 95 },
+        { x: 5, y: 95 },
+      ],
+    ],
+    collisionPolygons: [
+      // Perfume River channel & far bank (no walking on water!)
+      [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+        { x: 100, y: 65 },
+        { x: 0, y: 65 },
+      ],
+      // Central architectural urban planning model display
+      [
+        { x: 40, y: 68 },
+        { x: 60, y: 68 },
+        { x: 60, y: 80 },
+        { x: 40, y: 80 },
+      ],
+    ],
+    perspective: {
+      minY: 66,
+      maxY: 95,
+      minHeightRatio: 0.20,
+      maxHeightRatio: 0.28,
+      minPx: 100,
+      maxPx: 205,
+    },
+    spawnPoint: { x: 20, y: 86 },
   } satisfies SceneSpatialMetadata,
 } as const;

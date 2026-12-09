@@ -11,6 +11,8 @@ import type { CharacterConfigModel } from '../../../features/character/types/cha
 import {
   computeCharacterHeightPx,
   computeDepthZIndex,
+  findWalkablePath,
+  isSegmentWalkable,
   resolveWalkablePosition,
   type Point2D,
   type SceneSpatialMetadata,
@@ -78,12 +80,9 @@ export interface Illustrated2DStageProps {
 }
 
 /**
- * V10.0 Reusable 2D Illustrated Environment Stage.
+ * V10.0 / V11.3 Reusable 2D Illustrated Environment Stage.
  * Combines full-bleed hand-painted 2D artwork + WorldScaleSystem walkable/collision polygons +
- * perspective scaling + feet-grounded Y-depth sorting + unified THCS ChibiSprite2D characters.
- * Guarantees:
- * - Characters NEVER stand on tables, books, artifacts, vitrines, or glass walls.
- * - Zero overhead player text clutter or floating M01–M05 technical codes.
+ * A* obstacle-avoidance pathfinding + perspective scaling + feet-grounded Y-depth sorting.
  */
 export function Illustrated2DStage({
   backdropSrc,
@@ -120,7 +119,7 @@ export function Illustrated2DStage({
   const [clickRipple, setClickRipple] = useState<{ x: number; y: number; id: number } | null>(null);
 
   const posRef = useRef<Point2D>(safeStart);
-  const targetRef = useRef<Point2D | null>(null);
+  const pathQueueRef = useRef<Point2D[]>([]);
   const arrivalCbRef = useRef<(() => void) | null>(null);
   const keysRef = useRef<Set<string>>(new Set());
   const dirRef = useRef<Chibi2DDirection>('front');
@@ -149,7 +148,7 @@ export function Illustrated2DStage({
       const dist = Math.hypot(resolved.x - posRef.current.x, resolved.y - posRef.current.y);
       if (reducedMotion || dist < 1.8) {
         posRef.current = resolved;
-        targetRef.current = null;
+        pathQueueRef.current = [];
         arrivalCbRef.current = null;
         walkingRef.current = false;
         setPlayerPos(resolved);
@@ -158,9 +157,11 @@ export function Illustrated2DStage({
         onArrived?.();
         return;
       }
-      targetRef.current = resolved;
+      const waypoints = findWalkablePath(posRef.current, resolved, spatial);
+      const finalTarget = waypoints[waypoints.length - 1] ?? resolved;
+      pathQueueRef.current = waypoints;
       arrivalCbRef.current = onArrived ?? null;
-      setClickRipple({ x: resolved.x, y: resolved.y, id: Date.now() });
+      setClickRipple({ x: finalTarget.x, y: finalTarget.y, id: Date.now() });
     },
     [reducedMotion, spatial],
   );
@@ -182,7 +183,7 @@ export function Illustrated2DStage({
   useEffect(() => {
     if (effectiveDisabled) {
       keysRef.current.clear();
-      targetRef.current = null;
+      pathQueueRef.current = [];
       arrivalCbRef.current = null;
       if (walkingRef.current) {
         walkingRef.current = false;
@@ -198,7 +199,7 @@ export function Illustrated2DStage({
       if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
         e.preventDefault();
         keysRef.current.add(k);
-        targetRef.current = null;
+        pathQueueRef.current = [];
         arrivalCbRef.current = null;
       }
     };
@@ -217,7 +218,7 @@ export function Illustrated2DStage({
     };
   }, [effectiveDisabled]);
 
-  // Smooth RAF locomotion loop with WorldScaleSystem collision resolution
+  // Smooth RAF locomotion loop with A* waypoint following & segment collision resolution
   useEffect(() => {
     if (effectiveDisabled) return;
     let rafId = 0;
@@ -245,29 +246,37 @@ export function Illustrated2DStage({
             y: posRef.current.y + (dy / len) * speedPctPerSec * dt,
           };
           const resolved = resolveWalkablePosition(candidate, posRef.current, spatial);
+          const safeNext = isSegmentWalkable(posRef.current, resolved, spatial, 0.5)
+            ? resolved
+            : posRef.current;
           const nextDir: Chibi2DDirection =
             Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'back' : 'front';
 
-          const moved = Math.hypot(resolved.x - posRef.current.x, resolved.y - posRef.current.y) > 0.02;
-          posRef.current = resolved;
+          const moved = Math.hypot(safeNext.x - posRef.current.x, safeNext.y - posRef.current.y) > 0.02;
+          posRef.current = safeNext;
           dirRef.current = nextDir;
           walkingRef.current = moved;
-          setPlayerPos(resolved);
+          setPlayerPos(safeNext);
           setPlayerDir(nextDir);
           setIsWalking(moved);
-          onPlayerMoveRef.current?.(resolved, nextDir, moved);
-        } else if (targetRef.current) {
-          const tx = targetRef.current.x - posRef.current.x;
-          const ty = targetRef.current.y - posRef.current.y;
+          onPlayerMoveRef.current?.(safeNext, nextDir, moved);
+        } else if (pathQueueRef.current.length > 0) {
+          const waypoint = pathQueueRef.current[0];
+          const tx = waypoint.x - posRef.current.x;
+          const ty = waypoint.y - posRef.current.y;
           const dist = Math.hypot(tx, ty);
           if (dist < 1.2) {
-            const cb = arrivalCbRef.current;
-            targetRef.current = null;
-            arrivalCbRef.current = null;
-            walkingRef.current = false;
-            setIsWalking(false);
-            onPlayerMoveRef.current?.(posRef.current, dirRef.current, false);
-            cb?.();
+            posRef.current = waypoint;
+            setPlayerPos(waypoint);
+            pathQueueRef.current.shift();
+            if (pathQueueRef.current.length === 0) {
+              const cb = arrivalCbRef.current;
+              arrivalCbRef.current = null;
+              walkingRef.current = false;
+              setIsWalking(false);
+              onPlayerMoveRef.current?.(posRef.current, dirRef.current, false);
+              cb?.();
+            }
           } else {
             const step = Math.min(dist, speedPctPerSec * dt);
             const candidate: Point2D = {
@@ -280,13 +289,17 @@ export function Illustrated2DStage({
               Math.abs(tx) >= Math.abs(ty) ? (tx < 0 ? 'left' : 'right') : ty < 0 ? 'back' : 'front';
 
             if (progressed < 0.04) {
-              // Blocked cleanly by obstacle edge — stop gently and invoke arrival if close enough
+              // Drop blocked intermediate node or finish gracefully if near destination
+              const finalGoal = pathQueueRef.current[pathQueueRef.current.length - 1];
+              const distToFinal = finalGoal
+                ? Math.hypot(finalGoal.x - posRef.current.x, finalGoal.y - posRef.current.y)
+                : dist;
               const cb = arrivalCbRef.current;
-              targetRef.current = null;
+              pathQueueRef.current = [];
               arrivalCbRef.current = null;
               walkingRef.current = false;
               setIsWalking(false);
-              if (dist < 14) cb?.();
+              if (distToFinal < 14) cb?.();
             } else {
               posRef.current = resolved;
               dirRef.current = nextDir;

@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, Compass, FastForward, School } from 'lucide-react';
+import { CheckCircle2, Compass, FastForward, Footprints, School } from 'lucide-react';
 const hueBirdseyeAdventureMap = new URL(
   '../../../assets/images/hue_birdseye_map_1796746807795.jpg',
   import.meta.url,
 ).href;
 import { CharacterGender } from '../../../domain/types/enums';
-import { ChibiSprite2D } from '../../../components/character2d/ChibiSprite2D';
 import {
   HERITAGE_STATION_REGISTRY,
   type StationVisualState,
@@ -449,25 +448,42 @@ export function HueIllustratedMap2D({
           );
         })}
 
-        {/* Layer 8: Unified Animated 2D Chibi Explorer Token (travels along route or stands at origin/current station) */}
+        {/* Layer 8: V11.3 Clean Explorer Footprint Medallion Marker (never places full-body sprite on roofs/water) */}
         <div
           data-testid="hue-map-explorer-avatar"
+          data-marker-type="explorer-medallion"
+          aria-label={
+            travelingToStationId
+              ? 'Dấu chân nhà thám hiểm đang di chuyển theo hành trình'
+              : `Vị trí nhà thám hiểm (${explorerGender === 'FEMALE' ? 'nữ sinh' : 'nam sinh'})`
+          }
           style={{
             left: `${explorerTravelPos.xPct}%`,
             top: `${explorerTravelPos.yPct}%`,
           }}
-          className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-[82%] transition-all duration-150"
+          className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-1/2 transition-all duration-150"
         >
-          <ChibiSprite2D
-            gender={explorerGender}
-            outfitId={explorerOutfitId}
-            accessoryIds={explorerAccessoryIds}
-            pose={travelingToStationId ? 'walk' : 'idle'}
-            direction={travelingToStationId ? 'left' : 'front'}
-            sizePx={56}
-            reducedMotion={reducedMotion}
-            showGroundShadow
-          />
+          <div className="relative flex flex-col items-center">
+            {travelingToStationId && !reducedMotion && (
+              <span
+                aria-hidden="true"
+                className="absolute -inset-2 animate-ping rounded-full bg-[#F28B30]/55"
+              />
+            )}
+            <span
+              className={`relative flex h-11 w-11 items-center justify-center rounded-full border-3 border-[#FFF9ED] shadow-[0_6px_16px_rgba(25,76,66,0.45)] ${
+                travelingToStationId
+                  ? 'bg-[#F28B30] text-[#FFF9ED] ring-3 ring-[#D9A441]'
+                  : 'bg-[#194C42] text-[#D9A441] ring-3 ring-[#D9A441]/85'
+              }`}
+            >
+              <Footprints className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span
+              aria-hidden="true"
+              className="mt-0.5 h-2 w-6 rounded-full bg-[#20332E]/35"
+            />
+          </div>
         </div>
       </div>
 
