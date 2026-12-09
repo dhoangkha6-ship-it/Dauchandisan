@@ -577,10 +577,11 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
       className="relative h-screen w-screen overflow-hidden bg-[#FFF8E8] text-[#243A36] select-none"
     >
       {/* =====================================================================
-          2D HAND-PAINTED IMPERIAL CITY ENVIRONMENT (Full-Bleed Interactive Stage)
+          2D HAND-PAINTED IMPERIAL CITY ENVIRONMENT (Unmounted during MISSION_ACTIVE)
           ===================================================================== */}
-      <div
-        data-testid="hue03-2d-world-stage"
+      {!activeMission && (
+        <div
+          data-testid="hue03-2d-world-stage"
         onClick={(e) => {
           if (guideDialogueOpen || activeMission) return;
           const rect = e.currentTarget.getBoundingClientRect();
@@ -715,22 +716,26 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
           />
         </div>
       </div>
+      )}
 
       {/* =====================================================================
           BRIEF AUTO-COLLAPSING ARRIVAL BANNER (3.2s)
           ===================================================================== */}
-      <ArrivalStationBanner
-        stationNumber="03"
-        title="GIẢI MÃ HOÀNG THÀNH"
-        subtitle="Di chuyển đến gặp Cô Minh Khuê để bắt đầu hành trình khám phá Đại Nội Huế."
-        visible={journey.phase === 'ARRIVAL'}
-        onDismiss={() => setJourney((j) => advanceGuidedJourney(j, { type: 'FINISH_ARRIVAL' }))}
-      />
+      {!activeMission && (
+        <ArrivalStationBanner
+          stationNumber="03"
+          title="GIẢI MÃ HOÀNG THÀNH"
+          subtitle="Di chuyển đến gặp Cô Minh Khuê để bắt đầu hành trình khám phá Đại Nội Huế."
+          visible={journey.phase === 'ARRIVAL'}
+          onDismiss={() => setJourney((j) => advanceGuidedJourney(j, { type: 'FINISH_ARRIVAL' }))}
+        />
+      )}
 
       {/* =====================================================================
-          MINIMALIST V5.0 HUD (Zero permanent mission list / zero text clutter!)
+          MINIMALIST V5.0 HUD (Unmounted during MISSION_ACTIVE)
           ===================================================================== */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 p-3 sm:p-4">
+      {!activeMission && (
+        <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 p-3 sm:p-4">
         <div className="pointer-events-auto flex items-center gap-2">
           <button
             type="button"
@@ -792,6 +797,7 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
           </button>
         </div>
       </header>
+      )}
 
       {/* Subtle Bottom Utility Bar (Compact, never covers playfield) */}
       {!guideDialogueOpen && !activeMission && (
