@@ -1041,19 +1041,19 @@ export const V10_SCENE_SPATIAL_CONFIGS = {
         { x: 100, y: 59 },
         { x: 0, y: 59 },
       ],
-      // Left stone balustrade / ornamental urn
+      // Left Kim Thủy Moat / Lotus Pond & stone balustrade (V14.0 §14 — impassable water!)
       [
-        { x: 6, y: 60 },
-        { x: 20, y: 60 },
-        { x: 20, y: 72 },
-        { x: 6, y: 72 },
+        { x: 5, y: 60 },
+        { x: 36, y: 60 },
+        { x: 36, y: 76 },
+        { x: 5, y: 76 },
       ],
-      // Right stone balustrade / ornamental urn
+      // Right Kim Thủy Moat / Lotus Pond & stone balustrade (V14.0 §14 — impassable water!)
       [
-        { x: 80, y: 60 },
-        { x: 94, y: 60 },
-        { x: 94, y: 72 },
-        { x: 80, y: 72 },
+        { x: 64, y: 60 },
+        { x: 95, y: 60 },
+        { x: 95, y: 76 },
+        { x: 64, y: 76 },
       ],
     ],
     perspective: {
