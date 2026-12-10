@@ -27,8 +27,10 @@ export default defineConfig(() => {
           }
           const srcDauChan = path.resolve(import.meta.dirname, 'src/dauchandisan');
           const distDauChan = path.resolve(distDir, 'src/dauchandisan');
+          const distPublicDauChan = path.resolve(distDir, 'dauchandisan');
           if (fs.existsSync(distDir) && fs.existsSync(srcDauChan)) {
             fs.cpSync(srcDauChan, distDauChan, {recursive: true, force: true});
+            fs.cpSync(srcDauChan, distPublicDauChan, {recursive: true, force: true});
           }
         },
       },

@@ -24,6 +24,13 @@ async function startServer() {
 
   const app = createApiApp(db);
 
+  // Serve V16.4 real visual assets directly from src/dauchandisan at /dauchandisan
+  // so no 76MB binary duplication in public/ is needed in Git.
+  const srcDauChanDir = path.resolve(process.cwd(), 'src/dauchandisan');
+  if (fs.existsSync(srcDauChanDir)) {
+    app.use('/dauchandisan', express.static(srcDauChanDir));
+  }
+
   if (!IS_PRODUCTION) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

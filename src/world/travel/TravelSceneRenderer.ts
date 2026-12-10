@@ -1,5 +1,6 @@
 import type { UnifiedAvatarProfile } from '../render/AvatarRenderer';
 import { drawUnifiedCabinBackView2D } from '../render/AvatarRenderer';
+import { renderFirstPersonVehicleCabin2D } from '../FirstPersonCamera2D';
 import { drawIsometricVehicle34, drawVehicle2D, resolveVehicleDirection8 } from '../render/drawVehicle2D';
 import type { TransportModeId, VehicleRuntimeState, VehicleViewMode } from '../types';
 import { getTravelSceneImage } from './SceneAssetRegistry';
@@ -172,6 +173,18 @@ export function renderIsometricPilotScene(
   }
 
   ctx.restore();
+
+  // V21.0 §13 — First-Person 2D Passenger Interior / Bicycle Handlebars / Boat Prow Overlay
+  if (viewMode !== 'EXTERIOR_FOLLOW') {
+    renderFirstPersonVehicleCabin2D(ctx, {
+      mode: snapshot.mode,
+      w,
+      h,
+      nowMs,
+      speedFactor: snapshot.effectiveSpeedFactor,
+    });
+  }
+
   return { x: pose.x, y: pose.y };
 }
 

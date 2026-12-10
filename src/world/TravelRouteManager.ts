@@ -31,13 +31,18 @@ const WATERWAY_STATIONS = new Set(['HUE-02', 'HUE-06', 'HUE-08']);
 
 const ROUTE_WAYPOINTS_BY_STATION: Record<string, readonly string[]> = {
   'HUE-01': ['Cổng FPT School Huế', 'KĐT An Vân Dương', 'QL49 hướng về biển', 'Khu vực Tháp Chăm Phú Diên'],
-  'HUE-02': ['Cổng FPT School Huế', 'Đường Tố Hữu', 'Bến thuyền Sông Hương', 'Đường Kim Long – Chùa Thiên Mụ'],
+  'HUE-02': [
+    'Cổng FPT School Huế → rẽ trái Võ Chí Công / QL49 (5,1 km)',
+    'Rẽ trái Đường Tam Thai (2,8 km)',
+    'Rẽ trái khu vực di tích Chín Hầm (400 m)',
+    'Trung tâm Văn hóa Huyền Trân (151 Thiên Thai)',
+  ],
   'HUE-03': [
-    'FPT School Huế → Hoàng Quốc Việt',
-    'Võ Chí Công (QL49) → Tố Hữu → Vòng xuyến Võ Nguyên Giáp',
-    'Tôn Đức Thắng → Lê Quý Đôn → Vòng xuyến Hùng Vương → Đường Hà Nội',
-    'Cầu Phú Xuân (Sông Hương) → Lê Duẩn → Cửa Ngăn (ĐT8B)',
-    'Đường 23 Tháng 8 → Điểm dừng trước Quảng trường Ngọ Môn',
+    'FPT School Huế → Hoàng Quốc Việt → Võ Chí Công (QL49) → Tố Hữu → VX Võ Nguyên Giáp',
+    'Tôn Đức Thắng → Lê Quý Đôn → VX Hùng Vương → Đường Hà Nội → Cầu Phú Xuân',
+    'Đường Lê Duẩn → Điểm dừng / gửi xe trước Cửa Ngăn (xuống xe đi bộ)',
+    'Phố dịch vụ (Nón lá, Áo dài, Máy bán nước) → Đi bộ xuyên Cửa Ngăn',
+    'Khu xếp hàng & Quầy vé (sau Cửa Ngăn) → Kiểm tra vé → Ngọ Môn – Đại Nội Huế',
   ],
   'HUE-04': ['Cổng FPT School Huế', 'Đường Tố Hữu', 'Trung tâm TP. Huế', 'Khu vực Tư liệu & Bảo tàng Huế'],
   'HUE-05': ['Cổng FPT School Huế', 'KĐT An Vân Dương', 'Tỉnh lộ hướng Phú Mậu', 'Làng tranh dân gian Làng Sình'],
@@ -89,7 +94,7 @@ export class TravelRouteManager {
         ],
       pickupStopLabel: 'Điểm đón xe FPT School Huế (Cổng chính)',
       dropoffStopLabel: isHue03
-        ? 'Điểm dừng trước Quảng trường Ngọ Môn (Đi bộ vào Đại Nội)'
+        ? 'Điểm dừng / gửi xe trước Cửa Ngăn (Đường Lê Duẩn — xuống xe đi bộ qua Phố dịch vụ & Cửa Ngăn)'
         : `Điểm trả khách ${station.stationTitle}`,
       verifiedRouteMapImage: isHue03
         ? '/assets/verified/fpt_hue_campus_aerial_real.png'
