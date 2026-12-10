@@ -10,17 +10,25 @@ export const ALLOWED_OUTFIT_IDS = [
   'outfit_white_shirt',
   'outfit_ao_dai_white',
   'outfit_ao_dai_hue',
+  'outfit_ao_dai_purple',
+  'outfit_ao_dai_red',
   'outfit_explorer',
+  'outfit_field_trip',
+  'outfit_festival',
+  'outfit_museum',
 ] as const;
 export const ALLOWED_ACCESSORY_IDS = [
   'acc_pith_hat',
+  'acc_non_la',
   'acc_glasses',
   'acc_camera',
   'acc_compass',
   'acc_backpack',
   'acc_crossbody_bag',
+  'acc_storage_bag',
   'acc_hair_ribbon',
   'acc_scarf',
+  'acc_shoes_heritage',
 ] as const;
 export const ALLOWED_ANIMATION_PROFILE_IDS = ['student_idle_v1'] as const;
 

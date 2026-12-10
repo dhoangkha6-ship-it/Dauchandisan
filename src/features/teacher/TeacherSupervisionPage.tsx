@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
+  Coins,
   Download,
+  Info,
   MessageSquareWarning,
   Printer,
   RefreshCw,
@@ -10,6 +12,25 @@ import {
 } from 'lucide-react';
 import { useSessionStore } from '../../stores/sessionStore';
 import { downloadUtf8Csv } from '../../utils/csvExport';
+
+interface TeacherEconomyOverview {
+  policyNotice: string;
+  totalStudents: number;
+  totalHeritagePoints: number;
+  totalStampsEarned: number;
+  totalSideQuestsCompleted: number;
+  students: Array<{
+    userId: string;
+    displayName: string;
+    classCode: string | null;
+    heritagePoints: number;
+    stampCount: number;
+    sideQuestsCompleted: number;
+    heritageCoins: number;
+    totalCoinsEarned: number;
+    totalCoinsSpent: number;
+  }>;
+}
 
 interface ManagedClass {
   id: string;
@@ -53,6 +74,7 @@ export function TeacherSupervisionPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
+  const [economyOverview, setEconomyOverview] = useState<TeacherEconomyOverview | null>(null);
 
   const authHeaders = (): Record<string, string> => {
     const h: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -64,10 +86,16 @@ export function TeacherSupervisionPage() {
     setLoading(true);
     try {
       const qs = classId ? `?classId=${encodeURIComponent(classId)}` : '';
-      const res = await fetch(`/api/social/moderation/teacher/overview${qs}`, {
-        headers: authHeaders(),
-        credentials: 'include',
-      });
+      const [res, econRes] = await Promise.all([
+        fetch(`/api/social/moderation/teacher/overview${qs}`, {
+          headers: authHeaders(),
+          credentials: 'include',
+        }),
+        fetch('/api/economy/teacher/overview', {
+          headers: authHeaders(),
+          credentials: 'include',
+        }),
+      ]);
       const data = await res.json();
       if (data.ok) {
         setClasses(data.classes ?? []);
@@ -75,6 +103,10 @@ export function TeacherSupervisionPage() {
         setOnlineStudents(data.onlineStudents ?? []);
       } else {
         setNotice(data.message || 'Không thể tải dữ liệu giám sát.');
+      }
+      const econJson = await econRes.json().catch(() => null);
+      if (econRes.ok && econJson?.ok) {
+        setEconomyOverview(econJson as TeacherEconomyOverview);
       }
     } catch {
       setNotice('Lỗi kết nối máy chủ giám sát.');
@@ -337,6 +369,71 @@ export function TeacherSupervisionPage() {
                       >
                         Tạm khóa 30p
                       </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* Read-Only Teacher Economy & Learning Progress Summary (V12.0 §12) */}
+      <section
+        data-testid="teacher-economy-readonly-section"
+        className="rounded-2xl border border-[#d6dde3] bg-white p-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#1f2924]">
+            <Coins className="h-4 w-4 text-[#b45309]" />
+            <span>Tổng quan tiến độ &amp; Xu Di sản lớp phụ trách (Chỉ xem)</span>
+          </h2>
+          <span className="rounded-lg bg-[#f1f5f9] px-2.5 py-1 text-[11px] font-bold text-[#475569]">
+            Chế độ chỉ đọc · Không chỉnh sửa số dư
+          </span>
+        </div>
+
+        <div className="mt-3 flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs font-semibold text-blue-900">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
+          <p>
+            {economyOverview?.policyNotice ??
+              'Xu Di sản và vật phẩm trang phục/lưu niệm chỉ phục vụ trải nghiệm động lực học tập — KHÔNG dùng để đánh giá hay chấm điểm học lực của học sinh.'}
+          </p>
+        </div>
+
+        {!economyOverview || economyOverview.students.length === 0 ? (
+          <p className="mt-3 text-sm text-[#65736c]">
+            Chưa có học sinh nào tham gia các lớp bạn phụ trách để hiển thị tổng quan Xu Di sản.
+          </p>
+        ) : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-[#e5ebf0] text-xs uppercase text-[#526059]">
+                <tr>
+                  <th className="py-2 pr-3">Học sinh</th>
+                  <th className="py-2 pr-3">Mã lớp</th>
+                  <th className="py-2 pr-3 text-right">Điểm Di sản</th>
+                  <th className="py-2 pr-3 text-right">Con dấu</th>
+                  <th className="py-2 pr-3 text-right">NV phụ</th>
+                  <th className="py-2 text-right">Xu Di sản hiện có</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#eef2f5]">
+                {economyOverview.students.map((st) => (
+                  <tr key={st.userId}>
+                    <td className="py-2.5 pr-3 font-semibold text-[#1f2924]">{st.displayName}</td>
+                    <td className="py-2.5 pr-3 font-mono text-xs text-[#526059]">{st.classCode ?? '—'}</td>
+                    <td className="py-2.5 pr-3 text-right font-bold text-[#1d4ed8] tabular-nums">
+                      {st.heritagePoints}
+                    </td>
+                    <td className="py-2.5 pr-3 text-right font-bold text-[#9c2824] tabular-nums">
+                      {st.stampCount}/8
+                    </td>
+                    <td className="py-2.5 pr-3 text-right font-semibold tabular-nums">
+                      {st.sideQuestsCompleted}
+                    </td>
+                    <td className="py-2.5 text-right font-black text-[#b45309] tabular-nums">
+                      {st.heritageCoins} xu
                     </td>
                   </tr>
                 ))}

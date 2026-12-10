@@ -3,6 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { authenticateBearerRequest, type AuthContext } from './authRoutes.ts';
 import type { DbPassportRow } from './db.ts';
 import { checkStudentMissionGradeAccess } from './gradeAccessRoutes.ts';
+import { grantEconomyReward } from './economyService.ts';
 import { generateId } from './security.ts';
 
 interface HeritageAuthedRequest extends Request {
@@ -552,7 +553,23 @@ export function createHeritageGameplayRouter(
         updated_at = excluded.updated_at`,
     ).run(generateId('HPR'), userId, stationId, now);
 
-    res.json({ ok: true, questId, stationId, state, updatedAt: now });
+    let economyRewardApplied = false;
+    if (state === 'COMPLETED') {
+      try {
+        const rewardRes = grantEconomyReward(db, {
+          userId,
+          txId: `mission_${stationId}_${questId}_${userId}`,
+          eventType: 'MISSION_FIRST_COMPLETE',
+          customReason: `Hoàn thành nhiệm vụ ${questId} (${stationId})`,
+          metadata: { stationId, questId },
+        });
+        economyRewardApplied = rewardRes.applied;
+      } catch {
+        // ignore non-critical wallet error
+      }
+    }
+
+    res.json({ ok: true, questId, stationId, state, updatedAt: now, economyRewardApplied });
   });
 
   // POST /api/heritage/stations/:stationId/attempts
@@ -812,12 +829,42 @@ export function createHeritageGameplayRouter(
         updated_at = excluded.updated_at`,
     ).run(generateId('HPR'), userId, stationId, now);
 
+    let stationRewardApplied = false;
+    let allStampsRewardApplied = false;
+    try {
+      const stationReward = grantEconomyReward(db, {
+        userId,
+        txId: `station_complete_${stationId}_${userId}`,
+        eventType: 'STATION_COMPLETE',
+        customReason: `Hoàn thành trạm di sản ${stationId}`,
+        metadata: { stationId, stampId: policy.stampId },
+      });
+      stationRewardApplied = stationReward.applied;
+
+      const totalStampsRow = db
+        .prepare(`SELECT COUNT(*) AS cnt FROM user_stamps WHERE user_id = ?`)
+        .get(userId) as { cnt: number };
+      if (Number(totalStampsRow?.cnt ?? 0) >= 8) {
+        const allReward = grantEconomyReward(db, {
+          userId,
+          txId: `all_8_stamps_${userId}`,
+          eventType: 'ALL_8_STATIONS_COMPLETE',
+          metadata: { stampCount: Number(totalStampsRow.cnt) },
+        });
+        allStampsRewardApplied = allReward.applied;
+      }
+    } catch {
+      // non-blocking
+    }
+
     res.status(201).json({
       ok: true,
       alreadyGranted: false,
       stationId,
       stampId: policy.stampId,
       awardedAt: now,
+      stationRewardApplied,
+      allStampsRewardApplied,
     });
   });
 

@@ -14,6 +14,7 @@ import { ROUTES } from '../../constants/routes';
 import type { CharacterConfigModel } from '../character/types/character.types';
 import { LibraryMission } from './LibraryMission';
 import { LIBRARY_SCENE_METADATA, type LibraryProgressModel } from './LibrarySceneConfig';
+import { WalletHudAndModal } from '../economy/WalletHudAndModal';
 
 export interface LibraryHUDProps {
   character: CharacterConfigModel;
@@ -104,6 +105,7 @@ export function LibraryHUD({
         {/* Top-Right: Compact Passport & Map Icons (post-unlock) + Audio + Settings + Mission */}
         <div className="pointer-events-auto relative flex shrink-0 flex-col items-end gap-1.5 sm:gap-2">
           <div className="flex items-center gap-1.5">
+            <WalletHudAndModal compact />
             {passportIssued && (
               <button
                 type="button"

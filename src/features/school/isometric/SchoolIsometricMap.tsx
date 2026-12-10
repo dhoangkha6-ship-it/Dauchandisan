@@ -6,6 +6,7 @@ import {
   Compass,
   MapPin,
   Shirt,
+  ShoppingBag,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -16,8 +17,8 @@ import { useCharacterStore } from '../../../stores/characterStore';
 import { usePassportStore } from '../../../stores/passportStore';
 import { useSessionStore } from '../../../stores/sessionStore';
 import { useUIStore } from '../../../stores/uiStore';
+import { useWalletStore } from '../../../stores/walletStore';
 import {
-  claimTravelChargeOnce,
   progressManager,
   transportManager,
   travelRouteManager,
@@ -30,6 +31,7 @@ import {
   type Vec2,
   type WorldSceneId,
 } from '../../../world';
+import { WalletHudAndModal } from '../../economy/WalletHudAndModal';
 import { OverlayRoot } from '../../../components/game/OverlayRoot';
 import { HueStreetTransitScene } from '../../../world/components/HueStreetTransitScene';
 import { IsometricWorldViewport } from '../../../world/components/IsometricWorldViewport';
@@ -132,9 +134,21 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
   const location = useLocation();
   const charState = useCharacterStore();
   const passportState = usePassportStore();
+  const accessToken = useSessionStore((s) => s.accessToken);
   const userId = useSessionStore((s) => s.userId) || 'student-local';
   const sessionDisplayName = useSessionStore((s) => s.displayName ?? '');
   const reducedMotion = useUIStore((s) => s.reducedMotion);
+  const wallet = useWalletStore((s) => s.wallet);
+  const transportCosts = useWalletStore((s) => s.transportCosts);
+  const walletModalOpen = useWalletStore((s) => s.walletModalOpen);
+  const shopModalOpen = useWalletStore((s) => s.shopModalOpen);
+  const sideQuestModalOpen = useWalletStore((s) => s.sideQuestModalOpen);
+  const setShopModalOpen = useWalletStore((s) => s.setShopModalOpen);
+  const setSideQuestModalOpen = useWalletStore((s) => s.setSideQuestModalOpen);
+  const refreshWallet = useWalletStore((s) => s.refreshWallet);
+  const purchaseTransportTicket = useWalletStore((s) => s.purchaseTransportTicket);
+  const refundTransportTicket = useWalletStore((s) => s.refundTransportTicket);
+  const currentCoins = wallet?.heritageCoins ?? 200;
 
   const navState = (location.state ?? null) as {
     startTransportSession?: ActiveTransportSession;
@@ -201,7 +215,8 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
       : null,
   );
   const [transportModalRoute, setTransportModalRoute] = useState<TravelRouteSpec | null>(null);
-  const [journeyPoints, setJourneyPoints] = useState<number>(() => savedWorld.journeyPoints);
+  const [transportBusy, setTransportBusy] = useState(false);
+  const [transportError, setTransportError] = useState<string | null>(null);
 
   // Dialogue & Modal State
   const [dauHelpOpen, setDauHelpOpen] = useState(false);
@@ -294,7 +309,10 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
     passportOverlayOpen ||
     activeLandmark !== null ||
     transportModalRoute !== null ||
-    streetTransitSession !== null;
+    streetTransitSession !== null ||
+    walletModalOpen ||
+    shopModalOpen ||
+    sideQuestModalOpen;
 
   const sceneMode = resolveSceneMode({
     isTraveling: Boolean(streetTransitSession),
@@ -304,7 +322,10 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
       revealOpen ||
       passportOverlayOpen ||
       activeLandmark !== null ||
-      transportModalRoute !== null,
+      transportModalRoute !== null ||
+      walletModalOpen ||
+      shopModalOpen ||
+      sideQuestModalOpen,
   });
 
   const teacherNpcProfile = useMemo(() => resolveNpcProfile({ npcId: 'npc_teacher_fpt' }), []);
@@ -427,6 +448,14 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
         handleOpenTeacher();
         return;
       }
+      if (item.id === 'npc_heritage_shop') {
+        setShopModalOpen(true);
+        return;
+      }
+      if (item.id === 'obj_side_quest_board') {
+        setSideQuestModalOpen(true);
+        return;
+      }
       if (item.id === 'npc_campus_guard') {
         setGuardDialogueOpen(true);
         return;
@@ -444,7 +473,8 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
           flashToast('Em hãy nhận Hộ chiếu Di sản tại Thư viện Gamma 1.01 trước khi đón xe nhé!');
           return;
         }
-        setJourneyPoints(progressManager.load(userId).journeyPoints);
+        setTransportError(null);
+        void refreshWallet(accessToken);
         setTransportModalRoute(travelRouteManager.getRouteToStation('HUE-03'));
         return;
       }
@@ -458,31 +488,74 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
         photoUrl: item.referencePhotoUrl,
       });
     },
-    [currentSceneId, flashToast, handleOpenLibrarian, handleOpenTeacher, hasPassport, navigate, userId],
+    [
+      accessToken,
+      currentSceneId,
+      flashToast,
+      handleOpenLibrarian,
+      handleOpenTeacher,
+      hasPassport,
+      navigate,
+      refreshWallet,
+      setShopModalOpen,
+      setSideQuestModalOpen,
+    ],
   );
 
   const handleConfirmTransport = useCallback(
-    (option: TransportOptionSpec) => {
-      if (!transportModalRoute) return;
+    async (option: TransportOptionSpec) => {
+      if (!transportModalRoute || transportBusy) return;
+      setTransportBusy(true);
+      setTransportError(null);
+
       const session = transportManager.startJourney({
         route: transportModalRoute,
         mode: option.mode,
         pointCost: option.pointCost,
         scaledDurationSec: option.scaledDurationSec,
       });
-      const chargeDelta =
-        option.pointCost > 0 && claimTravelChargeOnce(session.sessionId)
-          ? -option.pointCost
-          : 0;
-      const saved = progressManager.saveTransportSession(userId, session, chargeDelta);
-      setJourneyPoints(saved.journeyPoints);
-      setTransportModalRoute(null);
-      setCurrentSceneId('fpt_campus');
-      setSpawnId('from_lobby_exit');
-      setRestoredPos(null);
-      setActiveTransport(session);
+      const txId = `trip_${session.sessionId}`;
+      let chargedOnServer = false;
+
+      try {
+        if (option.pointCost > 0) {
+          const result = await purchaseTransportTicket(accessToken, {
+            txId,
+            transportMode: option.mode,
+            stationId: transportModalRoute.destinationStationId,
+          });
+          if (!result.ok) {
+            setTransportError(
+              result.message ?? 'Không đủ Xu Di sản hoặc phương tiện không phù hợp tuyến đường.',
+            );
+            return;
+          }
+          chargedOnServer = true;
+        }
+
+        progressManager.saveTransportSession(userId, session, 0);
+        setTransportModalRoute(null);
+        setCurrentSceneId('fpt_campus');
+        setSpawnId('from_lobby_exit');
+        setRestoredPos(null);
+        setActiveTransport(session);
+      } catch {
+        if (chargedOnServer) {
+          await refundTransportTicket(accessToken, txId);
+        }
+        setTransportError('Có lỗi khi khởi hành. Xu Di sản đã được hoàn lại an toàn.');
+      } finally {
+        setTransportBusy(false);
+      }
     },
-    [transportModalRoute, userId],
+    [
+      accessToken,
+      purchaseTransportTicket,
+      refundTransportTicket,
+      transportBusy,
+      transportModalRoute,
+      userId,
+    ],
   );
 
   const handleBeginStreetTransit = useCallback(
@@ -659,6 +732,7 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
 
           const bundle = await passportService.issuePrimaryPassport();
           progressManager.markPassportIssued(userId);
+          void refreshWallet(accessToken);
           const saved = await libraryApi
             .saveProgress({
               libraryIntroStarted: true,
@@ -851,6 +925,18 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
 
       {/* ==================== TOP-RIGHT COMPACT ACTIONS ==================== */}
       <div className="fixed top-[4.6rem] right-4 z-25 flex flex-wrap items-center justify-end gap-2">
+        <WalletHudAndModal stampCount={passportState.summary.earnedStampsCount} />
+
+        <button
+          type="button"
+          data-testid="iso-open-shop-btn"
+          onClick={() => setShopModalOpen(true)}
+          className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8A84E] bg-[#FFF8E1] px-3 py-1.5 text-xs font-extrabold text-[#92400E] shadow-sm hover:bg-[#FEF0C7]"
+        >
+          <ShoppingBag className="h-3.5 w-3.5 text-[#B45309]" aria-hidden="true" />
+          <span>Cửa hàng</span>
+        </button>
+
         {hasPassport && (
           <button
             type="button"
@@ -880,7 +966,8 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
             type="button"
             data-testid="campus-quick-transport-btn"
             onClick={() => {
-              setJourneyPoints(progressManager.load(userId).journeyPoints);
+              setTransportError(null);
+              void refreshWallet(accessToken);
               setTransportModalRoute(travelRouteManager.getRouteToStation('HUE-03'));
             }}
             className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#F26F1D] px-3 py-1.5 text-xs font-extrabold text-white shadow-sm hover:bg-[#D95B0E]"
@@ -1108,7 +1195,8 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
                     type="button"
                     onClick={() => {
                       setGuardDialogueOpen(false);
-                      setJourneyPoints(progressManager.load(userId).journeyPoints);
+                      setTransportError(null);
+                      void refreshWallet(accessToken);
                       setTransportModalRoute(travelRouteManager.getRouteToStation('HUE-03'));
                     }}
                     className="cursor-pointer rounded-xl bg-[#F26F1D] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#D95B0E]"
@@ -1181,12 +1269,23 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
         route={transportModalRoute}
         options={
           transportModalRoute
-            ? travelRouteManager.getTransportOptionsForRoute(transportModalRoute, journeyPoints)
+            ? travelRouteManager.getTransportOptionsForRoute(
+                transportModalRoute,
+                currentCoins,
+                transportCosts,
+              )
             : []
         }
-        journeyPoints={journeyPoints}
-        onConfirm={handleConfirmTransport}
-        onClose={() => setTransportModalRoute(null)}
+        journeyPoints={currentCoins}
+        busy={transportBusy}
+        errorMessage={transportError}
+        onConfirm={(opt) => void handleConfirmTransport(opt)}
+        onClose={() => {
+          if (!transportBusy) {
+            setTransportError(null);
+            setTransportModalRoute(null);
+          }
+        }}
       />
 
       {/* ==================== STEPS 9 & 10: HUE STREET TRANSIT SCENE ==================== */}

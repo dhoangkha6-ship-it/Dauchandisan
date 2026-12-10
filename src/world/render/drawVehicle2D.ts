@@ -1008,6 +1008,26 @@ export function drawVehicle2D(
   ctx.translate(vehicle.x, vehicle.y);
   ctx.scale(vehicle.facingRight ? scale : -scale, scale);
 
+  if (
+    vehicle.mode === 'CYCLO' ||
+    vehicle.mode === 'ELECTRIC_CAR' ||
+    vehicle.mode === 'DRAGON_BOAT'
+  ) {
+    ctx.restore();
+    drawIsometricVehicle34(ctx, {
+      kind: vehicle.mode,
+      x: vehicle.x,
+      y: vehicle.y,
+      headingRad: vehicle.facingRight ? 0 : Math.PI,
+      perspectiveScale: scale * 0.95,
+      wheelAngleRad: vehicle.wheelAngleRad,
+      passengerBoarded: vehicle.passengerBoarded,
+      passengerProfile: resolvedPassenger,
+      headlightsOn: vehicle.headlightsOn,
+    });
+    return;
+  }
+
   if (vehicle.mode === 'BICYCLE' || vehicle.mode === 'WALK') {
     ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
     ctx.beginPath();

@@ -114,8 +114,8 @@ export function resolveTravelCharacterPose(
   if (state === 'WALKING_TO_STATION') return 'WALK_TO_DESTINATION';
   if (state === 'TRAVELING' || state === 'ARRIVING') {
     if (mode === 'BICYCLE') return 'RIDE_BICYCLE';
-    if (mode === 'TAXI') return 'SIT_ELECTRIC_CAR';
-    if (mode === 'SCHOOL_SHUTTLE' || mode === 'BUS') return 'SIT_BUS';
+    if (mode === 'TAXI' || mode === 'ELECTRIC_CAR' || mode === 'CYCLO') return 'SIT_ELECTRIC_CAR';
+    if (mode === 'SCHOOL_SHUTTLE' || mode === 'BUS' || mode === 'DRAGON_BOAT') return 'SIT_BUS';
   }
   return 'WALK';
 }

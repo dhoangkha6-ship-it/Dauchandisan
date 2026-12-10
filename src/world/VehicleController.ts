@@ -20,7 +20,11 @@ export class VehicleController {
       wheelAngleRad: 0,
       doorOpenProgress: 0,
       facingRight: true,
-      headlightsOn: mode !== 'BICYCLE' && mode !== 'WALK',
+      headlightsOn:
+        mode !== 'BICYCLE' &&
+        mode !== 'WALK' &&
+        mode !== 'CYCLO' &&
+        mode !== 'DRAGON_BOAT',
       passengerBoarded,
     };
   }
@@ -65,7 +69,12 @@ export class VehicleController {
     open: boolean,
     dt: number,
   ): boolean {
-    if (vehicle.mode === 'BICYCLE' || vehicle.mode === 'WALK') {
+    if (
+      vehicle.mode === 'BICYCLE' ||
+      vehicle.mode === 'WALK' ||
+      vehicle.mode === 'CYCLO' ||
+      vehicle.mode === 'DRAGON_BOAT'
+    ) {
       vehicle.doorOpenProgress = open ? 1 : 0;
       return true;
     }

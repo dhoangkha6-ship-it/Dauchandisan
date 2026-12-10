@@ -120,12 +120,15 @@ test('CharacterController & NPCController: 8-direction vectors, seating, and liv
 test('TravelRouteManager: verified 7.5 km for HUE-03, strictly honest unverified text for other 7 stations, THCS-safe modes only', () => {
   const routes = new TravelRouteManager();
 
-  // Only 5 student-safe modes (NO self-driving motorbike or car!)
+  // Only THCS student-safe modes (NO self-driving motorbike or car!)
   assert.deepEqual(ALLOWED_THCS_TRANSPORT_MODES, [
     'WALK',
-    'BICYCLE',
     'SCHOOL_SHUTTLE',
+    'BICYCLE',
     'BUS',
+    'CYCLO',
+    'ELECTRIC_CAR',
+    'DRAGON_BOAT',
     'TAXI',
   ]);
 
@@ -141,12 +144,14 @@ test('TravelRouteManager: verified 7.5 km for HUE-03, strictly honest unverified
   assert.equal(shuttleOpt?.disabled, false);
   assert.equal(shuttleOpt?.recommended, true);
 
-  for (const stationId of ['HUE-01', 'HUE-02', 'HUE-04', 'HUE-05', 'HUE-06', 'HUE-07', 'HUE-08']) {
+  for (const stationId of ['HUE-01', 'HUE-04', 'HUE-06', 'HUE-07', 'HUE-08']) {
     const r = routes.getRouteToStation(stationId);
     assert.equal(r.verifiedRoadDistanceKm, null);
     assert.equal(r.isDistanceVerified, false);
     assert.equal(r.distanceLabel, UNVERIFIED_DISTANCE_TEXT);
   }
+  assert.equal(routes.getRouteToStation('HUE-02').isDistanceVerified, true);
+  assert.equal(routes.getRouteToStation('HUE-05').isDistanceVerified, true);
 });
 
 test('TransportManager & MissionManager: 15-step workflow enforces guarded Skip Long Road and blocks mission auto-open on arrival', () => {

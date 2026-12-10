@@ -19,6 +19,7 @@ import {
   type HueMapQualityTier,
 } from './HueMapTerrainMath';
 import { HERITAGE_STATION_REGISTRY } from './HeritageStationRegistry';
+import { WalletHudAndModal } from '../../economy/WalletHudAndModal';
 
 export interface MapHUDProps {
   explorerName: string;
@@ -105,33 +106,36 @@ export function MapHUD({
           </button>
         </div>
 
-        {/* Top-Right Cluster: Explorer Avatar + Nickname + Live Stamp Progress X/8 */}
-        <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-[#cfa54e]/85 bg-[#fbf5e6]/95 px-3 py-1.5 shadow-[0_8px_22px_rgba(15,28,24,0.28)]">
-          <div
-            aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#d4a546] bg-[#1a4c42] font-display text-sm font-black text-[#f8d77f]"
-          >
-            {explorerInitial}
-          </div>
-          <div className="min-w-0 leading-tight">
-            <p
-              data-testid="hue-hud-explorer-name"
-              className="max-w-[130px] truncate text-xs font-extrabold text-[#1c352e]"
+        {/* Top-Right Cluster: Heritage Wallet Coin HUD + Explorer Avatar + Stamp Progress X/8 */}
+        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
+          <WalletHudAndModal stampCount={earnedStampsCount} compact />
+          <div className="flex items-center gap-2 rounded-2xl border border-[#cfa54e]/85 bg-[#fbf5e6]/95 px-3 py-1.5 shadow-[0_8px_22px_rgba(15,28,24,0.28)]">
+            <div
+              aria-hidden="true"
+              className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#d4a546] bg-[#1a4c42] font-display text-sm font-black text-[#f8d77f]"
             >
-              {explorerName}
-            </p>
-            <p className="text-[10px] font-semibold text-[#5a6c65]">Nhà thám hiểm</p>
-          </div>
-          <div className="mx-0.5 h-6 w-px bg-[#d9c496]" aria-hidden="true" />
-          <div
-            data-testid="hue-hud-stamp-progress"
-            aria-label={`Tiến trình con dấu: ${earnedStampsCount} trên ${totalStations}`}
-            className="flex items-center gap-1.5 rounded-xl bg-[#8f2521] px-2.5 py-1 text-[#fff6e2]"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-[#f6d376]" aria-hidden="true" />
-            <span className="font-display text-xs font-black tabular-nums">
-              {earnedStampsCount}/{totalStations}
-            </span>
+              {explorerInitial}
+            </div>
+            <div className="min-w-0 leading-tight">
+              <p
+                data-testid="hue-hud-explorer-name"
+                className="max-w-[130px] truncate text-xs font-extrabold text-[#1c352e]"
+              >
+                {explorerName}
+              </p>
+              <p className="text-[10px] font-semibold text-[#5a6c65]">Nhà thám hiểm</p>
+            </div>
+            <div className="mx-0.5 h-6 w-px bg-[#d9c496]" aria-hidden="true" />
+            <div
+              data-testid="hue-hud-stamp-progress"
+              aria-label={`Tiến trình con dấu: ${earnedStampsCount} trên ${totalStations}`}
+              className="flex items-center gap-1.5 rounded-xl bg-[#8f2521] px-2.5 py-1 text-[#fff6e2]"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#f6d376]" aria-hidden="true" />
+              <span className="font-display text-xs font-black tabular-nums">
+                {earnedStampsCount}/{totalStations}
+              </span>
+            </div>
           </div>
         </div>
       </div>

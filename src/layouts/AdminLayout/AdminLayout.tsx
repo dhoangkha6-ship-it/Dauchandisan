@@ -4,6 +4,7 @@ import {
   Activity,
   BarChart3,
   BookOpenCheck,
+  Coins,
   Compass,
   FolderKanban,
   Footprints,
@@ -36,6 +37,7 @@ const PRIMARY_NAV = [
   { label: 'Trung tâm Email', to: ROUTES.ADMIN_EMAIL_SETTINGS, icon: Mail },
   { label: 'Xác minh giáo viên', to: ROUTES.ADMIN_TEACHERS, icon: UserCheck },
   { label: 'Quản lý nhân vật', to: ROUTES.ADMIN_CHARACTERS, icon: Sparkles },
+  { label: 'Kinh tế Di sản', to: ROUTES.ADMIN_ECONOMY, icon: Coins },
   { label: 'Hoạt động đăng nhập', to: ROUTES.ADMIN_ACTIVITY, icon: Activity },
   { label: 'Bảo mật & Nhật ký', to: ROUTES.ADMIN_SECURITY, icon: ShieldCheck },
 ] as const;
@@ -68,6 +70,7 @@ const ROUTE_TITLES: Record<string, string> = {
   [ROUTES.ADMIN_MODERATION]: 'Trung tâm Kiểm duyệt Tương tác',
   [ROUTES.ADMIN_TOURNAMENTS]: 'Quản lý Giải đấu Đấu trường Trí tuệ',
   [ROUTES.ADMIN_REPORTS]: 'Báo cáo minh chứng AI Educamp 2027',
+  [ROUTES.ADMIN_ECONOMY]: 'Quản trị Kinh tế Di sản (V12.0)',
   [ROUTES.ADMIN_SETTINGS]: 'Cài đặt & Feature Flags hệ thống',
 };
 

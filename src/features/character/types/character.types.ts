@@ -23,7 +23,12 @@ export type CharacterOutfitId =
   | 'outfit_white_shirt'
   | 'outfit_ao_dai_white'
   | 'outfit_ao_dai_hue'
-  | 'outfit_explorer';
+  | 'outfit_ao_dai_purple'
+  | 'outfit_ao_dai_red'
+  | 'outfit_explorer'
+  | 'outfit_field_trip'
+  | 'outfit_festival'
+  | 'outfit_museum';
 
 export type CharacterLayerSlot =
   | 'REAR_HAIR'

@@ -56,7 +56,11 @@ export function resolveUnifiedAvatarProfile(
   const hairSpec = HAIR_COLOR_CATALOG.find((h) => h.id === config.hairColorId);
 
   const isAoDai =
-    config.outfitId === 'outfit_ao_dai_white' || config.outfitId === 'outfit_ao_dai_hue';
+    config.outfitId === 'outfit_ao_dai_white' ||
+    config.outfitId === 'outfit_ao_dai_hue' ||
+    config.outfitId === 'outfit_ao_dai_purple' ||
+    config.outfitId === 'outfit_ao_dai_red' ||
+    config.outfitId === 'outfit_festival';
   const shirtColor =
     config.outfitId === 'uniform_default' || !outfitSpec?.swatchColor
       ? '#F26F1D'
@@ -64,11 +68,17 @@ export function resolveUnifiedAvatarProfile(
   const pantsColor =
     config.outfitId === 'outfit_ao_dai_white'
       ? '#F8FAFC'
-      : config.outfitId === 'outfit_ao_dai_hue'
+      : config.outfitId === 'outfit_ao_dai_hue' || config.outfitId === 'outfit_ao_dai_purple'
         ? '#F5F0FF'
-        : config.outfitId === 'outfit_explorer'
-          ? '#4A5D4E'
-          : '#1E3A5F';
+        : config.outfitId === 'outfit_festival' || config.outfitId === 'outfit_ao_dai_red'
+          ? '#FEF3C7'
+          : config.outfitId === 'outfit_explorer'
+            ? '#4A5D4E'
+            : config.outfitId === 'outfit_field_trip'
+              ? '#1E293B'
+              : config.outfitId === 'outfit_museum'
+                ? '#312E81'
+                : '#1E3A5F';
 
   const accessories = config.accessoryIds ?? [];
 
@@ -81,9 +91,11 @@ export function resolveUnifiedAvatarProfile(
     hairColor: hairSpec?.swatchColor ?? DEFAULT_AVATAR_PROFILE.hairColor,
     skinTone: skinSpec?.swatchColor ?? DEFAULT_AVATAR_PROFILE.skinTone,
     isAoDai,
-    hasBackpack: accessories.includes('acc_backpack'),
+    hasBackpack: accessories.includes('acc_backpack') || accessories.includes('acc_storage_bag'),
     hasHat:
-      accessories.includes('acc_conical_hat') || accessories.includes('acc_pith_hat'),
+      accessories.includes('acc_non_la') ||
+      accessories.includes('acc_conical_hat') ||
+      accessories.includes('acc_pith_hat'),
     hasGlasses: accessories.includes('acc_glasses'),
     hasScarf: accessories.includes('acc_scarf'),
     hasRibbon: accessories.includes('acc_hair_ribbon'),

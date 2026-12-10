@@ -201,12 +201,17 @@ export type TransportModeId =
   | 'BICYCLE'
   | 'SCHOOL_SHUTTLE'
   | 'BUS'
-  | 'TAXI';
+  | 'CYCLO'
+  | 'ELECTRIC_CAR'
+  | 'TAXI'
+  | 'DRAGON_BOAT';
 
 export interface TransportOptionSpec {
   mode: TransportModeId;
   label: string;
   subtitle: string;
+  traits?: string;
+  routeType?: 'ROAD' | 'WATERWAY';
   pointCost: number;
   speedKmh: number;
   scaledDurationSec: number;

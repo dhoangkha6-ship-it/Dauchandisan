@@ -18,15 +18,20 @@ export const MAX_WALKING_DISTANCE_KM = 2.0;
  */
 export const ALLOWED_THCS_TRANSPORT_MODES: readonly TransportModeId[] = [
   'WALK',
-  'BICYCLE',
   'SCHOOL_SHUTTLE',
+  'BICYCLE',
   'BUS',
+  'CYCLO',
+  'ELECTRIC_CAR',
+  'DRAGON_BOAT',
   'TAXI',
 ] as const;
 
+const WATERWAY_STATIONS = new Set(['HUE-02', 'HUE-06', 'HUE-08']);
+
 const ROUTE_WAYPOINTS_BY_STATION: Record<string, readonly string[]> = {
   'HUE-01': ['Cổng FPT School Huế', 'KĐT An Vân Dương', 'QL49 hướng về biển', 'Khu vực Tháp Chăm Phú Diên'],
-  'HUE-02': ['Cổng FPT School Huế', 'Đường Tố Hữu', 'Cầu qua sông Hương', 'Đường Kim Long – Thiên Mụ'],
+  'HUE-02': ['Cổng FPT School Huế', 'Đường Tố Hữu', 'Bến thuyền Sông Hương', 'Đường Kim Long – Chùa Thiên Mụ'],
   'HUE-03': [
     'FPT School Huế → Hoàng Quốc Việt',
     'Võ Chí Công (QL49) → Tố Hữu → Vòng xuyến Võ Nguyên Giáp',
@@ -36,7 +41,7 @@ const ROUTE_WAYPOINTS_BY_STATION: Record<string, readonly string[]> = {
   ],
   'HUE-04': ['Cổng FPT School Huế', 'Đường Tố Hữu', 'Trung tâm TP. Huế', 'Khu vực Tư liệu & Bảo tàng Huế'],
   'HUE-05': ['Cổng FPT School Huế', 'KĐT An Vân Dương', 'Tỉnh lộ hướng Phú Mậu', 'Làng tranh dân gian Làng Sình'],
-  'HUE-06': ['Cổng FPT School Huế', 'Đường Tố Hữu', 'Bờ Nam sông Hương', 'Không gian Nghệ thuật xứ Huế'],
+  'HUE-06': ['Cổng FPT School Huế', 'Đường Tố Hữu', 'Bến Tòa Khâm · Bờ Nam sông Hương', 'Không gian Nghệ thuật xứ Huế'],
   'HUE-07': ['Cổng FPT School Huế', 'Đường Võ Văn Kiệt', 'Vành đai Tây Nam TP. Huế', 'Khu vực Đồi Vọng Cảnh'],
   'HUE-08': ['Cổng FPT School Huế', 'Đường Tố Hữu', 'Bờ Nam sông Hương', 'Không gian Đô thị Di sản Xanh'],
 };
@@ -94,12 +99,19 @@ export class TravelRouteManager {
 
   public getTransportOptionsForRoute(
     route: TravelRouteSpec,
-    currentPoints: number,
+    currentCoins: number,
+    dynamicFares?: Record<string, number>,
   ): TransportOptionSpec[] {
-    // Use verified road km when available, else honest Haversine coordinate estimate strictly for internal walking guard
     const effectiveKmForSafety = route.verifiedRoadDistanceKm ?? route.directDistanceKm ?? 5.0;
     const walkingTooFar = effectiveKmForSafety > MAX_WALKING_DISTANCE_KM;
     const isRealHue03Journey = route.destinationStationId === 'HUE-03';
+    const supportsWaterway = WATERWAY_STATIONS.has(route.destinationStationId);
+
+    const fareOf = (mode: string, fallback: number): number => {
+      if (mode === 'WALK' || mode === 'SCHOOL_SHUTTLE') return 0;
+      const val = dynamicFares?.[mode];
+      return typeof val === 'number' && Number.isFinite(val) && val >= 0 ? val : fallback;
+    };
 
     const realMinutes = (speedKmh: number): number | null => {
       if (route.verifiedRoadDistanceKm === null) return null;
@@ -109,13 +121,21 @@ export class TravelRouteManager {
       return Math.max(4, Math.round((route.verifiedRoadDistanceKm / speedKmh) * 60));
     };
 
+    const bikeCost = fareOf('BICYCLE', 10);
+    const busCost = fareOf('BUS', 20);
+    const cycloCost = fareOf('CYCLO', 25);
+    const electricCost = fareOf('ELECTRIC_CAR', 35);
+    const boatCost = fareOf('DRAGON_BOAT', 50);
+
     const options: TransportOptionSpec[] = [
       {
         mode: 'WALK',
         label: 'Đi bộ',
         subtitle: walkingTooFar
           ? 'Quãng đường vượt giới hạn an toàn đi bộ (> 2 km)'
-          : 'Tản bộ quan sát đường phố gần trường',
+          : 'Tản bộ quan sát đường phố gần trường · Miễn phí',
+        traits: 'Đường bộ ngắn · 0 xu · Quan sát trực tiếp',
+        routeType: 'ROAD',
         pointCost: 0,
         speedKmh: 4.5,
         scaledDurationSec: 20,
@@ -128,19 +148,11 @@ export class TravelRouteManager {
           : undefined,
       },
       {
-        mode: 'BICYCLE',
-        label: 'Xe đạp học sinh',
-        subtitle: 'Tự đạp xe ngắm cảnh phố Huế, vượt Cầu Phú Xuân và qua Cửa Ngăn',
-        pointCost: 0,
-        speedKmh: 15,
-        scaledDurationSec: isRealHue03Journey ? 58 : 15,
-        realMinutesApprox: realMinutes(15),
-        disabled: false,
-      },
-      {
         mode: 'SCHOOL_SHUTTLE',
         label: 'Xe đưa đón học sinh FPT',
-        subtitle: 'Xe buýt cam FPT School Huế đón ngay cổng trường · Miễn phí · Khuyên dùng',
+        subtitle: 'Phương án miễn phí luôn sẵn sàng cho học sinh ngay cả khi hết xu',
+        traits: 'Đường bộ · Miễn phí (0 xu) · An toàn · Luôn khả dụng',
+        routeType: 'ROAD',
         pointCost: 0,
         speedKmh: 28,
         scaledDurationSec: isRealHue03Journey ? 53 : 12,
@@ -149,28 +161,75 @@ export class TravelRouteManager {
         recommended: true,
       },
       {
+        mode: 'BICYCLE',
+        label: 'Xe đạp',
+        subtitle: 'Tự đạp xe ngắm cảnh phố Huế, thân thiện môi trường',
+        traits: 'Đường bộ · Nhịp chậm · Vận động xanh',
+        routeType: 'ROAD',
+        pointCost: bikeCost,
+        speedKmh: 15,
+        scaledDurationSec: isRealHue03Journey ? 58 : 15,
+        realMinutesApprox: realMinutes(15),
+        disabled: currentCoins < bikeCost,
+        disabledReason: currentCoins < bikeCost ? `Cần ${bikeCost} Xu Di sản (có thể đi Xe trường miễn phí)` : undefined,
+      },
+      {
         mode: 'BUS',
-        label: 'Xe buýt Huế',
-        subtitle: 'Phương tiện giao thông công cộng xanh quanh thành phố Huế',
-        pointCost: 5,
+        label: 'Xe buýt',
+        subtitle: 'Phương tiện giao thông công cộng chạy đúng tuyến đường bộ Huế',
+        traits: 'Đường bộ · Công cộng · Ổn định',
+        routeType: 'ROAD',
+        pointCost: busCost,
         speedKmh: 26,
         scaledDurationSec: isRealHue03Journey ? 53 : 13,
         realMinutesApprox: realMinutes(26),
-        disabled: currentPoints < 5,
-        disabledReason: currentPoints < 5 ? 'Cần 5 điểm hành trình' : undefined,
+        disabled: currentCoins < busCost,
+        disabledReason: currentCoins < busCost ? `Cần ${busCost} Xu Di sản` : undefined,
       },
       {
-        mode: 'TAXI',
-        label: 'Taxi Huế',
-        subtitle: 'Di chuyển nhanh thẳng tới điểm dừng trước Quảng trường Ngọ Môn',
-        pointCost: 15,
-        speedKmh: 38,
-        scaledDurationSec: isRealHue03Journey ? 44 : 10,
-        realMinutesApprox: realMinutes(38),
-        disabled: currentPoints < 15,
-        disabledReason: currentPoints < 15 ? 'Cần 15 điểm hành trình' : undefined,
+        mode: 'CYCLO',
+        label: 'Xích lô',
+        subtitle: 'Trải nghiệm văn hóa Xích lô Huế thong dong ngắm phố cổ và hàng cây xanh',
+        traits: 'Đường bộ · Góc nhìn thoáng · Bản sắc Huế',
+        routeType: 'ROAD',
+        pointCost: cycloCost,
+        speedKmh: 13,
+        scaledDurationSec: isRealHue03Journey ? 60 : 16,
+        realMinutesApprox: realMinutes(13),
+        disabled: currentCoins < cycloCost,
+        disabledReason: currentCoins < cycloCost ? `Cần ${cycloCost} Xu Di sản` : undefined,
+      },
+      {
+        mode: 'ELECTRIC_CAR',
+        label: 'Xe điện',
+        subtitle: 'Xe điện du lịch xanh êm ái, không khói bụi quanh khu di sản Huế',
+        traits: 'Đường bộ · Êm ái · Không khí thải',
+        routeType: 'ROAD',
+        pointCost: electricCost,
+        speedKmh: 34,
+        scaledDurationSec: isRealHue03Journey ? 46 : 11,
+        realMinutesApprox: realMinutes(34),
+        disabled: currentCoins < electricCost,
+        disabledReason: currentCoins < electricCost ? `Cần ${electricCost} Xu Di sản` : undefined,
       },
     ];
+
+    // Waterway-only vehicle strictly shown on verified Perfume River routes (HUE-02, HUE-06, HUE-08)
+    if (supportsWaterway) {
+      options.push({
+        mode: 'DRAGON_BOAT',
+        label: 'Thuyền rồng',
+        subtitle: 'Tuyến đường thủy dọc sông Hương thơ mộng ghé bến thuyền di sản',
+        traits: 'Đường thủy sông Hương · Ngắm cảnh ven sông · Đặc trưng Huế',
+        routeType: 'WATERWAY',
+        pointCost: boatCost,
+        speedKmh: 16,
+        scaledDurationSec: 18,
+        realMinutesApprox: realMinutes(16),
+        disabled: currentCoins < boatCost,
+        disabledReason: currentCoins < boatCost ? `Cần ${boatCost} Xu Di sản` : undefined,
+      });
+    }
 
     return options;
   }

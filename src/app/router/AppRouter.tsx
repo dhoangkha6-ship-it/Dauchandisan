@@ -44,6 +44,7 @@ import {
   AdminCharactersPage,
   AdminClassesPage,
   AdminDashboardPage,
+  AdminEconomyPage,
   AdminEmailCenterPage,
   AdminHeritagesPage,
   AdminMissionsPage,
@@ -413,6 +414,7 @@ export function AppRouter() {
         <Route path={ROUTES.ADMIN_MODERATION} element={<AdminModerationCenterPage />} />
         <Route path={ROUTES.ADMIN_TOURNAMENTS} element={<AdminTournamentsPage />} />
         <Route path={ROUTES.ADMIN_REPORTS} element={<AdminReportsPage />} />
+        <Route path={ROUTES.ADMIN_ECONOMY} element={<AdminEconomyPage />} />
         <Route path={ROUTES.ADMIN_SETTINGS} element={<AdminSettingsPage />} />
         <Route path={ROUTES.ADMIN_SECURITY} element={<AdminSecurityPage />} />
       </Route>

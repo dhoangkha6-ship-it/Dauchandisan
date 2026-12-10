@@ -10,6 +10,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import type { AudioChannelSettings } from '../types/heritageGameplay.types';
+import { WalletHudAndModal } from '../../../features/economy/WalletHudAndModal';
 
 export interface HeritageGameplayHUDProps {
   stationLabel: string;
@@ -90,20 +91,23 @@ export function HeritageGameplayHUD({
           </div>
         </div>
 
-        {/* Top-Right: Explorer Badge + Stamp Progress */}
-        <div className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-2xl border border-[#d4a446]/70 bg-[#17392f]/96 px-2.5 py-1.5 text-[#fbf5e6] shadow-md sm:px-3.5 sm:py-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#d4a446] font-display text-xs font-black text-[#17322b]">
-            {(studentDisplayName || 'H').slice(0, 1).toUpperCase()}
+        {/* Top-Right: Heritage Wallet Coin HUD + Explorer Badge + Stamp Progress */}
+        <div className="pointer-events-auto flex shrink-0 items-center gap-2">
+          <WalletHudAndModal stampCount={earnedStampsCount} compact />
+          <div className="flex shrink-0 items-center gap-2 rounded-2xl border border-[#d4a446]/70 bg-[#17392f]/96 px-2.5 py-1.5 text-[#fbf5e6] shadow-md sm:px-3.5 sm:py-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#d4a446] font-display text-xs font-black text-[#17322b]">
+              {(studentDisplayName || 'H').slice(0, 1).toUpperCase()}
+            </div>
+            <div className="hidden sm:block leading-tight">
+              <p className="max-w-[130px] truncate text-xs font-extrabold">{studentDisplayName}</p>
+              <p className="text-[10px] text-[#f3cf78]">
+                Con dấu Huế: {earnedStampsCount}/{totalStampsCount}
+              </p>
+            </div>
+            <span className="sm:hidden text-xs font-extrabold text-[#f3cf78]">
+              {earnedStampsCount}/{totalStampsCount}
+            </span>
           </div>
-          <div className="hidden sm:block leading-tight">
-            <p className="max-w-[130px] truncate text-xs font-extrabold">{studentDisplayName}</p>
-            <p className="text-[10px] text-[#f3cf78]">
-              Con dấu Huế: {earnedStampsCount}/{totalStampsCount}
-            </p>
-          </div>
-          <span className="sm:hidden text-xs font-extrabold text-[#f3cf78]">
-            {earnedStampsCount}/{totalStampsCount}
-          </span>
         </div>
       </div>
 

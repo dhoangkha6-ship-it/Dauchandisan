@@ -4,6 +4,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { authenticateBearerRequest, type AuthContext } from './authRoutes.ts';
 import { getStudentCharacterByUserId, type SerializedCharacter } from './characterRoutes.ts';
 import type { DbLibraryProgressRow, DbPassportRow, DbRegionRow, DbSchoolProgressRow } from './db.ts';
+import { grantEconomyReward } from './economyService.ts';
 import { generateId } from './security.ts';
 
 interface PassportAuthedRequest extends Request {
@@ -373,6 +374,19 @@ export function createPassportRouter(db: DatabaseSync): Router {
     }
 
     const bundle = getStudentPassportBundle(db, user.id);
+    if (!alreadyIssued) {
+      try {
+        grantEconomyReward(db, {
+          userId: user.id,
+          txId: `passport_first_${user.id}`,
+          eventType: 'PASSPORT_FIRST_CLAIM',
+          metadata: { passportId: bundle.passport?.passportId ?? null },
+        });
+      } catch {
+        // Non-blocking fallback if wallet table not yet initialized
+      }
+    }
+
     res.status(alreadyIssued ? 200 : 201).json({
       ok: true,
       alreadyIssued,

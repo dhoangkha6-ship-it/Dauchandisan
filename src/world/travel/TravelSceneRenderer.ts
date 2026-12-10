@@ -25,6 +25,12 @@ function mapTransportModeToIsometricKind(mode: TransportModeId): IsometricVehicl
       return 'SCHOOL_SHUTTLE';
     case 'BUS':
       return 'BUS';
+    case 'CYCLO':
+      return 'CYCLO';
+    case 'ELECTRIC_CAR':
+      return 'ELECTRIC_CAR';
+    case 'DRAGON_BOAT':
+      return 'DRAGON_BOAT';
     case 'TAXI':
       return 'TAXI';
   }

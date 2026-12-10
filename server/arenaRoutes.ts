@@ -12,6 +12,7 @@ import {
   type ArenaQuestionPrompt,
 } from './arenaEngine.ts';
 import { getStudentClassMembership } from './gradeAccessRoutes.ts';
+import { grantEconomyReward } from './economyService.ts';
 import { multiplayerHub } from './multiplayerService.ts';
 import { generateId } from './security.ts';
 
@@ -446,6 +447,37 @@ export function createArenaRouter(db: DatabaseSync): Router {
       db.prepare(`UPDATE arena_matches SET status = 'COMPLETED', completed_at = datetime('now') WHERE id = ?`).run(
         matchId,
       );
+
+      // Server-side anti-cheat reward grant (minimum 1 answer submitted & >= 2s elapsed, subject to daily cap)
+      const answeredCount = Object.keys(submittedAnswers).length;
+      if (answeredCount > 0 && elapsedSec >= 2) {
+        for (const p of allPlayers) {
+          try {
+            grantEconomyReward(db, {
+              userId: p.user_id,
+              txId: `arena_match_${matchId}_${p.user_id}`,
+              eventType: 'ARENA_MATCH_COMPLETE',
+              customReason: `Hoàn thành trận Đấu trường Di sản (${match.category})`,
+              metadata: { matchId, mode: match.mode, category: match.category },
+            });
+            const isTournamentWin =
+              match.mode === 'TOURNAMENT' &&
+              p.total_score === maxScore &&
+              p.total_score > 0;
+            if (isTournamentWin) {
+              grantEconomyReward(db, {
+                userId: p.user_id,
+                txId: `tournament_win_${matchId}_${p.user_id}`,
+                eventType: 'TOURNAMENT_WIN',
+                customReason: `Chiến thắng giải đấu Đấu trường Di sản (${match.category})`,
+                metadata: { matchId, category: match.category },
+              });
+            }
+          } catch {
+            // non-blocking
+          }
+        }
+      }
 
       for (const p of allPlayers) {
         multiplayerHub.sendToUser(p.user_id, 'ARENA_EVENT', {

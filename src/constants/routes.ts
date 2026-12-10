@@ -69,6 +69,7 @@ export const ROUTES = {
   ADMIN_ACCESS_CODES: '/admin/access-codes',
   ADMIN_ACCESS_SETTINGS: '/admin/access-settings',
   ADMIN_EMAIL_SETTINGS: '/admin/email-settings',
+  ADMIN_ECONOMY: '/admin/economy',
 
   // Technical Error Routes
   ERROR_FORBIDDEN: '/error/403',
@@ -737,6 +738,18 @@ export const ROUTE_REGISTRY: readonly RouteRegistryItem[] = [
     layout: 'admin',
     allowedRoles: [UserRole.SUPER_ADMIN],
     phaseTarget: 'PHASE 03.2 — Super Admin Portal',
+    status: 'IMPLEMENTED',
+  },
+  {
+    code: 'A15',
+    path: ROUTES.ADMIN_ECONOMY,
+    samplePath: '/admin/economy',
+    name: 'Kinh tế Di sản (V12.0)',
+    purpose: 'Cấu hình mức thưởng Điểm & Xu Di sản, giá vé phương tiện, danh mục cửa hàng, nhiệm vụ phụ và giám sát giao dịch bất thường.',
+    group: 'admin',
+    layout: 'admin',
+    allowedRoles: [UserRole.SUPER_ADMIN],
+    phaseTarget: 'V12.0 — Heritage Economy System',
     status: 'IMPLEMENTED',
   },
 ];

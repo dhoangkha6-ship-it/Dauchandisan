@@ -8,6 +8,7 @@ import { useJourneyStore } from '../../stores/journeyStore';
 import { usePassportStore } from '../../stores/passportStore';
 import { useSessionStore } from '../../stores/sessionStore';
 import { useUIStore } from '../../stores/uiStore';
+import { useWalletStore } from '../../stores/walletStore';
 import { createDefaultCharacterDraft } from '../character/config/characterCatalog';
 import { characterService } from '../character/services/character.service';
 import type { CharacterConfigModel } from '../character/types/character.types';
@@ -41,7 +42,6 @@ import { DestinationCard } from './hue/DestinationCard';
 import { MapHUD } from './hue/MapHUD';
 import { AIMapGuide } from './hue/AIMapGuide';
 import {
-  claimTravelChargeOnce,
   progressManager,
   transportManager,
   travelRouteManager,
@@ -142,9 +142,15 @@ export function HueMapScene() {
   const [panX, setPanX] = useState<number>(0);
   const [panY, setPanY] = useState<number>(0);
   const [transportModalRoute, setTransportModalRoute] = useState<TravelRouteSpec | null>(null);
-  const [journeyPoints, setJourneyPoints] = useState<number>(
-    () => progressManager.load(sessionUserId).journeyPoints,
-  );
+  const [transportBusy, setTransportBusy] = useState(false);
+  const [transportError, setTransportError] = useState<string | null>(null);
+
+  const wallet = useWalletStore((s) => s.wallet);
+  const transportCosts = useWalletStore((s) => s.transportCosts);
+  const refreshWallet = useWalletStore((s) => s.refreshWallet);
+  const purchaseTransportTicket = useWalletStore((s) => s.purchaseTransportTicket);
+  const refundTransportTicket = useWalletStore((s) => s.refundTransportTicket);
+  const currentCoins = wallet?.heritageCoins ?? 200;
 
   const accessTokenRef = useRef(accessToken);
   accessTokenRef.current = accessToken;
@@ -160,6 +166,7 @@ export function HueMapScene() {
           passportService.loadMyPassport().catch(() => null),
           characterService.fetchMyCharacter().catch(() => null),
           fetchHueMapProgress(accessTokenRef.current),
+          refreshWallet(accessTokenRef.current).catch(() => null),
         ]);
         if (!active) return;
         if (hueProgress) {
@@ -365,43 +372,72 @@ export function HueMapScene() {
   const handleStartJourney = useCallback(
     (destinationId: string, _station: HeritageStationSpec) => {
       const route = travelRouteManager.getRouteToStation(destinationId);
-      setJourneyPoints(progressManager.load(sessionUserId).journeyPoints);
+      setTransportError(null);
+      void refreshWallet(accessTokenRef.current);
       setTransportModalRoute(route);
       setSelectedId(null);
     },
-    [sessionUserId],
+    [refreshWallet],
   );
 
   const handleConfirmTransport = useCallback(
-    (option: TransportOptionSpec) => {
-      if (!transportModalRoute) return;
+    async (option: TransportOptionSpec) => {
+      if (!transportModalRoute || transportBusy) return;
+      setTransportBusy(true);
+      setTransportError(null);
+
       const session = transportManager.startJourney({
         route: transportModalRoute,
         mode: option.mode,
         pointCost: option.pointCost,
         scaledDurationSec: option.scaledDurationSec,
       });
-      const chargeDelta =
-        option.pointCost > 0 && claimTravelChargeOnce(session.sessionId)
-          ? -option.pointCost
-          : 0;
-      const saved = progressManager.saveTransportSession(
-        sessionUserId,
-        session,
-        chargeDelta,
-      );
-      setJourneyPoints(saved.journeyPoints);
-      setTransportModalRoute(null);
-      navigate(`${ROUTES.STUDENT_SCHOOL}?scene=fpt_campus`, {
-        state: {
-          fromHueMap: true,
-          startTransportSession: session,
-          targetStationId: transportModalRoute.destinationStationId,
-          destinationId: transportModalRoute.destinationStationId,
-        },
-      });
+      const txId = `trip_${session.sessionId}`;
+      let chargedOnServer = false;
+
+      try {
+        if (option.pointCost > 0) {
+          const result = await purchaseTransportTicket(accessTokenRef.current, {
+            txId,
+            transportMode: option.mode,
+            stationId: transportModalRoute.destinationStationId,
+          });
+          if (!result.ok) {
+            setTransportError(
+              result.message ?? 'Không đủ Xu Di sản hoặc phương tiện không phù hợp với tuyến đường này.',
+            );
+            return;
+          }
+          chargedOnServer = true;
+        }
+
+        progressManager.saveTransportSession(sessionUserId, session, 0);
+        setTransportModalRoute(null);
+        navigate(`${ROUTES.STUDENT_SCHOOL}?scene=fpt_campus`, {
+          state: {
+            fromHueMap: true,
+            startTransportSession: session,
+            targetStationId: transportModalRoute.destinationStationId,
+            destinationId: transportModalRoute.destinationStationId,
+          },
+        });
+      } catch {
+        if (chargedOnServer) {
+          await refundTransportTicket(accessTokenRef.current, txId);
+        }
+        setTransportError('Có lỗi khi khởi hành. Xu Di sản của bạn đã được hoàn lại an toàn.');
+      } finally {
+        setTransportBusy(false);
+      }
     },
-    [navigate, sessionUserId, transportModalRoute],
+    [
+      navigate,
+      purchaseTransportTicket,
+      refundTransportTicket,
+      sessionUserId,
+      transportBusy,
+      transportModalRoute,
+    ],
   );
 
   const selectedStation = useMemo(
@@ -598,12 +634,23 @@ export function HueMapScene() {
         route={transportModalRoute}
         options={
           transportModalRoute
-            ? travelRouteManager.getTransportOptionsForRoute(transportModalRoute, journeyPoints)
+            ? travelRouteManager.getTransportOptionsForRoute(
+                transportModalRoute,
+                currentCoins,
+                transportCosts,
+              )
             : []
         }
-        journeyPoints={journeyPoints}
-        onConfirm={handleConfirmTransport}
-        onClose={() => setTransportModalRoute(null)}
+        journeyPoints={currentCoins}
+        busy={transportBusy}
+        errorMessage={transportError}
+        onConfirm={(opt) => void handleConfirmTransport(opt)}
+        onClose={() => {
+          if (!transportBusy) {
+            setTransportError(null);
+            setTransportModalRoute(null);
+          }
+        }}
       />
 
       {/* Official Heritage Passport Book Overlay */}

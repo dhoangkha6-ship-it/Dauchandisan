@@ -21,6 +21,9 @@ const MODE_LABELS: Record<TransportModeId, string> = {
   BICYCLE: 'Xe đạp học sinh',
   SCHOOL_SHUTTLE: 'Xe đưa đón FPT',
   BUS: 'Xe buýt Huế',
+  CYCLO: 'Xích lô Huế',
+  ELECTRIC_CAR: 'Xe điện di sản',
+  DRAGON_BOAT: 'Thuyền rồng sông Hương',
   TAXI: 'Taxi Huế',
 };
 

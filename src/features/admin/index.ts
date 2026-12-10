@@ -7,6 +7,7 @@ export { AdminSecurityPage } from './pages/AdminSecurityPage';
 export { AdminAccessCodesPage } from './pages/AdminAccessCodesPage';
 export { AdminAccessSettingsPage } from './pages/AdminAccessSettingsPage';
 export { AdminEmailCenterPage } from './pages/AdminEmailCenterPage';
+export { AdminEconomyPage } from './pages/AdminEconomyPage';
 export {
   AdminClassesPage,
   AdminHeritagesPage,
