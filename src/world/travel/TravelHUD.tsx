@@ -86,6 +86,15 @@ export function TravelHUD({
     .map((p) => `${(p.x * 200).toFixed(1)},${(p.y * 116).toFixed(1)}`)
     .join(' ');
 
+  // V14.0 §04 — Road name signage for first ~2.5s of each segment + upcoming turn notice before next segment
+  const showEnteringRoadSign = snapshot.sceneProgress <= 0.44;
+  const showUpcomingTurnSign =
+    Boolean(snapshot.nextScene) && snapshot.sceneProgress >= 0.76 && snapshot.sceneProgress < 0.99;
+  const activeRoadSignTitle = showUpcomingTurnSign && snapshot.nextScene
+    ? snapshot.scene.turnInstruction ?? `Sắp vào ${snapshot.nextScene.roadSignLabel ?? snapshot.nextScene.roadName}`
+    : snapshot.scene.roadSignLabel ?? snapshot.scene.roadName;
+  const activeRoadSignTag = showUpcomingTurnSign ? 'Sắp chuyển đoạn' : 'Đang đi trên';
+
   return (
     <div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between overflow-hidden p-3 sm:p-4">
       {/* Top Bar: Slim Route, Current Road & Progress on Left + Compact Controls on Right */}
@@ -184,6 +193,21 @@ export function TravelHUD({
           </button>
         </div>
       </div>
+
+      {/* V14.0 §04 — Dynamic Road Name & Turn Signage (sourced strictly from RouteRegistry) */}
+      {(showEnteringRoadSign || showUpcomingTurnSign) && (
+        <div
+          data-testid="travel-road-sign-banner"
+          className="pointer-events-none mx-auto mt-2 flex items-center gap-2.5 rounded-2xl border-2 border-[#F5C451] bg-[#144B3C]/94 px-4 py-2 text-[#FFFDF5] shadow-xl backdrop-blur-sm"
+        >
+          <span className="rounded-lg bg-[#F5C451] px-2 py-0.5 text-[10px] font-black tracking-wide text-[#133A2E] uppercase">
+            {activeRoadSignTag}
+          </span>
+          <span className="text-sm font-black tracking-tight sm:text-base">
+            {activeRoadSignTitle}
+          </span>
+        </div>
+      )}
 
       {/* Bottom Area: Verified Route Minimap ONLY when route is verified + Optional Landmark Caption */}
       <div className="flex flex-wrap items-end justify-between gap-3">

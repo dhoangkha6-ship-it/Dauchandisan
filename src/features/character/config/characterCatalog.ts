@@ -61,15 +61,18 @@ export const SKIN_TONE_CATALOG: ReadonlyArray<CharacterAssetOption> = [
 ];
 
 export const HAIR_STYLE_CATALOG: ReadonlyArray<CharacterAssetOption> = [
-  {
-    id: 'hair_default',
-    label: 'Kiểu tóc học sinh chuẩn',
-    description: 'Giữ nguyên dáng tóc chibi thân thiện theo nhân vật Nam/Nữ',
-    layerSlot: 'FRONT_HAIR',
-    available: true,
-    unlockedByDefault: true,
-    swatchColor: '#8A5434',
-  },
+  { id: 'hair_default', label: 'Tóc học sinh chuẩn', description: 'Dáng tóc THCS tự nhiên thân thiện theo nhân vật Nam/Nữ', layerSlot: 'FRONT_HAIR', available: true, unlockedByDefault: true, swatchColor: '#8A5434' },
+  { id: 'hair_short_neat', label: 'Tóc ngắn gọn gàng', description: 'Kiểu tóc ngắn năng động, dễ vận động ngoài trời', layerSlot: 'FRONT_HAIR', available: true, unlockedByDefault: true, swatchColor: '#3B261C' },
+  { id: 'hair_side_part', label: 'Tóc rẽ ngôi lệch', description: 'Phong cách thanh lịch, sáng sủa cho học sinh THCS', layerSlot: 'FRONT_HAIR', available: true, unlockedByDefault: true, swatchColor: '#5C3A21' },
+  { id: 'hair_layer_soft', label: 'Tóc tỉa layer mềm', description: 'Tóc tỉa tầng tự nhiên ôm nhẹ khuôn mặt', layerSlot: 'FRONT_HAIR', available: true, unlockedByDefault: true, swatchColor: '#6D4428' },
+  { id: 'hair_comma_bangs', label: 'Tóc mái phẩy', description: 'Mái uốn nhẹ hiện đại, trẻ trung', layerSlot: 'FRONT_HAIR', available: true, unlockedByDefault: true, swatchColor: '#4A2E1B' },
+  { id: 'hair_wavy_medium', label: 'Tóc gợn sóng nhẹ', description: 'Độ dài trung bình, lọn sóng bồng bềnh tự nhiên', layerSlot: 'FRONT_HAIR', available: true, unlockedByDefault: true, swatchColor: '#7A4C2E' },
+  { id: 'hair_ponytail_high', label: 'Tóc buộc cao năng động', description: 'Gọn gàng cho hành trình đi bộ và đạp xe khám phá Huế', layerSlot: 'FRONT_HAIR', available: true, unlockedByDefault: true, swatchColor: '#3A2318' },
+  { id: 'hair_low_ponytail', label: 'Tóc buộc thấp dịu dàng', description: 'Phong cách nền nã phù hợp không gian Cố đô', layerSlot: 'FRONT_HAIR', available: true, unlockedByDefault: true, swatchColor: '#52321E' },
+  { id: 'hair_bob_classic', label: 'Tóc bob ngang vai', description: 'Kiểu tóc bob học sinh thanh thoát, tươi tắn', layerSlot: 'FRONT_HAIR', available: true, unlockedByDefault: true, swatchColor: '#633D24' },
+  { id: 'hair_twin_braids', label: 'Tóc tết hai bên', description: 'Nét truyền thống duyên dáng, hợp áo dài trắng', layerSlot: 'FRONT_HAIR', available: true, unlockedByDefault: true, swatchColor: '#3E271C' },
+  { id: 'hair_sporty_spiky', label: 'Tóc thể thao vuốt nhẹ', description: 'Tạo dáng khỏe khoắn cho nhà thám hiểm trẻ', layerSlot: 'FRONT_HAIR', available: true, unlockedByDefault: true, swatchColor: '#2E1E16' },
+  { id: 'hair_long_straight', label: 'Tóc dài thẳng truyền thống', description: 'Mái tóc dài mượt mà đậm nét xứ Huế', layerSlot: 'FRONT_HAIR', available: true, unlockedByDefault: true, swatchColor: '#261912' },
 ];
 
 export const HAIR_COLOR_CATALOG: ReadonlyArray<CharacterAssetOption> = [
@@ -103,33 +106,14 @@ export const HAIR_COLOR_CATALOG: ReadonlyArray<CharacterAssetOption> = [
 ];
 
 export const FACE_EXPRESSION_CATALOG: ReadonlyArray<CharacterAssetOption> = [
-  {
-    id: 'face_cheerful',
-    label: 'Tươi cười',
-    description: 'Ánh mắt long lanh và nụ cười rạng rỡ',
-    layerSlot: 'FACE',
-    available: true,
-    unlockedByDefault: true,
-    swatchColor: '#F4A261',
-  },
-  {
-    id: 'face_curious',
-    label: 'Ham khám phá',
-    description: 'Ánh nhìn tò mò, háo hức tìm hiểu di sản',
-    layerSlot: 'FACE',
-    available: true,
-    unlockedByDefault: true,
-    swatchColor: '#2E8B78',
-  },
-  {
-    id: 'face_determined',
-    label: 'Tự tin',
-    description: 'Thần thái bản lĩnh, sẵn sàng vượt thử thách',
-    layerSlot: 'FACE',
-    available: true,
-    unlockedByDefault: true,
-    swatchColor: '#D48C29',
-  },
+  { id: 'face_cheerful', label: 'Tươi cười', description: 'Ánh mắt long lanh và nụ cười rạng rỡ', layerSlot: 'FACE', available: true, unlockedByDefault: true, swatchColor: '#F4A261' },
+  { id: 'face_curious', label: 'Ham khám phá', description: 'Ánh nhìn tò mò, háo hức tìm hiểu di sản', layerSlot: 'FACE', available: true, unlockedByDefault: true, swatchColor: '#2E8B78' },
+  { id: 'face_determined', label: 'Tự tin', description: 'Thần thái bản lĩnh, sẵn sàng vượt thử thách', layerSlot: 'FACE', available: true, unlockedByDefault: true, swatchColor: '#D48C29' },
+  { id: 'face_gentle', label: 'Hiền hòa', description: 'Ánh mắt dịu dàng, thân thiện xứ Huế', layerSlot: 'FACE', available: true, unlockedByDefault: true, swatchColor: '#6BBF9B' },
+  { id: 'face_scholarly', label: 'Chăm chú', description: 'Đôi mắt tinh anh tập trung đọc tư liệu cổ', layerSlot: 'FACE', available: true, unlockedByDefault: true, swatchColor: '#3B82F6' },
+  { id: 'face_playful', label: 'Tinh nghịch', description: 'Nụ cười lém lỉnh, tràn đầy năng lượng', layerSlot: 'FACE', available: true, unlockedByDefault: true, swatchColor: '#F59E0B' },
+  { id: 'face_proud', label: 'Tự hào di sản', description: 'Gương mặt rạng rỡ khi hoàn thành thử thách', layerSlot: 'FACE', available: true, unlockedByDefault: true, swatchColor: '#B91C1C' },
+  { id: 'face_calm', label: 'Điềm tĩnh', description: 'Phong thái chững chạc, quan sát tỉ mỉ', layerSlot: 'FACE', available: true, unlockedByDefault: true, swatchColor: '#64748B' },
 ];
 
 /**
