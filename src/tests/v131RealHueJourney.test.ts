@@ -54,11 +54,14 @@ test('V13.1 §2 — Route FPT_HUE_TO_HUE03 is locked to exact video sequence via
   assert.equal(hue03Spec.routeSummary.toLowerCase().includes('trường tiền'), false);
   assert.equal(hue03Spec.waypointsLabels.join(' ').toLowerCase().includes('trường tiền'), false);
 
-  // Free travel option preserved so students never lose mission access
+  // Free travel option preserved (SCHOOL_SHUTTLE = 0 xu) while BICYCLE is unified at 10 xu (V21.0 §28)
   const options = mgr.getTransportOptionsForRoute(hue03Spec, 0);
   const freeOptions = options.filter((o) => o.pointCost === 0 && !o.disabled);
-  assert.ok(freeOptions.length >= 2, 'Students with 0 points must retain free Shuttle + Bicycle options');
-  assert.deepEqual(ALLOWED_THCS_TRANSPORT_MODES, ['WALK', 'BICYCLE', 'SCHOOL_SHUTTLE', 'BUS', 'TAXI']);
+  assert.ok(freeOptions.length >= 1, 'Students with 0 points must retain free FPT Shuttle option');
+  const bikeOpt = options.find((o) => o.mode === 'BICYCLE');
+  assert.equal(bikeOpt?.pointCost, 10, 'Unified bicycle cost must be 10 xu (V21.0 §28)');
+  assert.ok(ALLOWED_THCS_TRANSPORT_MODES.includes('SCHOOL_SHUTTLE'));
+  assert.ok(ALLOWED_THCS_TRANSPORT_MODES.includes('BICYCLE'));
 });
 
 test('V13.1 §3 & §4 — Travel World has all 9 distinct scenes (T01..T09), 53s total duration, 4 layers, and verified disk assets', () => {

@@ -339,11 +339,13 @@ function M01CitadelBuilderGame({
         </div>
 
         {phase === 'RINGS' ? (
-          <div className="relative mt-4 flex min-h-[340px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#EBD9B5] bg-white p-5">
+          <div className="relative mt-4 flex min-h-[380px] flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-[#D5A64A] bg-[#163028] p-5">
+            {/* V21.0 §20 — Real 3-Ring Imperial City Map from V16.4 Visual Assets */}
             <img
-              src={daiNoiAerialArtwork}
-              alt="Minh họa cấu trúc 3 vòng thành Cố đô Huế"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20"
+              src="/dauchandisan/04 hoc lieu 45 nhiem vu/tram 3/ban-do-dai-noi-hue-05.jpg"
+              alt="Bản đồ thực tế 3 vòng thành Cố đô Huế: Kinh thành, Hoàng thành, Tử Cấm thành"
+              data-testid="h03-m01-real-3ring-map"
+              className="pointer-events-none absolute inset-0 h-full w-full object-contain bg-[#163028] opacity-55"
             />
             {/* Interactive Concentric 3-Ring Blueprint */}
             <button

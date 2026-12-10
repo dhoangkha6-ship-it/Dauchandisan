@@ -58,14 +58,20 @@ export interface Hue03HeritageTourHubProps {
   onClose: () => void;
 }
 
-const SCENE_TABS: Array<{ id: Hue03TourSceneTab; code: string; label: string }> = [
-  { id: '03A_STREET', code: '03A', label: 'Phố dịch vụ' },
-  { id: '03B_HATS', code: '03B', label: 'Nón lá Huế' },
-  { id: '03C_AODAI', code: '03C', label: 'Thuê Áo dài' },
-  { id: '03D_CUA_NGAN', code: '03D', label: 'Qua Cửa Ngăn' },
-  { id: '03E_TICKET', code: '03E', label: 'Quầy vé' },
-  { id: '03F_VENDING', code: '03F', label: 'Máy bán nước' },
-  { id: '03G_PHOTO', code: '03G', label: 'Ảnh lưu niệm' },
+/**
+ * V21.0 §15 & §16 Mandatory Imperial City Walking Flow:
+ * Drop-off/Bike Park (03A) -> Conical Hat Shop (03B) -> Ao Dai Shop (03C) -> Vending Machine (03F)
+ * [ALL BEFORE CỬA NGĂN] -> Walk Straight Through Cửa Ngăn (03D) -> Queue & Ticket Counter (03E)
+ * [AFTER CỬA NGĂN] -> Ngọ Môn & Đại Nội (03G).
+ */
+const SCENE_TABS: Array<{ id: Hue03TourSceneTab; code: string; label: string; zone: 'BEFORE_GATE' | 'GATE' | 'AFTER_GATE' }> = [
+  { id: '03A_STREET', code: '03A', label: 'Điểm dừng & Phố dịch vụ', zone: 'BEFORE_GATE' },
+  { id: '03B_HATS', code: '03B', label: 'Cửa hàng Nón lá', zone: 'BEFORE_GATE' },
+  { id: '03C_AODAI', code: '03C', label: 'Cửa hàng Áo dài', zone: 'BEFORE_GATE' },
+  { id: '03F_VENDING', code: '03F', label: 'Máy bán nước (Trước cổng)', zone: 'BEFORE_GATE' },
+  { id: '03D_CUA_NGAN', code: '03D', label: 'Đi xuyên Cửa Ngăn', zone: 'GATE' },
+  { id: '03E_TICKET', code: '03E', label: 'Xếp hàng & Quầy vé (Sau cổng)', zone: 'AFTER_GATE' },
+  { id: '03G_PHOTO', code: '03G', label: 'Ngọ Môn & Ảnh kỷ niệm', zone: 'AFTER_GATE' },
 ];
 
 /**
@@ -481,9 +487,9 @@ export function Hue03HeritageTourHub({
                 {[
                   { tab: '03B_HATS' as const, icon: ShoppingBag, title: '03B · Cửa hàng Nón lá Huế', desc: 'Thử trực tiếp nón lá truyền thống, nón bài thơ & nón vẽ hoa sen.' },
                   { tab: '03C_AODAI' as const, icon: Shirt, title: '03C · Cửa hàng Thuê Áo dài', desc: 'Phòng thử 7 mẫu áo dài nam/nữ xoay 3 góc nhìn, giữ nguyên khuôn mặt.' },
+                  { tab: '03F_VENDING' as const, icon: CupSoda, title: '03F · Máy bán nước tự động (Trước Cửa Ngăn)', desc: 'Chọn nước suối, nước khoáng hoặc nước trái cây bằng Xu Di sản trước khi qua cổng.' },
                   { tab: '03D_CUA_NGAN' as const, icon: DoorOpen, title: '03D · Đi thẳng qua Cửa Ngăn', desc: 'Tiến vào vòm gạch cổ theo chiều sâu để bước vào bên trong Kinh thành.' },
-                  { tab: '03E_TICKET' as const, icon: Ticket, title: '03E · Quầy vé Đại Nội', desc: 'Nhận Vé học tập miễn phí (0 xu) và tìm hiểu quy tắc ứng xử di tích.' },
-                  { tab: '03F_VENDING' as const, icon: CupSoda, title: '03F · Máy bán nước tự động', desc: 'Chọn nước suối, nước khoáng hoặc nước trái cây bằng Xu Di sản.' },
+                  { tab: '03E_TICKET' as const, icon: Ticket, title: '03E · Xếp hàng & Quầy vé (Sau Cửa Ngăn)', desc: 'Xếp hàng văn minh, nhận Vé học tập miễn phí (0 xu) và tìm hiểu quy tắc di tích.' },
                   { tab: '03G_PHOTO' as const, icon: Camera, title: '03G · Chụp ảnh lưu niệm (0 xu)', desc: 'Lưu lại khoảnh khắc cùng trang phục đang mặc trước Ngọ Môn.' },
                 ].map((card) => {
                   const Icon = card.icon;
@@ -774,13 +780,16 @@ export function Hue03HeritageTourHub({
             </div>
           )}
 
-          {/* SCENE 03E — Quầy vé tham quan Đại Nội */}
+          {/* SCENE 03E — Khu vực xếp hàng mô phỏng & Quầy vé (SAU KHI ĐI QUA CỬA NGĂN — V21.0 §15–16) */}
           {tab === '03E_TICKET' && (
             <div className="grid gap-6 lg:grid-cols-2">
               <div className="rounded-3xl border-2 border-[#E7D8B6] bg-white p-6 space-y-4">
                 <div className="inline-flex items-center gap-2 rounded-xl bg-[#EEF8F3] px-3 py-1.5 text-xs font-black text-[#1E4B3E]">
                   <Ticket className="h-4 w-4" />
-                  <span>QUẦY VÉ THAM QUAN ĐẠI NỘI HUẾ</span>
+                  <span>SAU CỬA NGĂN · KHU XẾP HÀNG & QUẦY VÉ ĐẠI NỘI</span>
+                </div>
+                <div className="rounded-2xl border border-[#DFCCA3] bg-[#FFFDF7] p-3 text-xs font-semibold text-[#355349]">
+                  🚶 Hàng xếp vé trật tự (mô phỏng): Khách 1 → Khách 2 → <strong>{playerConfig.displayName}</strong> (Đến lượt ngay tại quầy, không chen lấn).
                 </div>
                 <p className="text-lg font-bold text-[#1E3B33]">
                   “Chào em! Hãy nhận vé tham quan để bắt đầu hành trình khám phá Đại Nội Huế.”
