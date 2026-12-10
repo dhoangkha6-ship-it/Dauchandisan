@@ -1,5 +1,5 @@
 import type { VehicleRuntimeState } from '../types';
-import type { IsometricVehicleKind } from '../travel/travelTypes';
+import type { IsometricVehicleKind, VehicleDirection8 } from '../travel/travelTypes';
 import {
   drawUnifiedBicycleRider2D,
   drawUnifiedCabinWindowPassenger2D,
@@ -7,6 +7,218 @@ import {
   resolveUnifiedAvatarProfile,
   type UnifiedAvatarProfile,
 } from './AvatarRenderer';
+
+/**
+ * V14.0 §02 — Maps any path tangent angle (radians, 0 = East, -PI/2 = North/into-depth)
+ * into one of 8 canonical vehicle sprite orientations.
+ */
+export function resolveVehicleDirection8(headingRad: number): VehicleDirection8 {
+  const deg = ((headingRad * 180) / Math.PI + 360) % 360;
+  if (deg >= 337.5 || deg < 22.5) return 'E';
+  if (deg < 67.5) return 'SE';
+  if (deg < 112.5) return 'S';
+  if (deg < 157.5) return 'SW';
+  if (deg < 202.5) return 'W';
+  if (deg < 247.5) return 'NW';
+  if (deg < 292.5) return 'N';
+  return 'NE';
+}
+
+/**
+ * V14.0 §02 & §08 — True Rear / Rear-3/4 Depth-Axis Vehicle Renderer.
+ * Used when driving into scene depth (N, NW, NE — e.g. straight into Cửa Ngăn archway or along Cầu Phú Xuân deck)
+ * so vehicles NEVER mechanically rotate a side-view sprite to fake depth travel.
+ */
+function drawRearDepthVehicle2D(
+  ctx: CanvasRenderingContext2D,
+  opts: {
+    kind: IsometricVehicleKind;
+    direction: VehicleDirection8;
+    perspectiveScale: number;
+    wheelAngleRad: number;
+    passengerBoarded: boolean;
+    passenger: UnifiedAvatarProfile;
+  },
+): void {
+  const { kind, direction, perspectiveScale, wheelAngleRad, passengerBoarded, passenger } = opts;
+  const skewX = direction === 'NW' ? -0.14 : direction === 'NE' ? 0.14 : 0;
+
+  ctx.save();
+  ctx.scale(perspectiveScale, perspectiveScale);
+  ctx.transform(1, 0, skewX, 1, 0, 0);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // Rear Bicycle (Proportional THCS world units — cyclist back, handlebars, spinning rear wheel)
+  if (kind === 'BICYCLE') {
+    ctx.scale(1.32, 1.32);
+    ctx.fillStyle = 'rgba(24, 34, 30, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 16, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rear tire (vertical profile)
+    ctx.fillStyle = '#24303B';
+    ctx.beginPath();
+    ctx.roundRect(-4.5, -18, 9, 30, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -14 + Math.sin(wheelAngleRad) * 2);
+    ctx.lineTo(0, 8 + Math.sin(wheelAngleRad) * 2);
+    ctx.stroke();
+
+    // Handlebars visible from behind
+    ctx.strokeStyle = '#0F766E';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-22, -46);
+    ctx.lineTo(22, -46);
+    ctx.stroke();
+
+    if (passengerBoarded) {
+      const pedalBob = Math.sin(wheelAngleRad * 1.4) * 2.2;
+      // Legs & pedals
+      ctx.fillStyle = '#1E293B';
+      ctx.fillRect(-10, -24 + pedalBob, 7, 16);
+      ctx.fillRect(3, -24 - pedalBob, 7, 16);
+      // FPT orange polo torso from behind
+      ctx.fillStyle = '#F26F1D';
+      ctx.strokeStyle = '#2B3940';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.roundRect(-14, -56, 28, 32, 7);
+      ctx.fill();
+      ctx.stroke();
+      // Backpack
+      ctx.fillStyle = '#1E4B3E';
+      ctx.beginPath();
+      ctx.roundRect(-10, -52, 20, 22, 5);
+      ctx.fill();
+      // Head & hair matching unified avatar
+      ctx.fillStyle = passenger.hairColor || '#231F20';
+      ctx.beginPath();
+      ctx.arc(0, -68, 12, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
+
+  // Rear Taxi / Electric Car
+  if (kind === 'TAXI' || kind === 'ELECTRIC_CAR') {
+    const isElectric = kind === 'ELECTRIC_CAR';
+    const bodyColor = isElectric ? '#2A8C72' : '#F2B824';
+    ctx.fillStyle = 'rgba(22, 32, 28, 0.34)';
+    ctx.beginPath();
+    ctx.ellipse(0, 14, 52, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Rear tires
+    ctx.fillStyle = '#1F2933';
+    ctx.fillRect(-44, 0, 14, 16);
+    ctx.fillRect(30, 0, 14, 16);
+    // Lower rear bumper & trunk
+    ctx.fillStyle = bodyColor;
+    ctx.strokeStyle = '#2B3940';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(-48, -32, 96, 38, 10);
+    ctx.fill();
+    ctx.stroke();
+    // Rear cabin & glass
+    ctx.fillStyle = '#B7E2F7';
+    ctx.beginPath();
+    ctx.moveTo(-36, -32);
+    ctx.lineTo(-28, -56);
+    ctx.lineTo(28, -56);
+    ctx.lineTo(36, -32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Taillights & license plate
+    ctx.fillStyle = '#DC2626';
+    ctx.fillRect(-44, -22, 14, 8);
+    ctx.fillRect(30, -22, 14, 8);
+    ctx.fillStyle = '#FEF08A';
+    ctx.fillRect(-14, -14, 28, 10);
+    ctx.restore();
+    return;
+  }
+
+  // Rear FPT School Shuttle Van (HÌNH 4: White/silver high-roof Transit with twin doors + green-orange-blue roof stripe)
+  const isFptVan = kind === 'SCHOOL_SHUTTLE' || kind === 'FPT_SHUTTLE';
+  ctx.fillStyle = 'rgba(22, 32, 28, 0.36)';
+  ctx.beginPath();
+  ctx.ellipse(0, 16, 62, 15, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Rear wheels
+  ctx.fillStyle = '#1F2933';
+  ctx.fillRect(-50, 2, 16, 18);
+  ctx.fillRect(34, 2, 16, 18);
+
+  // High-roof rear body
+  ctx.fillStyle = isFptVan ? '#EEF2F7' : '#1E7A61';
+  ctx.strokeStyle = '#2A363D';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.roundRect(-54, -84, 108, 92, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  if (isFptVan) {
+    // Top signature FPT Schools 3-color roof band (Green, Orange, Blue — matches HÌNH 4)
+    ctx.fillStyle = '#1E9E5A';
+    ctx.fillRect(-38, -82, 25, 9);
+    ctx.fillStyle = '#F26F1D';
+    ctx.fillRect(-13, -82, 26, 9);
+    ctx.fillStyle = '#2563EB';
+    ctx.fillRect(13, -82, 25, 9);
+
+    // Twin rear Transit glass windows
+    ctx.fillStyle = '#243647';
+    ctx.beginPath();
+    ctx.roundRect(-44, -66, 40, 28, 4);
+    ctx.roundRect(4, -66, 40, 28, 4);
+    ctx.fill();
+
+    // Vertical Ford Transit rear split seam
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -68);
+    ctx.lineTo(0, 6);
+    ctx.stroke();
+
+    // Tall vertical red Transit taillights
+    ctx.fillStyle = '#DC2626';
+    ctx.fillRect(-52, -38, 7, 30);
+    ctx.fillRect(45, -38, 7, 30);
+
+    // Yellow commercial plate + FPT Schools badge
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(-16, -24, 32, 12);
+    ctx.fillStyle = '#1E293B';
+    ctx.font = '800 7px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('FPT SCHOOLS', 0, -3);
+  } else {
+    // Green Huế public bus rear
+    ctx.fillStyle = '#BCE6FA';
+    ctx.beginPath();
+    ctx.roundRect(-44, -72, 88, 30, 5);
+    ctx.fill();
+    ctx.fillStyle = '#F6C65B';
+    ctx.fillRect(-52, -34, 104, 10);
+    ctx.fillStyle = '#DC2626';
+    ctx.fillRect(-48, -18, 16, 9);
+    ctx.fillRect(32, -18, 16, 9);
+  }
+
+  ctx.restore();
+}
 
 function drawSpokedWheel(
   ctx: CanvasRenderingContext2D,
@@ -133,18 +345,43 @@ export function drawIsometricVehicle34(
 ): void {
   const passenger = opts.passengerProfile ?? resolveUnifiedAvatarProfile(null);
   const { kind, x, y, headingRad, perspectiveScale, wheelAngleRad, passengerBoarded } = opts;
+  const dir8 = resolveVehicleDirection8(headingRad);
+
+  // V14.0 §02 & §08: When moving into scene depth (N, NW, NE), draw true rear/rear-3/4 sprite
+  if (dir8 === 'N' || dir8 === 'NW' || dir8 === 'NE') {
+    ctx.save();
+    ctx.translate(x, y);
+    drawRearDepthVehicle2D(ctx, {
+      kind,
+      direction: dir8,
+      perspectiveScale,
+      wheelAngleRad,
+      passengerBoarded,
+      passenger,
+    });
+    ctx.restore();
+    return;
+  }
+
+  // Flip horizontally cleanly when heading West / South-West (never upside down)
+  const facingLeft = dir8 === 'W' || dir8 === 'SW';
+  const effectiveHeading = facingLeft ? Math.PI - headingRad : headingRad;
 
   ctx.save();
   ctx.translate(x, y);
+  if (facingLeft) {
+    ctx.scale(-1, 1);
+  }
   // Subtle banking/yaw alignment along the 3/4 isometric carriageway (clamped for natural elevated look)
-  const yaw = Math.max(-0.68, Math.min(0.68, headingRad * 0.72));
+  const yaw = Math.max(-0.56, Math.min(0.56, effectiveHeading * 0.62));
   ctx.rotate(yaw);
   ctx.scale(perspectiveScale, perspectiveScale);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
-  // ==================== 1. BICYCLE (3/4 Isometric Student Bike) ====================
+  // ==================== 1. BICYCLE (V14.0 §12 Proportional THCS World Units) ====================
   if (kind === 'BICYCLE') {
+    ctx.scale(1.34, 1.34);
     // Soft grounded shadow under bike
     ctx.fillStyle = 'rgba(26, 40, 34, 0.28)';
     ctx.beginPath();
@@ -458,12 +695,168 @@ export function drawIsometricVehicle34(
     return;
   }
 
-  // ==================== 5. SCHOOL_SHUTTLE & BUS (3/4 Isometric FPT Shuttle / Huế Bus) ====================
-  const isShuttle = kind === 'SCHOOL_SHUTTLE';
-  const mainBody = isShuttle ? '#F26F1D' : '#1E7A61';
-  const bodyShade = isShuttle ? '#CC5510' : '#145845';
-  const roofTop = isShuttle ? '#FFF8EE' : '#EBF7F2';
-  const accentBand = isShuttle ? '#FFFDF8' : '#F6C65B';
+  // ==================== 5A. FPT SCHOOL HUẾ SHUTTLE VAN (V14.0 §10 — HÌNH 4 Reference) ====================
+  if (kind === 'SCHOOL_SHUTTLE' || kind === 'FPT_SHUTTLE') {
+    // Grounded shadow under Ford Transit minibus van
+    ctx.fillStyle = 'rgba(22, 32, 28, 0.34)';
+    ctx.beginPath();
+    ctx.ellipse(-2, 18, 98, 25, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Warm sunlight headlight glow
+    if (opts.headlightsOn !== false) {
+      const beam = ctx.createLinearGradient(88, 0, 170, 12);
+      beam.addColorStop(0, 'rgba(255, 248, 196, 0.44)');
+      beam.addColorStop(1, 'rgba(255, 248, 196, 0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(88, -10);
+      ctx.lineTo(170, -20);
+      ctx.lineTo(170, 24);
+      ctx.lineTo(86, 12);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // White/silver sculpted high-roof Transit van body (HÌNH 4)
+    const vanGrad = ctx.createLinearGradient(0, -68, 0, 18);
+    vanGrad.addColorStop(0, '#F8FAFC');
+    vanGrad.addColorStop(0.6, '#E6ECF2');
+    vanGrad.addColorStop(1, '#CBD5E1');
+    ctx.fillStyle = vanGrad;
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(-92, -58);
+    ctx.lineTo(48, -58);
+    ctx.quadraticCurveTo(68, -56, 78, -32);
+    ctx.lineTo(96, -14);
+    ctx.quadraticCurveTo(100, -4, 98, 12);
+    ctx.quadraticCurveTo(94, 18, 78, 18);
+    ctx.lineTo(-82, 18);
+    ctx.quadraticCurveTo(-96, 16, -96, 2);
+    ctx.lineTo(-96, -48);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Elevated white Transit roof crown
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-84, -70);
+    ctx.lineTo(46, -70);
+    ctx.quadraticCurveTo(60, -68, 66, -58);
+    ctx.lineTo(-92, -58);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Signature FPT Schools 3 diagonal color stripes on upper roof panel (Green, Orange, Blue — HÌNH 4)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-58, -56);
+    ctx.lineTo(-42, -70);
+    ctx.lineTo(-28, -70);
+    ctx.lineTo(-44, -56);
+    ctx.closePath();
+    ctx.fillStyle = '#1E9E5A';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-44, -56);
+    ctx.lineTo(-28, -70);
+    ctx.lineTo(-14, -70);
+    ctx.lineTo(-30, -56);
+    ctx.closePath();
+    ctx.fillStyle = '#F26F1D';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-30, -56);
+    ctx.lineTo(-14, -70);
+    ctx.lineTo(0, -70);
+    ctx.lineTo(-16, -56);
+    ctx.closePath();
+    ctx.fillStyle = '#2563EB';
+    ctx.fill();
+    ctx.restore();
+
+    // Dark tinted Transit side window strip + sloped front cab window
+    ctx.fillStyle = '#1E3345';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.roundRect(-84, -50, 122, 26, 4);
+    ctx.fill();
+    ctx.stroke();
+    // Window dividers
+    ctx.strokeStyle = '#475569';
+    ctx.beginPath();
+    ctx.moveTo(-44, -50);
+    ctx.lineTo(-44, -24);
+    ctx.moveTo(-4, -50);
+    ctx.lineTo(-4, -24);
+    ctx.stroke();
+
+    // Front cab angled windshield
+    ctx.fillStyle = '#93C5FD';
+    ctx.strokeStyle = '#1E3A5F';
+    ctx.beginPath();
+    ctx.moveTo(46, -50);
+    ctx.lineTo(68, -46);
+    ctx.lineTo(80, -24);
+    ctx.lineTo(46, -24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Unified student seated clearly inside the Transit side window
+    if (passengerBoarded) {
+      drawUnifiedIsometricPassenger2D(ctx, passenger, {
+        seatX: -24,
+        seatY: -24,
+        scale: 0.9,
+        clipGlass: { x: -42, y: -49, w: 36, h: 24 },
+      });
+    }
+
+    // White FPT Schools side banner placard (matches HÌNH 4)
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#CBD5E1';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.roundRect(-72, -19, 98, 18, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#F26F1D';
+    ctx.font = '900 8px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('FPT SCHOOLS HUẾ', -23, -10);
+
+    // Tall vertical red Transit rear taillight & front headlight
+    ctx.fillStyle = '#DC2626';
+    ctx.fillRect(-95, -42, 5, 28);
+    ctx.fillStyle = '#FEF3C7';
+    ctx.beginPath();
+    ctx.ellipse(92, -2, 5, 3.5, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Grounded perspective wheels
+    drawIsometricPerspectiveWheel(ctx, -54, 15, 13.5, 15.5, wheelAngleRad);
+    drawIsometricPerspectiveWheel(ctx, 56, 15, 13.5, 15.5, wheelAngleRad);
+
+    ctx.restore();
+    return;
+  }
+
+  // ==================== 5B. PUBLIC_BUS / BUS (Green Huế Public City Bus) ====================
+  const mainBody = '#1E7A61';
+  const bodyShade = '#145845';
+  const roofTop = '#EBF7F2';
+  const accentBand = '#F6C65B';
 
   // Soft grounded shadow under bus
   ctx.fillStyle = 'rgba(22, 32, 28, 0.36)';
@@ -583,7 +976,7 @@ export function drawIsometricVehicle34(
   ctx.font = '800 8.5px "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(isShuttle ? 'FPT SCHOOL HUẾ' : 'XE BUÝT XANH HUẾ', -88, -7.5);
+  ctx.fillText('XE BUÝT XANH HUẾ', -88, -7.5);
 
   // Front headlights & rear taillights
   ctx.fillStyle = '#FEF3C7';
