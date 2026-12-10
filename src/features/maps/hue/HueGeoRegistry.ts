@@ -42,15 +42,15 @@ export interface HueGeoAnchorRecord {
 
 export const UNVERIFIED_DISTANCE_TEXT = 'Chưa có dữ liệu khoảng cách xác minh';
 
-const fptProjected = projectWgs84ToHueCanvas(16.447, 107.6195);
+const fptProjected = projectWgs84ToHueCanvas(16.4591559, 107.6295939);
 
 export const FPT_SCHOOL_HUE_ORIGIN = {
   id: 'fpt-school-hue',
   label: 'FPT School Huế',
   address: 'Khu đô thị mới An Vân Dương, Thủy Thanh, TP. Huế',
-  latitude: 16.447,
-  longitude: 107.6195,
-  locationSource: 'Tổ hợp Giáo dục FPT Huế (An Vân Dương, Huế)',
+  latitude: 16.4591559,
+  longitude: 107.6295939,
+  locationSource: 'Google Maps WGS84 xác minh bởi chủ dự án (V15.3 §10)',
   canvasAnchorPct: { xPct: fptProjected.xPct, yPct: fptProjected.yPct },
 } as const;
 
@@ -86,16 +86,17 @@ export const HUE_STATION_GEO_REGISTRY: ReadonlyArray<HueGeoAnchorRecord> = [
     stationId: 'HUE-02',
     stationNumber: '02',
     stationName: 'Theo dòng lịch sử',
-    geographicAnchor: 'Trung tâm Văn hóa Huyền Trân, 151 Thiên Thai (núi Ngũ Phong)',
-    latitude: 16.4256,
-    longitude: 107.5681,
-    locationSource: 'Trung tâm Văn hóa Huyền Trân, 151 Thiên Thai, TP. Huế (WGS84 xác minh)',
+    geographicAnchor: 'Trung tâm Văn hóa Huyền Trân, 151 Thiên Thai, Huế',
+    latitude: 16.4177941,
+    longitude: 107.6084502,
+    locationSource: 'Google Maps xác minh (https://maps.app.goo.gl/5tEBT6H22445B6Wp7) — 151 Thiên Thai, Huế',
     locationType: 'PHYSICAL_SITE',
     verificationStatus: 'VERIFIED_GEO',
-    routeDistanceKm: null,
-    travelMode: null,
-    routeSource: null,
-    updatedAt: '2026-12-09',
+    routeDistanceKm: 8.8,
+    travelMode: 'ROAD_VEHICLE',
+    routeSource:
+      'Google Maps xác minh (https://maps.app.goo.gl/5tEBT6H22445B6Wp7): FPT School Huế → rẽ trái Võ Chí Công/QL49 → rẽ trái Tam Thai → Chín Hầm → Trung tâm Văn hóa Huyền Trân (8.8 km · ~16 phút)',
+    updatedAt: '2026-12-10',
   }),
   buildGeoRecord({
     stationId: 'HUE-03',
@@ -132,16 +133,17 @@ export const HUE_STATION_GEO_REGISTRY: ReadonlyArray<HueGeoAnchorRecord> = [
     stationId: 'HUE-05',
     stationNumber: '05',
     stationName: 'Đôi tay giữ hồn di sản',
-    geographicAnchor: 'Làng tranh dân gian Sình, khu vực Lại Ân (Phú Mậu)',
-    latitude: 16.5067,
-    longitude: 107.6142,
-    locationSource: 'Làng tranh dân gian Sình – Lại Ân, xã Phú Mậu, TP. Huế (WGS84 xác minh)',
+    geographicAnchor: 'Tranh làng Sình – Nghệ nhân Kỳ Hữu Phước (Lại Ân, Dương Nỗ, Huế)',
+    latitude: 16.5225155,
+    longitude: 107.5762058,
+    locationSource: 'Google Maps xác minh (https://maps.app.goo.gl/4vZqJDRxwL9ScgH3A) — Lại Ân, Dương Nỗ, Huế',
     locationType: 'PHYSICAL_SITE',
     verificationStatus: 'VERIFIED_GEO',
-    routeDistanceKm: null,
-    travelMode: null,
-    routeSource: null,
-    updatedAt: '2026-12-09',
+    routeDistanceKm: 15,
+    travelMode: 'ROAD_VEHICLE',
+    routeSource:
+      'Google Maps xác minh (https://maps.app.goo.gl/4vZqJDRxwL9ScgH3A): FPT School Huế → rẽ phải Võ Chí Công/QL49 → Võ Văn Kiệt → QL49B → vòng xuyến lối ra thứ 3 vào ĐT2 → đường địa phương → đường xóm 8 (Coffee Nhật Huy) → nhà nghệ nhân Kỳ Hữu Phước (15 km · ~21 phút)',
+    updatedAt: '2026-12-10',
   }),
   buildGeoRecord({
     stationId: 'HUE-06',

@@ -191,6 +191,10 @@ export interface TravelSceneConfig {
   roadSignLabel?: string;
   /** Verified turn hint shown before transitioning to the next road segment (V14.0 §04) */
   turnInstruction?: string;
+  /** Canonical turn direction at end of segment (V15.3 §13) */
+  turnDirection?: 'STRAIGHT' | 'LEFT' | 'RIGHT' | 'ROUNDABOUT_EXIT_3' | 'ARRIVE';
+  /** Verified segment distance label from Google Maps (e.g. "550 m", "5,1 km") */
+  segmentDistanceLabel?: string;
   durationSec: number;
   environmentSummary: string;
   sourceVideoTimestamp: string;
@@ -234,6 +238,9 @@ export interface TravelRouteDefinition {
   referenceDistanceKm: number | null;
   referenceDrivingMinutes: number | null;
   source: string;
+  /** Verified Google Maps source URL when available (V15.3 §10 & §13) */
+  sourceUrl?: string;
+  verificationStatus?: 'VERIFIED_GOOGLE_MAPS' | 'VERIFIED_VIDEO_ROUTE' | 'SIMULATED_GEOMETRY';
   /** Always explicitly discloses that the 2D minimap spline is illustrative, not GIS-certified */
   isIllustrativeRouteMap: boolean;
   illustrativeMapDisclaimer: string;

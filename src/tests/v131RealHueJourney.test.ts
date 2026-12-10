@@ -193,8 +193,8 @@ test('V13.1 §5, §8 & §10 — TravelController monotonic lifecycle, continuous
   assert.equal(skippedSnap.arrivedAtDropoff, true);
   assert.equal(skipCtrl.getState(), 'ARRIVING');
 
-  // Architecture scales cleanly to other Hue stations without crashing
-  const hue02Def = getTravelRouteDefinitionForStation('HUE-02', 'Chùa Thiên Mụ');
+  // Architecture scales cleanly to other Hue stations without crashing (HUE-02 now has verified 5-segment FPT_TO_H02)
+  const hue02Def = getTravelRouteDefinitionForStation('HUE-02', 'Trung tâm Văn hóa Huyền Trân');
   assert.equal(hue02Def.stationId, 'HUE-02');
-  assert.ok(hue02Def.scenes.length >= 6);
+  assert.ok(hue02Def.scenes.length >= 5);
 });
