@@ -629,5 +629,130 @@ export function createArenaRouter(db: DatabaseSync): Router {
     res.json({ ok: true, tournamentId, status: 'ENDED' });
   });
 
+  // ============================================================================
+  // V15.0 §17 — THỬ THÁCH VƯỢT GIỚI HẠN (Cross-Grade Challenge)
+  // Strictly isolated from official grade profile & 45-mission curriculum locks.
+  // ============================================================================
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS cross_grade_approvals (
+      user_id TEXT NOT NULL,
+      target_grade INTEGER NOT NULL,
+      approved_by TEXT NOT NULL,
+      approved_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (user_id, target_grade)
+    );
+  `);
+
+  const evaluateCrossGradeEligibility = (userId: string, requestedTargetGrade?: number) => {
+    const membership = getStudentClassMembership(db, userId);
+    const currentGrade = membership?.gradeLevel ?? 6;
+    const targetGrade = requestedTargetGrade ?? (currentGrade < 8 ? currentGrade + 1 : 8);
+
+    // Count verified completed quests & average score in heritage_quest_states / heritage_minigame_attempts
+    let completedFoundations = 0;
+    let avgAccuracyPct = 0;
+    try {
+      const qRow = db
+        .prepare(`SELECT COUNT(*) AS cnt FROM heritage_quest_states WHERE user_id = ? AND state = 'COMPLETED'`)
+        .get(userId) as { cnt: number } | undefined;
+      completedFoundations = Number(qRow?.cnt ?? 0);
+
+      const aRow = db
+        .prepare(
+          `SELECT AVG(CASE WHEN maximum_score > 0 THEN (score * 100.0 / maximum_score) ELSE 0 END) AS avg_pct
+           FROM heritage_minigame_attempts WHERE user_id = ?`,
+        )
+        .get(userId) as { avg_pct: number | null } | undefined;
+      avgAccuracyPct = Math.round(Number(aRow?.avg_pct ?? 0));
+    } catch {
+      completedFoundations = 0;
+      avgAccuracyPct = 0;
+    }
+
+    const teacherApproval = db
+      .prepare('SELECT approved_by FROM cross_grade_approvals WHERE user_id = ? AND target_grade = ?')
+      .get(userId, targetGrade) as { approved_by: string } | undefined;
+
+    const meetsCriteria =
+      Boolean(teacherApproval) || (completedFoundations >= 2 && avgAccuracyPct >= 80);
+
+    return {
+      currentGrade,
+      targetGrade,
+      completedFoundations,
+      avgAccuracyPct,
+      teacherApproved: Boolean(teacherApproval),
+      eligible: meetsCriteria,
+      preservesOfficialGrade: true,
+    };
+  };
+
+  /** GET /api/arena/cross-grade/eligibility — Checks whether student qualifies for Thử thách Vượt Giới Hạn */
+  router.get('/cross-grade/eligibility', (req: Request, res: Response) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    const targetGrade = req.query.targetGrade ? Number(req.query.targetGrade) : undefined;
+    const info = evaluateCrossGradeEligibility(auth.user.id, targetGrade);
+    res.json({ ok: true, ...info });
+  });
+
+  /** POST /api/arena/cross-grade/approve — Teacher/Admin grants cross-grade challenge permission */
+  router.post('/cross-grade/approve', (req: Request, res: Response) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+    if (auth.user.role !== 'TEACHER' && auth.user.role !== 'SUPER_ADMIN') {
+      res.status(403).json({ ok: false, message: 'Chỉ giáo viên hoặc quản trị viên được phê duyệt vượt lớp.' });
+      return;
+    }
+    const studentUserId = String(req.body?.studentUserId ?? '').trim();
+    const targetGrade = Number(req.body?.targetGrade ?? 7);
+    if (!studentUserId || ![7, 8].includes(targetGrade)) {
+      res.status(400).json({ ok: false, message: 'Thông tin học sinh hoặc cấp độ thử thách không hợp lệ.' });
+      return;
+    }
+    db.prepare(
+      `INSERT OR REPLACE INTO cross_grade_approvals (user_id, target_grade, approved_by, approved_at)
+       VALUES (?, ?, ?, datetime('now'))`,
+    ).run(studentUserId, targetGrade, auth.user.id);
+    res.json({ ok: true, studentUserId, targetGrade, approvedBy: auth.user.id });
+  });
+
+  /** POST /api/arena/cross-grade/start — Starts an isolated Thử thách Vượt Giới Hạn session (403 if ineligible) */
+  router.post('/cross-grade/start', (req: Request, res: Response) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+
+    const targetGrade = req.body?.targetGrade ? Number(req.body.targetGrade) : undefined;
+    const category = String(req.body?.category ?? 'LOGIC').toUpperCase() as ArenaCategory;
+    if (!VALID_CATEGORIES.has(category)) {
+      res.status(400).json({ ok: false, message: 'Chủ đề thử thách không hợp lệ.' });
+      return;
+    }
+
+    const eligibility = evaluateCrossGradeEligibility(auth.user.id, targetGrade);
+    if (!eligibility.eligible) {
+      res.status(403).json({
+        ok: false,
+        code: 'CROSS_GRADE_NOT_ELIGIBLE',
+        message: 'Chưa đủ điều kiện mở Thử thách Vượt Giới Hạn (cần hoàn thành nhiệm vụ nền tảng đạt ≥80% hoặc được giáo viên phê duyệt).',
+        eligibility,
+      });
+      return;
+    }
+
+    const challengeId = generateId('cgc');
+    const generated = generateArenaChallengeSet(category, 'HARD');
+    res.status(201).json({
+      ok: true,
+      challengeId,
+      mode: 'CROSS_GRADE_CHALLENGE',
+      title: 'Thử thách Vượt Giới Hạn',
+      currentGrade: eligibility.currentGrade,
+      targetGrade: eligibility.targetGrade,
+      preservesOfficialGrade: true,
+      prompts: generated.prompts,
+    });
+  });
+
   return router;
 }
