@@ -45,12 +45,13 @@ export function renderIsometricPilotScene(
     scene: TravelSceneConfig;
     worldGeometry: TravelWorldSceneGeometry;
     snapshot: TravelTickSnapshot;
+    cameraState: TravelCameraState;
     avatarProfile: UnifiedAvatarProfile;
     viewMode: VehicleViewMode;
     nowMs: number;
   },
 ): void {
-  const { scene, worldGeometry, snapshot, avatarProfile, viewMode, nowMs } = params;
+  const { scene, worldGeometry, snapshot, cameraState, avatarProfile, viewMode, nowMs } = params;
   const w = worldGeometry.worldWidth;
   const h = worldGeometry.worldHeight;
 
@@ -113,6 +114,12 @@ export function renderIsometricPilotScene(
       ctx.drawImage(plate, 0, 0, w, h);
       ctx.restore();
     }
+  }
+
+  // 4. Natural archway tunnel light dip when passing inside Cửa Ngăn brick vault (V14.0 §08)
+  if (scene.isCitadelGatePassage && cameraState.tunnelDarkness > 0.01) {
+    ctx.fillStyle = `rgba(20, 14, 10, ${Math.min(0.45, cameraState.tunnelDarkness).toFixed(3)})`;
+    ctx.fillRect(0, 0, w, h);
   }
 
   ctx.restore();
@@ -612,12 +619,13 @@ export function renderTravelSceneFrame({
 
   const { scene, nextScene, sceneProgress, transitionBlend, worldScrollPx } = snapshot;
 
-  // V13.3 Phase 2: Use unified full-bleed 3/4 isometric renderer whenever scene defines worldGeometry (e.g. T03 Võ Chí Công)
+  // V14.0 Unified path-following renderer across all 9 Hue scenes (T01..T09)
   if (scene.worldGeometry) {
     renderIsometricPilotScene(ctx, {
       scene,
       worldGeometry: scene.worldGeometry,
       snapshot,
+      cameraState,
       avatarProfile,
       viewMode,
       nowMs,
