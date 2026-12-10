@@ -93,6 +93,11 @@ import {
 } from '../../../../world/SceneDebugManager';
 import { SceneDebugControlPanel } from '../../../../world/components/SceneDebugOverlay';
 import { IsometricWorldViewport } from '../../../../world/components/IsometricWorldViewport';
+import { WalletHudAndModal } from '../../../../features/economy/WalletHudAndModal';
+import {
+  Hue03HeritageTourHub,
+  type Hue03TourClientState,
+} from '../components/Hue03HeritageTourHub';
 import { getSceneModePolicy, resolveSceneMode } from '../../../../world/SceneMode';
 import {
   V10_SCENE_SPATIAL_CONFIGS,
@@ -317,6 +322,48 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
   const [stampModalOpen, setStampModalOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [tourHubOpen, setTourHubOpen] = useState(false);
+  const [tourState, setTourState] = useState<Hue03TourClientState>({
+    ticketClaimed: false,
+    ticketCode: null,
+    rentedAoDaiId: null,
+    originalOutfitId: null,
+    equippedHatId: null,
+    drinks: {},
+  });
+
+  // PATCH V15.1 — Hydrate persisted HUE-03 tour state (ticket, rented áo dài, equipped hat, drinks)
+  useEffect(() => {
+    const token = useSessionStore.getState().accessToken;
+    if (!token) return;
+    let active = true;
+    void fetch('/api/economy/hue03/tour-state', {
+      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'include',
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (active && d?.ok && d.tourState) {
+          setTourState(d.tourState);
+        }
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
+  const effectiveOutfitId = tourState.rentedAoDaiId ? 'outfit_ao_dai_white' : playerConfig.outfitId;
+  const effectiveAccessoryIds = useMemo(
+    () =>
+      Array.from(
+        new Set([
+          ...playerConfig.accessoryIds,
+          ...(tourState.equippedHatId ? ['acc_non_la'] : []),
+        ]),
+      ),
+    [playerConfig.accessoryIds, tourState.equippedHatId],
+  );
 
   const stageRef = useRef<HTMLElement | null>(null);
   const innerStageRef = useRef<HTMLDivElement | null>(null);
@@ -1150,8 +1197,8 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
                         gender={playerConfig.gender}
                         direction={direction}
                         animState={isWalking ? 'WALK' : 'IDLE'}
-                        outfitId={playerConfig.outfitId}
-                        accessoryIds={playerConfig.accessoryIds}
+                        outfitId={effectiveOutfitId}
+                        accessoryIds={effectiveAccessoryIds}
                         sizePx={studentSizePx}
                         showShadow
                         reducedMotion={reducedMotion}
@@ -1267,6 +1314,16 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
 
           <button
             type="button"
+            data-testid="hue03-open-tour-hub-btn"
+            onClick={() => setTourHubOpen(true)}
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-2xl border-2 border-[#F8CC65] bg-[#1E4B3E] px-3.5 py-2 text-sm font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#163B30]"
+          >
+            <Sparkles className="h-4 w-4 text-[#F8CC65]" />
+            <span>Phố dịch vụ & Quầy vé</span>
+          </button>
+
+          <button
+            type="button"
             data-testid="hue03-toggle-forecourt-btn"
             onClick={() => setForecourtMode((v) => !v)}
             className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 px-3.5 py-2 text-sm font-extrabold text-[#164E3F] shadow-md hover:bg-[#FFF8E8]"
@@ -1289,6 +1346,7 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
         </div>
 
         <div className="pointer-events-auto flex items-center gap-2">
+          <WalletHudAndModal stampCount={earnedStampsCount} />
           <button
             type="button"
             onClick={() => setPassportOpen(true)}
@@ -1627,6 +1685,18 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
           }}
           onReturnToMap={() => navigate(ROUTES.STUDENT_MAP_HUE)}
           onClose={() => setStampModalOpen(false)}
+        />
+      )}
+      {tourHubOpen && (
+        <Hue03HeritageTourHub
+          playerConfig={playerConfig}
+          tourState={tourState}
+          onTourStateChange={setTourState}
+          onProceedToNgoMon={() => {
+            setTourHubOpen(false);
+            setForecourtMode(false);
+          }}
+          onClose={() => setTourHubOpen(false)}
         />
       )}
     </main>
