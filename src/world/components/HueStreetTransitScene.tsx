@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAuth } from '../../features/auth';
 import type { CharacterConfigModel } from '../../features/character/types/character.types';
 import {
   drawUnifiedCabinBackView2D,
   resolveUnifiedAvatarProfile,
 } from '../render/AvatarRenderer';
-import { computeCoverProjection } from '../SceneDebugManager';
+import { canUseSceneDebug, computeCoverProjection } from '../SceneDebugManager';
 import { TransportManager } from '../TransportManager';
 import { preloadUpcomingTravelScenes } from '../travel/SceneAssetRegistry';
 import { TravelCamera } from '../travel/TravelCamera';
@@ -15,7 +16,11 @@ import {
   TRAVEL_LOGICAL_HEIGHT,
   TRAVEL_LOGICAL_WIDTH,
 } from '../travel/TravelSceneRenderer';
-import type { TravelSpeedMultiplier, TravelTickSnapshot } from '../travel/travelTypes';
+import type {
+  TravelSpeedMultiplier,
+  TravelTickSnapshot,
+  WorldPoint2D,
+} from '../travel/travelTypes';
 import type {
   ActiveTransportSession,
   TravelRouteSpec,
@@ -106,9 +111,13 @@ export function HueStreetTransitScene({
     }),
   );
 
+  const { role } = useAuth();
+  const canToggleDebug = canUseSceneDebug(role);
   const [viewMode, setViewMode] = useState<VehicleViewMode>(session.viewMode);
   const [speedMultiplier, setSpeedMultiplier] = useState<TravelSpeedMultiplier>(1);
+  const [isPaused, setIsPaused] = useState<boolean>(false);
   const [isMuted, setIsMuted] = useState<boolean>(true);
+  const [debugTrajectoryEnabled, setDebugTrajectoryEnabled] = useState<boolean>(false);
   const [hudSnapshot, setHudSnapshot] = useState<TravelTickSnapshot>(() =>
     controllerRef.current.getSnapshot(),
   );
@@ -122,9 +131,26 @@ export function HueStreetTransitScene({
   viewModeRef.current = viewMode;
   const isMutedRef = useRef<boolean>(isMuted);
   isMutedRef.current = isMuted;
+  const debugEnabledRef = useRef<boolean>(debugTrajectoryEnabled);
+  debugEnabledRef.current = debugTrajectoryEnabled;
+  const debugTrailRef = useRef<WorldPoint2D[]>([]);
+  const lastTrailSceneIdxRef = useRef<number>(-1);
 
   const callbacksRef = useRef({ onArrivedAtDropoff, onSkipLongRoad });
   callbacksRef.current = { onArrivedAtDropoff, onSkipLongRoad };
+
+  // Keyboard shortcut Ctrl+Shift+D for Developer Trajectory Debug Mode (never active by default for students)
+  useEffect(() => {
+    if (!canToggleDebug) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        setDebugTrajectoryEnabled((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [canToggleDebug]);
 
   // Keep reference to drawUnifiedCabinBackView2D explicitly wired for cabin view verification
   void drawUnifiedCabinBackView2D;
@@ -144,6 +170,9 @@ export function HueStreetTransitScene({
     finishedRef.current = false;
     lastChimeLandmarkIdRef.current = null;
     setSpeedMultiplier(1);
+    setIsPaused(false);
+    debugTrailRef.current = [];
+    lastTrailSceneIdxRef.current = -1;
     setHudSnapshot(controller.getSnapshot());
 
     transportMgrRef.current.restoreSession({
@@ -239,8 +268,13 @@ export function HueStreetTransitScene({
         TRAVEL_LOGICAL_HEIGHT,
       );
 
+      if (lastTrailSceneIdxRef.current !== snap.sceneIndex) {
+        lastTrailSceneIdxRef.current = snap.sceneIndex;
+        debugTrailRef.current = [];
+      }
+
       const sess = transportMgrRef.current.session ?? session;
-      renderTravelSceneFrame({
+      const renderedPose = renderTravelSceneFrame({
         ctx,
         snapshot: snap,
         cameraState: camState,
@@ -254,7 +288,18 @@ export function HueStreetTransitScene({
         projOffsetY: proj.offsetY,
         projScale: proj.scale,
         nowMs: now,
+        debugTrajectoryEnabled: debugEnabledRef.current,
+        debugTrailPoints: debugTrailRef.current,
       });
+
+      if (debugEnabledRef.current && renderedPose) {
+        const trail = debugTrailRef.current;
+        const last = trail[trail.length - 1];
+        if (!last || Math.hypot(renderedPose.x - last.x, renderedPose.y - last.y) >= 8) {
+          trail.push(renderedPose);
+          if (trail.length > 90) trail.shift();
+        }
+      }
 
       if (snap.arrivedAtDropoff && !finishedRef.current) {
         finishedRef.current = true;
@@ -287,6 +332,12 @@ export function HueStreetTransitScene({
     setSpeedMultiplier(next);
   }, []);
 
+  const handleTogglePause = useCallback(() => {
+    const nextPaused = controllerRef.current.togglePause();
+    setIsPaused(nextPaused);
+    setHudSnapshot(controllerRef.current.getSnapshot());
+  }, []);
+
   const handleToggleViewMode = useCallback(() => {
     setViewMode((prev) =>
       prev === 'EXTERIOR_FOLLOW' ? 'INTERIOR_WINDOW' : 'EXTERIOR_FOLLOW',
@@ -295,6 +346,10 @@ export function HueStreetTransitScene({
 
   const handleToggleMute = useCallback(() => {
     setIsMuted((prev) => !prev);
+  }, []);
+
+  const handleToggleDebugTrajectory = useCallback(() => {
+    setDebugTrajectoryEnabled((prev) => !prev);
   }, []);
 
   const handleSkipClick = useCallback(() => {
@@ -329,9 +384,14 @@ export function HueStreetTransitScene({
         viewMode={viewMode}
         speedMultiplier={speedMultiplier}
         isMuted={isMuted}
+        isPaused={isPaused}
+        canToggleDebug={canToggleDebug}
+        debugTrajectoryEnabled={debugTrajectoryEnabled}
         onToggleMute={handleToggleMute}
+        onTogglePause={handleTogglePause}
         onToggleSpeed={handleToggleSpeed}
         onToggleViewMode={handleToggleViewMode}
+        onToggleDebugTrajectory={handleToggleDebugTrajectory}
         onSkip={handleSkipClick}
       />
     </div>

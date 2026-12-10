@@ -148,6 +148,7 @@ export class TravelController {
   private elapsedSec = 0;
   private worldScrollPx = 0;
   private speedMultiplier: TravelSpeedMultiplier = 1;
+  private paused = false;
   private arrivalEmitted = false;
   private readonly sceneCumulativeEnd: readonly number[];
 
@@ -188,6 +189,23 @@ export class TravelController {
     return this.speedMultiplier;
   }
 
+  public isPaused(): boolean {
+    return this.paused;
+  }
+
+  public pause(): void {
+    this.paused = true;
+  }
+
+  public resume(): void {
+    this.paused = false;
+  }
+
+  public togglePause(): boolean {
+    this.paused = !this.paused;
+    return this.paused;
+  }
+
   public transitionState(next: TravelLifecycleState): boolean {
     const currIdx = LIFECYCLE_ORDER.indexOf(this.state);
     const nextIdx = LIFECYCLE_ORDER.indexOf(next);
@@ -208,7 +226,7 @@ export class TravelController {
 
   public tick(dt: number): TravelTickSnapshot {
     const safeDt = Math.min(0.05, Math.max(0, dt));
-    if (this.state === 'TRAVELING') {
+    if (this.state === 'TRAVELING' && !this.paused) {
       const scaledDt = safeDt * this.speedMultiplier;
       this.elapsedSec = Math.min(this.totalDurationSec, this.elapsedSec + scaledDt);
 
@@ -323,6 +341,7 @@ export class TravelController {
       worldScrollPx: this.worldScrollPx,
       activeLandmark: this.resolveActiveLandmark(slice.scene, slice.sceneProgress),
       arrivedAtDropoff: this.state === 'ARRIVING' || this.state === 'COMPLETED',
+      isPaused: this.paused,
     };
   }
 }

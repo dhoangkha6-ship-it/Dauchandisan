@@ -12,6 +12,7 @@ import {
 import { ChibiSprite2D } from '../../components/character2d/ChibiSprite2D';
 import { CharacterGender } from '../../domain/types/enums';
 import { useSessionStore } from '../../stores/sessionStore';
+import { FriendCenterModal } from './FriendCenterModal';
 
 export interface OnlinePeer {
   playerId: string;
@@ -78,6 +79,7 @@ export function SocialAndPresenceOverlay({
   const [bubbles, setBubbles] = useState<Record<string, ActiveBubble>>({});
   const [selectedPeer, setSelectedPeer] = useState<OnlinePeer | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [friendCenterOpen, setFriendCenterOpen] = useState(false);
   const [friends, setFriends] = useState<FriendItem[]>([]);
   const [activeFriendId, setActiveFriendId] = useState<string>('');
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
@@ -390,9 +392,18 @@ export function SocialAndPresenceOverlay({
               <Users className="h-4 w-4 text-[#F8CC65]" />
               <span className="text-sm font-bold">Trò chuyện học tập</span>
             </div>
-            <button type="button" onClick={() => setChatOpen(false)} className="cursor-pointer p-1">
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setFriendCenterOpen(true)}
+                className="cursor-pointer rounded-lg bg-white/15 px-2.5 py-1 text-[11px] font-bold hover:bg-white/25"
+              >
+                Tìm bạn
+              </button>
+              <button type="button" onClick={() => setChatOpen(false)} className="cursor-pointer p-1">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </header>
 
           <div className="flex items-center gap-1.5 border-b border-[#EFE3C8] bg-[#FFF8E8] px-3 py-1.5 text-[11px] font-medium text-[#4D665E]">
@@ -481,6 +492,14 @@ export function SocialAndPresenceOverlay({
           </form>
         </aside>
       )}
+
+      <FriendCenterModal
+        open={friendCenterOpen}
+        onClose={() => {
+          setFriendCenterOpen(false);
+          void loadFriends();
+        }}
+      />
     </>
   );
 }

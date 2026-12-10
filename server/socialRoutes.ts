@@ -287,13 +287,23 @@ export function createSocialRouter(db: DatabaseSync): Router {
 
     res.json({
       ok: true,
-      students: rows.map((r) => ({
-        playerId: r.id,
-        nickname: r.display_name,
-        classCode: r.class_code,
-        explorerCode: r.explorer_code,
-        online: multiplayerHub.isUserOnline(r.id),
-      })),
+      students: rows.map((r) => {
+        const rel = getFriendshipStatus(db, auth.user.id, r.id);
+        return {
+          playerId: r.id,
+          nickname: r.display_name,
+          classCode: r.class_code,
+          explorerCode: r.explorer_code,
+          online: multiplayerHub.isUserOnline(r.id),
+          friendshipId: rel?.id ?? null,
+          friendshipStatus: rel?.status ?? 'NONE',
+          friendshipDirection: rel
+            ? rel.requesterId === auth.user.id
+              ? 'OUTGOING'
+              : 'INCOMING'
+            : null,
+        };
+      }),
     });
   });
 
@@ -304,9 +314,11 @@ export function createSocialRouter(db: DatabaseSync): Router {
     const rows = db
       .prepare(
         `SELECT f.id, f.requester_id, f.addressee_id, f.status, f.updated_at,
-                u.id AS peer_id, u.display_name AS peer_name, u.class_code AS peer_class
+                u.id AS peer_id, u.display_name AS peer_name, u.class_code AS peer_class,
+                p.explorer_code AS peer_explorer_code
            FROM friendships f
            JOIN users u ON u.id = CASE WHEN f.requester_id = ? THEN f.addressee_id ELSE f.requester_id END
+           LEFT JOIN passports p ON p.user_id = u.id
           WHERE f.requester_id = ? OR f.addressee_id = ?
           ORDER BY f.updated_at DESC`,
       )
@@ -319,6 +331,7 @@ export function createSocialRouter(db: DatabaseSync): Router {
       peer_id: string;
       peer_name: string;
       peer_class: string | null;
+      peer_explorer_code: string | null;
     }>;
 
     res.json({
@@ -328,6 +341,7 @@ export function createSocialRouter(db: DatabaseSync): Router {
         peerId: r.peer_id,
         nickname: r.peer_name,
         classCode: r.peer_class,
+        explorerCode: r.peer_explorer_code,
         status: r.status,
         direction: r.requester_id === auth.user.id ? 'OUTGOING' : 'INCOMING',
         online: multiplayerHub.isUserOnline(r.peer_id),
@@ -434,6 +448,31 @@ export function createSocialRouter(db: DatabaseSync): Router {
     });
 
     res.json({ ok: true, friendshipId, status: action });
+  });
+
+  router.post('/friends/cancel', (req: Request, res: Response) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+
+    const friendshipId = String(req.body?.friendshipId ?? '').trim();
+    if (!friendshipId) {
+      res.status(400).json({ ok: false, message: 'Mã lời mời không hợp lệ.' });
+      return;
+    }
+
+    const row = db
+      .prepare(`SELECT id, requester_id, addressee_id, status FROM friendships WHERE id = ?`)
+      .get(friendshipId) as
+      | { id: string; requester_id: string; addressee_id: string; status: string }
+      | undefined;
+
+    if (!row || row.requester_id !== auth.user.id || row.status !== 'PENDING') {
+      res.status(403).json({ ok: false, message: 'Chỉ người gửi mới có thể hủy lời mời đang chờ.' });
+      return;
+    }
+
+    db.prepare(`DELETE FROM friendships WHERE id = ?`).run(friendshipId);
+    res.json({ ok: true, friendshipId, status: 'CANCELLED' });
   });
 
   router.post('/friends/remove', (req: Request, res: Response) => {

@@ -220,6 +220,158 @@ function drawRearDepthVehicle2D(
   ctx.restore();
 }
 
+/**
+ * V16.0 §04 — Front / Front-3/4 Vehicle Renderer when moving toward camera (S direction).
+ * Completes full 8-direction multi-view sprite fidelity (N, NE, E, SE, S, SW, W, NW).
+ */
+function drawFrontDepthVehicle2D(
+  ctx: CanvasRenderingContext2D,
+  opts: {
+    kind: IsometricVehicleKind;
+    perspectiveScale: number;
+    wheelAngleRad: number;
+    passengerBoarded: boolean;
+    passenger: UnifiedAvatarProfile;
+    headlightsOn?: boolean;
+  },
+): void {
+  const { kind, perspectiveScale, wheelAngleRad, passengerBoarded, passenger, headlightsOn } = opts;
+  ctx.save();
+  ctx.scale(perspectiveScale, perspectiveScale);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  if (kind === 'BICYCLE') {
+    ctx.scale(1.3, 1.3);
+    ctx.fillStyle = 'rgba(24, 34, 30, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 16, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#24303B';
+    ctx.beginPath();
+    ctx.roundRect(-4.5, -18, 9, 30, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#0F766E';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-22, -46);
+    ctx.lineTo(22, -46);
+    ctx.stroke();
+    ctx.fillStyle = '#D97706';
+    ctx.beginPath();
+    ctx.roundRect(-10, -44, 20, 14, 3);
+    ctx.fill();
+    if (passengerBoarded) {
+      const pedalBob = Math.sin(wheelAngleRad * 1.4) * 2;
+      ctx.fillStyle = '#1E293B';
+      ctx.fillRect(-10, -24 + pedalBob, 7, 16);
+      ctx.fillRect(3, -24 - pedalBob, 7, 16);
+      ctx.fillStyle = '#F26F1D';
+      ctx.beginPath();
+      ctx.roundRect(-13, -55, 26, 30, 6);
+      ctx.fill();
+      ctx.fillStyle = passenger.skinTone;
+      ctx.beginPath();
+      ctx.arc(0, -68, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = passenger.hairColor;
+      ctx.beginPath();
+      ctx.arc(0, -71, 11.5, Math.PI, 0);
+      ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
+
+  const isFptVan = kind === 'SCHOOL_SHUTTLE' || kind === 'FPT_SHUTTLE';
+  const isTaxi = kind === 'TAXI';
+  const isElectric = kind === 'ELECTRIC_CAR';
+  const bodyW = isTaxi || isElectric ? 96 : 108;
+  const bodyH = isTaxi || isElectric ? 62 : 90;
+  const halfW = bodyW / 2;
+
+  ctx.fillStyle = 'rgba(22, 32, 28, 0.36)';
+  ctx.beginPath();
+  ctx.ellipse(0, 16, halfW + 8, 15, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (headlightsOn !== false) {
+    const beam = ctx.createRadialGradient(0, 14, 8, 0, 48, 72);
+    beam.addColorStop(0, 'rgba(255, 248, 196, 0.46)');
+    beam.addColorStop(1, 'rgba(255, 248, 196, 0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.ellipse(0, 38, halfW + 18, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#1F2933';
+  ctx.fillRect(-halfW + 4, 2, 16, 18);
+  ctx.fillRect(halfW - 20, 2, 16, 18);
+
+  ctx.fillStyle = isFptVan
+    ? '#F1F5F9'
+    : isTaxi
+      ? '#F2B824'
+      : isElectric
+        ? '#2A8C72'
+        : '#1E7A61';
+  ctx.strokeStyle = '#2A363D';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.roundRect(-halfW, -bodyH + 8, bodyW, bodyH, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  if (isFptVan) {
+    // 3-color FPT Schools roof band on white Transit van
+    ctx.fillStyle = '#1E9E5A';
+    ctx.fillRect(-38, -bodyH + 10, 25, 9);
+    ctx.fillStyle = '#F26F1D';
+    ctx.fillRect(-13, -bodyH + 10, 26, 9);
+    ctx.fillStyle = '#2563EB';
+    ctx.fillRect(13, -bodyH + 10, 25, 9);
+  }
+
+  // Front panoramic windshield
+  ctx.fillStyle = '#BAE6FD';
+  ctx.strokeStyle = '#1E3A5F';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.roundRect(-halfW + 10, -bodyH + 24, bodyW - 20, isTaxi ? 24 : 32, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  if (passengerBoarded) {
+    drawUnifiedIsometricPassenger2D(ctx, passenger, {
+      seatX: 14,
+      seatY: -bodyH + 54,
+      scale: 0.72,
+      clipGlass: { x: -halfW + 11, y: -bodyH + 25, w: bodyW - 22, h: isTaxi ? 22 : 30 },
+    });
+  }
+
+  // Front grille & bright headlights
+  ctx.fillStyle = '#334155';
+  ctx.beginPath();
+  ctx.roundRect(-24, -18, 48, 14, 3);
+  ctx.fill();
+  ctx.fillStyle = '#FEF08A';
+  ctx.beginPath();
+  ctx.roundRect(-halfW + 7, -18, 16, 10, 3);
+  ctx.roundRect(halfW - 23, -18, 16, 10, 3);
+  ctx.fill();
+
+  if (isFptVan) {
+    ctx.fillStyle = '#F26F1D';
+    ctx.font = '900 7.5px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('FPT SCHOOLS', 0, -25);
+  }
+  ctx.restore();
+}
+
 function drawSpokedWheel(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -358,6 +510,22 @@ export function drawIsometricVehicle34(
       wheelAngleRad,
       passengerBoarded,
       passenger,
+    });
+    ctx.restore();
+    return;
+  }
+
+  // V16.0 §04: When driving directly toward camera (S), draw true front-facing vehicle sprite
+  if (dir8 === 'S') {
+    ctx.save();
+    ctx.translate(x, y);
+    drawFrontDepthVehicle2D(ctx, {
+      kind,
+      perspectiveScale,
+      wheelAngleRad,
+      passengerBoarded,
+      passenger,
+      headlightsOn: opts.headlightsOn,
     });
     ctx.restore();
     return;
@@ -1089,18 +1257,17 @@ export function drawVehicle2D(
     ctx.fill();
   }
 
-  const primaryColor =
-    vehicle.mode === 'SCHOOL_SHUTTLE'
-      ? '#F26F1D'
-      : vehicle.mode === 'BUS'
-        ? '#1E7A61'
-        : '#F4B41A';
-  const stripeColor =
-    vehicle.mode === 'SCHOOL_SHUTTLE'
-      ? '#FFFDF8'
-      : vehicle.mode === 'BUS'
-        ? '#F6C65B'
-        : '#2C3942';
+  const isFptShuttle = vehicle.mode === 'SCHOOL_SHUTTLE';
+  const primaryColor = isFptShuttle
+    ? '#F1F5F9'
+    : vehicle.mode === 'BUS'
+      ? '#1E7A61'
+      : '#F4B41A';
+  const stripeColor = isFptShuttle
+    ? '#FFFFFF'
+    : vehicle.mode === 'BUS'
+      ? '#F6C65B'
+      : '#2C3942';
 
   ctx.fillStyle = primaryColor;
   ctx.strokeStyle = '#2C3942';
@@ -1116,14 +1283,39 @@ export function drawVehicle2D(
     ctx.lineTo(halfW - 6, -20);
     ctx.lineTo(halfW - 4, 6);
     ctx.closePath();
+  } else if (isFptShuttle) {
+    // V16.0 §07: White/Silver Ford Transit Van silhouette (NEVER an orange bus!)
+    ctx.moveTo(-halfW + 4, -bodyH + 14);
+    ctx.lineTo(halfW - 52, -bodyH + 14);
+    ctx.quadraticCurveTo(halfW - 28, -bodyH + 16, halfW - 14, -bodyH + 42);
+    ctx.lineTo(halfW - 2, -24);
+    ctx.quadraticCurveTo(halfW + 2, -8, halfW - 4, 8);
+    ctx.lineTo(-halfW + 6, 8);
+    ctx.quadraticCurveTo(-halfW, 6, -halfW, -6);
+    ctx.lineTo(-halfW, -bodyH + 22);
+    ctx.closePath();
   } else {
     ctx.roundRect(-halfW, -bodyH + 8, bodyW, bodyH, [14, 18, 8, 8]);
   }
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = stripeColor;
-  ctx.fillRect(-halfW + 6, -22, bodyW - 12, 8);
+  if (isFptShuttle) {
+    // Signature 3-color FPT Schools diagonal roof band (Green / Orange / Blue)
+    ctx.fillStyle = '#1E9E5A';
+    ctx.fillRect(-halfW + 28, -bodyH + 15, 24, 9);
+    ctx.fillStyle = '#F26F1D';
+    ctx.fillRect(-halfW + 52, -bodyH + 15, 24, 9);
+    ctx.fillStyle = '#2563EB';
+    ctx.fillRect(-halfW + 76, -bodyH + 15, 24, 9);
+
+    // Subtle silver lower trim
+    ctx.fillStyle = '#CBD5E1';
+    ctx.fillRect(-halfW + 6, -12, bodyW - 14, 10);
+  } else {
+    ctx.fillStyle = stripeColor;
+    ctx.fillRect(-halfW + 6, -22, bodyW - 12, 8);
+  }
 
   if (isTaxi) {
     ctx.fillStyle = '#FFFDF5';
@@ -1140,13 +1332,30 @@ export function drawVehicle2D(
     ctx.fillText('TAXI HUẾ', 0, -61);
   }
 
-  ctx.fillStyle = '#CBEAF8';
+  ctx.fillStyle = isFptShuttle ? '#1E3345' : '#CBEAF8';
   ctx.strokeStyle = '#2B4C61';
   ctx.lineWidth = 1.5;
   if (isTaxi) {
     ctx.beginPath();
     ctx.roundRect(-34, -48, 36, 22, 4);
     ctx.roundRect(6, -48, 36, 22, 4);
+    ctx.fill();
+    ctx.stroke();
+  } else if (isFptShuttle) {
+    const winStartX = -halfW + 16;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.roundRect(winStartX + i * 50, -bodyH + 27, 44, 28, 4);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#93C5FD';
+    ctx.beginPath();
+    ctx.moveTo(halfW - 60, -bodyH + 27);
+    ctx.lineTo(halfW - 32, -bodyH + 31);
+    ctx.lineTo(halfW - 16, -bodyH + 55);
+    ctx.lineTo(halfW - 60, -bodyH + 55);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
   } else {
@@ -1166,14 +1375,16 @@ export function drawVehicle2D(
   if (vehicle.passengerBoarded) {
     const windowRect = isTaxi
       ? { x: -34, y: -48, w: 36, h: 22 }
-      : { x: -halfW + 16 + 2 * 44, y: -bodyH + 20, w: 36, h: 32 };
+      : isFptShuttle
+        ? { x: -halfW + 16 + 50, y: -bodyH + 27, w: 44, h: 28 }
+        : { x: -halfW + 16 + 2 * 44, y: -bodyH + 20, w: 36, h: 32 };
     drawUnifiedCabinWindowPassenger2D(ctx, resolvedPassenger, windowRect);
   }
 
   const doorX = isTaxi ? 6 : halfW - 78;
-  const doorY = isTaxi ? -48 : -bodyH + 22;
+  const doorY = isTaxi ? -48 : -bodyH + 26;
   const doorW = 34;
-  const doorH = isTaxi ? 50 : 68;
+  const doorH = isTaxi ? 50 : 62;
   const openOffset = vehicle.doorOpenProgress * 22;
 
   if (vehicle.doorOpenProgress > 0.05) {
@@ -1183,30 +1394,41 @@ export function drawVehicle2D(
     ctx.fillRect(doorX + 3, doorY + doorH - 6, doorW - 6, 4);
   }
 
-  ctx.fillStyle = isTaxi ? '#FACC15' : '#FFFDF5';
+  ctx.fillStyle = isTaxi ? '#FACC15' : isFptShuttle ? '#E2E8F0' : '#FFFDF5';
   ctx.strokeStyle = '#2C3942';
   ctx.lineWidth = 1.5;
   ctx.fillRect(doorX - openOffset, doorY, doorW, doorH);
   ctx.strokeRect(doorX - openOffset, doorY, doorW, doorH);
-  ctx.fillStyle = '#BAE6FD';
-  ctx.fillRect(doorX - openOffset + 4, doorY + 4, doorW - 8, doorH * 0.44);
+  ctx.fillStyle = isFptShuttle ? '#334155' : '#BAE6FD';
+  ctx.fillRect(doorX - openOffset + 4, doorY + 4, doorW - 8, doorH * 0.42);
 
   if (!isTaxi) {
-    ctx.fillStyle = '#1E2D29';
-    ctx.font = '900 11px "Plus Jakarta Sans", sans-serif';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    const label =
-      vehicle.mode === 'SCHOOL_SHUTTLE'
-        ? 'FPT SCHOOL HUẾ · XE ĐƯA ĐÓN'
-        : 'XE BUÝT XANH TP. HUẾ';
-    ctx.fillText(label, -halfW + 16, -18);
+    if (isFptShuttle) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(-halfW + 18, -28, 126, 16, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#F26F1D';
+      ctx.font = '900 9.5px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('FPT SCHOOLS HUẾ', -halfW + 26, -20);
+    } else {
+      ctx.fillStyle = '#1E2D29';
+      ctx.font = '900 11px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('XE BUÝT XANH TP. HUẾ', -halfW + 16, -18);
+    }
   }
 
   ctx.fillStyle = '#FEF08A';
   ctx.fillRect(halfW - 8, -14, 8, 10);
   ctx.fillStyle = '#DC2626';
-  ctx.fillRect(-halfW, -14, 7, 10);
+  ctx.fillRect(-halfW, isFptShuttle ? -42 : -14, 7, isFptShuttle ? 28 : 10);
 
   const wheelOffset = isTaxi ? 54 : 78;
   drawSpokedWheel(ctx, -wheelOffset, 8, isTaxi ? 16 : 19, vehicle.wheelAngleRad);

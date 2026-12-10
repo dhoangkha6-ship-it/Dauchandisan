@@ -1,10 +1,13 @@
 import {
+  Bug,
   Compass,
   Eye,
   FastForward,
   Gauge,
   MapPin,
   Navigation,
+  Pause,
+  Play,
   Sparkles,
   Volume2,
   VolumeX,
@@ -34,9 +37,14 @@ export interface TravelHUDProps {
   viewMode: VehicleViewMode;
   speedMultiplier: TravelSpeedMultiplier;
   isMuted: boolean;
+  isPaused?: boolean;
+  canToggleDebug?: boolean;
+  debugTrajectoryEnabled?: boolean;
   onToggleMute: () => void;
+  onTogglePause?: () => void;
   onToggleSpeed: () => void;
   onToggleViewMode: () => void;
+  onToggleDebugTrajectory?: () => void;
   onSkip: () => void;
 }
 
@@ -77,9 +85,14 @@ export function TravelHUD({
   viewMode,
   speedMultiplier,
   isMuted,
+  isPaused = false,
+  canToggleDebug = false,
+  debugTrajectoryEnabled = false,
   onToggleMute,
+  onTogglePause,
   onToggleSpeed,
   onToggleViewMode,
+  onToggleDebugTrajectory,
   onSkip,
 }: TravelHUDProps) {
   const progressPct = Math.round(snapshot.globalProgress * 100);
@@ -163,6 +176,23 @@ export function TravelHUD({
             )}
           </button>
 
+          {onTogglePause && (
+            <button
+              type="button"
+              data-testid="transit-pause-btn"
+              onClick={onTogglePause}
+              aria-label={isPaused ? 'Tiếp tục hành trình' : 'Tạm dừng hành trình'}
+              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-[#D4E3DC] bg-[#F4FAF7] px-2.5 text-xs font-black text-[#164E3F] transition hover:bg-[#E2F2EB]"
+            >
+              {isPaused ? (
+                <Play className="h-3.5 w-3.5 text-[#1E9E5A]" aria-hidden="true" />
+              ) : (
+                <Pause className="h-3.5 w-3.5 text-[#F26F1D]" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">{isPaused ? 'Tiếp tục' : 'Tạm dừng'}</span>
+            </button>
+          )}
+
           <button
             type="button"
             data-testid="transit-speed-btn"
@@ -184,6 +214,23 @@ export function TravelHUD({
               {viewMode === 'EXTERIOR_FOLLOW' ? 'Trong xe' : 'Ngoài xe'}
             </span>
           </button>
+
+          {canToggleDebug && onToggleDebugTrajectory && (
+            <button
+              type="button"
+              data-testid="transit-debug-trajectory-btn"
+              onClick={onToggleDebugTrajectory}
+              title="Developer Trajectory Debug (Ctrl+Shift+D)"
+              className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border px-2 text-xs font-black transition ${
+                debugTrajectoryEnabled
+                  ? 'border-[#16A34A] bg-[#DCFCE7] text-[#14532D]'
+                  : 'border-[#D4E3DC] bg-[#F4FAF7] text-[#475569] hover:bg-[#E2F2EB]'
+              }`}
+            >
+              <Bug className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden md:inline">Debug</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -222,7 +269,7 @@ export function TravelHUD({
             <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-extrabold tracking-wide text-[#3C584F] uppercase">
               <span className="inline-flex items-center gap-1">
                 <Compass className="h-3 w-3 text-[#F26F1D]" aria-hidden="true" />
-                Tuyến tham chiếu
+                Sơ đồ mô phỏng
               </span>
               <span className="font-black text-[#164E3F] tabular-nums">
                 {snapshot.sceneIndex + 1}/{route.scenes.length}
@@ -234,26 +281,65 @@ export function TravelHUD({
                 viewBox="0 0 200 116"
                 className="block h-[82px] w-full"
                 role="img"
-                aria-label="Sơ đồ tuyến đường tham chiếu từ FPT School Huế qua Cầu Phú Xuân và Cửa Ngăn tới Ngọ Môn"
+                aria-label={`Sơ đồ tuyến đường mô phỏng từ ${route.origin} đến ${route.destination}`}
               >
-                <path
-                  d="M 0 64 Q 58 46, 102 42 T 200 22"
-                  fill="none"
-                  stroke="#64B8B0"
-                  strokeWidth="12"
-                  strokeLinecap="round"
-                  opacity="0.55"
-                />
-                <rect
-                  x="14"
-                  y="8"
-                  width="44"
-                  height="28"
-                  rx="3"
-                  fill="#E7DBC4"
-                  stroke="#8A7960"
-                  strokeWidth="1.5"
-                />
+                {/* Route-specific schematic terrain backdrop (NEVER hardcodes Cầu Phú Xuân on H02 or H05!) */}
+                {route.routeId === 'FPT_HUE_TO_HUE03' && (
+                  <>
+                    <path
+                      d="M 0 64 Q 58 46, 102 42 T 200 22"
+                      fill="none"
+                      stroke="#64B8B0"
+                      strokeWidth="12"
+                      strokeLinecap="round"
+                      opacity="0.55"
+                    />
+                    <rect
+                      x="14"
+                      y="8"
+                      width="44"
+                      height="28"
+                      rx="3"
+                      fill="#E7DBC4"
+                      stroke="#8A7960"
+                      strokeWidth="1.5"
+                    />
+                  </>
+                )}
+                {route.routeId === 'FPT_TO_H02' && (
+                  <>
+                    {/* Southern foothills & Ngũ Phong hills */}
+                    <path
+                      d="M 0 78 Q 55 58, 105 84 T 200 105 L 200 116 L 0 116 Z"
+                      fill="#C6DEB4"
+                      opacity="0.7"
+                    />
+                    <circle cx="48" cy="96" r="14" fill="#99C287" opacity="0.6" />
+                  </>
+                )}
+                {route.routeId === 'FPT_TO_H05' && (
+                  <>
+                    {/* Lower Perfume River / Tam Giang village delta */}
+                    <path
+                      d="M 0 28 Q 72 18, 132 34 T 200 12"
+                      fill="none"
+                      stroke="#64B8B0"
+                      strokeWidth="10"
+                      strokeLinecap="round"
+                      opacity="0.48"
+                    />
+                    {/* Roundabout marker on QL49B -> ĐT2 */}
+                    <circle
+                      cx="112"
+                      cy="42"
+                      r="5.5"
+                      fill="#FFFDF5"
+                      stroke="#164E3F"
+                      strokeWidth="1.4"
+                    />
+                  </>
+                )}
+
                 <polyline
                   points={polylinePoints}
                   fill="none"
@@ -284,15 +370,55 @@ export function TravelHUD({
                       strokeWidth="1.5"
                     />
                   ))}
-                <text x="150" y="109" fontSize="7" fontWeight="800" fill="#1B332B">
-                  FPT Huế
-                </text>
-                <text x="84" y="45" fontSize="6.5" fontWeight="800" fill="#0F5C52">
-                  Cầu Phú Xuân
-                </text>
-                <text x="20" y="16" fontSize="6.5" fontWeight="800" fill="#7C2D12">
-                  Ngọ Môn
-                </text>
+
+                {/* Dynamic route-specific labels */}
+                {route.routeId === 'FPT_HUE_TO_HUE03' ? (
+                  <>
+                    <text x="150" y="109" fontSize="7" fontWeight="800" fill="#1B332B">
+                      FPT Huế
+                    </text>
+                    <text x="84" y="45" fontSize="6.5" fontWeight="800" fill="#0F5C52">
+                      Cầu Phú Xuân
+                    </text>
+                    <text x="20" y="16" fontSize="6.5" fontWeight="800" fill="#7C2D12">
+                      Ngọ Môn
+                    </text>
+                  </>
+                ) : route.routeId === 'FPT_TO_H02' ? (
+                  <>
+                    <text x="148" y="20" fontSize="7" fontWeight="800" fill="#1B332B">
+                      FPT Huế
+                    </text>
+                    <text x="92" y="72" fontSize="6.5" fontWeight="800" fill="#164E3F">
+                      Tam Thai
+                    </text>
+                    <text x="14" y="108" fontSize="6.5" fontWeight="800" fill="#7C2D12">
+                      Huyền Trân
+                    </text>
+                  </>
+                ) : route.routeId === 'FPT_TO_H05' ? (
+                  <>
+                    <text x="148" y="109" fontSize="7" fontWeight="800" fill="#1B332B">
+                      FPT Huế
+                    </text>
+                    <text x="118" y="40" fontSize="6.5" fontWeight="800" fill="#0F5C52">
+                      VX → ĐT2
+                    </text>
+                    <text x="14" y="16" fontSize="6.5" fontWeight="800" fill="#7C2D12">
+                      Làng Sình
+                    </text>
+                  </>
+                ) : (
+                  <>
+                    <text x="148" y="109" fontSize="7" fontWeight="800" fill="#1B332B">
+                      FPT Huế
+                    </text>
+                    <text x="16" y="16" fontSize="6.5" fontWeight="800" fill="#7C2D12">
+                      {route.destination.slice(0, 14)}
+                    </text>
+                  </>
+                )}
+
                 <circle
                   cx={vehicleDot.x * 200}
                   cy={vehicleDot.y * 116}

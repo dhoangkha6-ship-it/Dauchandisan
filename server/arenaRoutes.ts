@@ -34,6 +34,49 @@ function checkMatchCreateSpam(userId: string): boolean {
 export function createArenaRouter(db: DatabaseSync): Router {
   const router = Router();
 
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS arena_challenge_invitations (
+      id TEXT PRIMARY KEY,
+      match_id TEXT NOT NULL,
+      inviter_id TEXT NOT NULL,
+      invitee_id TEXT NOT NULL,
+      mode TEXT NOT NULL,
+      category TEXT NOT NULL,
+      difficulty TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'PENDING',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      responded_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS cross_grade_sessions (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      current_grade INTEGER NOT NULL,
+      target_grade INTEGER NOT NULL,
+      category TEXT NOT NULL,
+      prompts_json TEXT NOT NULL,
+      answer_key_json TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'IN_PROGRESS',
+      started_at TEXT NOT NULL,
+      submitted_at TEXT,
+      accuracy_score INTEGER DEFAULT 0,
+      time_bonus INTEGER DEFAULT 0,
+      total_score INTEGER DEFAULT 0,
+      passed INTEGER DEFAULT 0
+    );
+    CREATE TABLE IF NOT EXISTS advanced_learning_progress (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      official_grade INTEGER NOT NULL,
+      target_grade INTEGER NOT NULL,
+      category TEXT NOT NULL,
+      score INTEGER NOT NULL,
+      accuracy_pct INTEGER NOT NULL,
+      passed INTEGER NOT NULL DEFAULT 0,
+      badge_code TEXT,
+      completed_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+
   const requireAuth = (req: Request, res: Response): AuthContext | null => {
     const auth = authenticateBearerRequest(db, req);
     if (!auth.ok) {
@@ -86,6 +129,33 @@ export function createArenaRouter(db: DatabaseSync): Router {
     const gradeScope =
       mode === 'INTERCLASS' ? 'CROSS_GRADE' : membership ? `GRADE_${membership.gradeLevel}` : 'CROSS_GRADE';
 
+    // Validate tournament eligibility if tournamentId is specified
+    if (tournamentId) {
+      const trn = db
+        .prepare(`SELECT id, status, allowed_class_ids_json, allowed_grades_json FROM arena_tournaments WHERE id = ?`)
+        .get(tournamentId) as
+        | { id: string; status: string; allowed_class_ids_json: string; allowed_grades_json: string }
+        | undefined;
+      if (!trn || trn.status !== 'ACTIVE') {
+        res.status(404).json({ ok: false, message: 'Giải đấu không tồn tại hoặc đã kết thúc.' });
+        return;
+      }
+      if (auth.user.role === 'STUDENT') {
+        const allowedClasses = JSON.parse(trn.allowed_class_ids_json || '[]') as string[];
+        const allowedGrades = JSON.parse(trn.allowed_grades_json || '[]') as number[];
+        const classOk = allowedClasses.length === 0 || (membership?.classId && allowedClasses.includes(membership.classId));
+        const gradeOk = allowedGrades.length === 0 || (membership?.gradeLevel && allowedGrades.includes(membership.gradeLevel));
+        if (!classOk || !gradeOk) {
+          res.status(403).json({
+            ok: false,
+            code: 'TOURNAMENT_NOT_ELIGIBLE',
+            message: 'Tài khoản không thuộc phạm vi lớp/khối được tham gia giải đấu này.',
+          });
+          return;
+        }
+      }
+    }
+
     const matchId = generateId('mat');
     const isPractice = mode === 'PRACTICE';
     const generated = isPractice ? generateArenaChallengeSet(category, difficulty) : null;
@@ -117,9 +187,18 @@ export function createArenaRouter(db: DatabaseSync): Router {
        VALUES (?, ?, ?, ?, ?)`,
     ).run(matchId, auth.user.id, membership?.classId ?? null, membership?.gradeLevel ?? null, isPractice ? 1 : 0);
 
+    let invitationId: string | null = null;
     if (invitedUserId && invitedUserId !== auth.user.id) {
+      invitationId = generateId('inv');
+      db.prepare(
+        `INSERT INTO arena_challenge_invitations
+          (id, match_id, inviter_id, invitee_id, mode, category, difficulty, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'PENDING')`,
+      ).run(invitationId, matchId, auth.user.id, invitedUserId, mode, category, difficulty);
+
       multiplayerHub.sendToUser(invitedUserId, 'ARENA_EVENT', {
         type: 'CHALLENGE_INVITE',
+        invitationId,
         matchId,
         mode,
         category,
@@ -131,16 +210,160 @@ export function createArenaRouter(db: DatabaseSync): Router {
 
     res.status(201).json({
       ok: true,
+      invitationId,
       match: {
         id: matchId,
         mode,
         category,
         difficulty,
         gradeScope,
+        tournamentId,
         status: isPractice ? 'IN_PROGRESS' : 'WAITING',
+        startedAt: isPractice ? nowIso : null,
+        expiresAt: isPractice ? expiresIso : null,
         prompts: generated?.prompts ?? [],
       },
     });
+  });
+
+  /** GET /api/arena/invitations — List incoming & outgoing 1v1 challenge invitations */
+  router.get('/invitations', (req: Request, res: Response) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+
+    const rows = db
+      .prepare(
+        `SELECT i.id, i.match_id, i.inviter_id, i.invitee_id, i.mode, i.category, i.difficulty,
+                i.status, i.created_at, i.responded_at,
+                u_from.display_name AS inviter_name, u_from.class_code AS inviter_class,
+                u_to.display_name AS invitee_name, u_to.class_code AS invitee_class,
+                m.status AS match_status
+           FROM arena_challenge_invitations i
+           JOIN users u_from ON u_from.id = i.inviter_id
+           JOIN users u_to ON u_to.id = i.invitee_id
+           LEFT JOIN arena_matches m ON m.id = i.match_id
+          WHERE i.invitee_id = ? OR i.inviter_id = ?
+          ORDER BY i.created_at DESC
+          LIMIT 25`,
+      )
+      .all(auth.user.id, auth.user.id) as Array<Record<string, unknown>>;
+
+    res.json({
+      ok: true,
+      invitations: rows.map((r) => ({
+        id: r.id,
+        matchId: r.match_id,
+        inviterId: r.inviter_id,
+        inviterName: r.inviter_name,
+        inviterClass: r.inviter_class,
+        inviteeId: r.invitee_id,
+        inviteeName: r.invitee_name,
+        inviteeClass: r.invitee_class,
+        direction: r.inviter_id === auth.user.id ? 'OUTGOING' : 'INCOMING',
+        mode: r.mode,
+        category: r.category,
+        difficulty: r.difficulty,
+        status: r.status,
+        matchStatus: r.match_status,
+        createdAt: r.created_at,
+      })),
+    });
+  });
+
+  /** POST /api/arena/invitations/:inviteId/respond — Accept, Decline, or Cancel a persisted challenge invite */
+  router.post('/invitations/:inviteId/respond', (req: Request, res: Response) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+
+    const inviteId = String(req.params.inviteId ?? '').trim();
+    const action = String(req.body?.action ?? '').trim().toUpperCase();
+    if (!['ACCEPTED', 'DECLINED', 'CANCELLED'].includes(action)) {
+      res.status(400).json({ ok: false, message: 'Hành động phản hồi lời thách đấu không hợp lệ.' });
+      return;
+    }
+
+    const inv = db
+      .prepare(`SELECT * FROM arena_challenge_invitations WHERE id = ?`)
+      .get(inviteId) as
+      | {
+          id: string;
+          match_id: string;
+          inviter_id: string;
+          invitee_id: string;
+          mode: string;
+          status: string;
+        }
+      | undefined;
+
+    if (!inv || inv.status !== 'PENDING') {
+      res.status(404).json({ ok: false, message: 'Lời thách đấu không còn khả dụng.' });
+      return;
+    }
+
+    if (action === 'CANCELLED') {
+      if (inv.inviter_id !== auth.user.id) {
+        res.status(403).json({ ok: false, message: 'Chỉ người gửi mới được hủy lời thách đấu.' });
+        return;
+      }
+      db.prepare(`UPDATE arena_challenge_invitations SET status = 'CANCELLED', responded_at = datetime('now') WHERE id = ?`).run(
+        inviteId,
+      );
+      res.json({ ok: true, inviteId, status: 'CANCELLED' });
+      return;
+    }
+
+    if (inv.invitee_id !== auth.user.id) {
+      res.status(403).json({ ok: false, message: 'Chỉ người được thách đấu mới có thể chấp nhận hoặc từ chối.' });
+      return;
+    }
+
+    db.prepare(`UPDATE arena_challenge_invitations SET status = ?, responded_at = datetime('now') WHERE id = ?`).run(
+      action,
+      inviteId,
+    );
+
+    if (action === 'ACCEPTED') {
+      const match = db
+        .prepare(`SELECT id, mode, status FROM arena_matches WHERE id = ?`)
+        .get(inv.match_id) as { id: string; mode: string; status: string } | undefined;
+
+      if (!match || !['LOBBY', 'WAITING', 'READY'].includes(match.status)) {
+        res.status(409).json({ ok: false, message: 'Phòng thi đấu đã đóng hoặc đã bắt đầu.' });
+        return;
+      }
+
+      const membership = getStudentClassMembership(db, auth.user.id);
+      const alreadyIn = db
+        .prepare(`SELECT user_id FROM arena_match_players WHERE match_id = ? AND user_id = ?`)
+        .get(inv.match_id, auth.user.id);
+
+      if (!alreadyIn) {
+        db.prepare(
+          `INSERT INTO arena_match_players (match_id, user_id, class_id, grade_level, is_ready)
+           VALUES (?, ?, ?, ?, 0)`,
+        ).run(inv.match_id, auth.user.id, membership?.classId ?? null, membership?.gradeLevel ?? null);
+      }
+
+      multiplayerHub.sendToUser(inv.inviter_id, 'ARENA_EVENT', {
+        type: 'CHALLENGE_ACCEPTED',
+        inviteId,
+        matchId: inv.match_id,
+        byUserId: auth.user.id,
+        byNickname: auth.user.display_name,
+      });
+
+      res.json({ ok: true, inviteId, status: 'ACCEPTED', matchId: inv.match_id });
+      return;
+    }
+
+    multiplayerHub.sendToUser(inv.inviter_id, 'ARENA_EVENT', {
+      type: 'CHALLENGE_DECLINED',
+      inviteId,
+      matchId: inv.match_id,
+      byUserId: auth.user.id,
+      byNickname: auth.user.display_name,
+    });
+    res.json({ ok: true, inviteId, status: 'DECLINED' });
   });
 
   /** GET /api/arena/matches/open — List joinable lobby/waiting matches */
@@ -150,7 +373,7 @@ export function createArenaRouter(db: DatabaseSync): Router {
 
     const rows = db
       .prepare(
-        `SELECT m.id, m.mode, m.category, m.difficulty, m.grade_scope, m.status, m.created_at,
+        `SELECT m.id, m.mode, m.category, m.difficulty, m.grade_scope, m.tournament_id, m.status, m.created_at,
                 u.display_name AS host_name,
                 (SELECT COUNT(*) FROM arena_match_players p WHERE p.match_id = m.id) AS player_count
            FROM arena_matches m
@@ -162,6 +385,43 @@ export function createArenaRouter(db: DatabaseSync): Router {
       .all();
 
     res.json({ ok: true, matches: rows });
+  });
+
+  /** GET /api/arena/matches/my-history — Recent completed or submitted matches for current user */
+  router.get('/matches/my-history', (req: Request, res: Response) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+
+    const rows = db
+      .prepare(
+        `SELECT m.id AS match_id, m.mode, m.category, m.difficulty, m.grade_scope, m.status,
+                m.started_at, m.completed_at, m.created_at,
+                p.accuracy_score, p.time_bonus, p.total_score, p.outcome, p.submitted_at
+           FROM arena_match_players p
+           JOIN arena_matches m ON m.id = p.match_id
+          WHERE p.user_id = ? AND (p.submitted_at IS NOT NULL OR m.status = 'COMPLETED')
+          ORDER BY COALESCE(m.completed_at, p.submitted_at, m.created_at) DESC
+          LIMIT 25`,
+      )
+      .all(auth.user.id) as Array<Record<string, unknown>>;
+
+    res.json({
+      ok: true,
+      history: rows.map((r) => ({
+        matchId: r.match_id,
+        mode: r.mode,
+        category: r.category,
+        difficulty: r.difficulty,
+        gradeScope: r.grade_scope,
+        status: r.status,
+        accuracyScore: r.accuracy_score,
+        timeBonus: r.time_bonus,
+        totalScore: r.total_score,
+        outcome: r.outcome,
+        submittedAt: r.submitted_at,
+        completedAt: r.completed_at,
+      })),
+    });
   });
 
   /** POST /api/arena/matches/:matchId/join — Opponent joins a real match room */
@@ -293,6 +553,42 @@ export function createArenaRouter(db: DatabaseSync): Router {
 
     db.prepare(`UPDATE arena_matches SET status = 'READY' WHERE id = ?`).run(matchId);
     res.json({ ok: true, matchId, status: 'READY', waitingForPlayers: true });
+  });
+
+  /** POST /api/arena/matches/:matchId/leave — Gracefully leave waiting room or forfeit active match */
+  router.post('/matches/:matchId/leave', (req: Request, res: Response) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+
+    const matchId = String(req.params.matchId ?? '').trim();
+    const match = db
+      .prepare(`SELECT id, status FROM arena_matches WHERE id = ?`)
+      .get(matchId) as { id: string; status: string } | undefined;
+
+    if (!match) {
+      res.status(404).json({ ok: false, message: 'Không tìm thấy phòng thi đấu.' });
+      return;
+    }
+
+    if (['LOBBY', 'WAITING', 'READY'].includes(match.status)) {
+      db.prepare(`DELETE FROM arena_match_players WHERE match_id = ? AND user_id = ?`).run(matchId, auth.user.id);
+      const remaining = (
+        db.prepare(`SELECT COUNT(*) AS cnt FROM arena_match_players WHERE match_id = ?`).get(matchId) as { cnt: number }
+      ).cnt;
+      if (remaining === 0) {
+        db.prepare(`UPDATE arena_matches SET status = 'CANCELLED' WHERE id = ?`).run(matchId);
+      }
+      res.json({ ok: true, matchId, left: true });
+      return;
+    }
+
+    db.prepare(
+      `UPDATE arena_match_players
+          SET outcome = COALESCE(outcome, 'LOSS'),
+              submitted_at = COALESCE(submitted_at, datetime('now'))
+        WHERE match_id = ? AND user_id = ?`,
+    ).run(matchId, auth.user.id);
+    res.json({ ok: true, matchId, forfeited: true });
   });
 
   /** GET /api/arena/matches/:matchId — Never leaks answer_key_json before completion */
@@ -503,13 +799,15 @@ export function createArenaRouter(db: DatabaseSync): Router {
     });
   });
 
-  /** GET /api/arena/leaderboard — Fair, safe, paginated leaderboards (Personal / Class / Grade / Tournament) */
+  /** GET /api/arena/leaderboard — Fair, safe, paginated leaderboards (Personal / Class / Grade / Event / Cross-Grade + Period filters) */
   router.get('/leaderboard', (req: Request, res: Response) => {
     const auth = requireAuth(req, res);
     if (!auth) return;
 
     const scope = String(req.query.scope ?? 'PERSONAL').toUpperCase();
+    const period = String(req.query.period ?? 'ALL').toUpperCase();
     const category = req.query.category ? String(req.query.category).toUpperCase() : null;
+    const tournamentId = req.query.tournamentId ? String(req.query.tournamentId).trim() : null;
     const limit = Math.max(1, Math.min(50, Number(req.query.limit ?? 20)));
 
     // Respect teacher's class leaderboard visibility setting for student viewers
@@ -519,13 +817,61 @@ export function createArenaRouter(db: DatabaseSync): Router {
         ok: true,
         hiddenByTeacher: true,
         scope,
+        period,
         entries: [],
         message: 'Giáo viên đang chọn chế độ chỉ hiển thị thành tích cá nhân cho lớp.',
       });
       return;
     }
 
+    if (scope === 'CROSS_GRADE') {
+      const periodClause =
+        period === 'WEEK'
+          ? `AND alp.completed_at >= datetime('now', '-7 days')`
+          : period === 'MONTH'
+            ? `AND alp.completed_at >= datetime('now', '-30 days')`
+            : '';
+      const rows = db
+        .prepare(
+          `SELECT alp.user_id AS player_id, u.display_name AS nickname, u.class_code,
+                  MAX(alp.official_grade) AS grade_level,
+                  COUNT(alp.id) AS matches_played,
+                  SUM(alp.score) AS total_arena_points,
+                  SUM(alp.passed) AS wins
+             FROM advanced_learning_progress alp
+             JOIN users u ON u.id = alp.user_id
+            WHERE 1=1 ${periodClause}
+            GROUP BY alp.user_id
+            ORDER BY total_arena_points DESC, wins DESC
+            LIMIT ?`,
+        )
+        .all(limit) as Array<Record<string, unknown>>;
+
+      res.json({
+        ok: true,
+        scope: 'CROSS_GRADE',
+        period,
+        entries: rows.map((r, idx) => ({
+          rank: idx + 1,
+          playerId: r.player_id,
+          nickname: r.nickname,
+          classCode: r.class_code,
+          gradeLevel: r.grade_level,
+          matchesPlayed: r.matches_played,
+          totalArenaPoints: r.total_arena_points,
+          wins: r.wins,
+        })),
+      });
+      return;
+    }
+
     const categoryFilter = category && VALID_CATEGORIES.has(category as ArenaCategory) ? `AND m.category = ?` : '';
+    const periodFilter =
+      period === 'WEEK'
+        ? `AND p.submitted_at >= datetime('now', '-7 days')`
+        : period === 'MONTH'
+          ? `AND p.submitted_at >= datetime('now', '-30 days')`
+          : '';
     const params: (string | number)[] = categoryFilter ? [category!] : [];
 
     if (scope === 'CLASS') {
@@ -539,20 +885,29 @@ export function createArenaRouter(db: DatabaseSync): Router {
              FROM arena_match_players p
              JOIN arena_matches m ON m.id = p.match_id
              JOIN school_classes c ON c.id = p.class_id
-            WHERE p.submitted_at IS NOT NULL ${categoryFilter}
+            WHERE p.submitted_at IS NOT NULL ${categoryFilter} ${periodFilter}
             GROUP BY c.id
             ORDER BY avg_score DESC, matches_played DESC
             LIMIT ?`,
         )
         .all(...params, limit);
 
-      res.json({ ok: true, scope: 'CLASS', method: 'AVERAGE_SCORE_PER_MATCH', entries: rows });
+      res.json({ ok: true, scope: 'CLASS', period, method: 'AVERAGE_SCORE_PER_MATCH', entries: rows });
       return;
     }
 
-    // PERSONAL (or GRADE filtered) — strictly public nickname & avatar only (zero email/loginIdentifier!)
     const gradeFilter = scope === 'GRADE' && membership ? `AND p.grade_level = ?` : '';
     if (gradeFilter && membership) params.push(membership.gradeLevel);
+
+    let eventFilter = '';
+    if (scope === 'EVENT') {
+      if (tournamentId) {
+        eventFilter = `AND m.tournament_id = ?`;
+        params.push(tournamentId);
+      } else {
+        eventFilter = `AND (m.tournament_id IS NOT NULL OR m.mode IN ('TOURNAMENT', 'INTERCLASS'))`;
+      }
+    }
 
     const rows = db
       .prepare(
@@ -563,7 +918,7 @@ export function createArenaRouter(db: DatabaseSync): Router {
            FROM arena_match_players p
            JOIN arena_matches m ON m.id = p.match_id
            JOIN users u ON u.id = p.user_id
-          WHERE p.submitted_at IS NOT NULL ${categoryFilter} ${gradeFilter}
+          WHERE p.submitted_at IS NOT NULL ${categoryFilter} ${periodFilter} ${gradeFilter} ${eventFilter}
           GROUP BY p.user_id
           ORDER BY total_arena_points DESC, wins DESC
           LIMIT ?`,
@@ -573,6 +928,7 @@ export function createArenaRouter(db: DatabaseSync): Router {
     res.json({
       ok: true,
       scope,
+      period,
       entries: rows.map((r, idx) => ({
         rank: idx + 1,
         playerId: r.player_id,
@@ -774,6 +1130,23 @@ export function createArenaRouter(db: DatabaseSync): Router {
 
     const challengeId = generateId('cgc');
     const generated = generateArenaChallengeSet(category, 'HARD');
+    const startedAt = new Date().toISOString();
+
+    db.prepare(
+      `INSERT INTO cross_grade_sessions
+        (id, user_id, current_grade, target_grade, category, prompts_json, answer_key_json, status, started_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'IN_PROGRESS', ?)`,
+    ).run(
+      challengeId,
+      auth.user.id,
+      eligibility.currentGrade,
+      eligibility.targetGrade,
+      category,
+      JSON.stringify(generated.prompts),
+      JSON.stringify(generated.answerKey),
+      startedAt,
+    );
+
     res.status(201).json({
       ok: true,
       challengeId,
@@ -782,7 +1155,153 @@ export function createArenaRouter(db: DatabaseSync): Router {
       currentGrade: eligibility.currentGrade,
       targetGrade: eligibility.targetGrade,
       preservesOfficialGrade: true,
+      startedAt,
       prompts: generated.prompts,
+    });
+  });
+
+  /** POST /api/arena/cross-grade/submit — Server-authoritative grading for Cross-Grade Challenge */
+  router.post('/cross-grade/submit', (req: Request, res: Response) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+
+    const challengeId = String(req.body?.challengeId ?? '').trim();
+    const submittedAnswers =
+      req.body?.answers && typeof req.body.answers === 'object'
+        ? (req.body.answers as Record<string, string>)
+        : {};
+
+    const session = db
+      .prepare(`SELECT * FROM cross_grade_sessions WHERE id = ? AND user_id = ?`)
+      .get(challengeId, auth.user.id) as
+      | {
+          id: string;
+          user_id: string;
+          current_grade: number;
+          target_grade: number;
+          category: ArenaCategory;
+          answer_key_json: string;
+          status: string;
+          started_at: string;
+        }
+      | undefined;
+
+    if (!session || session.status !== 'IN_PROGRESS') {
+      res.status(404).json({ ok: false, message: 'Phiên Thử thách Vượt Giới Hạn không tồn tại hoặc đã nộp bài.' });
+      return;
+    }
+
+    const answerKey = JSON.parse(session.answer_key_json || '[]') as ArenaAnswerKeyEntry[];
+    const elapsedSec = Math.max(0, (Date.now() - new Date(session.started_at).getTime()) / 1000);
+    const graded = gradeArenaSubmission(answerKey, submittedAnswers, elapsedSec, 240);
+    const accuracyPct =
+      graded.totalQuestions > 0 ? Math.round((graded.correctCount / graded.totalQuestions) * 100) : 0;
+    const passed = accuracyPct >= 66;
+    const badgeCode = passed ? `CROSS_GRADE_L${session.target_grade}_${session.category}` : null;
+
+    db.prepare(
+      `UPDATE cross_grade_sessions
+          SET status = 'COMPLETED',
+              submitted_at = datetime('now'),
+              accuracy_score = ?,
+              time_bonus = ?,
+              total_score = ?,
+              passed = ?
+        WHERE id = ?`,
+    ).run(graded.accuracyScore, graded.timeBonus, graded.totalScore, passed ? 1 : 0, challengeId);
+
+    const progressId = generateId('alp');
+    db.prepare(
+      `INSERT INTO advanced_learning_progress
+        (id, user_id, official_grade, target_grade, category, score, accuracy_pct, passed, badge_code)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      progressId,
+      auth.user.id,
+      session.current_grade,
+      session.target_grade,
+      session.category,
+      graded.totalScore,
+      accuracyPct,
+      passed ? 1 : 0,
+      badgeCode,
+    );
+
+    const newlyAwardedBadges: string[] = [];
+    if (passed && badgeCode) {
+      const badgeName = `Vượt Giới Hạn · Lớp ${session.target_grade} (${session.category})`;
+      const existing = db
+        .prepare(`SELECT id FROM student_badges WHERE user_id = ? AND badge_code = ?`)
+        .get(auth.user.id, badgeCode);
+      if (!existing) {
+        db.prepare(
+          `INSERT INTO student_badges (id, user_id, badge_code, badge_name, category)
+           VALUES (?, ?, ?, ?, ?)`,
+        ).run(generateId('bdg'), auth.user.id, badgeCode, badgeName, 'CROSS_GRADE');
+        newlyAwardedBadges.push(badgeName);
+      }
+
+      try {
+        grantEconomyReward(db, {
+          userId: auth.user.id,
+          txId: `cross_grade_${challengeId}`,
+          eventType: 'ADVANCED_CHALLENGE_COMPLETE',
+          customReason: `Hoàn thành Thử thách Vượt Giới Hạn Lớp ${session.target_grade}`,
+          metadata: { challengeId, targetGrade: session.target_grade, category: session.category },
+        });
+      } catch {
+        // non-blocking
+      }
+    }
+
+    res.json({
+      ok: true,
+      challengeId,
+      passed,
+      accuracyPct,
+      officialGrade: session.current_grade,
+      targetGrade: session.target_grade,
+      preservesOfficialGrade: true,
+      result: {
+        correctCount: graded.correctCount,
+        totalQuestions: graded.totalQuestions,
+        accuracyScore: graded.accuracyScore,
+        timeBonus: graded.timeBonus,
+        totalScore: graded.totalScore,
+        breakdown: graded.breakdown,
+      },
+      newlyAwardedBadges,
+    });
+  });
+
+  /** GET /api/arena/cross-grade/history — Returns student's advanced_learning_progress records */
+  router.get('/cross-grade/history', (req: Request, res: Response) => {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+
+    const rows = db
+      .prepare(
+        `SELECT id, official_grade, target_grade, category, score, accuracy_pct, passed, badge_code, completed_at
+           FROM advanced_learning_progress
+          WHERE user_id = ?
+          ORDER BY completed_at DESC
+          LIMIT 25`,
+      )
+      .all(auth.user.id) as Array<Record<string, unknown>>;
+
+    res.json({
+      ok: true,
+      records: rows.map((r) => ({
+        id: r.id,
+        officialGrade: r.official_grade,
+        targetGrade: r.target_grade,
+        category: r.category,
+        score: r.score,
+        accuracyPct: r.accuracy_pct,
+        passed: Boolean(r.passed),
+        badgeCode: r.badge_code,
+        completedAt: r.completed_at,
+      })),
     });
   });
 

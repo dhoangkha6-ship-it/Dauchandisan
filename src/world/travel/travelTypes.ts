@@ -272,4 +272,6 @@ export interface TravelTickSnapshot {
   /** Active educational landmark note (if within window) */
   activeLandmark: TravelLandmarkNote | null;
   arrivedAtDropoff: boolean;
+  /** True when the player paused the journey via TravelHUD */
+  isPaused?: boolean;
 }

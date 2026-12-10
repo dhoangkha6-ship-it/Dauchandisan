@@ -1,6 +1,6 @@
 import type { UnifiedAvatarProfile } from '../render/AvatarRenderer';
 import { drawUnifiedCabinBackView2D } from '../render/AvatarRenderer';
-import { drawIsometricVehicle34, drawVehicle2D } from '../render/drawVehicle2D';
+import { drawIsometricVehicle34, drawVehicle2D, resolveVehicleDirection8 } from '../render/drawVehicle2D';
 import type { TransportModeId, VehicleRuntimeState, VehicleViewMode } from '../types';
 import { getTravelSceneImage } from './SceneAssetRegistry';
 import type { TravelCameraState } from './TravelCamera';
@@ -10,8 +10,26 @@ import type {
   TravelSceneConfig,
   TravelTickSnapshot,
   TravelWorldSceneGeometry,
+  WorldPoint2D,
 } from './travelTypes';
-import { sampleIsometricLanePath, WorldTransform } from './WorldTransform';
+import {
+  renderVehicleTrajectoryDebugOverlay,
+  VehicleNavigationController,
+} from './VehicleNavigationController';
+import { WorldTransform } from './WorldTransform';
+
+const navControllerCache = new WeakMap<TravelWorldSceneGeometry, VehicleNavigationController>();
+
+function getCachedNavController(
+  worldGeometry: TravelWorldSceneGeometry,
+): VehicleNavigationController {
+  let nav = navControllerCache.get(worldGeometry);
+  if (!nav) {
+    nav = new VehicleNavigationController(worldGeometry);
+    navControllerCache.set(worldGeometry, nav);
+  }
+  return nav;
+}
 
 export const TRAVEL_LOGICAL_WIDTH = 1600;
 export const TRAVEL_LOGICAL_HEIGHT = 900;
@@ -55,14 +73,28 @@ export function renderIsometricPilotScene(
     avatarProfile: UnifiedAvatarProfile;
     viewMode: VehicleViewMode;
     nowMs: number;
+    debugTrajectoryEnabled?: boolean;
+    debugTrailPoints?: readonly WorldPoint2D[];
   },
-): void {
-  const { scene, worldGeometry, snapshot, cameraState, avatarProfile, viewMode, nowMs } = params;
+): WorldPoint2D {
+  const {
+    scene,
+    worldGeometry,
+    snapshot,
+    cameraState,
+    avatarProfile,
+    viewMode,
+    nowMs,
+    debugTrajectoryEnabled = false,
+    debugTrailPoints = [],
+  } = params;
   const w = worldGeometry.worldWidth;
   const h = worldGeometry.worldHeight;
+  const vehicleKind = mapTransportModeToIsometricKind(snapshot.mode);
 
-  // Sample vehicle pose directly on the scene's embedded asphalt carriageway
-  const pose = sampleIsometricLanePath(worldGeometry.vehicleLanePath, snapshot.sceneProgress);
+  // V16.0 §01–§03: Sample smooth spline + full vehicle OBB footprint validation via VehicleNavigationController
+  const nav = getCachedNavController(worldGeometry);
+  const pose = nav.samplePose(snapshot.sceneProgress, vehicleKind);
 
   // Shared WorldTransform camera smoothly tracking the vehicle inside cameraBounds
   const transform = new WorldTransform({
@@ -72,7 +104,7 @@ export function renderIsometricPilotScene(
     cameraBounds: worldGeometry.cameraBounds,
     initialZoom: worldGeometry.cameraFollowZoom,
   });
-  transform.setCameraTargetImmediate({ x: pose.x + 80, y: pose.y - 30 }, worldGeometry.cameraFollowZoom);
+  transform.setCameraTargetImmediate({ x: pose.x + 60, y: pose.y - 25 }, worldGeometry.cameraFollowZoom);
 
   ctx.save();
   transform.applyToCanvas(ctx);
@@ -88,12 +120,12 @@ export function renderIsometricPilotScene(
   // 2. Vehicle directly on the embedded asphalt lane (NO separate second road surface!)
   if (viewMode === 'EXTERIOR_FOLLOW') {
     const suspensionBob =
-      snapshot.effectiveSpeedFactor > 0.1
+      !snapshot.isPaused && snapshot.effectiveSpeedFactor > 0.1
         ? Math.sin(nowMs * 0.018) * (1.2 * snapshot.effectiveSpeedFactor)
         : 0;
 
     drawIsometricVehicle34(ctx, {
-      kind: mapTransportModeToIsometricKind(snapshot.mode),
+      kind: vehicleKind,
       x: pose.x,
       y: pose.y + suspensionBob,
       headingRad: pose.headingRad,
@@ -128,7 +160,19 @@ export function renderIsometricPilotScene(
     ctx.fillRect(0, 0, w, h);
   }
 
+  // 5. V16.0 §05: Developer Trajectory Debug Overlay (hidden by default for students!)
+  if (debugTrajectoryEnabled) {
+    renderVehicleTrajectoryDebugOverlay(ctx, {
+      worldGeometry,
+      navController: nav,
+      pose,
+      direction8: resolveVehicleDirection8(pose.headingRad),
+      trailPoints: debugTrailPoints,
+    });
+  }
+
   ctx.restore();
+  return { x: pose.x, y: pose.y };
 }
 
 /**
@@ -591,6 +635,8 @@ export interface RenderTravelFrameParams {
   projOffsetY: number;
   projScale: number;
   nowMs: number;
+  debugTrajectoryEnabled?: boolean;
+  debugTrailPoints?: readonly WorldPoint2D[];
 }
 
 /**
@@ -610,9 +656,12 @@ export function renderTravelSceneFrame({
   projOffsetY,
   projScale,
   nowMs,
-}: RenderTravelFrameParams): void {
+  debugTrajectoryEnabled = false,
+  debugTrailPoints = [],
+}: RenderTravelFrameParams): WorldPoint2D | null {
   const w = TRAVEL_LOGICAL_WIDTH;
   const h = TRAVEL_LOGICAL_HEIGHT;
+  let lastPose: WorldPoint2D | null = null;
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = true;
@@ -625,9 +674,9 @@ export function renderTravelSceneFrame({
 
   const { scene, nextScene, sceneProgress, transitionBlend, worldScrollPx } = snapshot;
 
-  // V14.0 Unified path-following renderer across all 9 Hue scenes (T01..T09)
+  // V14.0/V16.0 Unified spline path-following renderer across all Hue scenes
   if (scene.worldGeometry) {
-    renderIsometricPilotScene(ctx, {
+    lastPose = renderIsometricPilotScene(ctx, {
       scene,
       worldGeometry: scene.worldGeometry,
       snapshot,
@@ -635,6 +684,8 @@ export function renderTravelSceneFrame({
       avatarProfile,
       viewMode,
       nowMs,
+      debugTrajectoryEnabled,
+      debugTrailPoints,
     });
   } else {
     // Legacy camera transform for non-pilot scenes (Phase 3 rollout pending)
@@ -738,4 +789,5 @@ export function renderTravelSceneFrame({
   }
 
   ctx.restore();
+  return lastPose;
 }

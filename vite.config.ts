@@ -25,6 +25,11 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          const srcDauChan = path.resolve(import.meta.dirname, 'src/dauchandisan');
+          const distDauChan = path.resolve(distDir, 'src/dauchandisan');
+          if (fs.existsSync(distDir) && fs.existsSync(srcDauChan)) {
+            fs.cpSync(srcDauChan, distDauChan, {recursive: true, force: true});
+          }
         },
       },
     ],

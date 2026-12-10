@@ -123,6 +123,10 @@ export function Hue03HeritageTourHub({
   }, [onTourStateChange, token]);
 
   useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
+
+  useEffect(() => {
     void syncTourAndWallet();
   }, [syncTourAndWallet]);
 
@@ -153,14 +157,71 @@ export function Hue03HeritageTourHub({
   const aodais = catalog.filter((c) => c.category === 'AO_DAI_RENTAL');
   const drinks = catalog.filter((c) => c.category === 'DRINK');
 
-  const activePreviewOutfitId =
-    previewAoDaiId || tourState.rentedAoDaiId ? 'outfit_ao_dai_white' : playerConfig.outfitId;
+  const activeAoDaiItemId = previewAoDaiId || tourState.rentedAoDaiId;
+  const activePreviewOutfitId = activeAoDaiItemId || playerConfig.outfitId;
+  const activeHatItemId = previewHatId || tourState.equippedHatId;
   const activePreviewAccessories = Array.from(
     new Set([
-      ...playerConfig.accessoryIds,
-      ...(previewHatId || tourState.equippedHatId ? ['acc_non_la'] : []),
+      ...playerConfig.accessoryIds.filter((id) => !id.startsWith('hat_non_') && id !== 'acc_non_la'),
+      ...(activeHatItemId ? ['acc_non_la', activeHatItemId] : []),
     ]),
   );
+
+  const handleDownloadSouvenirPhoto = () => {
+    setPhotoFlash(true);
+    window.setTimeout(() => setPhotoFlash(false), 260);
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 675;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const bg = new Image();
+      bg.crossOrigin = 'anonymous';
+      bg.onload = () => {
+        ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
+        // Imperial warm postcard frame
+        ctx.strokeStyle = '#F8CC65';
+        ctx.lineWidth = 18;
+        ctx.strokeRect(9, 9, canvas.width - 18, canvas.height - 18);
+
+        // Bottom caption ribbon
+        ctx.fillStyle = 'rgba(20, 55, 45, 0.86)';
+        ctx.fillRect(36, canvas.height - 116, canvas.width - 72, 82);
+        ctx.strokeStyle = '#F8CC65';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(36, canvas.height - 116, canvas.width - 72, 82);
+
+        ctx.fillStyle = '#F8CC65';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('KỶ NIỆM ĐẠI NỘI HUẾ · NGỌ MÔN (TRẠM 03)', 60, canvas.height - 76);
+
+        const outfitLabel =
+          aodais.find((a) => a.itemId === activeAoDaiItemId)?.name ?? 'Đồng phục học sinh FPT';
+        const hatLabel = hats.find((h) => h.itemId === activeHatItemId)?.name;
+        ctx.fillStyle = '#FFF9EC';
+        ctx.font = '600 18px sans-serif';
+        ctx.fillText(
+          `Nhà thám hiểm: ${playerConfig.displayName} · Trang phục: ${outfitLabel}${hatLabel ? ` · ${hatLabel}` : ''}`,
+          60,
+          canvas.height - 46,
+        );
+
+        const link = document.createElement('a');
+        link.download = `ky-niem-dai-noi-hue-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        setNotice({ ok: true, text: '📸 Đã chụp & tải ảnh lưu niệm Ngọ Môn (0 xu) về thiết bị!' });
+      };
+      bg.onerror = () => {
+        setNotice({ ok: true, text: '📸 Đã chụp ảnh lưu niệm trước Ngọ Môn – Đại Nội Huế (0 xu)!' });
+      };
+      bg.src = ngoMonPlate;
+    } catch {
+      setNotice({ ok: true, text: '📸 Đã chụp ảnh lưu niệm trước Ngọ Môn – Đại Nội Huế (0 xu)!' });
+    }
+  };
 
   const handleBuyHat = async (item: CatalogItem) => {
     if (!token || busy) return;
@@ -894,18 +955,29 @@ export function Hue03HeritageTourHub({
                 <p className="text-sm font-semibold text-[#355349]">
                   Chụp ảnh lưu niệm kỹ thuật số hoàn toàn miễn phí (<strong>0 xu</strong>) cùng trang phục và nón lá em đang mặc!
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPhotoFlash(true);
-                    window.setTimeout(() => setPhotoFlash(false), 260);
-                    setNotice({ ok: true, text: '📸 Đã chụp ảnh lưu niệm trước Ngọ Môn – Đại Nội Huế!' });
-                  }}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-[#1E4B3E] px-5 text-sm font-black text-white"
-                >
-                  <Sparkles className="h-4 w-4 text-[#F8CC65]" />
-                  <span>Chụp ảnh kỷ niệm (0 xu)</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="hue03-capture-photo-btn"
+                    onClick={() => {
+                      setPhotoFlash(true);
+                      window.setTimeout(() => setPhotoFlash(false), 260);
+                      setNotice({ ok: true, text: '📸 Đã chụp ảnh lưu niệm trước Ngọ Môn – Đại Nội Huế (0 xu)!' });
+                    }}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border-2 border-[#1E4B3E] bg-[#EEF8F3] px-4 text-sm font-black text-[#1E4B3E]"
+                  >
+                    <Sparkles className="h-4 w-4 text-[#B77014]" />
+                    <span>Chụp ảnh kỷ niệm (0 xu)</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="hue03-download-photo-btn"
+                    onClick={handleDownloadSouvenirPhoto}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-[#1E4B3E] px-5 text-sm font-black text-white hover:bg-[#163B30]"
+                  >
+                    <span>Tải ảnh lưu niệm (PNG)</span>
+                  </button>
+                </div>
               </div>
             </div>
           )}

@@ -747,39 +747,6 @@ export function HueIllustratedMap2D({
           </span>
         </div>
       </div>
-
-      {/* V15.0 §07 — Always-Visible 8-Station Selector Bar (01–08) so dense central pins are never hidden */}
-      <div
-        data-testid="hue-map-8-station-bar"
-        className="pointer-events-auto absolute right-3 bottom-3 z-20 flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#CBE0D7] bg-[#FFFDF8]/95 px-2.5 py-2 shadow-lg backdrop-blur-sm"
-        aria-label="Danh sách 8 trạm di sản Huế"
-      >
-        {HERITAGE_STATION_REGISTRY.map((st, idx) => {
-          const num = String(idx + 1).padStart(2, '0');
-          const visual = stationVisualStates[st.stationId];
-          const isSelected = selectedId === st.stationId;
-          const isCompleted = visual === 'COMPLETED';
-          return (
-            <button
-              key={st.stationId}
-              type="button"
-              data-testid={`hue-station-pill-${num}`}
-              onClick={() => onSelectStation(st.stationId)}
-              title={`Trạm ${num}`}
-              className={`inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center gap-1 rounded-xl border px-2 text-xs font-black transition ${
-                isSelected
-                  ? 'border-[#164E3F] bg-[#164E3F] text-[#FFFDF5] shadow-sm'
-                  : isCompleted
-                    ? 'border-[#1F7A5A] bg-[#E5F6EE] text-[#14533C] hover:bg-[#D2EFE1]'
-                    : 'border-[#D5C39E] bg-[#FFF8E8] text-[#243A36] hover:bg-[#F5E6C4]'
-              }`}
-            >
-              <span>{num}</span>
-              {isCompleted && <CheckCircle2 className="h-3.5 w-3.5 text-[#1F7A5A]" aria-hidden="true" />}
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }

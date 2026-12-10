@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Award,
   Backpack,
@@ -8,17 +9,21 @@ import {
   LogOut,
   Map,
   Settings,
+  Swords,
   UserCircle2,
+  Users,
 } from 'lucide-react';
 import { ROUTES } from '../../constants/routes';
 import { BrandIdentity } from '../../components/brand/BrandIdentity';
 import { DevModeBar } from '../../components/navigation/DevModeBar';
 import { Badge } from '../../components/ui/Badge';
 import { useAuth } from '../../features/auth';
+import { FriendCenterModal } from '../../features/social/FriendCenterModal';
 
 const STUDENT_LINKS = [
   { code: 'S01', label: 'Nhân vật', to: ROUTES.STUDENT_CHARACTER, icon: UserCircle2 },
   { code: 'S04', label: 'Bản đồ VN', to: ROUTES.STUDENT_WORLD_MAP, icon: Map },
+  { code: 'S08', label: 'Đấu trường', to: ROUTES.STUDENT_ARENA, icon: Swords },
   { code: 'S09', label: 'Túi đồ', to: ROUTES.STUDENT_INVENTORY, icon: Backpack },
   { code: 'S10', label: 'Hộ chiếu', to: ROUTES.STUDENT_PASSPORT, icon: BookMarked },
   { code: 'S11', label: 'Nhật ký', to: ROUTES.STUDENT_JOURNAL, icon: BookOpen },
@@ -29,6 +34,8 @@ const STUDENT_LINKS = [
 
 export function StudentLayout() {
   const { userId, displayName, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [friendCenterOpen, setFriendCenterOpen] = useState(false);
 
   return (
     <div className="hf-surface-paper min-h-screen flex flex-col text-[#1f2924]">
@@ -48,6 +55,15 @@ export function StudentLayout() {
             {displayName || userId ? (
               <Badge tone="neutral">{displayName ?? userId}</Badge>
             ) : null}
+            <button
+              type="button"
+              data-testid="student-layout-friends-btn"
+              onClick={() => setFriendCenterOpen(true)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#f5d589]/55 bg-[#295748] px-3.5 py-1.5 text-xs font-bold text-[#FFF8E8] transition hover:bg-[#326957]"
+            >
+              <Users className="h-3.5 w-3.5 text-[#f2c46d]" aria-hidden="true" />
+              <span>Bạn bè</span>
+            </button>
             <button
               type="button"
               data-testid="logout-button"
@@ -92,6 +108,15 @@ export function StudentLayout() {
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 py-8">
         <Outlet />
       </main>
+
+      <FriendCenterModal
+        open={friendCenterOpen}
+        onClose={() => setFriendCenterOpen(false)}
+        onChallengeFriend={(friend) => {
+          setFriendCenterOpen(false);
+          navigate(`${ROUTES.STUDENT_ARENA}?challengeUserId=${encodeURIComponent(friend.peerId)}`);
+        }}
+      />
     </div>
   );
 }

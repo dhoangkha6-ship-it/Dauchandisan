@@ -97,6 +97,7 @@ import { WalletHudAndModal } from '../../../../features/economy/WalletHudAndModa
 import {
   Hue03HeritageTourHub,
   type Hue03TourClientState,
+  type Hue03TourSceneTab,
 } from '../components/Hue03HeritageTourHub';
 import { getSceneModePolicy, resolveSceneMode } from '../../../../world/SceneMode';
 import {
@@ -353,13 +354,19 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
     };
   }, [userId]);
 
-  const effectiveOutfitId = tourState.rentedAoDaiId ? 'outfit_ao_dai_white' : playerConfig.outfitId;
+  const [tourHubTab, setTourHubTab] = useState<Hue03TourSceneTab>('03A_STREET');
+  const openTourHubAt = useCallback((nextTab: Hue03TourSceneTab) => {
+    setTourHubTab(nextTab);
+    setTourHubOpen(true);
+  }, []);
+
+  const effectiveOutfitId = tourState.rentedAoDaiId || playerConfig.outfitId;
   const effectiveAccessoryIds = useMemo(
     () =>
       Array.from(
         new Set([
-          ...playerConfig.accessoryIds,
-          ...(tourState.equippedHatId ? ['acc_non_la'] : []),
+          ...playerConfig.accessoryIds.filter((id) => !id.startsWith('hat_non_') && id !== 'acc_non_la'),
+          ...(tourState.equippedHatId ? ['acc_non_la', tourState.equippedHatId] : []),
         ]),
       ),
     [playerConfig.accessoryIds, tourState.equippedHatId],
@@ -1079,7 +1086,7 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
                 e.stopPropagation();
                 setArea((prev) => (prev === 'NGO_MON_PLAZA' ? 'INNER_COURTYARD' : 'NGO_MON_PLAZA'));
               }}
-              className="pointer-events-auto absolute top-[50%] left-1/2 z-15 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-2 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFCF5]/95 px-4 py-2.5 text-base font-extrabold text-[#243A36] shadow-lg transition hover:scale-105 cursor-pointer"
+              className="pointer-events-auto absolute top-[42%] left-1/2 z-15 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-2 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFCF5]/95 px-4 py-2 text-sm font-extrabold text-[#243A36] shadow-lg transition hover:scale-105 cursor-pointer"
             >
               <MapPin className="h-5 w-5 text-[#9C2824]" />
               <span>
@@ -1088,6 +1095,69 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
                   : '← Quay lại Quảng trường Ngọ Môn'}
               </span>
             </button>
+
+            {/* V16.0 In-World Interactive Service Kiosks on Ngọ Môn Plaza (Direct access to each service tab) */}
+            {area === 'NGO_MON_PLAZA' && modePolicy.showWorldInteractables && (
+              <div
+                data-testid="hue03-inworld-service-kiosks"
+                className="pointer-events-none absolute inset-0 z-15"
+              >
+                {[
+                  {
+                    tab: '03B_HATS' as Hue03TourSceneTab,
+                    label: 'Cửa hàng Nón lá',
+                    sub: '25–50 xu',
+                    left: '16%',
+                    top: '63%',
+                    badge: '👒',
+                  },
+                  {
+                    tab: '03C_AODAI' as Hue03TourSceneTab,
+                    label: 'Thuê Áo dài Huế',
+                    sub: '7 mẫu · 30–50 xu',
+                    left: '28%',
+                    top: '57%',
+                    badge: '👘',
+                  },
+                  {
+                    tab: '03E_TICKET' as Hue03TourSceneTab,
+                    label: 'Quầy vé Đại Nội',
+                    sub: tourState.ticketClaimed ? 'Đã nhận vé' : 'Miễn phí 0 xu',
+                    left: '74%',
+                    top: '57%',
+                    badge: '🎫',
+                  },
+                  {
+                    tab: '03F_VENDING' as Hue03TourSceneTab,
+                    label: 'Máy bán nước',
+                    sub: '5–15 xu',
+                    left: '86%',
+                    top: '64%',
+                    badge: '🥤',
+                  },
+                ].map((kiosk) => (
+                  <button
+                    key={kiosk.tab}
+                    type="button"
+                    data-testid={`hue03-kiosk-${kiosk.tab}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openTourHubAt(kiosk.tab);
+                    }}
+                    style={{ left: kiosk.left, top: kiosk.top }}
+                    className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/95 px-3 py-1.5 text-left shadow-md transition hover:scale-105 hover:border-[#F8CC65] hover:bg-[#FFF9E6]"
+                  >
+                    <span className="text-lg leading-none" aria-hidden="true">
+                      {kiosk.badge}
+                    </span>
+                    <span className="leading-tight">
+                      <span className="block text-xs font-black text-[#1E3B33]">{kiosk.label}</span>
+                      <span className="block text-[11px] font-bold text-[#9C2824]">{kiosk.sub}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* V13.4 Isolated WorldCharacterLayer — Strictly hidden during NPC_DIALOGUE / MISSION_ACTIVE / MENU_OPEN */}
             {(modePolicy.showWorldNpcs || modePolicy.showWorldPlayer || modePolicy.showWorldInteractables) && (
@@ -1315,7 +1385,7 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
           <button
             type="button"
             data-testid="hue03-open-tour-hub-btn"
-            onClick={() => setTourHubOpen(true)}
+            onClick={() => openTourHubAt('03A_STREET')}
             className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-2xl border-2 border-[#F8CC65] bg-[#1E4B3E] px-3.5 py-2 text-sm font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#163B30]"
           >
             <Sparkles className="h-4 w-4 text-[#F8CC65]" />
@@ -1691,6 +1761,7 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
         <Hue03HeritageTourHub
           playerConfig={playerConfig}
           tourState={tourState}
+          initialTab={tourHubTab}
           onTourStateChange={setTourState}
           onProceedToNgoMon={() => {
             setTourHubOpen(false);

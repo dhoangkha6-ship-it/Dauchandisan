@@ -136,6 +136,7 @@ function getOutfitPalette(outfitId: string | undefined, isFemale: boolean): Outf
         hasExplorerPockets: false,
       };
     case 'outfit_ao_dai_white':
+    case 'aodai_trang':
       return {
         topMain: '#FCFCF9',
         topShade: '#E5E9EF',
@@ -151,6 +152,8 @@ function getOutfitPalette(outfitId: string | undefined, isFemale: boolean): Outf
         hasExplorerPockets: false,
       };
     case 'outfit_ao_dai_hue':
+    case 'outfit_ao_dai_purple':
+    case 'aodai_tim_hue':
       return {
         topMain: '#7653A8',
         topShade: '#563982',
@@ -164,6 +167,101 @@ function getOutfitPalette(outfitId: string | undefined, isFemale: boolean): Outf
         isVest: false,
         hasTie: false,
         hasExplorerPockets: false,
+      };
+    case 'outfit_ao_dai_pink':
+    case 'aodai_nu_truyen_thong':
+      return {
+        topMain: '#F48FB1',
+        topShade: '#D8678F',
+        topCollar: '#F9B4CB',
+        trim: '#FFF3D6',
+        bottomMain: '#FFFDF8',
+        bottomShade: '#E8E0D4',
+        shoeMain: '#C75B80',
+        shoeSole: '#FFF8EC',
+        isAoDai: true,
+        isVest: false,
+        hasTie: false,
+        hasExplorerPockets: false,
+      };
+    case 'outfit_ao_dai_navy':
+    case 'aodai_nam_truyen_thong':
+      return {
+        topMain: '#23408C',
+        topShade: '#182C66',
+        topCollar: '#3054AE',
+        trim: '#F0C667',
+        bottomMain: '#F7F3E7',
+        bottomShade: '#DFD6C0',
+        shoeMain: '#303946',
+        shoeSole: '#E8E2D4',
+        isAoDai: true,
+        isVest: false,
+        hasTie: false,
+        hasExplorerPockets: false,
+      };
+    case 'outfit_ao_dai_jade':
+    case 'aodai_xanh_ngoc':
+      return {
+        topMain: '#1B9C7C',
+        topShade: '#12735B',
+        topCollar: '#2FB996',
+        trim: '#F7E3A8',
+        bottomMain: '#F8FAF8',
+        bottomShade: '#DCE7E3',
+        shoeMain: '#1E5B4D',
+        shoeSole: '#F7F3E7',
+        isAoDai: true,
+        isVest: false,
+        hasTie: false,
+        hasExplorerPockets: false,
+      };
+    case 'outfit_ao_dai_red':
+    case 'aodai_do':
+      return {
+        topMain: '#C82D2B',
+        topShade: '#971D1B',
+        topCollar: '#DC413E',
+        trim: '#F6CC67',
+        bottomMain: '#FBF2DC',
+        bottomShade: '#E6D4AE',
+        shoeMain: '#8A1C1A',
+        shoeSole: '#F8E7BF',
+        isAoDai: true,
+        isVest: false,
+        hasTie: false,
+        hasExplorerPockets: false,
+      };
+    case 'outfit_ao_dai_gold':
+    case 'aodai_vang_nhat':
+      return {
+        topMain: '#EAB646',
+        topShade: '#C78E23',
+        topCollar: '#F6CB69',
+        trim: '#9C2824',
+        bottomMain: '#FFFDF6',
+        bottomShade: '#E8DEC6',
+        shoeMain: '#9E6F1A',
+        shoeSole: '#FFF7E3',
+        isAoDai: true,
+        isVest: false,
+        hasTie: false,
+        hasExplorerPockets: false,
+      };
+    case 'outfit_field_trip':
+      return {
+        topMain: '#1E88B8',
+        topShade: '#15678E',
+        topCollar: '#4FB0DA',
+        trim: '#F4C76A',
+        bottomMain: '#294059',
+        bottomShade: '#1B2D40',
+        shoeMain: '#384654',
+        shoeSole: '#F7F8FA',
+        isAoDai: false,
+        isVest: false,
+        hasTie: false,
+        hasExplorerPockets: true,
       };
     case 'outfit_explorer':
       return {
@@ -293,10 +391,17 @@ export function ChibiSprite2D({
     archetypeLower === 'teacher_male' ||
     archetypeLower.includes('scholar') ||
     archetypeLower.includes('curator');
+  const hasNonLa = accessoryIds.some((id) => id === 'acc_non_la' || id.startsWith('hat_non_'));
+  const nonLaVariant: 'CLASSIC' | 'POEM' | 'ART' = accessoryIds.includes('hat_non_la_nghe_thuat')
+    ? 'ART'
+    : accessoryIds.includes('hat_non_bai_tho')
+      ? 'POEM'
+      : 'CLASSIC';
   const hasHat =
-    accessoryIds.includes('acc_pith_hat') ||
-    archetypeLower.includes('archaeologist') ||
-    archetypeLower.includes('ecologist');
+    !hasNonLa &&
+    (accessoryIds.includes('acc_pith_hat') ||
+      archetypeLower.includes('archaeologist') ||
+      archetypeLower.includes('ecologist'));
   const hasCamera = accessoryIds.includes('acc_camera');
   const hasCompass = accessoryIds.includes('acc_compass');
   const hasCrossbody = accessoryIds.includes('acc_crossbody_bag');
@@ -753,26 +858,63 @@ export function ChibiSprite2D({
               opacity="0.38"
             />
 
-            {/* Bottom garment: Áo dài panels / Pleated knee-length skirt / Trousers waist */}
+            {/* Bottom garment: Flowing Áo dài panels (tà trước & tà sau + quần lụa) / Pleated knee-length skirt / Trousers waist */}
             {outfit.isAoDai ? (
               <g>
+                {/* Wide silk trousers peeking gracefully at the side slits */}
                 <path
                   d={
                     isSide
-                      ? 'M61 150 L57 204 C71 208, 93 208, 103 203 L99 150 Z'
-                      : 'M58 150 L53 205 C69 209, 91 209, 107 205 L102 150 Z'
+                      ? 'M60 151 L55 212 H104 L99 151 Z'
+                      : 'M57 151 L52 214 H76 L80 184 L84 214 H108 L103 151 Z'
+                  }
+                  fill={outfit.bottomMain}
+                  stroke={INK}
+                  strokeWidth="1.9"
+                  strokeLinejoin="round"
+                />
+                {/* Back tà áo dài peeking behind side slit */}
+                <path
+                  d={
+                    isSide
+                      ? 'M62 150 L56 208 C64 210, 74 210, 80 207 L78 150 Z'
+                      : 'M60 150 L54 209 C68 212, 92 212, 106 209 L100 150 Z'
+                  }
+                  fill={outfit.topShade}
+                  stroke={INK}
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+                {/* Front flowing tà áo dài panel */}
+                <path
+                  d={
+                    isSide
+                      ? 'M72 149 L76 207 C87 210, 98 209, 104 204 L99 149 Z'
+                      : 'M61 149 L57 206 C71 210, 89 210, 103 206 L99 149 Z'
                   }
                   fill={outfit.topMain}
                   stroke={INK}
                   strokeWidth="2.1"
                   strokeLinejoin="round"
                 />
+                {/* Delicate imperial/lotus hem embroidery trim */}
                 <path
-                  d={isSide ? 'M59 198 Q80 202 101 197' : 'M55 199 Q80 203 105 199'}
+                  d={isSide ? 'M77 200 Q90 204 102 198' : 'M59 200 Q80 204 101 200'}
                   fill="none"
                   stroke={outfit.trim}
                   strokeWidth="2.4"
+                  strokeLinecap="round"
                 />
+                {/* Traditional diagonal placket clasp (khuy áo dài) on front view */}
+                {!isBack && !isSide && (
+                  <path
+                    d="M74 102 Q89 109 98 124"
+                    fill="none"
+                    stroke={outfit.trim}
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                )}
               </g>
             ) : isFemale ? (
               <g>
@@ -1217,6 +1359,69 @@ export function ChibiSprite2D({
                   strokeLinejoin="round"
                 />
                 <circle cx="92" cy="25" r="3.4" fill="#FF9EB5" stroke={INK} strokeWidth="1.6" />
+              </g>
+            )}
+
+            {hasNonLa && (
+              <g data-accessory="non-la-hue">
+                {/* Authentic Vietnamese Nón lá Huế — silk chin strap (quai nón tím Huế / lụa hồng) */}
+                {!isBack && (
+                  <path
+                    d={
+                      isSide
+                        ? 'M64 38 Q71 84 82 88 Q91 84 95 40'
+                        : 'M56 37 Q62 84 80 90 Q98 84 104 37'
+                    }
+                    fill="none"
+                    stroke={nonLaVariant === 'ART' ? '#D95B7A' : nonLaVariant === 'POEM' ? '#7C3AED' : '#8B4F9E'}
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                )}
+                {/* Inner shadow underside of conical brim */}
+                <ellipse
+                  cx="80"
+                  cy="31"
+                  rx="48"
+                  ry="9.5"
+                  fill="#C8A262"
+                  stroke={INK}
+                  strokeWidth="2"
+                />
+                {/* Main conical palm-leaf silhouette */}
+                <path
+                  d="M32 30 L80 -4 L128 30 Q80 39 32 30 Z"
+                  fill={
+                    nonLaVariant === 'POEM'
+                      ? '#FBE6A2'
+                      : nonLaVariant === 'ART'
+                        ? '#F8E4BE'
+                        : '#F3DCAA'
+                  }
+                  stroke={INK}
+                  strokeWidth="2.2"
+                  strokeLinejoin="round"
+                />
+                {/* Subtle woven bamboo ring ribs (vành nón lá Huế) */}
+                <path d="M44 22 Q80 29 116 22" fill="none" stroke="#C9A25B" strokeWidth="1.2" opacity="0.8" />
+                <path d="M56 14 Q80 20 104 14" fill="none" stroke="#C9A25B" strokeWidth="1.2" opacity="0.8" />
+                <path d="M68 6 Q80 10 92 6" fill="none" stroke="#C9A25B" strokeWidth="1.1" opacity="0.75" />
+                {/* Variant accent: Nón bài thơ silhouette OR Nón lá vẽ hoa sen nghệ thuật */}
+                {nonLaVariant === 'POEM' && (
+                  <path
+                    d="M62 23 Q71 17 80 23 Q89 17 98 23"
+                    fill="none"
+                    stroke="#7C3AED"
+                    strokeWidth="1.7"
+                    opacity="0.65"
+                  />
+                )}
+                {nonLaVariant === 'ART' && (
+                  <g opacity="0.9">
+                    <path d="M96 22 C93 15, 99 13, 102 18 C105 13, 111 16, 106 23 Z" fill="#E86A8A" />
+                    <path d="M95 23 Q101 26 108 23" fill="none" stroke="#2D8A68" strokeWidth="1.8" strokeLinecap="round" />
+                  </g>
+                )}
               </g>
             )}
 
