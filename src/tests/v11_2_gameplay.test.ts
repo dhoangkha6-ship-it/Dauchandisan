@@ -38,16 +38,25 @@ test('V11.2 §16: H06_M01 (Nghe Huế kể chuyện) visual cue maps strictly to
   assert.equal(cue.highlights.some((h) => h.includes('Áo dài')), false);
 });
 
-test('V11.2 §2: Hue GeoDataRegistry keeps honest distance policy (7.5km verified ONLY on HUE-03)', () => {
+test('V11.2 §2 & V15.3 §10: Hue GeoDataRegistry keeps honest distance policy (verified ONLY on HUE-02, HUE-03, HUE-05)', () => {
   assert.equal(HUE_STATION_GEO_REGISTRY.length, 8);
   const hue03 = HUE_STATION_GEO_REGISTRY.find((s) => s.stationId === 'HUE-03');
   assert.ok(hue03);
   assert.equal(hue03.routeDistanceKm, 7.5);
   assert.ok(hue03.routeSource?.includes('/assets/verified/hue_fpt_to_citadel_route.jpg'));
 
-  // All unverified stations must remain null (never fabricated)
+  const hue02 = HUE_STATION_GEO_REGISTRY.find((s) => s.stationId === 'HUE-02');
+  assert.ok(hue02);
+  assert.equal(hue02.routeDistanceKm, 8.8);
+
+  const hue05 = HUE_STATION_GEO_REGISTRY.find((s) => s.stationId === 'HUE-05');
+  assert.ok(hue05);
+  assert.equal(hue05.routeDistanceKm, 15);
+
+  // All other unverified stations must remain null (never fabricated)
+  const verifiedIds = new Set(['HUE-02', 'HUE-03', 'HUE-05']);
   for (const st of HUE_STATION_GEO_REGISTRY) {
-    if (st.stationId !== 'HUE-03') {
+    if (!verifiedIds.has(st.stationId)) {
       assert.equal(st.routeDistanceKm, null, `Station ${st.stationId} must not fabricate road distance`);
     }
   }
