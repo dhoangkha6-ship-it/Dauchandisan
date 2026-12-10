@@ -117,10 +117,16 @@ export interface TravelLandmarkNote {
   triggerAtSceneProgress: number;
 }
 
+export type VehicleDirection8 = 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW';
+
+export type TravelCameraMode = 'TRAVEL_FOLLOW' | 'BOARDING_LOCKED' | 'EXITING_LOCKED';
+
 export type IsometricVehicleKind =
   | 'BICYCLE'
   | 'CYCLO'
   | 'SCHOOL_SHUTTLE'
+  | 'FPT_SHUTTLE'
+  | 'PUBLIC_BUS'
   | 'BUS'
   | 'ELECTRIC_CAR'
   | 'TAXI'
@@ -181,6 +187,10 @@ export interface TravelSceneConfig {
   routeId: string;
   title: string;
   roadName: string;
+  /** Short clean road sign label shown on TravelHUD when entering this segment (V14.0 §04) */
+  roadSignLabel?: string;
+  /** Verified turn hint shown before transitioning to the next road segment (V14.0 §04) */
+  turnInstruction?: string;
   durationSec: number;
   environmentSummary: string;
   sourceVideoTimestamp: string;
