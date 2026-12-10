@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { HeritageSuspenseScreen } from '../../../components/transitions/HeritageJourneyTransition';
 import {
   AlertTriangle,
@@ -46,6 +46,14 @@ import {
   ArrivalStationBanner,
   NpcGuideDialogue,
 } from '../../core/journey/GuidedJourneyUI';
+import {
+  isTravelSessionCompleted,
+  markTravelSessionCompleted,
+  progressManager,
+  resolveUnifiedAvatarProfile,
+  type ActiveTransportSession,
+} from '../../../world';
+import { drawVehicle2D } from '../../../world/render/drawVehicle2D';
 
 const Hue01StationSceneLazy = lazy(() =>
   import('../../stations/HUE_01/scenes/Hue01StationScene').then((m) => ({
@@ -154,6 +162,7 @@ function OfficialHeritageStationView({
   sceneId?: string;
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const passportStatus = usePassportStore((s) => s.passportStatus);
   const earnedStampsCount = usePassportStore((s) => s.summary.earnedStampsCount);
   const totalStampsCount = usePassportStore((s) => s.summary.totalSlotsCount || 8);
@@ -231,6 +240,31 @@ function OfficialHeritageStationView({
   const [audioSettings, setAudioSettings] = useState<AudioChannelSettings>(() =>
     audioRef.current!.getSettings(),
   );
+
+  const navState = (location.state ?? null) as {
+    arrivalTransportSession?: ActiveTransportSession;
+  } | null;
+
+  const [stationDropoffSession, setStationDropoffSession] =
+    useState<ActiveTransportSession | null>(() => {
+      if (!station || station.stationId === 'HUE-03') return null;
+      if (
+        navState?.arrivalTransportSession &&
+        !isTravelSessionCompleted(navState.arrivalTransportSession.sessionId)
+      ) {
+        return navState.arrivalTransportSession;
+      }
+      const saved = progressManager.load(sessionUserId || 'student-local').activeTransport;
+      if (
+        saved &&
+        !isTravelSessionCompleted(saved.sessionId) &&
+        saved.destinationStationId === station.stationId &&
+        saved.phase === 'STEP_11_ARRIVE_DROPOFF'
+      ) {
+        return saved;
+      }
+      return null;
+    });
 
   useEffect(() => {
     const t = window.setTimeout(() => setArrivalVisible(false), 2400);
@@ -340,6 +374,24 @@ function OfficialHeritageStationView({
           </Link>
         </div>
       </main>
+    );
+  }
+
+  // Steps 11–14 Curbside Arrival & Alighting Drop-Off Sequence for non-HUE-03 stations
+  if (stationDropoffSession && station.stationId !== 'HUE-03') {
+    return (
+      <StationDropoffArrivalOverlay
+        stationNumber={station.stationNumber}
+        stationTitle={station.stationTitle}
+        session={stationDropoffSession}
+        playerConfig={playerConfig}
+        onCompleteAlighting={() => {
+          markTravelSessionCompleted(stationDropoffSession.sessionId);
+          progressManager.saveTransportSession(sessionUserId || 'student-local', null);
+          setStationDropoffSession(null);
+          navigate(location.pathname, { replace: true, state: null });
+        }}
+      />
     );
   }
 
@@ -759,6 +811,157 @@ function OfficialHeritageStationView({
           }}
         />
       )}
+    </main>
+  );
+}
+
+function StationDropoffArrivalOverlay({
+  stationNumber,
+  stationTitle,
+  session,
+  playerConfig,
+  onCompleteAlighting,
+}: {
+  stationNumber: string;
+  stationTitle: string;
+  session: ActiveTransportSession;
+  playerConfig: CharacterConfigModel;
+  onCompleteAlighting: () => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const doorOpenedRef = useRef(false);
+  const [doorOpened, setDoorOpened] = useState(false);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const passengerProfile = resolveUnifiedAvatarProfile(playerConfig);
+    let rafId = 0;
+    let vehX = -180;
+    let doorP = 0;
+    let wheel = 0;
+    let last = performance.now();
+    doorOpenedRef.current = false;
+    setDoorOpened(false);
+
+    const frame = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.004, (now - last) / 1000));
+      last = now;
+
+      const targetX = 480;
+      if (vehX < targetX) {
+        const dist = targetX - vehX;
+        const speed = Math.max(70, Math.min(340, dist * 2.1));
+        vehX = Math.min(targetX, vehX + speed * dt);
+        wheel += (speed * dt) / 18;
+      } else if (doorP < 1) {
+        doorP = Math.min(1, doorP + 2.1 * dt);
+        if (doorP >= 0.99 && !doorOpenedRef.current) {
+          doorOpenedRef.current = true;
+          setDoorOpened(true);
+        }
+      }
+
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Sunlit Huế arrival bay backdrop
+      const sky = ctx.createLinearGradient(0, 0, 0, 210);
+      sky.addColorStop(0, '#9AD7F5');
+      sky.addColorStop(1, '#FFF4DC');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, 210);
+
+      // Sidewalk & curb
+      ctx.fillStyle = '#EAE0CC';
+      ctx.fillRect(0, 200, w, 90);
+      for (let cx = 0; cx < w; cx += 40) {
+        ctx.fillStyle = (cx / 40) % 2 === 0 ? '#F5C451' : '#475569';
+        ctx.fillRect(cx, 286, 40, 8);
+      }
+
+      // Drop-off station sign
+      ctx.fillStyle = '#164E3F';
+      ctx.beginPath();
+      ctx.roundRect(350, 152, 260, 38, 10);
+      ctx.fill();
+      ctx.fillStyle = '#F5C451';
+      ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`ĐIỂM TRẢ KHÁCH TRẠM ${stationNumber}`, 480, 175);
+      ctx.textAlign = 'left';
+
+      // Asphalt lane
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, 294, w, h - 294);
+      ctx.fillStyle = '#F8FAFC';
+      for (let rx = 20; rx < w; rx += 84) {
+        ctx.fillRect(rx, 344, 48, 5);
+      }
+
+      drawVehicle2D(
+        ctx,
+        {
+          ...session.vehicle,
+          x: vehX,
+          y: 332,
+          wheelAngleRad: wheel,
+          doorOpenProgress: doorP,
+          facingRight: true,
+          passengerBoarded: !doorOpenedRef.current,
+        },
+        1.05,
+        passengerProfile,
+      );
+
+      rafId = window.requestAnimationFrame(frame);
+    };
+
+    rafId = window.requestAnimationFrame(frame);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [playerConfig, session.sessionId, session.vehicle.mode, stationNumber]);
+
+  return (
+    <main
+      data-testid="station-dropoff-arrival-overlay"
+      className="flex min-h-screen flex-col items-center justify-center bg-[#18382F] p-4 text-[#1B332B]"
+    >
+      <div className="w-full max-w-3xl overflow-hidden rounded-3xl border-2 border-[#D5A64A] bg-[#FFFDF8] shadow-2xl">
+        <canvas
+          ref={canvasRef}
+          width={960}
+          height={420}
+          className="h-auto w-full block"
+        />
+        <div className="flex flex-wrap items-center justify-between gap-4 p-5">
+          <div>
+            <p className="text-xs font-extrabold tracking-wider text-[#9C2824] uppercase">
+              {doorOpened
+                ? 'Bước 13 · Xe đã dừng & mở cửa an toàn'
+                : 'Bước 11–12 · Phương tiện đang vào điểm trả khách…'}
+            </p>
+            <h1 className="mt-1 font-display text-xl font-black text-[#164E3F]">
+              Trạm {stationNumber} · {stationTitle}
+            </h1>
+            <p className="mt-1 text-xs font-medium text-[#466158]">
+              Bước xuống xe và tự do khám phá không gian di sản — nhiệm vụ chỉ mở khi em chủ động tương tác với hướng dẫn viên!
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={!doorOpened}
+            data-testid="station-alight-enter-btn"
+            onClick={onCompleteAlighting}
+            className="min-h-[46px] cursor-pointer whitespace-nowrap rounded-2xl bg-[#164E3F] px-5 py-2.5 text-sm font-extrabold text-[#FFFDF5] shadow-md transition hover:bg-[#1E6350] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {doorOpened ? `Bước xuống xe · Khám phá Trạm ${stationNumber}` : 'Đang dừng xe…'}
+          </button>
+        </div>
+      </div>
     </main>
   );
 }

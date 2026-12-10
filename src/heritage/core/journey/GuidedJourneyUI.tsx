@@ -8,10 +8,9 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import {
-  ChibiSprite2D,
-  type SpriteArchetype2D,
-} from '../../../components/character2d/ChibiSprite2D';
+import type { SpriteArchetype2D } from '../../../components/character2d/ChibiSprite2D';
+import { OverlayRoot } from '../../../components/game/OverlayRoot';
+import { resolveNpcProfile } from '../../../world/NPCRegistry';
 
 /**
  * Brief daylight station arrival banner that auto-collapses so the 2D scene stays unobstructed.
@@ -62,9 +61,16 @@ export function ArrivalStationBanner({
 }
 
 /**
- * Classroom-legible 2D Guide NPC Dialogue Box (20–24px text, instant reveal, concise 1–3 sentences).
+ * V13.4 — Isolated DialogueModal rendered strictly inside OverlayRoot.
+ *
+ * Layout:
+ * - Left: Contained 3:4 high-res NPC bust portrait from independent NPCRegistry (never full-body walking sprite).
+ * - Right: NPC display name, role, step label, and high-contrast opaque dialogue body.
+ * - Bottom: Primary mission start action, optional secondary action, Robot DẤU hint.
+ * - Top-right: Accessible Close button.
  */
 export function NpcGuideDialogue({
+  npcId,
   guideArchetype,
   guideName,
   guideRole,
@@ -78,6 +84,7 @@ export function NpcGuideDialogue({
   onAskDau,
   onClose,
 }: {
+  npcId?: string;
   guideArchetype: SpriteArchetype2D;
   guideName: string;
   guideRole: string;
@@ -91,92 +98,131 @@ export function NpcGuideDialogue({
   onAskDau?: () => void;
   onClose: () => void;
 }) {
+  const npcProfile = resolveNpcProfile({
+    npcId,
+    archetype: String(guideArchetype),
+    displayName: guideName,
+  });
+  const [portraitFailed, setPortraitFailed] = useState(false);
+
   return (
-    <div
-      data-testid="guided-npc-dialogue"
-      role="dialog"
-      aria-label={`Hội thoại với ${guideName}`}
-      className="animate-feedback-pop pointer-events-auto fixed bottom-20 left-1/2 z-40 w-[min(94vw,860px)] -translate-x-1/2 rounded-[28px] border-2 border-[#EBD9B5] bg-[#FFFCF5] p-5 shadow-[0_24px_56px_rgba(36,58,54,0.22)] sm:p-6"
-    >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-        {/* High-res 2D Guide Portrait */}
-        <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-center">
-          <div className="flex h-24 w-24 items-end justify-center overflow-hidden rounded-2xl border-2 border-[#EBD9B5] bg-gradient-to-b from-[#DFF3FF] to-[#FFF8E8] pt-2 sm:h-32 sm:w-28">
-            <ChibiSprite2D
-              archetype={guideArchetype}
-              sizePx={92}
-              staticPose
-              showShadow={false}
-              label={guideName}
-            />
-          </div>
-          <div className="sm:text-center">
-            <p className="text-base font-extrabold text-[#243A36]">{guideName}</p>
-            <p className="text-sm font-medium text-[#58726B]">{guideRole}</p>
-          </div>
-        </div>
+    <OverlayRoot layer="dialogue" testId="dialogue-overlay-root">
+      {/* Subtle scrim isolating DialogueModal cleanly from background scene */}
+      <div
+        className="pointer-events-auto flex h-full w-full items-end justify-center bg-[#142620]/32 p-3 pb-5 sm:p-6 sm:pb-8"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        <div
+          data-testid="guided-npc-dialogue"
+          data-npc-id={npcProfile.npcId}
+          data-npc-gender={npcProfile.gender}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Hội thoại với ${guideName}`}
+          className="animate-feedback-pop w-full max-w-[880px] overflow-hidden rounded-[26px] border-2 border-[#D9B672] bg-[#FFFCF5] p-5 shadow-[0_28px_64px_rgba(16,38,31,0.34)] sm:p-6"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-stretch">
+            {/* Left: Contained Bust Portrait Container (Never overflows or overlaps text/buttons) */}
+            <div className="flex shrink-0 items-center gap-3.5 sm:w-[164px] sm:flex-col sm:items-center">
+              <div className="relative h-28 w-24 shrink-0 overflow-hidden rounded-2xl border-2 border-[#DFC085] bg-gradient-to-b from-[#F5EBD4] to-[#E9D9B8] shadow-inner sm:h-[208px] sm:w-[156px]">
+                {!portraitFailed ? (
+                  <img
+                    src={npcProfile.portraitAsset}
+                    alt={`Chân dung ${guideName} (${guideRole})`}
+                    referrerPolicy="no-referrer"
+                    draggable={false}
+                    onError={() => setPortraitFailed(true)}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center p-2 text-center text-[#28584C]">
+                    <Sparkles className="h-7 w-7 text-[#C78C26]" aria-hidden="true" />
+                    <span className="mt-1.5 text-xs font-extrabold">{guideName}</span>
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 sm:w-full sm:text-center">
+                <p className="truncate text-base font-extrabold text-[#1E352E]">{guideName}</p>
+                <p className="mt-0.5 text-xs font-semibold text-[#516C64]">{guideRole}</p>
+              </div>
+            </div>
 
-        {/* Dialogue Body — Large 20–24px Readable Text, Instant Reveal */}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            {stepLabel ? (
-              <span className="text-sm font-extrabold text-[#28584C]">{stepLabel}</span>
-            ) : (
-              <span />
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Đóng hộp thoại"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#EBD9B5] bg-[#FFF8E8] text-[#243A36] hover:bg-[#F5ECD8] cursor-pointer"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
+            {/* Right: Header, Opaque High-Contrast Dialogue Content & Bottom Actions */}
+            <div className="flex min-w-0 flex-1 flex-col justify-between">
+              <div>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    {stepLabel ? (
+                      <p className="text-sm font-extrabold text-[#1E5948]">{stepLabel}</p>
+                    ) : (
+                      <p className="text-sm font-extrabold text-[#1E5948]">
+                        {npcProfile.dialogueContent.roleHint}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    data-testid="guided-npc-close-btn"
+                    onClick={onClose}
+                    aria-label="Đóng hộp thoại"
+                    className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#DFC89A] bg-[#FBF3E0] text-[#1E352E] transition hover:bg-[#F2E2BF]"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
 
-          <p className="v5-npc-dialogue mt-2 font-semibold text-[#243A36]">“{message}”</p>
+                <p className="v5-npc-dialogue mt-2.5 font-semibold leading-relaxed text-[#1B3029]">
+                  “{message}”
+                </p>
 
-          {secondaryNote && (
-            <p className="mt-2 rounded-2xl bg-[#FFF8E8] px-4 py-2.5 text-base font-medium text-[#3E5953]">
-              {secondaryNote}
-            </p>
-          )}
+                {secondaryNote && (
+                  <p className="mt-3 rounded-xl border border-[#EBDCBC] bg-[#F9F2E1] px-4 py-2.5 text-sm font-semibold text-[#314D44]">
+                    {secondaryNote}
+                  </p>
+                )}
+              </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              data-testid="guided-npc-primary-btn"
-              onClick={onPrimaryAction}
-              className="v5-game-btn inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-gradient-to-b from-[#F8CC65] to-[#E6A935] px-6 py-3 font-extrabold text-[#243A36] shadow-sm transition hover:brightness-105 cursor-pointer"
-            >
-              <span>{primaryActionLabel}</span>
-              <ArrowRight className="h-5 w-5" />
-            </button>
+              {/* Bottom Action Bar */}
+              <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-[#EFE3C8] pt-4">
+                <button
+                  type="button"
+                  data-testid="guided-npc-primary-btn"
+                  onClick={onPrimaryAction}
+                  className="v5-game-btn inline-flex min-h-[46px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-b from-[#F5C557] to-[#E2A12B] px-5 py-2.5 text-sm font-extrabold text-[#1F312A] shadow-sm transition hover:brightness-105 sm:text-base"
+                >
+                  <span>{primaryActionLabel}</span>
+                  <ArrowRight className="h-4.5 w-4.5 shrink-0" />
+                </button>
 
-            {secondaryActionLabel && onSecondaryAction && (
-              <button
-                type="button"
-                onClick={onSecondaryAction}
-                className="v5-game-btn inline-flex min-h-[48px] items-center gap-2 rounded-2xl border-2 border-[#28584C] bg-[#FFFCF5] px-5 py-3 font-bold text-[#28584C] hover:bg-[#E5F3EC] cursor-pointer"
-              >
-                <span>{secondaryActionLabel}</span>
-              </button>
-            )}
+                {secondaryActionLabel && onSecondaryAction && (
+                  <button
+                    type="button"
+                    onClick={onSecondaryAction}
+                    className="v5-game-btn inline-flex min-h-[46px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border-2 border-[#235648] bg-[#FFFCF5] px-4 py-2.5 text-sm font-bold text-[#235648] transition hover:bg-[#E7F4EE]"
+                  >
+                    <span>{secondaryActionLabel}</span>
+                  </button>
+                )}
 
-            {onAskDau && (
-              <button
-                type="button"
-                onClick={onAskDau}
-                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-2xl border border-[#EBD9B5] bg-[#FFF8E8] px-4 py-2.5 text-base font-bold text-[#3E5953] hover:bg-[#F5ECD8] cursor-pointer"
-              >
-                <HelpCircle className="h-5 w-5 text-[#28584C]" />
-                <span>Gợi ý Robot DẤU</span>
-              </button>
-            )}
+                {onAskDau && (
+                  <button
+                    type="button"
+                    onClick={onAskDau}
+                    className="inline-flex min-h-[46px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#DFC89A] bg-[#FBF3E0] px-4 py-2.5 text-sm font-bold text-[#2D473F] transition hover:bg-[#F3E5C5]"
+                  >
+                    <HelpCircle className="h-4.5 w-4.5 text-[#235648]" />
+                    <span>Gợi ý Robot DẤU</span>
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </OverlayRoot>
   );
 }
 

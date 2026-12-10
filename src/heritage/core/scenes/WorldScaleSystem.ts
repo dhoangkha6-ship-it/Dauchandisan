@@ -27,6 +27,13 @@ export interface PerspectiveScaleConfig {
   minPx?: number;
   /** Maximum clamped sprite height in pixels */
   maxPx?: number;
+  /** V11.3.1 calibrated scene scale metadata */
+  baseCharacterScale?: number;
+  nearScale?: number;
+  farScale?: number;
+  perspectiveDepth?: number;
+  referenceHeight?: number;
+  feetAnchor?: { x: number; y: number };
 }
 
 export interface OcclusionZone2D {
@@ -250,6 +257,78 @@ export function isSegmentWalkable(
 }
 
 /**
+ * V11.3.1 §4 — Substep swept movement resolver in 0..100% scene coordinates.
+ * Advances in small <= 0.6% increments with per-substep axis sliding so fast keyboard
+ * locomotion can NEVER tunnel through thin tables, display vitrines, glass walls, or water.
+ */
+export function resolveSweptWalkableMove(
+  from: Point2D,
+  to: Point2D,
+  metadata: SceneSpatialMetadata,
+  maxSubstepPct = 0.6,
+): Point2D {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 0.01) return from;
+
+  const steps = Math.max(1, Math.ceil(dist / Math.max(0.2, maxSubstepPct)));
+  const stepX = dx / steps;
+  const stepY = dy / steps;
+
+  let cur: Point2D = { x: from.x, y: from.y };
+  for (let i = 0; i < steps; i += 1) {
+    const next: Point2D = {
+      x: Math.max(2, Math.min(98, cur.x + stepX)),
+      y: Math.max(10, Math.min(98, cur.y + stepY)),
+    };
+    if (isWalkablePoint(next, metadata)) {
+      cur = next;
+      continue;
+    }
+    const slideX: Point2D = { x: next.x, y: cur.y };
+    if (Math.abs(stepX) > 0.005 && isWalkablePoint(slideX, metadata)) {
+      cur = slideX;
+      continue;
+    }
+    const slideY: Point2D = { x: cur.x, y: next.y };
+    if (Math.abs(stepY) > 0.005 && isWalkablePoint(slideY, metadata)) {
+      cur = slideY;
+      continue;
+    }
+    break;
+  }
+  return cur;
+}
+
+export type CardinalDirection2D = 'front' | 'back' | 'left' | 'right';
+
+/**
+ * V11.3.1 §7 & §8 — Computes exact 4-direction sprite facing vector from `from` -> `to`.
+ * Used for both movement facing and face-to-face NPC dialogue orientation.
+ */
+export function computeFacingDirection2D(
+  from: Point2D,
+  to: Point2D,
+  fallback: CardinalDirection2D = 'front',
+): CardinalDirection2D {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  if (Math.hypot(dx, dy) < 0.15) return fallback;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    return dx < 0 ? 'left' : 'right';
+  }
+  return dy < 0 ? 'back' : 'front';
+}
+
+export function computeOppositeDirection2D(dir: CardinalDirection2D): CardinalDirection2D {
+  if (dir === 'left') return 'right';
+  if (dir === 'right') return 'left';
+  if (dir === 'front') return 'back';
+  return 'front';
+}
+
+/**
  * V11.3 — 2D Grid A* Pathfinding with Line-of-Sight String Pulling.
  * Guarantees click-to-move and NPC/hotspot navigation smoothly routes AROUND
  * reading tables, glass walls, museum vitrines, craft tables, and water bodies.
@@ -442,16 +521,24 @@ export function findWalkablePath(
 }
 
 /**
- * Computes normalized perspective scale factor (0..1 interpolation between minHeightRatio and maxHeightRatio).
+ * Computes normalized perspective scale factor (0..1 interpolation between minHeightRatio and maxHeightRatio),
+ * optionally modulated by Admin/Dev SceneDebug scale overrides.
  */
 export function computePerspectiveHeightRatio(
   footYPercent: number,
   config: PerspectiveScaleConfig,
   isAdult = false,
+  scaleOverride?: { baseCharacterScale?: number; farScale?: number; nearScale?: number } | null,
 ): number {
   const span = Math.max(1, config.maxY - config.minY);
   const t = Math.max(0, Math.min(1, (footYPercent - config.minY) / span));
-  const studentRatio = config.minHeightRatio + t * (config.maxHeightRatio - config.minHeightRatio);
+  const baseMult = scaleOverride?.baseCharacterScale ?? config.baseCharacterScale ?? 1;
+  const farMult = scaleOverride?.farScale ?? config.farScale ?? 1;
+  const nearMult = scaleOverride?.nearScale ?? config.nearScale ?? 1;
+
+  const minR = config.minHeightRatio * farMult;
+  const maxR = config.maxHeightRatio * nearMult;
+  const studentRatio = (minR + t * (maxR - minR)) * baseMult;
   return isAdult ? studentRatio * ADULT_TO_STUDENT_HEIGHT_RATIO : studentRatio;
 }
 
@@ -463,12 +550,13 @@ export function computeCharacterHeightPx(
   containerHeightPx: number,
   config: PerspectiveScaleConfig,
   isAdult = false,
+  scaleOverride?: { baseCharacterScale?: number; farScale?: number; nearScale?: number } | null,
 ): number {
   const safeStageH = Math.max(360, containerHeightPx || 620);
-  const ratio = computePerspectiveHeightRatio(footYPercent, config, isAdult);
+  const ratio = computePerspectiveHeightRatio(footYPercent, config, isAdult, scaleOverride);
   const raw = Math.round(safeStageH * ratio);
-  const minPx = config.minPx ?? 88;
-  const maxPx = config.maxPx ?? 230;
+  const minPx = config.minPx ?? 96;
+  const maxPx = config.maxPx ?? 245;
   return Math.max(minPx, Math.min(maxPx, raw));
 }
 
@@ -551,6 +639,12 @@ export const V10_SCENE_SPATIAL_CONFIGS = {
       maxHeightRatio: 0.27,
       minPx: 96,
       maxPx: 195,
+      baseCharacterScale: 1,
+      farScale: 0.90,
+      nearScale: 1.10,
+      perspectiveDepth: 0.34,
+      referenceHeight: 158,
+      feetAnchor: { x: 0.5, y: 1.0 },
     },
     spawnPoint: { x: 76, y: 78 },
   } satisfies SceneSpatialMetadata,
@@ -590,12 +684,26 @@ export const V10_SCENE_SPATIAL_CONFIGS = {
     perspective: {
       minY: 56,
       maxY: 96,
-      minHeightRatio: 0.19,
-      maxHeightRatio: 0.28,
-      minPx: 98,
-      maxPx: 205,
+      minHeightRatio: 0.21,
+      maxHeightRatio: 0.30,
+      minPx: 108,
+      maxPx: 225,
+      baseCharacterScale: 1,
+      farScale: 0.92,
+      nearScale: 1.08,
+      perspectiveDepth: 0.32,
+      referenceHeight: 165,
+      feetAnchor: { x: 0.5, y: 1.0 },
     },
     spawnPoint: { x: 27, y: 84 },
+    occlusionZones: [
+      {
+        id: 'hue01-diorama-pit',
+        label: 'Hố khai quật mô phỏng Sa Huỳnh',
+        splitY: 75,
+        bounds: { x: 32, y: 54, width: 35, height: 21 },
+      },
+    ],
   } satisfies SceneSpatialMetadata,
 
   /** Station 02 — Thuận Hóa – Phú Xuân Historical Museum (hue02_historical_museum_v10) */
@@ -632,12 +740,26 @@ export const V10_SCENE_SPATIAL_CONFIGS = {
     perspective: {
       minY: 59,
       maxY: 95,
-      minHeightRatio: 0.19,
-      maxHeightRatio: 0.29,
-      minPx: 98,
-      maxPx: 210,
+      minHeightRatio: 0.21,
+      maxHeightRatio: 0.30,
+      minPx: 108,
+      maxPx: 225,
+      baseCharacterScale: 1,
+      farScale: 0.92,
+      nearScale: 1.08,
+      perspectiveDepth: 0.32,
+      referenceHeight: 168,
+      feetAnchor: { x: 0.5, y: 1.0 },
     },
     spawnPoint: { x: 52, y: 87 },
+    occlusionZones: [
+      {
+        id: 'hue02-map-vitrine',
+        label: 'Tủ kính Bản đồ Thuận Hóa – Phú Xuân',
+        splitY: 78,
+        bounds: { x: 28, y: 56, width: 19, height: 22 },
+      },
+    ],
   } satisfies SceneSpatialMetadata,
 
   /** Station 05 — Làng Sình Folk Woodblock Painting Workshop (hue05_lang_sinh_workshop_v2) */
@@ -669,7 +791,13 @@ export const V10_SCENE_SPATIAL_CONFIGS = {
       minHeightRatio: 0.23,
       maxHeightRatio: 0.30,
       minPx: 118,
-      maxPx: 215,
+      maxPx: 222,
+      baseCharacterScale: 1,
+      farScale: 0.93,
+      nearScale: 1.08,
+      perspectiveDepth: 0.26,
+      referenceHeight: 166,
+      feetAnchor: { x: 0.5, y: 1.0 },
     },
     spawnPoint: { x: 22, y: 89 },
     occlusionZones: [
@@ -721,12 +849,26 @@ export const V10_SCENE_SPATIAL_CONFIGS = {
     perspective: {
       minY: 62,
       maxY: 95,
-      minHeightRatio: 0.20,
-      maxHeightRatio: 0.28,
-      minPx: 100,
-      maxPx: 205,
+      minHeightRatio: 0.21,
+      maxHeightRatio: 0.29,
+      minPx: 108,
+      maxPx: 215,
+      baseCharacterScale: 1,
+      farScale: 0.91,
+      nearScale: 1.09,
+      perspectiveDepth: 0.30,
+      referenceHeight: 162,
+      feetAnchor: { x: 0.5, y: 1.0 },
     },
     spawnPoint: { x: 20, y: 86 },
+    occlusionZones: [
+      {
+        id: 'hue04-archive-table',
+        label: 'Bàn trưng bày tư liệu lịch sử Huế',
+        splitY: 79,
+        bounds: { x: 38, y: 64, width: 24, height: 15 },
+      },
+    ],
   } satisfies SceneSpatialMetadata,
 
   /** Station 06 — Thanh âm xứ Huế (Nhà rường & Không gian Âm nhạc – Văn hóa) */
@@ -754,12 +896,26 @@ export const V10_SCENE_SPATIAL_CONFIGS = {
     perspective: {
       minY: 64,
       maxY: 95,
-      minHeightRatio: 0.20,
-      maxHeightRatio: 0.29,
-      minPx: 102,
-      maxPx: 208,
+      minHeightRatio: 0.21,
+      maxHeightRatio: 0.30,
+      minPx: 108,
+      maxPx: 218,
+      baseCharacterScale: 1,
+      farScale: 0.92,
+      nearScale: 1.08,
+      perspectiveDepth: 0.28,
+      referenceHeight: 164,
+      feetAnchor: { x: 0.5, y: 1.0 },
     },
     spawnPoint: { x: 22, y: 87 },
+    occlusionZones: [
+      {
+        id: 'hue06-tea-instrument-table',
+        label: 'Bàn trà & Giá nhạc cụ Nhà rường Huế',
+        splitY: 78,
+        bounds: { x: 36, y: 63, width: 28, height: 15 },
+      },
+    ],
   } satisfies SceneSpatialMetadata,
 
   /** Station 07 — Địa lý & Thiên nhiên Huế (Bạch Mã – Sông Hương – Phá Tam Giang) */
@@ -795,10 +951,16 @@ export const V10_SCENE_SPATIAL_CONFIGS = {
     perspective: {
       minY: 68,
       maxY: 95,
-      minHeightRatio: 0.20,
-      maxHeightRatio: 0.28,
-      minPx: 100,
-      maxPx: 205,
+      minHeightRatio: 0.21,
+      maxHeightRatio: 0.29,
+      minPx: 106,
+      maxPx: 215,
+      baseCharacterScale: 1,
+      farScale: 0.92,
+      nearScale: 1.08,
+      perspectiveDepth: 0.28,
+      referenceHeight: 162,
+      feetAnchor: { x: 0.5, y: 1.0 },
     },
     spawnPoint: { x: 18, y: 86 },
   } satisfies SceneSpatialMetadata,
@@ -836,11 +998,131 @@ export const V10_SCENE_SPATIAL_CONFIGS = {
     perspective: {
       minY: 66,
       maxY: 95,
-      minHeightRatio: 0.20,
-      maxHeightRatio: 0.28,
-      minPx: 100,
-      maxPx: 205,
+      minHeightRatio: 0.21,
+      maxHeightRatio: 0.30,
+      minPx: 108,
+      maxPx: 220,
+      baseCharacterScale: 1,
+      farScale: 0.92,
+      nearScale: 1.08,
+      perspectiveDepth: 0.30,
+      referenceHeight: 164,
+      feetAnchor: { x: 0.5, y: 1.0 },
     },
     spawnPoint: { x: 20, y: 86 },
+    occlusionZones: [
+      {
+        id: 'hue08-urban-model',
+        label: 'Sa bàn Quy hoạch Đô thị Di sản Huế',
+        splitY: 80,
+        bounds: { x: 40, y: 68, width: 20, height: 12 },
+      },
+    ],
+  } satisfies SceneSpatialMetadata,
+
+  /** Station 03 (Inner Plaza) — Quảng trường Ngọ Môn (V11.3.1 §9) */
+  hue03NgoMonPlaza: {
+    sceneId: 'HUE-03-PLAZA',
+    sceneName: 'Quảng trường Ngọ Môn · Đại Nội Huế',
+    backgroundAspectRatio: 16 / 9,
+    walkablePolygons: [
+      [
+        { x: 8, y: 60 },
+        { x: 92, y: 60 },
+        { x: 95, y: 94 },
+        { x: 5, y: 94 },
+      ],
+    ],
+    collisionPolygons: [
+      // Upper Ngọ Môn stone rampart walls & moat borders (never walk onto walls or roofs!)
+      [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+        { x: 100, y: 59 },
+        { x: 0, y: 59 },
+      ],
+      // Left stone balustrade / ornamental urn
+      [
+        { x: 6, y: 60 },
+        { x: 20, y: 60 },
+        { x: 20, y: 72 },
+        { x: 6, y: 72 },
+      ],
+      // Right stone balustrade / ornamental urn
+      [
+        { x: 80, y: 60 },
+        { x: 94, y: 60 },
+        { x: 94, y: 72 },
+        { x: 80, y: 72 },
+      ],
+    ],
+    perspective: {
+      minY: 60,
+      maxY: 94,
+      minHeightRatio: 0.19,
+      maxHeightRatio: 0.28,
+      minPx: 108,
+      maxPx: 218,
+      baseCharacterScale: 1,
+      farScale: 0.88,
+      nearScale: 1.12,
+      perspectiveDepth: 0.34,
+      referenceHeight: 160,
+      feetAnchor: { x: 0.5, y: 1.0 },
+    },
+    spawnPoint: { x: 44, y: 84 },
+  } satisfies SceneSpatialMetadata,
+
+  /** Station 03 (Inner Courtyard) — Sân Đại Triều Nghi & Điện Thái Hòa (V11.3.1 §9) */
+  hue03InnerCourtyard: {
+    sceneId: 'HUE-03-INNER',
+    sceneName: 'Sân trong Đại Nội · Cầu Trung Đạo & Điện Thái Hòa',
+    backgroundAspectRatio: 16 / 9,
+    walkablePolygons: [
+      [
+        { x: 10, y: 58 },
+        { x: 90, y: 58 },
+        { x: 94, y: 94 },
+        { x: 6, y: 94 },
+      ],
+    ],
+    collisionPolygons: [
+      // Thai Hoa Palace upper terrace & roofs
+      [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+        { x: 100, y: 57 },
+        { x: 0, y: 57 },
+      ],
+      // Thái Dịch Lotus Pond — Left of Trung Đạo Bridge (impassable water!)
+      [
+        { x: 6, y: 64 },
+        { x: 37, y: 64 },
+        { x: 37, y: 78 },
+        { x: 6, y: 78 },
+      ],
+      // Thái Dịch Lotus Pond — Right of Trung Đạo Bridge (impassable water!)
+      [
+        { x: 63, y: 64 },
+        { x: 94, y: 64 },
+        { x: 94, y: 78 },
+        { x: 63, y: 78 },
+      ],
+    ],
+    perspective: {
+      minY: 58,
+      maxY: 94,
+      minHeightRatio: 0.18,
+      maxHeightRatio: 0.27,
+      minPx: 104,
+      maxPx: 212,
+      baseCharacterScale: 1,
+      farScale: 0.86,
+      nearScale: 1.12,
+      perspectiveDepth: 0.36,
+      referenceHeight: 156,
+      feetAnchor: { x: 0.5, y: 1.0 },
+    },
+    spawnPoint: { x: 50, y: 84 },
   } satisfies SceneSpatialMetadata,
 } as const;

@@ -1,9 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, Compass, FastForward, Footprints, School } from 'lucide-react';
-const hueBirdseyeAdventureMap = new URL(
-  '../../../assets/images/hue_birdseye_map_1796746807795.jpg',
-  import.meta.url,
-).href;
+import { CheckCircle2, Compass, Footprints, ZoomIn } from 'lucide-react';
 import { CharacterGender } from '../../../domain/types/enums';
 import {
   HERITAGE_STATION_REGISTRY,
@@ -14,6 +10,24 @@ import {
   getHueGeoRecord,
   HUE_STATION_GEO_REGISTRY,
 } from './HueGeoRegistry';
+import {
+  computeHueMarkerClusters,
+  HUE_CENTRAL_BRIDGES_WGS84,
+  HUE_CITADEL_MOAT_WGS84,
+  HUE_FOOTHILLS_ZONE_WGS84,
+  HUE_IMPERIAL_CITY_WGS84,
+  HUE_LAP_AN_LAGOON_WGS84,
+  HUE_MAP_SVG_HEIGHT,
+  HUE_MAP_SVG_WIDTH,
+  HUE_MOUNTAIN_PEAKS_WGS84,
+  HUE_RIVERS_WGS84,
+  HUE_TAM_GIANG_LAGOON_WGS84,
+  HUE_TERRITORY_BOUNDARY_WGS84,
+  HUE_WESTERN_MOUNTAINS_WGS84,
+  projectWgs84ToHueCanvas,
+  wgs84ToSvgPath,
+  type HueMarkerClusterNode,
+} from './hueProvinceGisData';
 
 export interface HueIllustratedMap2DProps {
   stationVisualStates: Record<string, StationVisualState>;
@@ -26,85 +40,70 @@ export interface HueIllustratedMap2DProps {
   explorerGender?: CharacterGender | 'MALE' | 'FEMALE';
   explorerOutfitId?: string;
   explorerAccessoryIds?: string[];
-  /** When set, animates the glowing journey path from FPT School Huế to this station */
-  travelingToStationId?: string | null;
-  onCancelTravel?: () => void;
   onZoomChange: (nextZoom: number) => void;
   onPanChange: (nextPanX: number, nextPanY: number) => void;
+  onFocusCluster: (cluster: HueMarkerClusterNode) => void;
   onSelectStation: (stationId: string) => void;
-  onSelectStartingPoint: () => void;
 }
 
 /**
- * Legacy-compatible helper projecting a station/origin coordinate to % on the 16:9 bird's-eye Hue map.
+ * Legacy-compatible helper projecting a station/origin coordinate strictly via verified WGS84 GIS projection.
  */
 export function projectHueCoordTo2DPercent(pos: { x: number; z: number }): {
   leftPct: number;
   topPct: number;
 } {
-  // Check if pos matches a registered station or FPT School Huế
   for (const rec of HUE_STATION_GEO_REGISTRY) {
     const reg = HERITAGE_STATION_REGISTRY.find((s) => s.stationId === rec.stationId);
     if (reg && reg.mapPosition.x === pos.x && reg.mapPosition.z === pos.z) {
       return { leftPct: rec.canvasAnchorPct.xPct, topPct: rec.canvasAnchorPct.yPct };
     }
   }
-  if (pos.x === 28 && pos.z === 30) {
+  if (pos.x === 20 && pos.z === 12.5) {
     return {
       leftPct: FPT_SCHOOL_HUE_ORIGIN.canvasAnchorPct.xPct,
       topPct: FPT_SCHOOL_HUE_ORIGIN.canvasAnchorPct.yPct,
     };
   }
   const leftPct = Math.max(8, Math.min(92, 50 + pos.x * 1.15));
-  const topPct = Math.max(12, Math.min(88, 52 + pos.z * 0.95));
+  const topPct = Math.max(12, Math.min(86, 52 + pos.z * 0.95));
   return { leftPct, topPct };
 }
 
-function buildSvgPolylinePoints(points: ReadonlyArray<{ xPct: number; yPct: number }>): string {
-  return points.map((p) => `${(p.xPct / 100) * 1600},${(p.yPct / 100) * 900}`).join(' ');
-}
-
-function interpolatePolyline(
-  points: ReadonlyArray<{ xPct: number; yPct: number }>,
-  t: number,
-): { xPct: number; yPct: number } {
-  if (points.length === 0) return FPT_SCHOOL_HUE_ORIGIN.canvasAnchorPct;
-  if (points.length === 1 || t <= 0) return points[0];
-  if (t >= 1) return points[points.length - 1];
-
-  const segLens: number[] = [];
-  let total = 0;
-  for (let i = 0; i < points.length - 1; i++) {
-    const dx = points[i + 1].xPct - points[i].xPct;
-    const dy = points[i + 1].yPct - points[i].yPct;
-    const d = Math.hypot(dx, dy);
-    segLens.push(d);
-    total += d;
-  }
-  let target = t * total;
-  for (let i = 0; i < segLens.length; i++) {
-    if (target <= segLens[i] || i === segLens.length - 1) {
-      const localT = segLens[i] > 0 ? target / segLens[i] : 0;
-      return {
-        xPct: points[i].xPct + (points[i + 1].xPct - points[i].xPct) * localT,
-        yPct: points[i].yPct + (points[i + 1].yPct - points[i].yPct) * localT,
-      };
+/**
+ * Computes human-readable dynamic metric scale bar for the isotropic 16:9 Hue GIS projection.
+ * Full map width = 175.8 km at zoom 1.0 -> scales cleanly down to 500 m at high central-city zoom.
+ */
+function computeDynamicScaleBar(zoom: number, mapRenderedWidthPx: number): {
+  label: string;
+  widthPx: number;
+} {
+  const totalWidthKmAtZoom = 175.8 / Math.max(0.85, zoom);
+  const pxPerKm = Math.max(1, mapRenderedWidthPx) / totalWidthKmAtZoom;
+  const candidateKms = [50, 20, 10, 5, 2, 1, 0.5];
+  let bestKm = 20;
+  for (const km of candidateKms) {
+    const px = km * pxPerKm;
+    if (px >= 56 && px <= 132) {
+      bestKm = km;
+      break;
     }
-    target -= segLens[i];
   }
-  return points[points.length - 1];
+  const widthPx = Math.max(48, Math.min(136, Math.round(bestKm * pxPerKm)));
+  const label = bestKm < 1 ? `${Math.round(bestKm * 1000)} m` : `${bestKm} km`;
+  return { label, widthPx };
 }
 
 /**
- * Georeferenced Hand-Painted 2D Bird's-Eye View Huế Adventure Map (V6.0 Part A).
- * - Multi-layer 2D cartographic composition:
- *   1. North-up bird's-eye illustrated Huế city canvas (Perfume River, Imperial City moat, Trường Tiền bridge, Tam Giang lagoon, Trường Sơn hills, An Vân Dương campus)
- *   2. Animated ambient Perfume River water shimmer & tiny sampan boats
- *   3. Soft drifting translucent clouds
- *   4. Georeferenced route preview paths from FPT School Huế to selected/traveling station
- *   5. Anti-spoiler numbered station pins (`01`..`08`) + FPT School Huế origin pin with live Chibi explorer
- *   6. Cartographic Compass Rose (North indicator) + Real km Scale Bar
- *   7. Brief panoramic cloud-parting arrival reveal (skippable, bypassed on reducedMotion)
+ * V13.2 — Georeferenced Hand-Painted 2D Hue Heritage Adventure Map (16:9).
+ *
+ * Strictly enforces:
+ * - Verified isotropic WGS84 GIS geometry matching Thành phố Huế territory (ZERO distortion on zoom).
+ * - Hand-painted relief bands: Western Mountains (Trường Sơn / A Lưới / Bạch Mã), Foothills,
+ *   Alluvial Plains, Tam Giang – Cầu Hai Lagoon system, Hue Rivers, and East Sea (Biển Đông).
+ * - ZERO FPT School Huế pin, ZERO school-to-station route lines, ZERO all-at-once station name clutter.
+ * - Default view shows ONLY numbered markers 01–08 with screen-space auto-clustering for dense central pins
+ *   (NEVER shifting coordinates to avoid overlap!).
  */
 export function HueIllustratedMap2D({
   stationVisualStates,
@@ -115,15 +114,13 @@ export function HueIllustratedMap2D({
   panY,
   reducedMotion = false,
   explorerGender = CharacterGender.MALE,
-  explorerOutfitId = 'uniform_default',
-  explorerAccessoryIds = ['acc_backpack'],
-  travelingToStationId = null,
-  onCancelTravel,
   onZoomChange,
   onPanChange,
+  onFocusCluster,
   onSelectStation,
-  onSelectStartingPoint,
 }: HueIllustratedMap2DProps) {
+  const mapStageRef = useRef<HTMLDivElement | null>(null);
+  const [stageWidthPx, setStageWidthPx] = useState(1280);
   const dragRef = useRef<{
     active: boolean;
     startX: number;
@@ -132,59 +129,87 @@ export function HueIllustratedMap2D({
     origPanY: number;
   }>({ active: false, startX: 0, startY: 0, origPanX: 0, origPanY: 0 });
 
-  // Brief panoramic arrival reveal (focuses FPT School Huế briefly then reveals whole city)
-  const [arrivalActive, setArrivalActive] = useState(!reducedMotion);
-  const [travelProgress, setTravelProgress] = useState(0);
-
+  // Track rendered 16:9 map stage width for exact screen-space auto-clustering & metric scale bar
   useEffect(() => {
-    if (reducedMotion) {
-      setArrivalActive(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setArrivalActive(false), 1250);
-    return () => window.clearTimeout(timer);
-  }, [reducedMotion]);
-
-  // Animate explorer marker along route polyline during station travel preview
-  useEffect(() => {
-    if (!travelingToStationId) {
-      setTravelProgress(0);
-      return;
-    }
-    if (reducedMotion) {
-      setTravelProgress(1);
-      return;
-    }
-    let rafId = 0;
-    const start = performance.now();
-    const duration = 1150;
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      setTravelProgress(t);
-      if (t < 1) {
-        rafId = window.requestAnimationFrame(tick);
+    const el = mapStageRef.current;
+    if (!el) return;
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 120) {
+        setStageWidthPx(rect.width);
       }
     };
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [travelingToStationId, reducedMotion]);
+    updateSize();
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(el);
+    window.addEventListener('resize', updateSize);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updateSize);
+    };
+  }, []);
 
-  const activeRouteStationId = travelingToStationId || (selectedId && selectedId !== 'fpt-school-hue' ? selectedId : null);
-  const activeGeoRecord = useMemo(
-    () => (activeRouteStationId ? getHueGeoRecord(activeRouteStationId) : undefined),
-    [activeRouteStationId],
+  // Precompute all GIS SVG paths deterministically from verified WGS84 coordinates
+  const gisPaths = useMemo(() => {
+    return {
+      territory: wgs84ToSvgPath(HUE_TERRITORY_BOUNDARY_WGS84, true),
+      mountains: wgs84ToSvgPath(HUE_WESTERN_MOUNTAINS_WGS84, true),
+      foothills: wgs84ToSvgPath(HUE_FOOTHILLS_ZONE_WGS84, true),
+      tamGiangLagoon: wgs84ToSvgPath(HUE_TAM_GIANG_LAGOON_WGS84, true),
+      lapAnLagoon: wgs84ToSvgPath(HUE_LAP_AN_LAGOON_WGS84, true),
+      citadelMoat: wgs84ToSvgPath(HUE_CITADEL_MOAT_WGS84, true),
+      imperialCity: wgs84ToSvgPath(HUE_IMPERIAL_CITY_WGS84, true),
+      rivers: HUE_RIVERS_WGS84.map((r) => ({
+        ...r,
+        d: wgs84ToSvgPath(r.coords, false),
+      })),
+      bridges: HUE_CENTRAL_BRIDGES_WGS84.map((b) => ({
+        ...b,
+        d: wgs84ToSvgPath(b.coords, false),
+        mid: projectWgs84ToHueCanvas(
+          (b.coords[0][0] + b.coords[1][0]) / 2,
+          (b.coords[0][1] + b.coords[1][1]) / 2,
+        ),
+      })),
+      peaks: HUE_MOUNTAIN_PEAKS_WGS84.map((pk) => ({
+        ...pk,
+        ...projectWgs84ToHueCanvas(pk.lat, pk.lon),
+      })),
+    };
+  }, []);
+
+  // Project all 8 verified WGS84 stations and auto-cluster in screen space without altering coordinates
+  const projectedStations = useMemo(
+    () =>
+      HUE_STATION_GEO_REGISTRY.map((geo) => {
+        const pt = projectWgs84ToHueCanvas(geo.latitude, geo.longitude);
+        return {
+          stationId: geo.stationId,
+          stationNumber: geo.stationNumber,
+          latitude: geo.latitude,
+          longitude: geo.longitude,
+          svgX: pt.x,
+          svgY: pt.y,
+        };
+      }),
+    [],
   );
 
-  const explorerTravelPos = useMemo(() => {
-    if (travelingToStationId && activeGeoRecord) {
-      return interpolatePolyline(activeGeoRecord.routeGeometryPct, travelProgress);
-    }
-    if (currentStationId) {
-      const rec = getHueGeoRecord(currentStationId);
-      if (rec) return rec.canvasAnchorPct;
-    }
-    return FPT_SCHOOL_HUE_ORIGIN.canvasAnchorPct;
-  }, [travelingToStationId, activeGeoRecord, travelProgress, currentStationId]);
+  const markerClusters = useMemo(
+    () => computeHueMarkerClusters(projectedStations, zoom, stageWidthPx, 36),
+    [projectedStations, zoom, stageWidthPx],
+  );
+
+  // Active visited station medallion anchor (never displays FPT School Huế on this map)
+  const explorerStationPos = useMemo(() => {
+    if (!currentStationId) return null;
+    const rec = getHueGeoRecord(currentStationId);
+    if (!rec) return null;
+    return projectWgs84ToHueCanvas(rec.latitude, rec.longitude);
+  }, [currentStationId]);
+
+  const maxPanX = Math.round(stageWidthPx * 0.48 * Math.max(0.6, zoom - 0.55));
+  const maxPanY = Math.round((stageWidthPx * 9) / 16 * 0.48 * Math.max(0.6, zoom - 0.55));
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
@@ -201,8 +226,8 @@ export function HueIllustratedMap2D({
     if (!dragRef.current.active) return;
     const dx = e.clientX - dragRef.current.startX;
     const dy = e.clientY - dragRef.current.startY;
-    const nextX = Math.max(-340, Math.min(340, dragRef.current.origPanX + dx));
-    const nextY = Math.max(-220, Math.min(220, dragRef.current.origPanY + dy));
+    const nextX = Math.max(-maxPanX, Math.min(maxPanX, Math.round(dragRef.current.origPanX + dx)));
+    const nextY = Math.max(-maxPanY, Math.min(maxPanY, Math.round(dragRef.current.origPanY + dy)));
     onPanChange(nextX, nextY);
   };
 
@@ -211,13 +236,15 @@ export function HueIllustratedMap2D({
   };
 
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    const delta = e.deltaY < 0 ? 0.14 : -0.14;
-    const nextZoom = Math.max(0.88, Math.min(2.0, Number((zoom + delta).toFixed(2))));
+    const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+    const nextZoom = Math.max(1, Math.min(16, Number((zoom * factor).toFixed(2))));
     onZoomChange(nextZoom);
   };
 
-  // Scale bar length scales proportionally with current map zoom (~110px = 2 km at zoom 1.0)
-  const scaleBarPx = Math.round(92 * Math.max(0.85, Math.min(1.8, zoom)));
+  const scaleBar = computeDynamicScaleBar(zoom, stageWidthPx);
+  const showCentralDetail = zoom >= 2.6;
+  // Counter-scale markers gently so numbered pins remain crisp & constant size from 1x -> 12x
+  const pinInverseScale = Number((1 / Math.max(1, zoom)).toFixed(4));
 
   return (
     <div
@@ -227,124 +254,318 @@ export function HueIllustratedMap2D({
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
       onWheel={handleWheel}
-      className="relative flex h-full w-full cursor-grab items-center justify-center overflow-hidden bg-gradient-to-b from-[#CBEAF4] via-[#DDF1F4] to-[#E6F2E4] active:cursor-grabbing"
+      className="relative flex h-full w-full cursor-grab items-center justify-center overflow-hidden bg-[#BFE6F2] active:cursor-grabbing"
     >
       <style>{`
-        @keyframes hue-cloud-drift-a {
-          0% { transform: translateX(-8%); }
-          50% { transform: translateX(8%); }
-          100% { transform: translateX(-8%); }
+        @keyframes hue-v132-cloud-drift {
+          0% { transform: translateX(-18px); }
+          50% { transform: translateX(18px); }
+          100% { transform: translateX(-18px); }
         }
-        @keyframes hue-cloud-drift-b {
-          0% { transform: translateX(6%); }
-          50% { transform: translateX(-7%); }
-          100% { transform: translateX(6%); }
+        @keyframes hue-v132-wave-pulse {
+          0%, 100% { opacity: 0.35; }
+          50% { opacity: 0.72; }
         }
-        @keyframes hue-boat-glide {
-          0% { transform: translate(0px, 0px); }
-          50% { transform: translate(26px, -11px); }
-          100% { transform: translate(0px, 0px); }
-        }
-        @keyframes hue-water-shimmer {
-          0%, 100% { opacity: 0.25; }
-          50% { opacity: 0.65; }
-        }
-        @keyframes hue-route-dash {
-          to { stroke-dashoffset: -42; }
-        }
-        .hue-cloud-a { animation: hue-cloud-drift-a 26s ease-in-out infinite; }
-        .hue-cloud-b { animation: hue-cloud-drift-b 32s ease-in-out infinite; }
-        .hue-boat { animation: hue-boat-glide 16s ease-in-out infinite; }
-        .hue-shimmer { animation: hue-water-shimmer 4.2s ease-in-out infinite; }
-        .hue-route-flow { animation: hue-route-dash 1.3s linear infinite; }
+        .hue-v132-cloud { animation: hue-v132-cloud-drift 34s ease-in-out infinite; }
+        .hue-v132-wave { animation: hue-v132-wave-pulse 5s ease-in-out infinite; }
       `}</style>
 
-      {/* Transformed 16:9 Bird's-Eye Illustrated Huế World Map Canvas */}
+      {/* Uniform Isotropic 16:9 GIS Map Stage (ZERO aspect distortion at any zoom 1x..12x) */}
       <div
-        className="relative aspect-[16/9] w-[min(100vw,172vh)] max-w-[1680px] transition-transform duration-500 ease-out"
+        ref={mapStageRef}
+        data-testid="hue-gis-map-stage"
+        data-zoom={zoom}
+        className="relative aspect-[16/9] w-[min(100vw,177.78vh)] max-w-[1720px] transition-transform duration-500 ease-out will-change-transform"
         style={{
-          transform: arrivalActive
-            ? 'translate3d(-110px, -85px, 0) scale(1.28)'
-            : `translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`,
+          transform: `translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`,
         }}
       >
-        {/* Layer 1: Hand-Painted Georeferenced Bird's-Eye Hue Map Artwork */}
-        <img
-          src={hueBirdseyeAdventureMap}
-          alt="Bản đồ 2D nhìn từ trên cao thành phố Huế với Sông Hương, Hoàng thành Huế, Cầu Trường Tiền, Phá Tam Giang và Tổ hợp Giáo dục FPT Huế"
-          draggable={false}
-          className="h-full w-full select-none rounded-[26px] border-4 border-[#FFF8E8] object-cover shadow-[0_24px_60px_rgba(25,58,49,0.24)]"
-        />
-
-        {/* Layer 2 & 3: Subtle Ambient Perfume River Water Ripples, Boats & Active Georeferenced Route */}
+        {/* Crisp Resolution-Independent Hand-Painted GIS Relief Vector Canvas */}
         <svg
-          viewBox="0 0 1600 900"
-          className="pointer-events-none absolute inset-0 h-full w-full"
-          aria-hidden="true"
+          viewBox={`0 0 ${HUE_MAP_SVG_WIDTH} ${HUE_MAP_SVG_HEIGHT}`}
+          className="h-full w-full select-none rounded-[22px] border-3 border-[#FFF8E8] shadow-[0_24px_64px_rgba(16,49,42,0.28)]"
+          role="img"
+          aria-label="Bản đồ di sản 2D thành phố Huế theo dữ liệu địa lý xác minh: vùng núi phía Tây, gò đồi, đồng bằng, hệ thống sông Hương, phá Tam Giang – Cầu Hai và Biển Đông"
         >
-          {/* Ambient water shimmer ripples along Perfume River */}
-          {!reducedMotion && (
-            <g className="hue-shimmer" stroke="#FFFDF6" strokeWidth="2.4" strokeLinecap="round" fill="none">
-              <path d="M295 522 Q325 516 355 523" />
-              <path d="M510 555 Q545 548 580 556" />
-              <path d="M895 438 Q928 430 960 439" />
-              <path d="M1075 318 Q1112 311 1146 320" />
-            </g>
-          )}
+          <defs>
+            {/* Biển Đông luminous watercolor sea gradient */}
+            <linearGradient id="hueSeaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#9EDDF0" />
+              <stop offset="55%" stopColor="#86D2EA" />
+              <stop offset="100%" stopColor="#6DC4E0" />
+            </linearGradient>
 
-          {/* Tiny animated traditional dragon/sampan boat gliding gently along Perfume River */}
-          <g className={reducedMotion ? '' : 'hue-boat'}>
-            <ellipse cx="942" cy="402" rx="14" ry="4.5" fill="#C97B32" stroke="#3B251B" strokeWidth="1.6" />
-            <rect x="936" y="396" width="11" height="5" rx="2" fill="#FFF4D4" stroke="#3B251B" strokeWidth="1.2" />
-          </g>
+            {/* Neighboring inland parchment backdrop (Quảng Trị, Lào, Quảng Nam, Đà Nẵng) */}
+            <linearGradient id="hueNeighborLandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#F4E7C9" />
+              <stop offset="100%" stopColor="#E9D7B2" />
+            </linearGradient>
 
-          {/* Faint dotted exploratory network connecting FPT School Huế to the city center */}
-          <polyline
-            points="1158,650 1000,558 867,491 739,470 560,310"
-            fill="none"
-            stroke="#FFF8E8"
-            strokeWidth="3"
-            strokeDasharray="6 8"
-            opacity="0.52"
+            {/* Alluvial plain & coastal sandbar sunlit jade-warm terrain */}
+            <linearGradient id="huePlainGrad" x1="15%" y1="15%" x2="85%" y2="85%">
+              <stop offset="0%" stopColor="#D7E9B8" />
+              <stop offset="55%" stopColor="#C8E2A5" />
+              <stop offset="100%" stopColor="#E4DFB0" />
+            </linearGradient>
+
+            {/* Central foothills transition olive-green wash */}
+            <linearGradient id="hueFoothillsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#9FCA86" />
+              <stop offset="100%" stopColor="#85B974" />
+            </linearGradient>
+
+            {/* Western Trường Sơn / A Lưới / Bạch Mã mountain relief gradient */}
+            <linearGradient id="hueMountainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#65A168" />
+              <stop offset="60%" stopColor="#4F8D5D" />
+              <stop offset="100%" stopColor="#447D56" />
+            </linearGradient>
+
+            {/* Tam Giang – Cầu Hai brackish lagoon turquoise gradient */}
+            <linearGradient id="hueLagoonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#58BFD2" />
+              <stop offset="100%" stopColor="#3DA8C0" />
+            </linearGradient>
+
+            {/* Soft parchment elevation shadow around Hue territory */}
+            <filter id="hueTerritoryShadow" x="-8%" y="-8%" width="116%" height="116%">
+              <feDropShadow dx="0" dy="6" stdDeviation="7" floodColor="#3B4D3F" floodOpacity="0.26" />
+            </filter>
+
+            {/* Subtle hand-painted watercolor edge texture */}
+            <clipPath id="hueTerritoryClip">
+              <path d={gisPaths.territory} />
+            </clipPath>
+          </defs>
+
+          {/* 1. Ocean Base (Biển Đông) */}
+          <rect width={HUE_MAP_SVG_WIDTH} height={HUE_MAP_SVG_HEIGHT} fill="url(#hueSeaGrad)" />
+
+          {/* 2. Neighboring Mainland Shelf (Quảng Trị, Lào, Quảng Nam, Đà Nẵng) matching reference map geometry */}
+          <path
+            d="M0 0 L570 0 L610 92 L582 145 L1085 520 L1328 655 L1410 662 L1390 738 L1600 738 L1600 900 L0 900 Z"
+            fill="url(#hueNeighborLandGrad)"
           />
 
-          {/* Highlighted route path from FPT School Huế to selected or traveling station */}
-          {activeGeoRecord && (
-            <g>
-              <polyline
-                points={buildSvgPolylinePoints(activeGeoRecord.routeGeometryPct)}
-                fill="none"
-                stroke="#FFF8E8"
-                strokeWidth="10"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                opacity="0.88"
-              />
-              <polyline
-                points={buildSvgPolylinePoints(activeGeoRecord.routeGeometryPct)}
-                fill="none"
-                stroke="#F58220"
-                strokeWidth="5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeDasharray="12 9"
-                className={reducedMotion ? '' : 'hue-route-flow'}
-              />
+          {/* Subtle coastline wave contours along Biển Đông */}
+          <g
+            className={reducedMotion ? '' : 'hue-v132-wave'}
+            fill="none"
+            stroke="#EAF9FD"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            opacity="0.52"
+          >
+            <path d="M645 78 Q670 70 695 79" />
+            <path d="M880 148 Q910 140 940 149" />
+            <path d="M1110 265 Q1142 256 1175 266" />
+            <path d="M1290 398 Q1322 390 1354 400" />
+            <path d="M1420 538 Q1454 530 1488 540" />
+          </g>
+
+          {/* Subtle cartographic compass grid lines (100% light, non-obstructive) */}
+          <g stroke="#296875" strokeOpacity="0.08" strokeWidth="1" strokeDasharray="4 8">
+            <line x1="0" y1="225" x2="1600" y2="225" />
+            <line x1="0" y1="450" x2="1600" y2="450" />
+            <line x1="0" y1="675" x2="1600" y2="675" />
+            <line x1="400" y1="0" x2="400" y2="900" />
+            <line x1="800" y1="0" x2="800" y2="900" />
+            <line x1="1200" y1="0" x2="1200" y2="900" />
+          </g>
+
+          {/* 3. Hue Territory Base (Alluvial Plains + Coastal Sandbars) */}
+          <g filter="url(#hueTerritoryShadow)">
+            <path
+              data-testid="hue-gis-territory-path"
+              d={gisPaths.territory}
+              fill="url(#huePlainGrad)"
+              stroke="#B58B52"
+              strokeWidth="2.6"
+              strokeLinejoin="round"
+            />
+          </g>
+
+          {/* 4. Clipped Relief Bands inside Exact Hue Territory */}
+          <g clipPath="url(#hueTerritoryClip)">
+            {/* Central Foothills Transition Zone */}
+            <path d={gisPaths.foothills} fill="url(#hueFoothillsGrad)" opacity="0.88" />
+
+            {/* Western Trường Sơn / A Lưới / Nam Đông / Bạch Mã Mountains */}
+            <path d={gisPaths.mountains} fill="url(#hueMountainGrad)" opacity="0.92" />
+
+            {/* Subtle Coastal Sandbar golden highlight facing Biển Đông */}
+            <path
+              d="M595 82 L840 270 L1085 480 L1358 630 L1328 655 L1035 510 L810 295 L575 110 Z"
+              fill="#F3DFA8"
+              opacity="0.58"
+            />
+
+            {/* Hand-Painted Stylized Mountain Ridges (strictly anchored in real mountain regions) */}
+            <g opacity="0.72">
+              {gisPaths.peaks.map((pk) => {
+                const s = pk.scale * 24;
+                return (
+                  <g key={pk.id} transform={`translate(${pk.x}, ${pk.y})`}>
+                    <path
+                      d={`M${-s} ${s * 0.52} L0 ${-s * 0.62} L${s} ${s * 0.52} Z`}
+                      fill="#3F744C"
+                    />
+                    <path
+                      d={`M0 ${-s * 0.62} L${s * 0.36} ${s * 0.52} L${s} ${s * 0.52} Z`}
+                      fill="#2D5A39"
+                      opacity="0.55"
+                    />
+                    <path
+                      d={`M${-s * 0.34} ${-s * 0.16} L0 ${-s * 0.62} L${s * 0.22} ${-s * 0.18}`}
+                      fill="none"
+                      stroke="#BCE0B2"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                );
+              })}
             </g>
-          )}
+
+            {/* 5. Tam Giang – Cầu Hai Lagoon System & Đầm Lập An */}
+            <path
+              data-testid="hue-gis-lagoon-path"
+              d={gisPaths.tamGiangLagoon}
+              fill="url(#hueLagoonGrad)"
+              stroke="#2C8DA6"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+            <path
+              d={gisPaths.lapAnLagoon}
+              fill="url(#hueLagoonGrad)"
+              stroke="#2C8DA6"
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+            />
+
+            {/* 6. Verified River Network (Sông Hương, Sông Bồ, Sông Ô Lâu, Sông Truồi) */}
+            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+              {gisPaths.rivers.map((river) => (
+                <g key={river.id}>
+                  <path
+                    d={river.d}
+                    stroke="#2A8AA4"
+                    strokeWidth={river.width + 1.4}
+                    opacity="0.75"
+                  />
+                  <path
+                    d={river.d}
+                    stroke="#7CE0F0"
+                    strokeWidth={Math.max(1.2, river.width * 0.55)}
+                    opacity="0.92"
+                  />
+                </g>
+              ))}
+            </g>
+
+            {/* 7. High-Zoom Central TP. Huế Heritage Context (Kinh thành, Đại Nội, Cầu Phú Xuân, Cầu Trường Tiền) */}
+            {showCentralDetail && (
+              <g data-testid="hue-gis-central-detail" opacity={Math.min(1, (zoom - 2.4) / 1.4)}>
+                {/* Kinh thành Huế moat & walls */}
+                <path
+                  d={gisPaths.citadelMoat}
+                  fill="#E8D8B5"
+                  fillOpacity="0.65"
+                  stroke="#3E96AD"
+                  strokeWidth={Math.max(0.5, 2.2 / zoom)}
+                />
+                {/* Hoàng thành / Đại Nội inner square */}
+                <path
+                  d={gisPaths.imperialCity}
+                  fill="#E4A94B"
+                  fillOpacity="0.45"
+                  stroke="#9C3422"
+                  strokeWidth={Math.max(0.4, 1.6 / zoom)}
+                />
+                {/* Bridges across Sông Hương */}
+                {gisPaths.bridges.map((br) => (
+                  <g key={br.id}>
+                    <path
+                      d={br.d}
+                      stroke="#FFFDF5"
+                      strokeWidth={Math.max(0.6, 3.2 / zoom)}
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d={br.d}
+                      stroke="#5C6B73"
+                      strokeWidth={Math.max(0.4, 1.8 / zoom)}
+                      strokeLinecap="round"
+                    />
+                    {zoom >= 4.2 && (
+                      <text
+                        x={br.mid.x}
+                        y={br.mid.y - 3 / zoom}
+                        textAnchor="middle"
+                        fill="#1A3C34"
+                        fontFamily="Plus Jakarta Sans, sans-serif"
+                        fontWeight="800"
+                        fontSize={10 / zoom}
+                      >
+                        {br.label}
+                      </text>
+                    )}
+                  </g>
+                ))}
+              </g>
+            )}
+          </g>
+
+          {/* Crisp Hue Outer Border Re-stroke */}
+          <path
+            d={gisPaths.territory}
+            fill="none"
+            stroke="#9A6D38"
+            strokeWidth={Math.max(0.8, 2.4 / Math.sqrt(zoom))}
+            strokeLinejoin="round"
+          />
+
+          {/* 8. Subtle Geographic Region Watermarks (NO landmark name clutter, matching reference map) */}
+          <g
+            fontFamily="Georgia, serif"
+            fontWeight="700"
+            letterSpacing="4"
+            className="pointer-events-none select-none"
+          >
+            <text x="1115" y="136" fill="#0F5C75" fontSize="22" fontStyle="italic" opacity="0.88">
+              BIỂN ĐÔNG
+            </text>
+            <text x="175" y="138" fill="#8C5930" fontSize="16" opacity="0.62">
+              QUẢNG TRỊ
+            </text>
+            <text x="155" y="756" fill="#8C5930" fontSize="16" opacity="0.62">
+              LÀO
+            </text>
+            <text x="795" y="882" fill="#8C5930" fontSize="14" opacity="0.58">
+              QUẢNG NAM
+            </text>
+            <text x="1285" y="782" fill="#8C5930" fontSize="15" opacity="0.62">
+              ĐÀ NẴNG
+            </text>
+            {zoom < 2.8 && (
+              <>
+                <text x="955" y="346" fill="#0B556B" fontSize="11.5" fontStyle="italic" letterSpacing="1.2" opacity="0.78">
+                  Phá Tam Giang – Cầu Hai
+                </text>
+                <text x="735" y="420" fill="#175D6E" fontSize="11" fontStyle="italic" letterSpacing="1.2" opacity="0.8">
+                  Sông Hương
+                </text>
+              </>
+            )}
+          </g>
         </svg>
 
-        {/* Layer 4: Subtle Ambient Drifting Morning Clouds */}
-        {!reducedMotion && (
-          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[26px]" aria-hidden="true">
+        {/* Subtle Ambient Drifting Clouds (never obstructs pins or territory) */}
+        {!reducedMotion && zoom < 2.2 && (
+          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[22px]" aria-hidden="true">
             <div
-              className="hue-cloud-a absolute top-[6%] left-[12%] h-16 w-48 rounded-full opacity-50"
-              style={{
-                background: 'radial-gradient(ellipse at center, rgba(255,253,246,0.92) 0%, rgba(255,253,246,0) 72%)',
-              }}
-            />
-            <div
-              className="hue-cloud-b absolute top-[18%] right-[14%] h-14 w-44 rounded-full opacity-45"
+              className="hue-v132-cloud absolute top-[6%] right-[14%] h-14 w-44 rounded-full opacity-35"
               style={{
                 background: 'radial-gradient(ellipse at center, rgba(255,253,246,0.9) 0%, rgba(255,253,246,0) 72%)',
               }}
@@ -352,94 +573,102 @@ export function HueIllustratedMap2D({
           </div>
         )}
 
-        {/* Layer 5: Geographic Landmark Watermark Tag (Sông Hương) */}
-        <div
-          aria-hidden="true"
-          style={{ left: '50.5%', top: '46.2%' }}
-          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 -rotate-18"
-        >
-          <span className="rounded-full bg-[#1C6B7C]/72 px-2.5 py-0.5 text-[10px] font-extrabold tracking-widest text-[#FFF8E8] uppercase shadow-xs">
-            Sông Hương
-          </span>
-        </div>
+        {/* Georeferenced Numbered Heritage Markers ("01".."08") with Screen-Space Auto-Clustering */}
+        {markerClusters.map((node) => {
+          if (node.isCluster) {
+            const hasSelectedInside = node.members.some((m) => m.stationId === selectedId);
+            const completedInside = node.members.filter(
+              (m) => stationVisualStates[m.stationId] === 'COMPLETED',
+            ).length;
 
-        {/* Layer 6: FPT School Huế Starting Origin Pin (SE An Vân Dương Campus) */}
-        <button
-          type="button"
-          data-testid="hue-pin-fpt-school-hue"
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelectStartingPoint();
-          }}
-          style={{
-            left: `${FPT_SCHOOL_HUE_ORIGIN.canvasAnchorPct.xPct}%`,
-            top: `${FPT_SCHOOL_HUE_ORIGIN.canvasAnchorPct.yPct}%`,
-          }}
-          className="group absolute z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer focus:outline-none"
-          aria-label="FPT School Huế — Điểm xuất phát hành trình"
-        >
-          <div className="relative flex flex-col items-center">
-            <span
-              className={`flex h-11 w-11 items-center justify-center rounded-2xl border-3 border-[#FFF8E8] bg-gradient-to-br from-[#F58220] to-[#D95E0F] text-white shadow-[0_8px_20px_rgba(195,86,12,0.45)] transition group-hover:scale-110 ${
-                selectedId === 'fpt-school-hue' ? 'scale-115 ring-4 ring-[#F4C76A]' : ''
-              }`}
-            >
-              <School className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="mt-1 whitespace-nowrap rounded-xl border border-[#F58220]/40 bg-[#FFF8E8]/96 px-2.5 py-0.5 text-[11px] font-black text-[#8F3F08] shadow-md">
-              FPT School Huế
-            </span>
-          </div>
-        </button>
+            return (
+              <button
+                key={node.id}
+                type="button"
+                data-testid={`hue-cluster-${node.id}`}
+                data-cluster-count={node.members.length}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onFocusCluster(node);
+                }}
+                style={{
+                  left: `${node.xPct}%`,
+                  top: `${node.yPct}%`,
+                  transform: `translate(-50%, -50%) scale(${pinInverseScale})`,
+                }}
+                aria-label={`Cụm ${node.members.length} trạm di sản (${node.members.map((m) => m.stationNumber).join(', ')}) — Nhấn để phóng to tách điểm`}
+                className="group absolute z-25 cursor-pointer focus:outline-none"
+              >
+                <div className="relative flex flex-col items-center">
+                  <span
+                    className={`flex h-12 w-12 flex-col items-center justify-center rounded-full border-3 border-[#FFF8E8] bg-gradient-to-br from-[#1B5E4B] to-[#113D31] text-[#FFFDF5] shadow-[0_10px_24px_rgba(14,45,38,0.42)] transition group-hover:scale-110 ${
+                      hasSelectedInside ? 'ring-4 ring-[#F5CA69]' : 'ring-2 ring-[#F5CA69]/75'
+                    }`}
+                  >
+                    <span className="font-display text-sm leading-none font-black">
+                      {node.members.length}
+                    </span>
+                    <ZoomIn className="mt-0.5 h-3 w-3 text-[#F5CA69]" aria-hidden="true" />
+                  </span>
+                  <span className="mt-1 whitespace-nowrap rounded-lg border border-[#D9AA4C]/80 bg-[#FFFDF6]/95 px-2 py-0.5 font-mono text-[10px] font-black text-[#174A3C] shadow-sm">
+                    {node.members.map((m) => m.stationNumber).join('·')}
+                    {completedInside > 0 ? ` (${completedInside}/${node.members.length})` : ''}
+                  </span>
+                </div>
+              </button>
+            );
+          }
 
-        {/* Layer 7: 8 Anti-Spoiler Georeferenced Numbered Heritage Pins ("01".."08") */}
-        {HUE_STATION_GEO_REGISTRY.map((geo) => {
-          const state = stationVisualStates[geo.stationId] ?? 'AVAILABLE';
-          const isSelected = selectedId === geo.stationId;
+          const member = node.members[0];
+          const state = stationVisualStates[member.stationId] ?? 'AVAILABLE';
+          const isSelected = selectedId === member.stationId;
           const isCompleted = state === 'COMPLETED';
           const isInProgress = state === 'IN_PROGRESS';
 
-          const pinBg = isCompleted
-            ? 'bg-gradient-to-br from-[#D48A1E] to-[#B0640E] border-[#FFF3C9] text-[#FFFDF5]'
+          const pinTone = isCompleted
+            ? 'bg-gradient-to-br from-[#D48A1E] to-[#A95F0B] border-[#FFF3C9] text-[#FFFDF5]'
             : isInProgress
-              ? 'bg-gradient-to-br from-[#E9996F] to-[#C8663B] border-[#FFF8E8] text-white'
-              : 'bg-gradient-to-br from-[#357D68] to-[#235948] border-[#FFF8E8] text-[#FFF8E8]';
+              ? 'bg-gradient-to-br from-[#E68854] to-[#C45928] border-[#FFF8E8] text-white'
+              : 'bg-gradient-to-br from-[#2C7A63] to-[#1A5241] border-[#FFF8E8] text-[#FFFDF5]';
 
           return (
             <button
-              key={geo.stationId}
+              key={member.stationId}
               type="button"
-              data-testid={`hue-pin-${geo.stationId}`}
-              data-station-number={geo.stationNumber}
+              data-testid={`hue-pin-${member.stationId}`}
+              data-station-number={member.stationNumber}
               data-visual-state={state}
+              data-lat={member.latitude}
+              data-lon={member.longitude}
               onClick={(e) => {
                 e.stopPropagation();
-                onSelectStation(geo.stationId);
+                onSelectStation(member.stationId);
               }}
               style={{
-                left: `${geo.canvasAnchorPct.xPct}%`,
-                top: `${geo.canvasAnchorPct.yPct}%`,
+                left: `${node.xPct}%`,
+                top: `${node.yPct}%`,
+                transform: `translate(-50%, -50%) scale(${pinInverseScale})`,
               }}
-              aria-label={`Trạm khám phá ${geo.stationNumber}`}
-              className="group absolute z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer focus:outline-none"
+              aria-label={`Trạm khám phá ${member.stationNumber}`}
+              className="group absolute z-20 cursor-pointer focus:outline-none"
             >
               <div className="relative flex flex-col items-center">
-                {isSelected && (
+                {isSelected && !reducedMotion && (
                   <span
                     aria-hidden="true"
-                    className="absolute -inset-2 animate-ping rounded-full bg-[#F4C76A]/75"
+                    className="absolute -inset-2 animate-ping rounded-full bg-[#F5CA69]/75"
                     style={{ animationDuration: '2s' }}
                   />
                 )}
                 <span
-                  className={`relative flex h-10 w-10 items-center justify-center rounded-full border-3 font-display text-sm font-black shadow-[0_8px_18px_rgba(22,52,44,0.34)] transition group-hover:scale-112 ${pinBg} ${
-                    isSelected ? 'scale-118 ring-4 ring-[#F4C76A]' : ''
+                  className={`relative flex h-10 w-10 items-center justify-center rounded-full border-3 font-display text-sm font-black shadow-[0_8px_18px_rgba(16,46,38,0.36)] transition group-hover:scale-112 ${pinTone} ${
+                    isSelected ? 'scale-116 ring-4 ring-[#F5CA69]' : ''
                   }`}
                 >
-                  {geo.stationNumber}
+                  {member.stationNumber}
                 </span>
                 {isCompleted && (
-                  <span className="absolute -top-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full border border-white bg-[#2E8B57] text-white shadow-xs">
+                  <span className="absolute -top-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full border border-white bg-[#237A4B] text-white shadow-xs">
                     <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                   </span>
                 )}
@@ -448,118 +677,76 @@ export function HueIllustratedMap2D({
           );
         })}
 
-        {/* Layer 8: V11.3 Clean Explorer Footprint Medallion Marker (never places full-body sprite on roofs/water) */}
-        <div
-          data-testid="hue-map-explorer-avatar"
-          data-marker-type="explorer-medallion"
-          aria-label={
-            travelingToStationId
-              ? 'Dấu chân nhà thám hiểm đang di chuyển theo hành trình'
-              : `Vị trí nhà thám hiểm (${explorerGender === 'FEMALE' ? 'nữ sinh' : 'nam sinh'})`
-          }
-          style={{
-            left: `${explorerTravelPos.xPct}%`,
-            top: `${explorerTravelPos.yPct}%`,
-          }}
-          className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-1/2 transition-all duration-150"
-        >
-          <div className="relative flex flex-col items-center">
-            {travelingToStationId && !reducedMotion && (
-              <span
-                aria-hidden="true"
-                className="absolute -inset-2 animate-ping rounded-full bg-[#F28B30]/55"
-              />
-            )}
-            <span
-              className={`relative flex h-11 w-11 items-center justify-center rounded-full border-3 border-[#FFF9ED] shadow-[0_6px_16px_rgba(25,76,66,0.45)] ${
-                travelingToStationId
-                  ? 'bg-[#F28B30] text-[#FFF9ED] ring-3 ring-[#D9A441]'
-                  : 'bg-[#194C42] text-[#D9A441] ring-3 ring-[#D9A441]/85'
-              }`}
-            >
-              <Footprints className="h-5 w-5" aria-hidden="true" />
+        {/* Clean Explorer Footprint Medallion Marker (shown subtly at last visited station, NEVER FPT School) */}
+        {explorerStationPos && (
+          <div
+            data-testid="hue-map-explorer-avatar"
+            data-marker-type="explorer-medallion"
+            aria-label={`Vị trí gần nhất của nhà thám hiểm (${explorerGender === 'FEMALE' ? 'nữ sinh' : 'nam sinh'})`}
+            style={{
+              left: `${explorerStationPos.xPct}%`,
+              top: `${explorerStationPos.yPct}%`,
+              transform: `translate(-50%, -148%) scale(${pinInverseScale})`,
+            }}
+            className="pointer-events-none absolute z-30"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#FFFDF5] bg-[#164A3D] text-[#F5CA69] shadow-md">
+              <Footprints className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
-            <span
-              aria-hidden="true"
-              className="mt-0.5 h-2 w-6 rounded-full bg-[#20332E]/35"
-            />
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Layer 9: Cartographic Compass Rose (North Indicator) + Real Scale Bar */}
+      {/* Cartographic Compass Rose + Dynamic Metric Scale Bar + Relief Legend */}
       <div
         data-testid="hue-map-cartography-legend"
-        className="pointer-events-none absolute bottom-4 left-4 z-30 hidden items-center gap-3 rounded-2xl border border-[#BBDAD0] bg-[#FFF8E8]/94 px-3.5 py-2 text-[#1F4237] shadow-md sm:flex"
+        className="pointer-events-none absolute bottom-16 left-3 z-25 hidden items-center gap-3 rounded-2xl border border-[#BBDAD0] bg-[#FFFDF6]/94 px-3.5 py-2 text-[#1D3E34] shadow-md sm:flex"
       >
         <div className="flex items-center gap-1.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[#357D68]/35 bg-[#D9EFE5] text-[#225848]">
-            <Compass className="h-4.5 w-4.5" aria-hidden="true" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[#2C7A63]/35 bg-[#DDF2EA] text-[#1C5544]">
+            <Compass className="h-4 w-4" aria-hidden="true" />
           </div>
           <div className="leading-tight">
-            <p className="text-[10px] font-black tracking-wider text-[#357D68]">BẮC (N) ↑</p>
-            <p className="text-[9px] font-semibold text-[#5B756C]">Chuẩn địa lý Huế</p>
+            <p className="text-[10px] font-black tracking-wider text-[#1C5544]">BẮC (N) ↑</p>
+            <p className="text-[9px] font-semibold text-[#547067]">Tọa độ GIS Huế</p>
           </div>
         </div>
 
         <div className="h-6 w-px bg-[#CBE0D7]" aria-hidden="true" />
 
-        {/* Real proportional km scale bar */}
+        {/* Dynamic Isotropic Metric Scale Bar */}
         <div className="flex flex-col">
-          <div className="flex items-center justify-between text-[9px] font-bold text-[#426358]">
+          <div className="flex items-center justify-between text-[9px] font-bold text-[#3D5E53]">
             <span>0</span>
-            <span>~2 km</span>
+            <span>{scaleBar.label}</span>
           </div>
           <div
-            className="mt-0.5 flex h-1.5 overflow-hidden rounded-full border border-[#357D68]/60"
-            style={{ width: `${scaleBarPx}px` }}
+            className="mt-0.5 flex h-1.5 overflow-hidden rounded-full border border-[#2C7A63]/65"
+            style={{ width: `${scaleBar.widthPx}px` }}
           >
-            <span className="h-full w-1/2 bg-[#357D68]" />
-            <span className="h-full w-1/2 bg-[#FFF8E8]" />
+            <span className="h-full w-1/2 bg-[#2C7A63]" />
+            <span className="h-full w-1/2 bg-[#FFFDF6]" />
           </div>
+        </div>
+
+        <div className="hidden h-6 w-px bg-[#CBE0D7] lg:block" aria-hidden="true" />
+
+        {/* 4-Band Hue Relief Key */}
+        <div className="hidden items-center gap-2 text-[9px] font-bold text-[#425F56] lg:flex">
+          <span className="inline-flex items-center gap-1">
+            <i className="h-2.5 w-2.5 rounded-sm bg-[#559360]" /> Núi Tây
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <i className="h-2.5 w-2.5 rounded-sm bg-[#92C27E]" /> Gò đồi
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <i className="h-2.5 w-2.5 rounded-sm bg-[#CFE5AA]" /> Đồng bằng
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <i className="h-2.5 w-2.5 rounded-sm bg-[#4EB6CA]" /> Đầm phá
+          </span>
         </div>
       </div>
-
-      {/* Layer 10: Brief Panoramic Cloud-Parting Arrival Curtain (Skippable) */}
-      {arrivalActive && (
-        <div className="pointer-events-none absolute inset-0 z-40 flex items-end justify-center pb-12">
-          <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-[#F4C76A] bg-[#FFF8E8]/95 px-4 py-2.5 shadow-lg">
-            <span className="text-xs font-extrabold text-[#1F4237]">
-              Khởi hành từ FPT School Huế · Toàn cảnh bản đồ 8 trạm di sản
-            </span>
-            <button
-              type="button"
-              onClick={() => setArrivalActive(false)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#357D68] px-2.5 py-1 text-[11px] font-bold text-[#FFF8E8]"
-            >
-              <span>Bỏ qua</span>
-              <FastForward className="h-3 w-3" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Active Route-Travel Banner (with instant Skip into station) */}
-      {travelingToStationId && activeGeoRecord && (
-        <div
-          data-testid="hue-route-travel-banner"
-          className="absolute bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-2xl border-2 border-[#F4C76A] bg-[#FFF8E8]/96 px-4 py-2.5 text-[#1F4237] shadow-xl"
-        >
-          <span className="text-xs font-extrabold">
-            Đang di chuyển từ FPT School Huế đến Trạm {activeGeoRecord.stationNumber} · {activeGeoRecord.stationName}...
-          </span>
-          {onCancelTravel && (
-            <button
-              type="button"
-              onClick={onCancelTravel}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#357D68] px-3 py-1 text-[11px] font-black text-[#FFF8E8]"
-            >
-              <span>Vào ngay</span>
-              <FastForward className="h-3 w-3" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      )}
     </div>
   );
 }

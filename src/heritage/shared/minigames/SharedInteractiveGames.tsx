@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -16,6 +16,11 @@ import {
   shuffleQuestionOptions,
 } from '../../core/quiz/randomizedAnswerEngine';
 import { playHeritageFeedbackTone } from '../../core/feedback/gameFeedback';
+import {
+  MissionStepBar,
+  MissionStepFooter,
+  type MissionStepItem,
+} from '../components/FullscreenMissionPlayer';
 import type {
   ChartSeriesSpec,
   MissionCompletionResult,
@@ -38,8 +43,73 @@ interface SharedGameProps {
   onComplete: (result: MissionCompletionResult) => void;
 }
 
+/**
+ * Shared Step-by-Step Zero-Scroll Stage Layout (Master Prompt V13.0 Phase F §23–§26).
+ * Pins Header/StepBar at top, active cognitive task in the central 84% workspace,
+ * and Back / Status / Next-Complete ActionBar at the bottom.
+ */
+function StepStageLayout({
+  steps,
+  activeStepIdx,
+  onSelectStep,
+  rightSlot,
+  canGoNext,
+  canComplete,
+  completeLabel,
+  completeTestId,
+  statusText,
+  onComplete,
+  children,
+}: {
+  steps: readonly MissionStepItem[];
+  activeStepIdx: number;
+  onSelectStep: (idx: number) => void;
+  rightSlot?: ReactNode;
+  canGoNext: boolean;
+  canComplete: boolean;
+  completeLabel: string;
+  completeTestId: string;
+  statusText?: string | null;
+  onComplete: () => void;
+  children: ReactNode;
+}) {
+  const safeIdx = Math.max(0, Math.min(activeStepIdx, Math.max(0, steps.length - 1)));
+  const isLastStep = safeIdx >= steps.length - 1;
+
+  return (
+    <div
+      data-testid="mission-step-stage"
+      className="flex min-h-0 flex-1 flex-col gap-2.5 text-base text-[#243A36]"
+    >
+      <MissionStepBar
+        steps={steps}
+        activeStepIndex={safeIdx}
+        onSelectStep={onSelectStep}
+        rightSlot={rightSlot}
+      />
+
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-2xl border-2 border-[#E3D1A7] bg-white p-3.5 sm:p-4">
+        {children}
+      </div>
+
+      <MissionStepFooter
+        canGoPrev={safeIdx > 0}
+        canGoNext={canGoNext}
+        isLastStep={isLastStep}
+        canComplete={canComplete}
+        completeLabel={completeLabel}
+        completeTestId={completeTestId}
+        statusText={statusText}
+        onPrev={() => onSelectStep(Math.max(0, safeIdx - 1))}
+        onNext={() => onSelectStep(Math.min(steps.length - 1, safeIdx + 1))}
+        onComplete={onComplete}
+      />
+    </div>
+  );
+}
+
 /* ============================================================================
- * 1. HOTSPOT EXPLORER + MATCHING GAME (V5.0 Shuffled + Large Classroom Type)
+ * 1. HOTSPOT EXPLORER + MATCHING GAME (V13.0 Step-by-Step Zero-Scroll Stage)
  * ========================================================================== */
 export function HotspotMatchingGame({ mission, studentGrade, onComplete }: SharedGameProps) {
   const variantKeys = mission.gradeVariants
@@ -65,11 +135,13 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
   );
   const [hintText, setHintText] = useState<string | null>(null);
   const [incorrectCount, setIncorrectCount] = useState(0);
+  const [activeStepIdx, setActiveStepIdx] = useState(0);
 
   useEffect(() => {
     const loaded = loadOrCreateMissionAttempt('student', attemptScope);
     setAttempt(loaded);
     setFollowUpAns(loaded.selectedByQuestion);
+    setActiveStepIdx(0);
   }, [attemptScope]);
 
   const shuffledRight = useMemo(
@@ -92,6 +164,57 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
     const picked = followUpAns[q.id];
     return q.options.some((o) => o.id === picked && o.isCorrect);
   });
+
+  type HotspotStepDef =
+    | { kind: 'HOTSPOTS'; id: string; label: string; completed: boolean }
+    | { kind: 'MATCHING'; id: string; label: string; completed: boolean }
+    | { kind: 'FOLLOW_UP'; id: string; label: string; completed: boolean; questionIdx: number };
+
+  const stepDefs: HotspotStepDef[] = useMemo(() => {
+    const list: HotspotStepDef[] = [];
+    if (hotspots.length > 0) {
+      list.push({
+        kind: 'HOTSPOTS',
+        id: 'step_hotspots',
+        label: `Quan sát (${Object.keys(explored).length}/${hotspots.length})`,
+        completed: allHotspotsExplored,
+      });
+    }
+    if (pairs.length > 0) {
+      list.push({
+        kind: 'MATCHING',
+        id: 'step_matching',
+        label: `Ghép cặp (${Object.keys(matched).length}/${pairs.length})`,
+        completed: allPairsMatched,
+      });
+    }
+    shuffledFollowUps.forEach((q, idx) => {
+      const ok = q.options.some((o) => o.id === followUpAns[q.id] && o.isCorrect);
+      list.push({
+        kind: 'FOLLOW_UP',
+        id: `step_q_${q.id}`,
+        label: shuffledFollowUps.length > 1 ? `Kiểm chứng ${idx + 1}` : 'Kiểm chứng',
+        completed: ok,
+        questionIdx: idx,
+      });
+    });
+    if (list.length === 0) {
+      list.push({ kind: 'HOTSPOTS', id: 'step_default', label: 'Khám phá', completed: true });
+    }
+    return list;
+  }, [
+    allHotspotsExplored,
+    allPairsMatched,
+    explored,
+    followUpAns,
+    hotspots.length,
+    matched,
+    pairs.length,
+    shuffledFollowUps,
+  ]);
+
+  const safeStepIdx = Math.min(activeStepIdx, stepDefs.length - 1);
+  const currentStep = stepDefs[safeStepIdx];
 
   const canFinish =
     (hotspots.length === 0 || allHotspotsExplored) &&
@@ -119,6 +242,7 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
     setMatched({});
     setSelectedLeft(null);
     setFollowUpAns({});
+    setActiveStepIdx(0);
     setHintText('Đã trộn mới thứ tự đáp án để em luyện tập lại!');
   };
 
@@ -128,63 +252,101 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
     Object.values(matched).filter(Boolean).length +
     followUps.filter((q) => q.options.some((o) => o.id === followUpAns[q.id] && o.isCorrect)).length;
 
-  return (
-    <div className="space-y-5 text-base text-[#243A36]">
-      <MissionVisualHeaderBanner
-        missionId={mission.missionId}
-        stationId={mission.stationId}
-        progressCurrent={doneSteps}
-        progressTotal={totalSteps}
-      />
+  const stepStatusMessage =
+    hintText ??
+    (currentStep.kind === 'HOTSPOTS'
+      ? allHotspotsExplored
+        ? '✓ Đã mở toàn bộ tư liệu — bấm "Bước tiếp theo" để tiếp tục!'
+        : `Chạm khám phá đủ ${hotspots.length} điểm tư liệu (${Object.keys(explored).length}/${hotspots.length})`
+      : currentStep.kind === 'MATCHING'
+        ? allPairsMatched
+          ? '✓ Đã ghép đúng toàn bộ cặp kiến thức!'
+          : selectedLeft
+            ? 'Đang chọn cột trái — chạm thẻ giải nghĩa tương ứng bên phải'
+            : 'Chạm 1 thẻ cột trái trước, rồi chạm thẻ tương ứng ở cột phải'
+        : currentStep.completed
+          ? '✓ Câu trả lời chính xác!'
+          : 'Chọn đáp án chính xác nhất dựa trên tư liệu đã quan sát');
 
-      {variantKeys.length > 1 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#EBD9B5] bg-[#FFF8E8] p-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-bold text-[#6E470F]">Tuyến khối lớp:</span>
-            {variantKeys.map((g) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => {
-                  setActiveGrade(g);
-                  setExplored({});
-                  setMatched({});
-                  setSelectedLeft(null);
-                  setHintText(null);
-                }}
-                className={`rounded-xl px-3.5 py-1.5 text-sm font-extrabold cursor-pointer transition ${
-                  activeGrade === g
-                    ? 'bg-[#28584C] text-[#FFF8E8] shadow-xs'
-                    : 'border border-[#EBD9B5] bg-white text-[#243A36] hover:bg-[#FFFDF7]'
-                }`}
-              >
-                {mission.gradeVariants?.[g]?.gradeLabel ?? g}
-              </button>
-            ))}
-          </div>
+  const gradeControls =
+    variantKeys.length > 1 ? (
+      <>
+        {variantKeys.map((g) => (
           <button
+            key={g}
             type="button"
-            onClick={handleRetryShuffle}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D7C39A] bg-white px-3 py-1.5 text-sm font-bold text-[#28584C] hover:bg-[#F5EBD6] cursor-pointer"
+            onClick={() => {
+              setActiveGrade(g);
+              setExplored({});
+              setMatched({});
+              setSelectedLeft(null);
+              setHintText(null);
+              setActiveStepIdx(0);
+            }}
+            className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-extrabold transition ${
+              activeGrade === g
+                ? 'bg-[#28584C] text-[#FFF8E8]'
+                : 'border border-[#EBD9B5] bg-white text-[#243A36] hover:bg-[#FFFDF7]'
+            }`}
           >
-            <RotateCcw className="h-4 w-4" />
-            <span>Trộn lại</span>
+            {mission.gradeVariants?.[g]?.gradeLabel ?? g}
           </button>
-        </div>
-      )}
+        ))}
+        <button
+          type="button"
+          onClick={handleRetryShuffle}
+          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#D7C39A] bg-white px-2.5 py-1 text-xs font-bold text-[#28584C] hover:bg-[#F5EBD6]"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          <span>Trộn lại</span>
+        </button>
+      </>
+    ) : undefined;
 
-      {/* HUE-06 Acoustic Study Synth Panel for Music Missions */}
-      {(mission.missionId === 'H06_M04' || mission.missionId === 'H06_M05') && (
-        <HueSoundPreviewPanel />
-      )}
+  return (
+    <StepStageLayout
+      steps={stepDefs}
+      activeStepIdx={safeStepIdx}
+      onSelectStep={setActiveStepIdx}
+      rightSlot={gradeControls}
+      canGoNext={currentStep.completed}
+      canComplete={canFinish}
+      completeLabel="Xác nhận hoàn thành nhiệm vụ"
+      completeTestId={`complete-mission-${mission.missionId}`}
+      statusText={stepStatusMessage}
+      onComplete={() => {
+        resetMissionAttempt('student', attemptScope);
+        onComplete({
+          missionId: mission.missionId,
+          score: 100,
+          maxScore: 100,
+          correctActions: hotspots.length + pairs.length + followUps.length,
+          incorrectActions: incorrectCount,
+          reviewStatus: 'AUTO_PASSED',
+          summaryText: `Hoàn thành ${mission.title} (${mission.sourceRef}, tr.${mission.printedPage}).`,
+          artifactType: mission.missionId === 'H06_M02' ? 'VOCABULARY_NOTE' : undefined,
+          artifactPayload:
+            mission.missionId === 'H06_M02'
+              ? { pairsCount: pairs.length, dialectPairs: pairs.map((p) => `${p.left} = ${p.right}`) }
+              : undefined,
+        });
+      }}
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        <MissionVisualHeaderBanner
+          missionId={mission.missionId}
+          stationId={mission.stationId}
+          progressCurrent={doneSteps}
+          progressTotal={totalSteps}
+        />
 
-      {/* Stage 1: V11.3 65/35 Interactive Visual Inspector + Specimen Exploration */}
-      {hotspots.length > 0 && (
-        <div className="space-y-3">
-          <p className="v5-activity-title text-[#194C42]">
-            Chặng 1: Quan sát hiện vật & chạm khám phá tư liệu ({Object.keys(explored).length}/{hotspots.length})
-          </p>
-          <div className="grid gap-4 lg:grid-cols-[1.55fr_1fr] lg:items-start">
+        {(mission.missionId === 'H06_M04' || mission.missionId === 'H06_M05') && (
+          <HueSoundPreviewPanel />
+        )}
+
+        {/* Active Step: HOTSPOTS */}
+        {currentStep.kind === 'HOTSPOTS' && hotspots.length > 0 && (
+          <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1.5fr_1fr] lg:items-start">
             <HeritageMediaInspector
               stationId={mission.stationId}
               missionId={mission.missionId}
@@ -194,10 +356,11 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
               onSelectHotspot={(id) => {
                 setActiveHotspotId(id);
                 setExplored((p) => ({ ...p, [id]: true }));
+                setHintText(null);
               }}
             />
 
-            <div className="space-y-3">
+            <div className="space-y-2.5 overflow-y-auto pr-0.5 lg:max-h-[58vh]">
               {hotspots.map((h, idx) => {
                 const isOpen = Boolean(explored[h.id]);
                 const isActive = activeHotspotId === h.id;
@@ -209,8 +372,9 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
                     onClick={() => {
                       setActiveHotspotId(h.id);
                       setExplored((p) => ({ ...p, [h.id]: true }));
+                      setHintText(null);
                     }}
-                    className={`w-full rounded-2xl border-2 p-4 text-left transition cursor-pointer ${
+                    className={`w-full cursor-pointer rounded-2xl border-2 p-3 text-left transition ${
                       isActive
                         ? 'border-[#F28B30] bg-[#FFF9ED] ring-2 ring-[#D9A441]'
                         : isOpen
@@ -218,28 +382,28 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
                           : 'border-[#CBB890] bg-white hover:border-[#194C42] hover:bg-[#FFF9ED]'
                     }`}
                   >
-                    <div className="flex items-start gap-3">
-                      <div className="shrink-0 rounded-xl border-2 border-[#E2D3B2] bg-[#FFF9ED] p-1.5">
-                        <HeritageMotifIcon motif={motif} className="h-10 w-10" />
+                    <div className="flex items-start gap-2.5">
+                      <div className="shrink-0 rounded-xl border-2 border-[#E2D3B2] bg-[#FFF9ED] p-1">
+                        <HeritageMotifIcon motif={motif} className="h-9 w-9" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-base font-extrabold text-[#20332E]">
+                          <span className="text-sm font-extrabold text-[#20332E] sm:text-base">
                             {idx + 1}. {h.label}
                           </span>
                           {isOpen ? (
                             <CheckCircle2 className="h-5 w-5 shrink-0 text-[#194C42]" />
                           ) : (
-                            <span className="rounded-lg bg-[#D9A441] px-2.5 py-0.5 text-xs font-extrabold text-[#20332E]">
+                            <span className="rounded-lg bg-[#D9A441] px-2 py-0.5 text-xs font-extrabold text-[#20332E]">
                               Mở tư liệu
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-sm font-bold text-[#795039]">{h.tag}</p>
+                        <p className="mt-0.5 text-xs font-bold text-[#795039] sm:text-sm">{h.tag}</p>
                       </div>
                     </div>
                     {isOpen && (
-                      <p className="mt-2.5 rounded-xl border border-[#DCECE4] bg-white p-3 text-base leading-relaxed text-[#20332E]">
+                      <p className="mt-2 rounded-xl border border-[#DCECE4] bg-white p-2.5 text-sm leading-relaxed text-[#20332E] sm:text-base">
                         {h.detail}
                       </p>
                     )}
@@ -248,92 +412,85 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
               })}
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Stage 2: Matching (Shuffled Right Column — Zero Dimmed Unselected Options!) */}
-      {pairs.length > 0 && (
-        <div className="space-y-3 rounded-2xl border-2 border-[#D9A441] bg-[#FFF9ED] p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="v5-activity-title text-[#194C42]">
-              Chặng {hotspots.length > 0 ? '2' : '1'}: Ghép cặp kiến thức chính xác (
-              {Object.keys(matched).length}/{pairs.length})
+        {/* Active Step: MATCHING */}
+        {currentStep.kind === 'MATCHING' && pairs.length > 0 && (
+          <div className="flex min-h-0 flex-1 flex-col justify-center rounded-2xl border-2 border-[#D9A441] bg-[#FFF9ED] p-4">
+            <p className="mb-3 v5-activity-title text-[#194C42]">
+              Ghép cặp kiến thức chính xác ({Object.keys(matched).length}/{pairs.length})
             </p>
-            <span className="text-sm font-bold text-[#795039]">
-              {selectedLeft ? 'Đang chọn cột trái — chạm thẻ tương ứng bên phải' : 'Chạm 1 thẻ cột trái trước rồi ghép với cột phải'}
-            </span>
-          </div>
-          <div className="grid gap-3.5 md:grid-cols-2">
-            <div className="space-y-2.5">
-              {pairs.map((p) => {
-                const done = Boolean(matched[p.id]);
-                const active = selectedLeft === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    disabled={done}
-                    onClick={() => setSelectedLeft(p.id)}
-                    className={`min-h-[52px] w-full rounded-2xl border-2 px-4 py-3 text-left text-base font-extrabold transition cursor-pointer ${
-                      done
-                        ? 'border-[#194C42] bg-[#E5F6EE] text-[#194C42]'
-                        : active
-                          ? 'border-[#F28B30] bg-[#194C42] text-[#FFF9ED] ring-3 ring-[#D9A441]'
-                          : 'border-[#CBB890] bg-white text-[#20332E] hover:border-[#194C42] hover:bg-[#F5EBD4]'
-                    }`}
-                  >
-                    {done ? '✓ ' : ''}
-                    {p.left}
-                  </button>
-                );
-              })}
+            <div className="grid gap-3 md:grid-cols-2">
+              <div className="space-y-2.5">
+                {pairs.map((p) => {
+                  const done = Boolean(matched[p.id]);
+                  const active = selectedLeft === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      disabled={done}
+                      onClick={() => {
+                        setSelectedLeft(p.id);
+                        setHintText(null);
+                      }}
+                      className={`min-h-[50px] w-full cursor-pointer rounded-2xl border-2 px-4 py-2.5 text-left text-base font-extrabold transition ${
+                        done
+                          ? 'border-[#194C42] bg-[#E5F6EE] text-[#194C42]'
+                          : active
+                            ? 'border-[#F28B30] bg-[#194C42] text-[#FFF9ED] ring-3 ring-[#D9A441]'
+                            : 'border-[#CBB890] bg-white text-[#20332E] hover:border-[#194C42] hover:bg-[#F5EBD4]'
+                      }`}
+                    >
+                      {done ? '✓ ' : ''}
+                      {p.left}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="space-y-2.5">
+                {shuffledRight.map((p) => {
+                  const done = Boolean(matched[p.id]);
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      disabled={done}
+                      onClick={() => {
+                        if (!selectedLeft) {
+                          setHintText('Hãy chạm chọn một thẻ ở cột bên trái trước, rồi chạm thẻ giải nghĩa bên phải để ghép cặp nhé!');
+                          return;
+                        }
+                        handleRightClick(p.id);
+                      }}
+                      className={`min-h-[50px] w-full cursor-pointer rounded-2xl border-2 px-4 py-2.5 text-left text-base font-semibold transition ${
+                        done
+                          ? 'border-[#194C42] bg-[#E5F6EE] font-extrabold text-[#194C42]'
+                          : selectedLeft
+                            ? 'border-[#194C42] bg-white text-[#20332E] hover:bg-[#E7F5EE]'
+                            : 'border-[#CBB890] bg-white text-[#20332E] hover:border-[#D9A441]'
+                      }`}
+                    >
+                      {done ? '✓ ' : ''}
+                      {p.right}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div className="space-y-2.5">
-              {shuffledRight.map((p) => {
-                const done = Boolean(matched[p.id]);
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    disabled={done}
-                    onClick={() => {
-                      if (!selectedLeft) {
-                        setHintText('Hãy chạm chọn một thẻ ở cột bên trái trước, rồi chạm thẻ giải nghĩa bên phải để ghép cặp nhé!');
-                        return;
-                      }
-                      handleRightClick(p.id);
-                    }}
-                    className={`min-h-[52px] w-full rounded-2xl border-2 px-4 py-3 text-left text-base font-semibold transition cursor-pointer ${
-                      done
-                        ? 'border-[#194C42] bg-[#E5F6EE] font-extrabold text-[#194C42]'
-                        : selectedLeft
-                          ? 'border-[#194C42] bg-white text-[#20332E] hover:bg-[#E7F5EE]'
-                          : 'border-[#CBB890] bg-white text-[#20332E] hover:border-[#D9A441]'
-                    }`}
-                  >
-                    {done ? '✓ ' : ''}
-                    {p.right}
-                  </button>
-                );
-              })}
-            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Stage 3: Shuffled Follow-Up Questions (Graded Strictly by optionId) */}
-      {shuffledFollowUps.length > 0 && (
-        <div className="space-y-3.5 border-t border-[#E7DCC3] pt-4">
-          {shuffledFollowUps.map((q) => {
-            const picked = followUpAns[q.id];
-            const pickedObj = q.options.find((o) => o.id === picked);
-            return (
-              <div
-                key={q.id}
-                className="space-y-3 rounded-2xl border-2 border-[#DFD0B1] bg-[#FFFCF5] p-4"
-              >
+        {/* Active Step: FOLLOW-UP QUESTION (1 focused question per screen) */}
+        {currentStep.kind === 'FOLLOW_UP' && shuffledFollowUps[currentStep.questionIdx] && (() => {
+          const q = shuffledFollowUps[currentStep.questionIdx];
+          const picked = followUpAns[q.id];
+          const pickedObj = q.options.find((o) => o.id === picked);
+          return (
+            <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center">
+              <div className="space-y-3.5 rounded-2xl border-2 border-[#DFD0B1] bg-[#FFFCF5] p-5">
                 <p className="v5-question-text text-[#243A36]">{q.prompt}</p>
-                <div className="grid gap-2.5 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   {q.shuffledOptions.map((opt) => (
                     <button
                       key={opt.id}
@@ -342,13 +499,14 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
                       onClick={() => {
                         const next = { ...followUpAns, [q.id]: opt.id };
                         setFollowUpAns(next);
+                        setHintText(null);
                         saveMissionAttemptSelections('student', attemptScope, {
                           ...attempt,
                           selectedByQuestion: next,
                         });
                         if (!opt.isCorrect) setIncorrectCount((c) => c + 1);
                       }}
-                      className={`v5-answer-option rounded-2xl border-2 px-4 py-3 text-left transition cursor-pointer ${
+                      className={`v5-answer-option cursor-pointer rounded-2xl border-2 px-4 py-3 text-left transition ${
                         picked === opt.id
                           ? opt.isCorrect
                             ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
@@ -361,55 +519,21 @@ export function HotspotMatchingGame({ mission, studentGrade, onComplete }: Share
                   ))}
                 </div>
                 {pickedObj && (
-                  <p className="rounded-xl bg-[#EDF8F3] px-3.5 py-2.5 text-base font-semibold text-[#1E5346]">
+                  <p className="rounded-xl bg-[#EDF8F3] px-4 py-3 text-base font-semibold text-[#1E5346]">
                     {pickedObj.feedback}
                   </p>
                 )}
               </div>
-            );
-          })}
-        </div>
-      )}
-
-      {hintText && (
-        <p className="rounded-2xl border-2 border-[#F8CC65] bg-[#FFF8E6] px-4 py-3 text-base font-bold text-[#6E460D]">
-          {hintText}
-        </p>
-      )}
-
-      <div className="flex justify-end pt-1">
-        <button
-          type="button"
-          disabled={!canFinish}
-          data-testid={`complete-mission-${mission.missionId}`}
-          onClick={() => {
-            resetMissionAttempt('student', attemptScope);
-            onComplete({
-              missionId: mission.missionId,
-              score: 100,
-              maxScore: 100,
-              correctActions: hotspots.length + pairs.length + followUps.length,
-              incorrectActions: incorrectCount,
-              reviewStatus: 'AUTO_PASSED',
-              summaryText: `Hoàn thành ${mission.title} (${mission.sourceRef}, tr.${mission.printedPage}).`,
-              artifactType: mission.missionId === 'H06_M02' ? 'VOCABULARY_NOTE' : undefined,
-              artifactPayload:
-                mission.missionId === 'H06_M02'
-                  ? { pairsCount: pairs.length, dialectPairs: pairs.map((p) => `${p.left} = ${p.right}`) }
-                  : undefined,
-            });
-          }}
-          className="v5-game-btn min-h-[48px] rounded-2xl bg-[#194C42] px-6 py-3 text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] hover:bg-[#133C34] cursor-pointer"
-        >
-          Xác nhận hoàn thành nhiệm vụ
-        </button>
+            </div>
+          );
+        })()}
       </div>
-    </div>
+    </StepStageLayout>
   );
 }
 
 /* ============================================================================
- * 2. CATEGORY SORTING / CLASSIFICATION GAME (V5.0 Shuffled + Large Type)
+ * 2. CATEGORY SORTING / CLASSIFICATION GAME (V13.0 Step-by-Step Zero-Scroll)
  * ========================================================================== */
 export function CategorySortingGame({ mission, onComplete }: SharedGameProps) {
   const groups = mission.sortGroups ?? [];
@@ -425,6 +549,7 @@ export function CategorySortingGame({ mission, onComplete }: SharedGameProps) {
   );
   const [hint, setHint] = useState<string | null>(null);
   const [incorrectCount, setIncorrectCount] = useState(0);
+  const [activeStepIdx, setActiveStepIdx] = useState(0);
 
   const shuffledItems = useMemo(
     () => shuffleItemsDeterministic(items, `${attempt.attemptId}::${attemptScope}_cards`),
@@ -446,6 +571,35 @@ export function CategorySortingGame({ mission, onComplete }: SharedGameProps) {
     q.options.some((o) => o.id === followUpAns[q.id] && o.isCorrect),
   );
 
+  type SortStepDef =
+    | { kind: 'SORTING'; id: string; label: string; completed: boolean }
+    | { kind: 'FOLLOW_UP'; id: string; label: string; completed: boolean; questionIdx: number };
+
+  const stepDefs: SortStepDef[] = useMemo(() => {
+    const list: SortStepDef[] = [
+      {
+        kind: 'SORTING',
+        id: 'step_sort',
+        label: `Phân loại (${Object.keys(placed).length}/${realItems.length})`,
+        completed: allRealPlaced,
+      },
+    ];
+    shuffledFollowUps.forEach((q, idx) => {
+      const ok = q.options.some((o) => o.id === followUpAns[q.id] && o.isCorrect);
+      list.push({
+        kind: 'FOLLOW_UP',
+        id: `step_q_${q.id}`,
+        label: shuffledFollowUps.length > 1 ? `Kiểm chứng ${idx + 1}` : 'Kiểm chứng',
+        completed: ok,
+        questionIdx: idx,
+      });
+    });
+    return list;
+  }, [allRealPlaced, followUpAns, placed, realItems.length, shuffledFollowUps]);
+
+  const safeStepIdx = Math.min(activeStepIdx, stepDefs.length - 1);
+  const currentStep = stepDefs[safeStepIdx];
+
   const handleAssign = (groupId: string) => {
     if (!selectedItemId) return;
     const card = items.find((i) => i.id === selectedItemId);
@@ -454,6 +608,7 @@ export function CategorySortingGame({ mission, onComplete }: SharedGameProps) {
       setPlaced((p) => ({ ...p, [card.id]: groupId }));
       setSelectedItemId(null);
       setHint(`✓ Chính xác: "${card.label}" đã được xếp đúng nhóm!`);
+      playHeritageFeedbackTone('CORRECT', false);
     } else {
       setIncorrectCount((c) => c + 1);
       setHint(`Gợi ý: ${card.hint}`);
@@ -466,21 +621,11 @@ export function CategorySortingGame({ mission, onComplete }: SharedGameProps) {
     followUps.filter((q) => q.options.some((o) => o.id === followUpAns[q.id] && o.isCorrect)).length;
 
   return (
-    <div className="space-y-5 text-base text-[#243A36]">
-      <MissionVisualHeaderBanner
-        missionId={mission.missionId}
-        stationId={mission.stationId}
-        progressCurrent={doneSortSteps}
-        progressTotal={totalSortSteps}
-      />
-
-      {mission.missionId === 'H06_M05' && <HueSoundPreviewPanel />}
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-base font-bold text-[#2E4D44]">
-          Chạm chọn một thẻ trực quan rồi chạm vào nhóm phân loại tương ứng ({Object.keys(placed).length}/
-          {realItems.length} thẻ chính).
-        </p>
+    <StepStageLayout
+      steps={stepDefs}
+      activeStepIdx={safeStepIdx}
+      onSelectStep={setActiveStepIdx}
+      rightSlot={
         <button
           type="button"
           onClick={() => {
@@ -489,96 +634,143 @@ export function CategorySortingGame({ mission, onComplete }: SharedGameProps) {
             setPlaced({});
             setFollowUpAns({});
             setSelectedItemId(null);
+            setActiveStepIdx(0);
             setHint(null);
           }}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#D7C39A] bg-white px-3 py-1.5 text-sm font-bold text-[#28584C] hover:bg-[#F5EBD6] cursor-pointer"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#D7C39A] bg-white px-2.5 py-1 text-xs font-bold text-[#28584C] hover:bg-[#F5EBD6]"
         >
-          <RotateCcw className="h-4 w-4" />
+          <RotateCcw className="h-3.5 w-3.5" />
           <span>Trộn lại thẻ</span>
         </button>
-      </div>
+      }
+      canGoNext={currentStep.completed}
+      canComplete={allRealPlaced && allFollowUpsOk}
+      completeLabel="Hoàn thành phân loại"
+      completeTestId={`complete-mission-${mission.missionId}`}
+      statusText={
+        hint ??
+        (currentStep.kind === 'SORTING'
+          ? allRealPlaced
+            ? '✓ Đã xếp đúng toàn bộ thẻ phân loại!'
+            : 'Chạm chọn 1 thẻ bên trái rồi chạm nhóm phân loại tương ứng bên phải'
+          : currentStep.completed
+            ? '✓ Câu trả lời chính xác!'
+            : 'Chọn đáp án phù hợp nhất')
+      }
+      onComplete={() => {
+        resetMissionAttempt('student', attemptScope);
+        onComplete({
+          missionId: mission.missionId,
+          score: 100,
+          maxScore: 100,
+          correctActions: realItems.length + followUps.length,
+          incorrectActions: incorrectCount,
+          reviewStatus: 'AUTO_PASSED',
+          summaryText: `Phân loại hoàn chỉnh ${mission.title} (${mission.sourceRef}, tr.${mission.printedPage}).`,
+        });
+      }}
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        <MissionVisualHeaderBanner
+          missionId={mission.missionId}
+          stationId={mission.stationId}
+          progressCurrent={doneSortSteps}
+          progressTotal={totalSortSteps}
+        />
 
-      {/* Unplaced Shuffled Visual Specimen Cards */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {shuffledItems
-          .filter((i) => !placed[i.id])
-          .map((item) => {
-            const active = selectedItemId === item.id;
-            const motif = getItemVisualGlyph(item.label, item.description);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setSelectedItemId(item.id);
-                  if (item.correctGroupId === '__DISTRACTOR__') {
-                    setHint(`Lưu ý: "${item.label}" — ${item.hint}`);
-                  }
-                }}
-                className={`flex items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left transition cursor-pointer ${
-                  active
-                    ? 'border-[#E98B59] bg-[#FFF4E6] ring-2 ring-[#F8CC65] shadow-sm'
-                    : 'border-[#EBD9B5] bg-[#FFFCF5] hover:border-[#559B72] hover:bg-[#FFF8E8]'
-                }`}
-              >
-                <div className="shrink-0 rounded-xl border border-[#EBD9B5] bg-white p-1">
-                  <HeritageMotifIcon motif={motif} className="h-10 w-10" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-base font-extrabold text-[#243A36]">{item.label}</p>
-                  <p className="text-sm leading-snug text-[#4E6961]">{item.description}</p>
-                </div>
-              </button>
-            );
-          })}
-      </div>
+        {mission.missionId === 'H06_M05' && <HueSoundPreviewPanel />}
 
-      {/* Target Bins */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {groups.map((g) => {
-          const placedHere = items.filter((i) => placed[i.id] === g.id);
-          return (
-            <button
-              key={g.id}
-              type="button"
-              onClick={() => handleAssign(g.id)}
-              className="rounded-2xl border-2 border-dashed border-[#C9B48A] bg-[#FFFCF5] p-4 text-left transition hover:border-[#28584C] hover:bg-[#F2F9F6] cursor-pointer"
-            >
-              <p className="font-display text-lg font-black" style={{ color: g.accentColor }}>
-                {g.title}
+        {currentStep.kind === 'SORTING' ? (
+          <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1.05fr_1fr]">
+            {/* Left: Unplaced Specimen Cards */}
+            <div className="flex min-h-0 flex-col gap-2">
+              <p className="text-sm font-extrabold text-[#194C42]">
+                Thẻ tư liệu cần phân loại ({realItems.length - Object.keys(placed).length} thẻ chính còn lại)
               </p>
-              {g.subtitle && <p className="mt-0.5 text-sm text-[#5B7169]">{g.subtitle}</p>}
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {placedHere.length === 0 ? (
-                  <span className="text-sm italic text-[#7A8B85]">Chạm để xếp thẻ vào đây</span>
-                ) : (
-                  placedHere.map((c) => (
-                    <span
-                      key={c.id}
-                      className="rounded-lg bg-emerald-100 px-2.5 py-1 text-sm font-extrabold text-emerald-900"
-                    >
-                      ✓ {c.label}
-                    </span>
-                  ))
-                )}
+              <div className="grid gap-2.5 overflow-y-auto pr-0.5 sm:grid-cols-2 lg:max-h-[54vh]">
+                {shuffledItems
+                  .filter((i) => !placed[i.id])
+                  .map((item) => {
+                    const active = selectedItemId === item.id;
+                    const motif = getItemVisualGlyph(item.label, item.description);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedItemId(item.id);
+                          if (item.correctGroupId === '__DISTRACTOR__') {
+                            setHint(`Lưu ý: "${item.label}" — ${item.hint}`);
+                          } else {
+                            setHint(`Đang chọn "${item.label}" — chạm nhóm phân loại bên phải để xếp vào.`);
+                          }
+                        }}
+                        className={`flex cursor-pointer items-center gap-2.5 rounded-2xl border-2 px-3 py-2.5 text-left transition ${
+                          active
+                            ? 'border-[#E98B59] bg-[#FFF4E6] ring-2 ring-[#F8CC65] shadow-sm'
+                            : 'border-[#EBD9B5] bg-[#FFFCF5] hover:border-[#559B72] hover:bg-[#FFF8E8]'
+                        }`}
+                      >
+                        <div className="shrink-0 rounded-xl border border-[#EBD9B5] bg-white p-1">
+                          <HeritageMotifIcon motif={motif} className="h-9 w-9" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-extrabold text-[#243A36] sm:text-base">{item.label}</p>
+                          <p className="text-xs leading-snug text-[#4E6961] sm:text-sm">{item.description}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
               </div>
-            </button>
-          );
-        })}
-      </div>
+            </div>
 
-      {shuffledFollowUps.length > 0 && (
-        <div className="space-y-3 border-t border-[#E7DCC3] pt-4">
-          {shuffledFollowUps.map((q) => {
-            const picked = followUpAns[q.id];
-            const pickedObj = q.options.find((o) => o.id === picked);
-            return (
-              <div
-                key={q.id}
-                className="space-y-3 rounded-2xl border-2 border-[#DFD0B1] bg-[#FFFCF5] p-4"
-              >
+            {/* Right: Target Classification Bins */}
+            <div className="flex min-h-0 flex-col gap-2">
+              <p className="text-sm font-extrabold text-[#194C42]">Nhóm phân loại</p>
+              <div className="grid gap-2.5 overflow-y-auto pr-0.5 lg:max-h-[54vh]">
+                {groups.map((g) => {
+                  const placedHere = items.filter((i) => placed[i.id] === g.id);
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => handleAssign(g.id)}
+                      className="cursor-pointer rounded-2xl border-2 border-dashed border-[#C9B48A] bg-[#FFFCF5] p-3.5 text-left transition hover:border-[#28584C] hover:bg-[#F2F9F6]"
+                    >
+                      <p className="font-display text-base font-black sm:text-lg" style={{ color: g.accentColor }}>
+                        {g.title}
+                      </p>
+                      {g.subtitle && <p className="mt-0.5 text-xs text-[#5B7169] sm:text-sm">{g.subtitle}</p>}
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {placedHere.length === 0 ? (
+                          <span className="text-xs italic text-[#7A8B85] sm:text-sm">Chạm để xếp thẻ vào đây</span>
+                        ) : (
+                          placedHere.map((c) => (
+                            <span
+                              key={c.id}
+                              className="rounded-lg bg-emerald-100 px-2.5 py-0.5 text-xs font-extrabold text-emerald-900 sm:text-sm"
+                            >
+                              ✓ {c.label}
+                            </span>
+                          ))
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        ) : (() => {
+          const q = shuffledFollowUps[currentStep.questionIdx];
+          if (!q) return null;
+          const picked = followUpAns[q.id];
+          const pickedObj = q.options.find((o) => o.id === picked);
+          return (
+            <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center">
+              <div className="space-y-3.5 rounded-2xl border-2 border-[#DFD0B1] bg-[#FFFCF5] p-5">
                 <p className="v5-question-text text-[#243A36]">{q.prompt}</p>
-                <div className="grid gap-2.5 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   {q.shuffledOptions.map((opt) => (
                     <button
                       key={opt.id}
@@ -587,13 +779,14 @@ export function CategorySortingGame({ mission, onComplete }: SharedGameProps) {
                       onClick={() => {
                         const next = { ...followUpAns, [q.id]: opt.id };
                         setFollowUpAns(next);
+                        setHint(null);
                         saveMissionAttemptSelections('student', attemptScope, {
                           ...attempt,
                           selectedByQuestion: next,
                         });
                         if (!opt.isCorrect) setIncorrectCount((c) => c + 1);
                       }}
-                      className={`v5-answer-option rounded-2xl border-2 px-4 py-3 text-left transition cursor-pointer ${
+                      className={`v5-answer-option cursor-pointer rounded-2xl border-2 px-4 py-3 text-left transition ${
                         picked === opt.id
                           ? opt.isCorrect
                             ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
@@ -606,50 +799,21 @@ export function CategorySortingGame({ mission, onComplete }: SharedGameProps) {
                   ))}
                 </div>
                 {pickedObj && (
-                  <p className="rounded-xl bg-[#EDF8F3] px-3.5 py-2.5 text-base font-semibold text-[#1E5346]">
+                  <p className="rounded-xl bg-[#EDF8F3] px-4 py-3 text-base font-semibold text-[#1E5346]">
                     {pickedObj.feedback}
                   </p>
                 )}
               </div>
-            );
-          })}
-        </div>
-      )}
-
-      {hint && (
-        <p className="rounded-2xl border-2 border-[#F8CC65] bg-[#FFF8E6] px-4 py-3 text-base font-bold text-[#6E460D]">
-          {hint}
-        </p>
-      )}
-
-      <div className="flex justify-end">
-        <button
-          type="button"
-          disabled={!allRealPlaced || !allFollowUpsOk}
-          data-testid={`complete-mission-${mission.missionId}`}
-          onClick={() => {
-            resetMissionAttempt('student', attemptScope);
-            onComplete({
-              missionId: mission.missionId,
-              score: 100,
-              maxScore: 100,
-              correctActions: realItems.length + followUps.length,
-              incorrectActions: incorrectCount,
-              reviewStatus: 'AUTO_PASSED',
-              summaryText: `Phân loại hoàn chỉnh ${mission.title} (${mission.sourceRef}, tr.${mission.printedPage}).`,
-            });
-          }}
-          className="v5-game-btn min-h-[48px] rounded-2xl bg-[#194C42] px-6 py-3 text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] hover:bg-[#133C34] cursor-pointer"
-        >
-          Hoàn thành phân loại
-        </button>
+            </div>
+          );
+        })()}
       </div>
-    </div>
+    </StepStageLayout>
   );
 }
 
 /* ============================================================================
- * 3. SEQUENCE / TERRAIN SLOPE / WATER JOURNEY GAME (V5.0 Shuffled + Large Type)
+ * 3. SEQUENCE / TERRAIN SLOPE / WATER JOURNEY GAME (V13.0 Step-by-Step)
  * ========================================================================== */
 export function SequenceTimelineGame({ mission, onComplete }: SharedGameProps) {
   const steps = mission.sequenceSteps ?? [];
@@ -668,6 +832,7 @@ export function SequenceTimelineGame({ mission, onComplete }: SharedGameProps) {
   );
   const [feedback, setFeedback] = useState<string | null>(null);
   const [incorrectCount, setIncorrectCount] = useState(0);
+  const [activeStepIdx, setActiveStepIdx] = useState(0);
 
   const shuffledFollowUps = useMemo(
     () =>
@@ -693,6 +858,7 @@ export function SequenceTimelineGame({ mission, onComplete }: SharedGameProps) {
     if (isCorrect) {
       setCheckedOk(true);
       setFeedback('✓ Tuyệt vời! Thứ tự hoàn toàn chính xác.');
+      playHeritageFeedbackTone('CORRECT', false);
     } else {
       setIncorrectCount((c) => c + 1);
       setFeedback('Chưa đúng thứ tự — em hãy quan sát lại chiều biến đổi hoặc trình tự thời gian nhé!');
@@ -703,93 +869,176 @@ export function SequenceTimelineGame({ mission, onComplete }: SharedGameProps) {
     q.options.some((o) => o.id === followUpAns[q.id] && o.isCorrect),
   );
 
+  type SeqStepDef =
+    | { kind: 'SEQUENCE'; id: string; label: string; completed: boolean }
+    | { kind: 'FOLLOW_UP'; id: string; label: string; completed: boolean; questionIdx: number };
+
+  const stepDefs: SeqStepDef[] = useMemo(() => {
+    const list: SeqStepDef[] = [
+      {
+        kind: 'SEQUENCE',
+        id: 'step_seq',
+        label: 'Sắp xếp trình tự',
+        completed: checkedOk,
+      },
+    ];
+    shuffledFollowUps.forEach((q, idx) => {
+      const ok = q.options.some((o) => o.id === followUpAns[q.id] && o.isCorrect);
+      list.push({
+        kind: 'FOLLOW_UP',
+        id: `step_q_${q.id}`,
+        label: shuffledFollowUps.length > 1 ? `Kiểm chứng ${idx + 1}` : 'Kiểm chứng',
+        completed: ok,
+        questionIdx: idx,
+      });
+    });
+    return list;
+  }, [checkedOk, followUpAns, shuffledFollowUps]);
+
+  const safeStepIdx = Math.min(activeStepIdx, stepDefs.length - 1);
+  const currentStep = stepDefs[safeStepIdx];
+
   const seqTotal = 1 + followUps.length;
   const seqDone =
     (checkedOk ? 1 : 0) +
     followUps.filter((q) => q.options.some((o) => o.id === followUpAns[q.id] && o.isCorrect)).length;
 
+  const hasNatureVisual =
+    mission.sequenceVisualMode === 'TERRAIN_SLOPE' ||
+    mission.sequenceVisualMode === 'WATER_JOURNEY';
+
   return (
-    <div className="space-y-5 text-base text-[#243A36]">
-      <MissionVisualHeaderBanner
-        missionId={mission.missionId}
-        stationId={mission.stationId}
-        progressCurrent={seqDone}
-        progressTotal={seqTotal}
-      />
+    <StepStageLayout
+      steps={stepDefs}
+      activeStepIdx={safeStepIdx}
+      onSelectStep={(idx) => {
+        if (idx > 0 && !checkedOk) {
+          setFeedback('Hãy bấm "Kiểm tra trình tự" đúng trước khi sang bước kiểm chứng nhé!');
+          return;
+        }
+        setActiveStepIdx(idx);
+      }}
+      canGoNext={currentStep.completed}
+      canComplete={checkedOk && allFollowUpsOk}
+      completeLabel="Xác nhận hoàn thành"
+      completeTestId={`complete-mission-${mission.missionId}`}
+      statusText={
+        feedback ??
+        (currentStep.kind === 'SEQUENCE'
+          ? 'Sắp xếp các mốc theo đúng trình tự rồi bấm "Kiểm tra trình tự"'
+          : currentStep.completed
+            ? '✓ Câu trả lời chính xác!'
+            : 'Chọn đáp án chính xác nhất')
+      }
+      onComplete={() => {
+        resetMissionAttempt('student', attemptScope);
+        onComplete({
+          missionId: mission.missionId,
+          score: 100,
+          maxScore: 100,
+          correctActions: steps.length + followUps.length,
+          incorrectActions: incorrectCount,
+          reviewStatus: 'AUTO_PASSED',
+          summaryText: `Hoàn thiện trình tự ${mission.title} (${mission.sourceRef}, tr.${mission.printedPage}).`,
+        });
+      }}
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        <MissionVisualHeaderBanner
+          missionId={mission.missionId}
+          stationId={mission.stationId}
+          progressCurrent={seqDone}
+          progressTotal={seqTotal}
+        />
 
-      {/* V11.3 Rich Multi-Layered 2D Terrain & Water Flow Simulation Stage */}
-      {(mission.sequenceVisualMode === 'TERRAIN_SLOPE' ||
-        mission.sequenceVisualMode === 'WATER_JOURNEY') && (
-        <HueNatureSimulationStage mode={mission.sequenceVisualMode} checkedOk={checkedOk} />
-      )}
-
-      <div className="space-y-2.5">
-        {order.map((step, idx) => (
+        {currentStep.kind === 'SEQUENCE' ? (
           <div
-            key={step.id}
-            className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[#D6C6A4] bg-white p-3.5"
+            className={`grid min-h-0 flex-1 gap-4 ${
+              hasNatureVisual ? 'lg:grid-cols-[1fr_1.15fr] lg:items-start' : 'mx-auto w-full max-w-4xl'
+            }`}
           >
-            <div className="flex min-w-0 items-center gap-3">
-              <span
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-base font-black text-white"
-                style={{ backgroundColor: step.color }}
-              >
-                {idx + 1}
-              </span>
-              <div className="min-w-0">
-                <p className="text-base font-extrabold text-[#243A36]">
-                  {step.label} <span className="font-semibold text-[#5B7169]">· {step.eraOrZone}</span>
-                </p>
-                <p className="text-sm leading-relaxed text-[#4C645C]">{step.description}</p>
+            {(mission.sequenceVisualMode === 'TERRAIN_SLOPE' ||
+              mission.sequenceVisualMode === 'WATER_JOURNEY') && (
+              <HueNatureSimulationStage
+                mode={mission.sequenceVisualMode}
+                checkedOk={checkedOk}
+              />
+            )}
+
+            <div className="flex min-h-0 flex-col gap-2.5">
+              <div className="space-y-2 overflow-y-auto pr-0.5 lg:max-h-[48vh]">
+                {order.map((step, idx) => (
+                  <div
+                    key={step.id}
+                    className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[#D6C6A4] bg-[#FFFCF5] p-3"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-black text-white"
+                        style={{ backgroundColor: step.color }}
+                      >
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-extrabold text-[#243A36] sm:text-base">
+                          {step.label}{' '}
+                          <span className="font-semibold text-[#5B7169]">· {step.eraOrZone}</span>
+                        </p>
+                        <p className="text-xs leading-snug text-[#4C645C] sm:text-sm">
+                          {step.description}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 gap-1.5">
+                      <button
+                        type="button"
+                        aria-label="Di chuyển lên"
+                        disabled={idx === 0}
+                        onClick={() => move(idx, -1)}
+                        className="flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#CBB890] bg-white text-[#20332E] hover:bg-[#EFE2C5] disabled:bg-[#EAE3D5] disabled:text-[#787062]"
+                      >
+                        <ArrowUp className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Di chuyển xuống"
+                        disabled={idx === order.length - 1}
+                        onClick={() => move(idx, 1)}
+                        className="flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-xl border-2 border-[#CBB890] bg-white text-[#20332E] hover:bg-[#EFE2C5] disabled:bg-[#EAE3D5] disabled:text-[#787062]"
+                      >
+                        <ArrowDown className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={verifyOrder}
+                  className="v5-game-btn cursor-pointer rounded-xl border-2 border-[#28584C] bg-[#EEF7F4] px-5 py-2 text-sm font-extrabold text-[#28584C] hover:bg-[#DFF1EB]"
+                >
+                  Kiểm tra trình tự
+                </button>
+                {checkedOk && (
+                  <span className="text-sm font-extrabold text-emerald-700">
+                    ✓ Đã xác nhận đúng thứ tự
+                  </span>
+                )}
               </div>
             </div>
-            <div className="flex shrink-0 gap-1.5">
-              <button
-                type="button"
-                aria-label="Di chuyển lên"
-                disabled={idx === 0}
-                onClick={() => move(idx, -1)}
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border-2 border-[#CBB890] bg-[#FFF9ED] text-[#20332E] disabled:bg-[#EAE3D5] disabled:text-[#787062] hover:bg-[#EFE2C5] cursor-pointer"
-              >
-                <ArrowUp className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Di chuyển xuống"
-                disabled={idx === order.length - 1}
-                onClick={() => move(idx, 1)}
-                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border-2 border-[#CBB890] bg-[#FFF9ED] text-[#20332E] disabled:bg-[#EAE3D5] disabled:text-[#787062] hover:bg-[#EFE2C5] cursor-pointer"
-              >
-                <ArrowDown className="h-4 w-4" />
-              </button>
-            </div>
           </div>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={verifyOrder}
-          className="v5-game-btn rounded-2xl border-2 border-[#28584C] bg-[#EEF7F4] px-5 py-2.5 text-[#28584C] hover:bg-[#DFF1EB] cursor-pointer"
-        >
-          Kiểm tra trình tự
-        </button>
-        {feedback && <span className="text-base font-bold text-[#6E460D]">{feedback}</span>}
-      </div>
-
-      {checkedOk && shuffledFollowUps.length > 0 && (
-        <div className="space-y-3 border-t border-[#E7DCC3] pt-4">
-          {shuffledFollowUps.map((q) => {
-            const picked = followUpAns[q.id];
-            const pickedObj = q.options.find((o) => o.id === picked);
-            return (
-              <div
-                key={q.id}
-                className="space-y-3 rounded-2xl border-2 border-[#DFD0B1] bg-[#FFFCF5] p-4"
-              >
+        ) : (() => {
+          const q = shuffledFollowUps[currentStep.questionIdx];
+          if (!q) return null;
+          const picked = followUpAns[q.id];
+          const pickedObj = q.options.find((o) => o.id === picked);
+          return (
+            <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center">
+              <div className="space-y-3.5 rounded-2xl border-2 border-[#DFD0B1] bg-[#FFFCF5] p-5">
                 <p className="v5-question-text text-[#243A36]">{q.prompt}</p>
-                <div className="grid gap-2.5 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   {q.shuffledOptions.map((opt) => (
                     <button
                       key={opt.id}
@@ -798,13 +1047,14 @@ export function SequenceTimelineGame({ mission, onComplete }: SharedGameProps) {
                       onClick={() => {
                         const next = { ...followUpAns, [q.id]: opt.id };
                         setFollowUpAns(next);
+                        setFeedback(null);
                         saveMissionAttemptSelections('student', attemptScope, {
                           ...attempt,
                           selectedByQuestion: next,
                         });
                         if (!opt.isCorrect) setIncorrectCount((c) => c + 1);
                       }}
-                      className={`v5-answer-option rounded-2xl border-2 px-4 py-3 text-left transition cursor-pointer ${
+                      className={`v5-answer-option cursor-pointer rounded-2xl border-2 px-4 py-3 text-left transition ${
                         picked === opt.id
                           ? opt.isCorrect
                             ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
@@ -817,44 +1067,21 @@ export function SequenceTimelineGame({ mission, onComplete }: SharedGameProps) {
                   ))}
                 </div>
                 {pickedObj && (
-                  <p className="rounded-xl bg-[#EDF8F3] px-3.5 py-2.5 text-base font-semibold text-[#1E5346]">
+                  <p className="rounded-xl bg-[#EDF8F3] px-4 py-3 text-base font-semibold text-[#1E5346]">
                     {pickedObj.feedback}
                   </p>
                 )}
               </div>
-            );
-          })}
-        </div>
-      )}
-
-      <div className="flex justify-end">
-        <button
-          type="button"
-          disabled={!checkedOk || !allFollowUpsOk}
-          data-testid={`complete-mission-${mission.missionId}`}
-          onClick={() => {
-            resetMissionAttempt('student', attemptScope);
-            onComplete({
-              missionId: mission.missionId,
-              score: 100,
-              maxScore: 100,
-              correctActions: steps.length + followUps.length,
-              incorrectActions: incorrectCount,
-              reviewStatus: 'AUTO_PASSED',
-              summaryText: `Hoàn thiện trình tự ${mission.title} (${mission.sourceRef}, tr.${mission.printedPage}).`,
-            });
-          }}
-          className="v5-game-btn min-h-[48px] rounded-2xl bg-[#194C42] px-6 py-3 text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] hover:bg-[#133C34] cursor-pointer"
-        >
-          Xác nhận hoàn thành
-        </button>
+            </div>
+          );
+        })()}
       </div>
-    </div>
+    </StepStageLayout>
   );
 }
 
 /* ============================================================================
- * 4. SVG CHART & DATA ANALYSIS LABORATORY (H07_M04, H08_M02, H08_M03)
+ * 4. SVG CHART & DATA ANALYSIS LABORATORY (V13.0 Pinned-Chart 2-Column Steps)
  * ========================================================================== */
 function InteractiveSvgChart({ spec }: { spec: ChartSeriesSpec }) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -871,16 +1098,16 @@ function InteractiveSvgChart({ spec }: { spec: ChartSeriesSpec }) {
   const stepX = plotW / Math.max(spec.labels.length, 1);
 
   return (
-    <div className="space-y-2 rounded-2xl border-2 border-[#D6C7A7] bg-white p-4">
+    <div className="space-y-2 rounded-2xl border-2 border-[#D6C7A7] bg-[#FFFCF5] p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="font-display text-lg font-black text-[#243A36]">{spec.title}</p>
-          <p className="text-sm text-[#556D65]">
+          <p className="font-display text-base font-black text-[#243A36] sm:text-lg">{spec.title}</p>
+          <p className="text-xs text-[#556D65] sm:text-sm">
             {spec.subtitle} · {spec.sourceYearNote}
           </p>
         </div>
         {hoverIdx !== null && (
-          <span className="rounded-xl bg-[#28584C] px-3 py-1 font-mono text-sm font-bold text-[#FFF8E8]">
+          <span className="rounded-xl bg-[#28584C] px-2.5 py-1 font-mono text-xs font-bold text-[#FFF8E8] sm:text-sm">
             {spec.labels[hoverIdx]}: {spec.barValues[hoverIdx]} {spec.barUnit}
             {spec.lineOrSecondValues
               ? ` · ${spec.lineOrSecondValues[hoverIdx]} ${spec.lineOrSecondUnit ?? ''}`
@@ -889,7 +1116,7 @@ function InteractiveSvgChart({ spec }: { spec: ChartSeriesSpec }) {
         )}
       </div>
 
-      <svg viewBox={`0 0 ${w} ${h}`} className="h-52 w-full">
+      <svg viewBox={`0 0 ${w} ${h}`} className="h-48 w-full sm:h-52">
         {[0, 0.25, 0.5, 0.75, 1].map((t) => {
           const y = padT + plotH * (1 - t);
           return (
@@ -905,7 +1132,8 @@ function InteractiveSvgChart({ spec }: { spec: ChartSeriesSpec }) {
         {spec.barValues.map((val, i) => {
           const barW = Math.max(10, stepX * (spec.kind === 'GROUPED_BAR' ? 0.32 : 0.55));
           const barH = (val / maxBar) * plotH;
-          const x = padL + i * stepX + (stepX - barW) / 2 - (spec.kind === 'GROUPED_BAR' ? barW * 0.5 : 0);
+          const x =
+            padL + i * stepX + (stepX - barW) / 2 - (spec.kind === 'GROUPED_BAR' ? barW * 0.5 : 0);
           const y = padT + plotH - barH;
           return (
             <g
@@ -969,7 +1197,7 @@ function InteractiveSvgChart({ spec }: { spec: ChartSeriesSpec }) {
         )}
       </svg>
 
-      <div className="flex flex-wrap gap-4 text-sm font-bold text-[#4A625A]">
+      <div className="flex flex-wrap gap-4 text-xs font-bold text-[#4A625A] sm:text-sm">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-3 w-3 rounded-xs bg-[#38A3A5]" />
           {spec.barSeriesLabel} ({spec.barUnit})
@@ -999,6 +1227,7 @@ export function ChartDataLabGame({ mission, onComplete }: SharedGameProps) {
   const [scenarioAns, setScenarioAns] = useState<Record<string, string>>({});
   const [openText, setOpenText] = useState('');
   const [incorrectCount, setIncorrectCount] = useState(0);
+  const [activeStepIdx, setActiveStepIdx] = useState(0);
 
   const shuffledFollowUps = useMemo(
     () =>
@@ -1026,6 +1255,45 @@ export function ChartDataLabGame({ mission, onComplete }: SharedGameProps) {
   );
   const openOk = !mission.openPrompt || openText.trim().length >= mission.openPrompt.minChars;
 
+  type ChartStepDef =
+    | { kind: 'QUESTION'; id: string; label: string; completed: boolean; idx: number }
+    | { kind: 'SCENARIO'; id: string; label: string; completed: boolean; idx: number }
+    | { kind: 'OPEN'; id: string; label: string; completed: boolean };
+
+  const stepDefs: ChartStepDef[] = useMemo(() => {
+    const list: ChartStepDef[] = [];
+    shuffledFollowUps.forEach((q, idx) => {
+      list.push({
+        kind: 'QUESTION',
+        id: `chart_q_${q.id}`,
+        label: `Phân tích ${idx + 1}`,
+        completed: q.options.some((o) => o.id === answers[q.id] && o.isCorrect),
+        idx,
+      });
+    });
+    shuffledScenarios.forEach((sc, idx) => {
+      list.push({
+        kind: 'SCENARIO',
+        id: `chart_sc_${sc.id}`,
+        label: `Tình huống ${idx + 1}`,
+        completed: sc.options.some((o) => o.id === scenarioAns[sc.id] && o.isRecommended),
+        idx,
+      });
+    });
+    if (mission.openPrompt) {
+      list.push({
+        kind: 'OPEN',
+        id: 'chart_open',
+        label: 'Đề xuất của em',
+        completed: openOk,
+      });
+    }
+    return list;
+  }, [answers, mission.openPrompt, openOk, scenarioAns, shuffledFollowUps, shuffledScenarios]);
+
+  const safeStepIdx = Math.min(activeStepIdx, Math.max(0, stepDefs.length - 1));
+  const currentStep = stepDefs[safeStepIdx];
+
   const chartTotal = followUps.length + scenarios.length + (mission.openPrompt ? 1 : 0);
   const chartDone =
     followUps.filter((q) => q.options.some((o) => o.id === answers[q.id] && o.isCorrect)).length +
@@ -1033,157 +1301,160 @@ export function ChartDataLabGame({ mission, onComplete }: SharedGameProps) {
     (mission.openPrompt && openOk ? 1 : 0);
 
   return (
-    <div className="space-y-5 text-base text-[#243A36]">
-      <MissionVisualHeaderBanner
-        missionId={mission.missionId}
-        stationId={mission.stationId}
-        progressCurrent={chartDone}
-        progressTotal={chartTotal}
-      />
-      {mission.chartSpec && <InteractiveSvgChart spec={mission.chartSpec} />}
+    <StepStageLayout
+      steps={stepDefs}
+      activeStepIdx={safeStepIdx}
+      onSelectStep={setActiveStepIdx}
+      canGoNext={currentStep ? currentStep.completed : true}
+      canComplete={allQuestionsOk && allScenariosOk && openOk}
+      completeLabel="Lưu kết quả phân tích"
+      completeTestId={`complete-mission-${mission.missionId}`}
+      statusText={
+        currentStep?.completed
+          ? '✓ Bước hiện tại đã hoàn thành — em có thể tiếp tục!'
+          : 'Quan sát biểu đồ bên trái và hoàn thành yêu cầu bên phải'
+      }
+      onComplete={() => {
+        resetMissionAttempt('student', attemptScope);
+        onComplete({
+          missionId: mission.missionId,
+          score: 100,
+          maxScore: 100,
+          correctActions: followUps.length + scenarios.length,
+          incorrectActions: incorrectCount,
+          reviewStatus: mission.openPrompt ? 'PENDING_REVIEW' : 'AUTO_PASSED',
+          summaryText: `Hoàn thành phân tích số liệu ${mission.title} (${mission.sourceRef}, tr.${mission.printedPage}).`,
+          artifactType: mission.stationId === 'HUE-07' ? 'CLIMATE_LAB' : 'POPULATION_LAB',
+          artifactPayload: {
+            chartTitle: mission.chartSpec?.title,
+            answers,
+            openResponse: openText.trim() || undefined,
+          },
+        });
+      }}
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        <MissionVisualHeaderBanner
+          missionId={mission.missionId}
+          stationId={mission.stationId}
+          progressCurrent={chartDone}
+          progressTotal={chartTotal}
+        />
 
-      <div className="space-y-3.5">
-        {shuffledFollowUps.map((q) => {
-          const picked = answers[q.id];
-          const pickedObj = q.options.find((o) => o.id === picked);
-          return (
-            <div
-              key={q.id}
-              className="space-y-3 rounded-2xl border-2 border-[#DFD0B1] bg-[#FFFCF5] p-4"
-            >
-              <p className="v5-question-text text-[#243A36]">{q.prompt}</p>
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                {q.shuffledOptions.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    data-option-id={opt.id}
-                    onClick={() => {
-                      const next = { ...answers, [q.id]: opt.id };
-                      setAnswers(next);
-                      saveMissionAttemptSelections('student', attemptScope, {
-                        ...attempt,
-                        selectedByQuestion: next,
-                      });
-                      if (!opt.isCorrect) setIncorrectCount((c) => c + 1);
-                    }}
-                    className={`v5-answer-option rounded-2xl border-2 px-4 py-3 text-left transition cursor-pointer ${
-                      picked === opt.id
-                        ? opt.isCorrect
-                          ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
-                          : 'border-amber-500 bg-amber-50 text-amber-950'
-                        : 'border-[#D7C7A5] bg-white hover:border-[#28584C] hover:bg-[#FAF5E8]'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              {pickedObj && (
-                <p className="rounded-xl bg-[#EDF8F3] px-3.5 py-2.5 text-base font-semibold text-[#1E5346]">
-                  {pickedObj.feedback}
-                </p>
-              )}
-            </div>
-          );
-        })}
-      </div>
+        <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1.15fr_1fr] lg:items-start">
+          {/* Pinned Interactive Chart on Left (never scrolls away while answering!) */}
+          {mission.chartSpec && <InteractiveSvgChart spec={mission.chartSpec} />}
 
-      {shuffledScenarios.length > 0 && (
-        <div className="space-y-3.5 border-t border-[#E7DCC3] pt-4">
-          {shuffledScenarios.map((sc) => {
-            const picked = scenarioAns[sc.id];
-            const pickedObj = sc.options.find((o) => o.id === picked);
-            return (
-              <div
-                key={sc.id}
-                className="space-y-3 rounded-2xl border-2 border-[#DFD0B1] bg-white p-4"
-              >
-                <p className="v5-question-text text-[#28584C]">{sc.title}</p>
-                <p className="v5-learning-body text-[#3C544C]">{sc.situation}</p>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  {sc.shuffledOptions.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      data-option-id={opt.id}
-                      onClick={() => {
-                        setScenarioAns((p) => ({ ...p, [sc.id]: opt.id }));
-                        if (!opt.isRecommended) setIncorrectCount((c) => c + 1);
-                      }}
-                      className={`v5-answer-option rounded-2xl border-2 px-4 py-3 text-left transition cursor-pointer ${
-                        picked === opt.id
-                          ? opt.isRecommended
-                            ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
-                            : 'border-amber-500 bg-amber-50 text-amber-950'
-                          : 'border-[#D7C7A5] bg-[#FDFAF2] hover:border-[#28584C]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+          {/* Focused Single Step Card on Right */}
+          <div className="flex min-h-0 flex-col justify-center">
+            {currentStep?.kind === 'QUESTION' && shuffledFollowUps[currentStep.idx] && (() => {
+              const q = shuffledFollowUps[currentStep.idx];
+              const picked = answers[q.id];
+              const pickedObj = q.options.find((o) => o.id === picked);
+              return (
+                <div className="space-y-3 rounded-2xl border-2 border-[#DFD0B1] bg-[#FFFCF5] p-4">
+                  <p className="v5-question-text text-[#243A36]">{q.prompt}</p>
+                  <div className="grid gap-2.5">
+                    {q.shuffledOptions.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        data-option-id={opt.id}
+                        onClick={() => {
+                          const next = { ...answers, [q.id]: opt.id };
+                          setAnswers(next);
+                          saveMissionAttemptSelections('student', attemptScope, {
+                            ...attempt,
+                            selectedByQuestion: next,
+                          });
+                          if (!opt.isCorrect) setIncorrectCount((c) => c + 1);
+                        }}
+                        className={`v5-answer-option cursor-pointer rounded-2xl border-2 px-4 py-2.5 text-left transition ${
+                          picked === opt.id
+                            ? opt.isCorrect
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
+                              : 'border-amber-500 bg-amber-50 text-amber-950'
+                            : 'border-[#D7C7A5] bg-white hover:border-[#28584C] hover:bg-[#FAF5E8]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  {pickedObj && (
+                    <p className="rounded-xl bg-[#EDF8F3] px-3.5 py-2.5 text-sm font-semibold text-[#1E5346] sm:text-base">
+                      {pickedObj.feedback}
+                    </p>
+                  )}
                 </div>
-                {pickedObj && (
-                  <p className="rounded-xl bg-[#EDF8F3] px-3.5 py-2.5 text-base font-semibold text-[#1E5346]">
-                    {pickedObj.feedback}
-                  </p>
-                )}
+              );
+            })()}
+
+            {currentStep?.kind === 'SCENARIO' && shuffledScenarios[currentStep.idx] && (() => {
+              const sc = shuffledScenarios[currentStep.idx];
+              const picked = scenarioAns[sc.id];
+              const pickedObj = sc.options.find((o) => o.id === picked);
+              return (
+                <div className="space-y-3 rounded-2xl border-2 border-[#DFD0B1] bg-[#FFFCF5] p-4">
+                  <p className="v5-question-text text-[#28584C]">{sc.title}</p>
+                  <p className="v5-learning-body text-[#3C544C]">{sc.situation}</p>
+                  <div className="grid gap-2.5">
+                    {sc.shuffledOptions.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        data-option-id={opt.id}
+                        onClick={() => {
+                          setScenarioAns((p) => ({ ...p, [sc.id]: opt.id }));
+                          if (!opt.isRecommended) setIncorrectCount((c) => c + 1);
+                        }}
+                        className={`v5-answer-option cursor-pointer rounded-2xl border-2 px-4 py-2.5 text-left transition ${
+                          picked === opt.id
+                            ? opt.isRecommended
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
+                              : 'border-amber-500 bg-amber-50 text-amber-950'
+                            : 'border-[#D7C7A5] bg-white hover:border-[#28584C]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  {pickedObj && (
+                    <p className="rounded-xl bg-[#EDF8F3] px-3.5 py-2.5 text-sm font-semibold text-[#1E5346] sm:text-base">
+                      {pickedObj.feedback}
+                    </p>
+                  )}
+                </div>
+              );
+            })()}
+
+            {currentStep?.kind === 'OPEN' && mission.openPrompt && (
+              <div className="space-y-2.5 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFAF0] p-4">
+                <p className="text-base font-extrabold text-[#6C4812] sm:text-lg">
+                  {mission.openPrompt.title}
+                </p>
+                <textarea
+                  rows={4}
+                  value={openText}
+                  onChange={(e) => setOpenText(e.target.value)}
+                  placeholder={mission.openPrompt.placeholder}
+                  className="w-full rounded-xl border border-[#CDB891] bg-white p-3 text-base"
+                />
+                <p className="text-sm text-[#5E736B]">
+                  Độ dài hiện tại: <strong>{openText.trim().length}</strong>/{mission.openPrompt.minChars} ký tự · Câu trả lời sẽ được gửi tới thầy cô nhận xét.
+                </p>
               </div>
-            );
-          })}
+            )}
+          </div>
         </div>
-      )}
-
-      {mission.openPrompt && (
-        <div className="space-y-2.5 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFAF0] p-4">
-          <p className="text-lg font-extrabold text-[#6C4812]">{mission.openPrompt.title}</p>
-          <textarea
-            rows={3}
-            value={openText}
-            onChange={(e) => setOpenText(e.target.value)}
-            placeholder={mission.openPrompt.placeholder}
-            className="w-full rounded-xl border border-[#CDB891] bg-white p-3 text-base"
-          />
-          <p className="text-sm text-[#5E736B]">
-            Câu trả lời của em sẽ được gửi đến thầy cô để xem và nhận xét chi tiết.
-          </p>
-        </div>
-      )}
-
-      <div className="flex justify-end">
-        <button
-          type="button"
-          disabled={!allQuestionsOk || !allScenariosOk || !openOk}
-          data-testid={`complete-mission-${mission.missionId}`}
-          onClick={() => {
-            resetMissionAttempt('student', attemptScope);
-            onComplete({
-              missionId: mission.missionId,
-              score: 100,
-              maxScore: 100,
-              correctActions: followUps.length + scenarios.length,
-              incorrectActions: incorrectCount,
-              reviewStatus: mission.openPrompt ? 'PENDING_REVIEW' : 'AUTO_PASSED',
-              summaryText: `Hoàn thành phân tích số liệu ${mission.title} (${mission.sourceRef}, tr.${mission.printedPage}).`,
-              artifactType: mission.stationId === 'HUE-07' ? 'CLIMATE_LAB' : 'POPULATION_LAB',
-              artifactPayload: {
-                chartTitle: mission.chartSpec?.title,
-                answers,
-                openResponse: openText.trim() || undefined,
-              },
-            });
-          }}
-          className="v5-game-btn min-h-[48px] rounded-2xl bg-[#194C42] px-6 py-3 text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] hover:bg-[#133C34] cursor-pointer"
-        >
-          Lưu kết quả phân tích
-        </button>
       </div>
-    </div>
+    </StepStageLayout>
   );
 }
 
 /* ============================================================================
- * 5. SCENARIO DECISION & OPEN REFLECTION GAME (V5.0 Shuffled + Large Type)
+ * 5. SCENARIO DECISION & OPEN REFLECTION GAME (V13.0 Step-by-Step Zero-Scroll)
  * ========================================================================== */
 export function ScenarioDecisionGame({ mission, onComplete }: SharedGameProps) {
   const scenarios = mission.scenarios ?? [];
@@ -1196,6 +1467,7 @@ export function ScenarioDecisionGame({ mission, onComplete }: SharedGameProps) {
   const [followUpAns, setFollowUpAns] = useState<Record<string, string>>({});
   const [openText, setOpenText] = useState('');
   const [incorrectCount, setIncorrectCount] = useState(0);
+  const [activeStepIdx, setActiveStepIdx] = useState(0);
 
   const shuffledScenarios = useMemo(
     () =>
@@ -1223,6 +1495,45 @@ export function ScenarioDecisionGame({ mission, onComplete }: SharedGameProps) {
   );
   const openOk = !mission.openPrompt || openText.trim().length >= mission.openPrompt.minChars;
 
+  type ScenarioStepDef =
+    | { kind: 'SCENARIO'; id: string; label: string; completed: boolean; idx: number }
+    | { kind: 'FOLLOW_UP'; id: string; label: string; completed: boolean; idx: number }
+    | { kind: 'OPEN'; id: string; label: string; completed: boolean };
+
+  const stepDefs: ScenarioStepDef[] = useMemo(() => {
+    const list: ScenarioStepDef[] = [];
+    shuffledScenarios.forEach((sc, idx) => {
+      list.push({
+        kind: 'SCENARIO',
+        id: `sc_${sc.id}`,
+        label: `Tình huống ${idx + 1}`,
+        completed: sc.options.some((o) => o.id === picked[sc.id] && o.isRecommended),
+        idx,
+      });
+    });
+    shuffledFollowUps.forEach((q, idx) => {
+      list.push({
+        kind: 'FOLLOW_UP',
+        id: `fu_${q.id}`,
+        label: shuffledFollowUps.length > 1 ? `Kiểm chứng ${idx + 1}` : 'Kiểm chứng',
+        completed: q.options.some((o) => o.id === followUpAns[q.id] && o.isCorrect),
+        idx,
+      });
+    });
+    if (mission.openPrompt) {
+      list.push({
+        kind: 'OPEN',
+        id: 'sc_open',
+        label: 'Phản tư & Đề xuất',
+        completed: openOk,
+      });
+    }
+    return list;
+  }, [followUpAns, mission.openPrompt, openOk, picked, shuffledFollowUps, shuffledScenarios]);
+
+  const safeStepIdx = Math.min(activeStepIdx, Math.max(0, stepDefs.length - 1));
+  const currentStep = stepDefs[safeStepIdx];
+
   const scenTotal = scenarios.length + followUps.length + (mission.openPrompt ? 1 : 0);
   const scenDone =
     scenarios.filter((s) => s.options.some((o) => o.id === picked[s.id] && o.isRecommended)).length +
@@ -1230,154 +1541,158 @@ export function ScenarioDecisionGame({ mission, onComplete }: SharedGameProps) {
     (mission.openPrompt && openOk ? 1 : 0);
 
   return (
-    <div className="space-y-5 text-base text-[#243A36]">
-      <MissionVisualHeaderBanner
-        missionId={mission.missionId}
-        stationId={mission.stationId}
-        progressCurrent={scenDone}
-        progressTotal={scenTotal}
-      />
+    <StepStageLayout
+      steps={stepDefs}
+      activeStepIdx={safeStepIdx}
+      onSelectStep={setActiveStepIdx}
+      canGoNext={currentStep ? currentStep.completed : true}
+      canComplete={allScenariosOk && allFollowUpsOk && openOk}
+      completeLabel={mission.openPrompt ? 'Gửi bài để thầy cô nhận xét' : 'Hoàn thành nhiệm vụ'}
+      completeTestId={`complete-mission-${mission.missionId}`}
+      statusText={
+        currentStep?.completed
+          ? '✓ Em đã hoàn thành bước này!'
+          : currentStep?.kind === 'OPEN'
+            ? `Viết tối thiểu ${mission.openPrompt?.minChars ?? 20} ký tự để hoàn thành`
+            : 'Chọn phương án ứng xử phù hợp nhất với bối cảnh di sản Huế'
+      }
+      onComplete={() => {
+        resetMissionAttempt('student', attemptScope);
+        onComplete({
+          missionId: mission.missionId,
+          score: 100,
+          maxScore: 100,
+          correctActions: scenarios.length + followUps.length,
+          incorrectActions: incorrectCount,
+          reviewStatus: mission.openPrompt ? 'PENDING_REVIEW' : 'AUTO_PASSED',
+          summaryText: openText.trim()
+            ? `Đề xuất của em: "${openText.trim()}"`
+            : `Hoàn thành xử lí tình huống ${mission.title}.`,
+          artifactType: mission.openPrompt ? 'OPEN_REFLECTION' : undefined,
+          artifactPayload: mission.openPrompt ? { text: openText.trim() } : undefined,
+        });
+      }}
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        <MissionVisualHeaderBanner
+          missionId={mission.missionId}
+          stationId={mission.stationId}
+          progressCurrent={scenDone}
+          progressTotal={scenTotal}
+        />
 
-      {shuffledScenarios.map((sc, idx) => {
-        const sel = picked[sc.id];
-        const selObj = sc.options.find((o) => o.id === sel);
-        return (
-          <div
-            key={sc.id}
-            className="space-y-3 rounded-2xl border-2 border-[#DFD0B1] bg-white p-4.5"
-          >
-            <p className="v5-question-text text-[#28584C]">
-              Tình huống {idx + 1}: {sc.title}
-            </p>
-            <p className="v5-learning-body text-[#385249]">{sc.situation}</p>
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {sc.shuffledOptions.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  data-option-id={opt.id}
-                  onClick={() => {
-                    const next = { ...picked, [sc.id]: opt.id };
-                    setPicked(next);
-                    saveMissionAttemptSelections('student', attemptScope, {
-                      ...attempt,
-                      selectedByQuestion: next,
-                    });
-                    if (!opt.isRecommended) setIncorrectCount((c) => c + 1);
-                  }}
-                  className={`v5-answer-option rounded-2xl border-2 px-4 py-3 text-left transition cursor-pointer ${
-                    sel === opt.id
-                      ? opt.isRecommended
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
-                        : 'border-amber-500 bg-amber-50 text-amber-950'
-                      : 'border-[#D7C7A5] bg-[#FDFAF2] hover:border-[#28584C] hover:bg-[#F6EFE0]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
+        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center">
+          {currentStep?.kind === 'SCENARIO' && shuffledScenarios[currentStep.idx] && (() => {
+            const sc = shuffledScenarios[currentStep.idx];
+            const sel = picked[sc.id];
+            const selObj = sc.options.find((o) => o.id === sel);
+            return (
+              <div className="space-y-3.5 rounded-2xl border-2 border-[#DFD0B1] bg-[#FFFCF5] p-5">
+                <p className="v5-question-text text-[#28584C]">
+                  Tình huống {currentStep.idx + 1}: {sc.title}
+                </p>
+                <p className="v5-learning-body text-[#385249]">{sc.situation}</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {sc.shuffledOptions.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-option-id={opt.id}
+                      onClick={() => {
+                        const next = { ...picked, [sc.id]: opt.id };
+                        setPicked(next);
+                        saveMissionAttemptSelections('student', attemptScope, {
+                          ...attempt,
+                          selectedByQuestion: next,
+                        });
+                        if (!opt.isRecommended) setIncorrectCount((c) => c + 1);
+                      }}
+                      className={`v5-answer-option cursor-pointer rounded-2xl border-2 px-4 py-3 text-left transition ${
+                        sel === opt.id
+                          ? opt.isRecommended
+                            ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
+                            : 'border-amber-500 bg-amber-50 text-amber-950'
+                          : 'border-[#D7C7A5] bg-white hover:border-[#28584C] hover:bg-[#F6EFE0]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                {selObj && (
+                  <p className="rounded-xl bg-[#EDF8F3] px-4 py-3 text-base font-semibold text-[#1E5346]">
+                    {selObj.feedback}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+
+          {currentStep?.kind === 'FOLLOW_UP' && shuffledFollowUps[currentStep.idx] && (() => {
+            const q = shuffledFollowUps[currentStep.idx];
+            const sel = followUpAns[q.id];
+            const selObj = q.options.find((o) => o.id === sel);
+            return (
+              <div className="space-y-3.5 rounded-2xl border-2 border-[#DFD0B1] bg-[#FFFCF5] p-5">
+                <p className="v5-question-text text-[#243A36]">{q.prompt}</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {q.shuffledOptions.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-option-id={opt.id}
+                      onClick={() => {
+                        setFollowUpAns((p) => ({ ...p, [q.id]: opt.id }));
+                        if (!opt.isCorrect) setIncorrectCount((c) => c + 1);
+                      }}
+                      className={`v5-answer-option cursor-pointer rounded-2xl border-2 px-4 py-3 text-left transition ${
+                        sel === opt.id
+                          ? opt.isCorrect
+                            ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
+                            : 'border-amber-500 bg-amber-50 text-amber-950'
+                          : 'border-[#D7C7A5] bg-white hover:border-[#28584C]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                {selObj && (
+                  <p className="rounded-xl bg-[#EDF8F3] px-4 py-3 text-base font-semibold text-[#1E5346]">
+                    {selObj.feedback}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+
+          {currentStep?.kind === 'OPEN' && mission.openPrompt && (
+            <div className="space-y-3 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFAF0] p-5">
+              <p className="text-lg font-extrabold text-[#6C4812]">{mission.openPrompt.title}</p>
+              <textarea
+                rows={4}
+                value={openText}
+                onChange={(e) => setOpenText(e.target.value)}
+                placeholder={mission.openPrompt.placeholder}
+                className="w-full rounded-xl border border-[#CDB891] bg-white p-3.5 text-base"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#5E736B]">
+                <span>
+                  Độ dài hiện tại: <strong>{openText.trim().length}</strong> ký tự (tối thiểu{' '}
+                  {mission.openPrompt.minChars})
+                  {mission.openPrompt.recommendedWordRange
+                    ? ` · Khuyến nghị ${mission.openPrompt.recommendedWordRange}`
+                    : ''}
+                </span>
+                <span className="rounded-lg bg-amber-100 px-2.5 py-0.5 text-sm font-bold text-amber-900">
+                  Thầy cô sẽ đọc và nhận xét
+                </span>
+              </div>
             </div>
-            {selObj && (
-              <p className="rounded-xl bg-[#EDF8F3] px-3.5 py-2.5 text-base font-semibold text-[#1E5346]">
-                {selObj.feedback}
-              </p>
-            )}
-          </div>
-        );
-      })}
-
-      {shuffledFollowUps.map((q) => {
-        const sel = followUpAns[q.id];
-        const selObj = q.options.find((o) => o.id === sel);
-        return (
-          <div
-            key={q.id}
-            className="space-y-3 rounded-2xl border-2 border-[#DFD0B1] bg-[#FFFCF5] p-4"
-          >
-            <p className="v5-question-text text-[#243A36]">{q.prompt}</p>
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {q.shuffledOptions.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  data-option-id={opt.id}
-                  onClick={() => {
-                    setFollowUpAns((p) => ({ ...p, [q.id]: opt.id }));
-                    if (!opt.isCorrect) setIncorrectCount((c) => c + 1);
-                  }}
-                  className={`v5-answer-option rounded-2xl border-2 px-4 py-3 text-left transition cursor-pointer ${
-                    sel === opt.id
-                      ? opt.isCorrect
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-950'
-                        : 'border-amber-500 bg-amber-50 text-amber-950'
-                      : 'border-[#D7C7A5] bg-white hover:border-[#28584C]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            {selObj && (
-              <p className="rounded-xl bg-[#EDF8F3] px-3.5 py-2.5 text-base font-semibold text-[#1E5346]">
-                {selObj.feedback}
-              </p>
-            )}
-          </div>
-        );
-      })}
-
-      {mission.openPrompt && (
-        <div className="space-y-2.5 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFAF0] p-4">
-          <p className="text-lg font-extrabold text-[#6C4812]">{mission.openPrompt.title}</p>
-          <textarea
-            rows={3}
-            value={openText}
-            onChange={(e) => setOpenText(e.target.value)}
-            placeholder={mission.openPrompt.placeholder}
-            className="w-full rounded-xl border border-[#CDB891] bg-white p-3 text-base"
-          />
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#5E736B]">
-            <span>
-              Độ dài hiện tại: <strong>{openText.trim().length}</strong> ký tự (tối thiểu{' '}
-              {mission.openPrompt.minChars})
-              {mission.openPrompt.recommendedWordRange
-                ? ` · Khuyến nghị ${mission.openPrompt.recommendedWordRange}`
-                : ''}
-            </span>
-            <span className="rounded-lg bg-amber-100 px-2.5 py-0.5 text-sm font-bold text-amber-900">
-              Thầy cô sẽ đọc và nhận xét
-            </span>
-          </div>
+          )}
         </div>
-      )}
-
-      <div className="flex justify-end">
-        <button
-          type="button"
-          disabled={!allScenariosOk || !allFollowUpsOk || !openOk}
-          data-testid={`complete-mission-${mission.missionId}`}
-          onClick={() => {
-            resetMissionAttempt('student', attemptScope);
-            onComplete({
-              missionId: mission.missionId,
-              score: 100,
-              maxScore: 100,
-              correctActions: scenarios.length + followUps.length,
-              incorrectActions: incorrectCount,
-              reviewStatus: mission.openPrompt ? 'PENDING_REVIEW' : 'AUTO_PASSED',
-              summaryText: openText.trim()
-                ? `Đề xuất của em: "${openText.trim()}"`
-                : `Hoàn thành xử lí tình huống ${mission.title}.`,
-              artifactType: mission.openPrompt ? 'OPEN_REFLECTION' : undefined,
-              artifactPayload: mission.openPrompt ? { text: openText.trim() } : undefined,
-            });
-          }}
-          className="v5-game-btn min-h-[48px] rounded-2xl bg-[#194C42] px-6 py-3 text-[#FFF9ED] disabled:bg-[#C6BEB0] disabled:text-[#4E473D] hover:bg-[#133C34] cursor-pointer"
-        >
-          {mission.openPrompt ? 'Gửi bài để thầy cô nhận xét' : 'Hoàn thành nhiệm vụ'}
-        </button>
       </div>
-    </div>
+    </StepStageLayout>
   );
 }
 
@@ -1386,10 +1701,10 @@ export function MissionStaticHintBar({ hints }: { hints: string[] }) {
   const [hintIdx, setHintIdx] = useState(-1);
   if (hints.length === 0) return null;
   return (
-    <div className="rounded-2xl border border-[#E3D2A8] bg-[#FFFAF0] px-4 py-3 text-base">
+    <div className="rounded-2xl border border-[#E3D2A8] bg-[#FFFAF0] px-4 py-2.5 text-sm sm:text-base">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 font-bold text-[#754B0F]">
-          <HelpCircle className="h-5 w-5" />
+          <HelpCircle className="h-4 w-4 sm:h-5 sm:w-5" />
           <span>Gợi ý theo học liệu (không trừ điểm)</span>
         </span>
         <div className="flex gap-2">
@@ -1397,17 +1712,17 @@ export function MissionStaticHintBar({ hints }: { hints: string[] }) {
             <button
               type="button"
               onClick={() => setHintIdx(-1)}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#D4C49F] bg-white px-3 py-1.5 text-sm font-bold cursor-pointer"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#D4C49F] bg-white px-3 py-1 text-xs font-bold sm:text-sm"
             >
-              <RotateCcw className="h-4 w-4" /> Ẩn
+              <RotateCcw className="h-3.5 w-3.5" /> Ẩn
             </button>
           )}
           <button
             type="button"
             onClick={() => setHintIdx((i) => (i + 1) % hints.length)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#28584C] px-3.5 py-1.5 text-sm font-extrabold text-[#FFF8E8] cursor-pointer"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#28584C] px-3 py-1 text-xs font-extrabold text-[#FFF8E8] sm:text-sm"
           >
-            <Sparkles className="h-4 w-4" />
+            <Sparkles className="h-3.5 w-3.5" />
             <span>{hintIdx < 0 ? 'Xem gợi ý' : `Gợi ý tiếp (${hintIdx + 1}/${hints.length})`}</span>
           </button>
         </div>

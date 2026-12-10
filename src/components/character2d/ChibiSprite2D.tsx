@@ -232,17 +232,25 @@ export function ChibiSprite2D({
   style,
 }: ChibiSprite2DProps) {
   const archetypeLower = (archetype ?? '').toLowerCase();
-  const isMaleTeacher = archetypeLower === 'teacher_male' || archetypeLower.includes('archaeologist') || archetypeLower.includes('architect');
+  const isMaleTeacher =
+    archetypeLower === 'teacher_male' ||
+    archetypeLower.includes('archaeologist') ||
+    archetypeLower.includes('artisan') ||
+    archetypeLower.includes('ecologist') ||
+    archetypeLower.includes('guard');
   const isArchetypeFemale =
     !isMaleTeacher &&
     (archetypeLower.includes('girl') ||
       archetypeLower === 'teacher' ||
       archetypeLower === 'teacher_female' ||
       archetypeLower.includes('librarian') ||
+      archetypeLower.includes('imperial') ||
       archetypeLower.includes('royal') ||
       archetypeLower.includes('musician') ||
       archetypeLower.includes('curator') ||
-      archetypeLower.includes('historian'));
+      archetypeLower.includes('historian') ||
+      archetypeLower.includes('planner') ||
+      archetypeLower.includes('modern'));
 
   const isFemale =
     gender !== undefined ? String(gender).toUpperCase() === 'FEMALE' : isArchetypeFemale;
@@ -250,15 +258,23 @@ export function ChibiSprite2D({
   const isAdult =
     archetypeLower.includes('teacher') ||
     archetypeLower.includes('librarian') ||
-    archetypeLower.includes('guide_');
+    archetypeLower.includes('guide_') ||
+    archetypeLower.includes('guard');
 
   const resolvedOutfitId =
     outfitId ??
-    (archetypeLower === 'teacher_male'
+    (archetypeLower === 'teacher_male' || archetypeLower.includes('guard')
       ? 'outfit_teacher_male'
-      : archetypeLower.includes('royal') || archetypeLower.includes('musician') || archetypeLower.includes('historian')
+      : archetypeLower.includes('imperial') ||
+          archetypeLower.includes('royal') ||
+          archetypeLower.includes('musician') ||
+          archetypeLower.includes('historian') ||
+          archetypeLower.includes('curator')
         ? 'outfit_ao_dai_hue'
-        : archetypeLower.includes('teacher') || archetypeLower.includes('librarian')
+        : archetypeLower.includes('teacher') ||
+            archetypeLower.includes('librarian') ||
+            archetypeLower.includes('planner') ||
+            archetypeLower.includes('modern')
           ? 'outfit_ao_dai_mint'
           : archetypeLower.includes('archaeologist') ||
               archetypeLower.includes('ecologist') ||

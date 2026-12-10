@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Award,
@@ -75,6 +75,36 @@ import {
   type Hue03MissionId,
 } from '../station.config';
 import { HUE03_DAU_HINTS } from '../station.content';
+import {
+  isTravelSessionCompleted,
+  markTravelSessionCompleted,
+  missionManager,
+  progressManager,
+  type ActiveTransportSession,
+  type NpcInteractionLifecycle,
+  type SceneDebugOverride,
+  type SceneInteractable,
+} from '../../../../world';
+import {
+  canUseSceneDebug,
+  computeCoverProjection,
+  loadSceneDebugOverride,
+  type CoverProjectionMetrics,
+} from '../../../../world/SceneDebugManager';
+import { SceneDebugControlPanel } from '../../../../world/components/SceneDebugOverlay';
+import { IsometricWorldViewport } from '../../../../world/components/IsometricWorldViewport';
+import { getSceneModePolicy, resolveSceneMode } from '../../../../world/SceneMode';
+import {
+  V10_SCENE_SPATIAL_CONFIGS,
+  computeCharacterHeightPx,
+  computeDepthZIndex,
+  computeFacingDirection2D,
+  findWalkablePath,
+  resolveSweptWalkableMove,
+  resolveWalkablePosition,
+  type CardinalDirection2D,
+  type Point2D,
+} from '../../../core/scenes/WorldScaleSystem';
 
 interface Hue03StationSceneProps {
   playerConfig: CharacterConfigModel;
@@ -175,11 +205,44 @@ const HUE03_SEQUENCE_CONFIG: StationSequenceConfig = {
  */
 export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const userId = useSessionStore((s) => s.userId) || 'student-local';
   const loginIdentifier = useSessionStore((s) => s.loginIdentifier);
+  const sessionRole = useSessionStore((s) => s.role);
+  const debugAllowed = canUseSceneDebug(sessionRole);
   const earnedStampsCount = usePassportStore((s) => s.summary.earnedStampsCount);
   const totalStampsCount = usePassportStore((s) => s.summary.totalSlotsCount || 8);
   const reducedMotion = useUIStore((s) => s.reducedMotion);
+
+  const navState = (location.state ?? null) as {
+    arrivalTransportSession?: ActiveTransportSession;
+  } | null;
+
+  const initialArrivalSession = useMemo<ActiveTransportSession | null>(() => {
+    if (
+      navState?.arrivalTransportSession &&
+      !isTravelSessionCompleted(navState.arrivalTransportSession.sessionId)
+    ) {
+      return navState.arrivalTransportSession;
+    }
+    const saved = progressManager.load(userId).activeTransport;
+    if (
+      saved &&
+      !isTravelSessionCompleted(saved.sessionId) &&
+      saved.destinationStationId === 'HUE-03' &&
+      (saved.phase === 'STEP_11_ARRIVE_DROPOFF' ||
+        saved.phase === 'STEP_12_DROPOFF_DOOR_OPEN' ||
+        saved.phase === 'STEP_13_ALIGHTING')
+    ) {
+      return saved;
+    }
+    return null;
+  }, [navState?.arrivalTransportSession, userId]);
+
+  const [arrivalTransport, setArrivalTransport] = useState<ActiveTransportSession | null>(
+    initialArrivalSession,
+  );
+  const [forecourtMode, setForecourtMode] = useState<boolean>(Boolean(initialArrivalSession));
 
   const busRef = useRef<GameplayEventBus | null>(null);
   const discoveryRef = useRef<DiscoveryAndKnowledgeSystem | null>(null);
@@ -196,9 +259,33 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
   const inferred = inferStudentGradeFromClassCode(loginIdentifier);
   const [gradeBand, setGradeBand] = useState<Hue03GradeBand>(inferred ?? 'GRADE_7');
   const [area, setArea] = useState<Hue03BackdropId>('NGO_MON_PLAZA');
-  const [playerPos, setPlayerPos] = useState({ x: 38, y: 80 });
+  const innerSpatial =
+    area === 'NGO_MON_PLAZA'
+      ? V10_SCENE_SPATIAL_CONFIGS.hue03NgoMonPlaza
+      : V10_SCENE_SPATIAL_CONFIGS.hue03InnerCourtyard;
+  const guideFootPos = useMemo<Point2D>(
+    () => (area === 'NGO_MON_PLAZA' ? { x: 58, y: 78 } : { x: 56, y: 80 }),
+    [area],
+  );
+  const [playerPos, setPlayerPos] = useState<Point2D>(() => ({
+    ...V10_SCENE_SPATIAL_CONFIGS.hue03NgoMonPlaza.spawnPoint,
+  }));
   const [direction, setDirection] = useState<SpriteDirection2D>('RIGHT');
+  const [npcDir, setNpcDir] = useState<SpriteDirection2D>('FRONT');
+  const [interactionPhase, setInteractionPhase] = useState<NpcInteractionLifecycle>('IDLE');
   const [isWalking, setIsWalking] = useState(false);
+  const [innerStageBox, setInnerStageBox] = useState<CoverProjectionMetrics>({
+    renderedWidth: 1280,
+    renderedHeight: 720,
+    offsetX: 0,
+    offsetY: 0,
+    scale: 1,
+  });
+  const [debugEnabled, setDebugEnabled] = useState(false);
+  const [debugOverride, setDebugOverride] = useState<SceneDebugOverride | null>(() =>
+    loadSceneDebugOverride(V10_SCENE_SPATIAL_CONFIGS.hue03NgoMonPlaza.sceneId),
+  );
+  const [activePathDebug, setActivePathDebug] = useState<Point2D[]>([]);
 
   const [progress, setProgress] = useState<StationProgressSnapshot | null>(null);
   const [completedMissions, setCompletedMissions] = useState<Set<string>>(() => new Set());
@@ -232,7 +319,13 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const stageRef = useRef<HTMLElement | null>(null);
+  const innerStageRef = useRef<HTMLDivElement | null>(null);
   const walkTimerRef = useRef<number | null>(null);
+  const faceTimerRef = useRef<number | null>(null);
+  const playerPosRef = useRef<Point2D>({ ...V10_SCENE_SPATIAL_CONFIGS.hue03NgoMonPlaza.spawnPoint });
+  const pathQueueRef = useRef<Point2D[]>([]);
+  const walkArrivalCbRef = useRef<(() => void) | null>(null);
+  const walkRafRef = useRef<number>(0);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -278,13 +371,112 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
     saveJourneyCheckpoint(userId, journey);
   }, [journey, userId]);
 
-  // Smooth WASD / Arrow movement inside the 2D Imperial City plaza
+  const toSpriteDir = (d: CardinalDirection2D): SpriteDirection2D => {
+    if (d === 'left') return 'LEFT';
+    if (d === 'right') return 'RIGHT';
+    if (d === 'back') return 'BACK';
+    return 'FRONT';
+  };
+
+  // Sync inner spatial spawn & debug override on area switch
+  useEffect(() => {
+    if (walkRafRef.current) {
+      window.cancelAnimationFrame(walkRafRef.current);
+      walkRafRef.current = 0;
+    }
+    if (faceTimerRef.current) {
+      window.clearTimeout(faceTimerRef.current);
+      faceTimerRef.current = null;
+    }
+    const spawn = { ...innerSpatial.spawnPoint };
+    playerPosRef.current = spawn;
+    pathQueueRef.current = [];
+    walkArrivalCbRef.current = null;
+    setPlayerPos(spawn);
+    setActivePathDebug([]);
+    setIsWalking(false);
+    setNpcDir('FRONT');
+    setInteractionPhase('IDLE');
+    setDebugOverride(loadSceneDebugOverride(innerSpatial.sceneId));
+  }, [innerSpatial]);
+
+  // Measure cover-projected inner stage frame so resize/fullscreen never shifts feet or clicks
+  useEffect(() => {
+    const el = innerStageRef.current;
+    if (!el) return;
+    const sync = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 100 && rect.height > 100) {
+        const aspect = innerSpatial.backgroundAspectRatio || 16 / 9;
+        setInnerStageBox(computeCoverProjection(rect.width, rect.height, 1600, 1600 / aspect));
+      }
+    };
+    sync();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [forecourtMode, activeMission, area, isFullscreen, innerSpatial.backgroundAspectRatio]);
+
+  useEffect(() => {
+    return () => {
+      if (walkRafRef.current) window.cancelAnimationFrame(walkRafRef.current);
+      if (walkTimerRef.current) window.clearTimeout(walkTimerRef.current);
+      if (faceTimerRef.current) window.clearTimeout(faceTimerRef.current);
+    };
+  }, []);
+
+  const guideDialogueOpen =
+    !activeMission &&
+    !inspectingArtifact &&
+    !summaryOpen &&
+    (journey.phase === 'MEET_GUIDE' ||
+      journey.phase === 'INTRODUCTION' ||
+      journey.phase === 'FEEDBACK' ||
+      journey.phase === 'NEXT_ACTIVITY');
+
+  const sceneMode = resolveSceneMode({
+    isMissionActive: Boolean(activeMission),
+    isMissionResult: summaryOpen || stampModalOpen,
+    isDialogueOpen: guideDialogueOpen && !forecourtMode,
+    isMenuOpen:
+      extrasDrawerOpen ||
+      galleryOpen ||
+      passportOpen ||
+      journalOpen ||
+      dauOpen ||
+      reflectionOpen ||
+      Boolean(inspectingArtifact),
+    isApproachingNpc:
+      interactionPhase === 'APPROACHING_NPC' || interactionPhase === 'FACING_NPC',
+  });
+  const modePolicy = getSceneModePolicy(sceneMode);
+
+  useEffect(() => {
+    if (!guideDialogueOpen) {
+      setInteractionPhase((prev) => (prev === 'TALKING' ? 'IDLE' : prev));
+      setNpcDir('FRONT');
+    }
+  }, [guideDialogueOpen]);
+
+  // Smooth WASD / Arrow movement inside the 2D Imperial City plaza with substep swept collision
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (activeMission || inspectingArtifact || reflectionOpen || passportOpen || journalOpen || summaryOpen) {
+      if (
+        forecourtMode ||
+        guideDialogueOpen ||
+        interactionPhase === 'FACING_NPC' ||
+        interactionPhase === 'TALKING' ||
+        activeMission ||
+        inspectingArtifact ||
+        reflectionOpen ||
+        passportOpen ||
+        journalOpen ||
+        summaryOpen
+      ) {
         return;
       }
-      const step = 3.2;
+      const step = 3.0;
       let dx = 0;
       let dy = 0;
       if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
@@ -303,37 +495,200 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
         return;
       }
       e.preventDefault();
-      setPlayerPos((prev) => ({
-        x: Math.max(10, Math.min(90, prev.x + dx)),
-        y: Math.max(58, Math.min(86, prev.y + dy)),
-      }));
+      if (walkRafRef.current) {
+        window.cancelAnimationFrame(walkRafRef.current);
+        walkRafRef.current = 0;
+      }
+      if (faceTimerRef.current) {
+        window.clearTimeout(faceTimerRef.current);
+        faceTimerRef.current = null;
+      }
+      pathQueueRef.current = [];
+      walkArrivalCbRef.current = null;
+      setActivePathDebug([]);
+      const cur = playerPosRef.current;
+      const safeNext = resolveSweptWalkableMove(
+        cur,
+        { x: cur.x + dx, y: cur.y + dy },
+        innerSpatial,
+        0.55,
+      );
+      playerPosRef.current = safeNext;
+      setPlayerPos(safeNext);
       setIsWalking(true);
+      setInteractionPhase('WALKING');
       if (walkTimerRef.current) window.clearTimeout(walkTimerRef.current);
-      walkTimerRef.current = window.setTimeout(() => setIsWalking(false), 260);
+      walkTimerRef.current = window.setTimeout(() => {
+        setIsWalking(false);
+        setInteractionPhase((prev) => (prev === 'WALKING' ? 'IDLE' : prev));
+      }, 240);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      if (walkTimerRef.current) window.clearTimeout(walkTimerRef.current);
     };
-  }, [activeMission, inspectingArtifact, reflectionOpen, passportOpen, journalOpen, summaryOpen]);
+  }, [
+    forecourtMode,
+    guideDialogueOpen,
+    interactionPhase,
+    activeMission,
+    inspectingArtifact,
+    reflectionOpen,
+    passportOpen,
+    journalOpen,
+    summaryOpen,
+    innerSpatial,
+  ]);
 
-  const walkToPoint = useCallback((tx: number, ty: number) => {
-    setPlayerPos((prev) => {
-      if (Math.abs(tx - prev.x) > Math.abs(ty - prev.y)) {
-        setDirection(tx < prev.x ? 'LEFT' : 'RIGHT');
-      } else {
-        setDirection(ty < prev.y ? 'BACK' : 'FRONT');
+  const handleForecourtInteract = useCallback(
+    (item: SceneInteractable) => {
+      if (item.id === 'obj_dainoi_stele') {
+        setGalleryOpen(true);
+        return;
       }
-      return {
-        x: Math.max(10, Math.min(90, tx)),
-        y: Math.max(58, Math.min(86, ty)),
+      if (item.id === 'dropoff_stop_dainoi') {
+        navigate(ROUTES.STUDENT_MAP_HUE);
+        return;
+      }
+      const decision = missionManager.evaluateMissionTrigger({
+        sceneId: 'dai_noi_forecourt',
+        interactable: item,
+        explicitUserAction: true,
+      });
+      if (decision.allowed) {
+        setForecourtMode(false);
+        setArea('NGO_MON_PLAZA');
+        if (item.id === 'npc_dainoi_guide') {
+          setJourney((j) => advanceGuidedJourney(j, { type: 'TALK_TO_GUIDE' }));
+        }
+        playHeritageFeedbackTone('DISCOVER', audioEnabled);
+      }
+    },
+    [audioEnabled, navigate],
+  );
+
+  // V11.3.1 — A* Pathfinding & Substep Swept Walk in Inner Imperial City Plaza
+  const walkToPoint = useCallback(
+    (
+      tx: number,
+      ty: number,
+      after?: () => void,
+      mode: 'FREE' | 'APPROACH_NPC' = 'FREE',
+    ) => {
+      if (walkRafRef.current) {
+        window.cancelAnimationFrame(walkRafRef.current);
+        walkRafRef.current = 0;
+      }
+      if (faceTimerRef.current) {
+        window.clearTimeout(faceTimerRef.current);
+        faceTimerRef.current = null;
+      }
+      const start = playerPosRef.current;
+      const waypoints = findWalkablePath(start, { x: tx, y: ty }, innerSpatial);
+      const finalDest =
+        waypoints[waypoints.length - 1] ?? resolveWalkablePosition({ x: tx, y: ty }, start, innerSpatial);
+
+      if (reducedMotion || Math.hypot(finalDest.x - start.x, finalDest.y - start.y) < 1.5) {
+        playerPosRef.current = finalDest;
+        setPlayerPos(finalDest);
+        setIsWalking(false);
+        setActivePathDebug([]);
+        if (mode === 'FREE') setInteractionPhase('IDLE');
+        after?.();
+        return;
+      }
+
+      pathQueueRef.current = waypoints;
+      walkArrivalCbRef.current = after ?? null;
+      setActivePathDebug(waypoints);
+      setIsWalking(true);
+      setInteractionPhase(mode === 'APPROACH_NPC' ? 'APPROACHING_NPC' : 'WALKING');
+
+      let lastTs = performance.now();
+      const speedPctPerSec = 30;
+
+      const stepFrame = (now: number) => {
+        const dt = Math.min(0.05, Math.max(0.008, (now - lastTs) / 1000));
+        lastTs = now;
+
+        const queue = pathQueueRef.current;
+        if (queue.length === 0) {
+          setIsWalking(false);
+          setActivePathDebug([]);
+          if (mode === 'FREE') setInteractionPhase('IDLE');
+          walkRafRef.current = 0;
+          const cb = walkArrivalCbRef.current;
+          walkArrivalCbRef.current = null;
+          cb?.();
+          return;
+        }
+
+        const target = queue[0];
+        const cur = playerPosRef.current;
+        const dx = target.x - cur.x;
+        const dy = target.y - cur.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 1.2) {
+          playerPosRef.current = target;
+          setPlayerPos(target);
+          queue.shift();
+          setActivePathDebug([...queue]);
+          if (queue.length === 0) {
+            setIsWalking(false);
+            if (mode === 'FREE') setInteractionPhase('IDLE');
+            walkRafRef.current = 0;
+            const cb = walkArrivalCbRef.current;
+            walkArrivalCbRef.current = null;
+            cb?.();
+            return;
+          }
+        } else {
+          const move = Math.min(dist, speedPctPerSec * dt);
+          const candidate = {
+            x: cur.x + (dx / dist) * move,
+            y: cur.y + (dy / dist) * move,
+          };
+          const resolved = resolveSweptWalkableMove(cur, candidate, innerSpatial, 0.55);
+          playerPosRef.current = resolved;
+          setPlayerPos(resolved);
+          setDirection(toSpriteDir(computeFacingDirection2D(cur, target, 'front')));
+        }
+
+        walkRafRef.current = window.requestAnimationFrame(stepFrame);
       };
-    });
-    setIsWalking(true);
-    if (walkTimerRef.current) window.clearTimeout(walkTimerRef.current);
-    walkTimerRef.current = window.setTimeout(() => setIsWalking(false), 450);
-  }, []);
+
+      walkRafRef.current = window.requestAnimationFrame(stepFrame);
+    },
+    [innerSpatial, reducedMotion],
+  );
+
+  // V11.3.1 §8 — Approach Cô Minh Khuê -> Turn Face-to-Face -> TALKING -> Open Dialogue
+  const approachGuideNpc = useCallback(() => {
+    const standPoint = resolveWalkablePosition(
+      { x: guideFootPos.x - 10, y: Math.min(92, guideFootPos.y + 2) },
+      playerPosRef.current,
+      innerSpatial,
+    );
+    walkToPoint(
+      standPoint.x,
+      standPoint.y,
+      () => {
+        const arrivedPos = playerPosRef.current;
+        setDirection(toSpriteDir(computeFacingDirection2D(arrivedPos, guideFootPos, 'right')));
+        setNpcDir(toSpriteDir(computeFacingDirection2D(guideFootPos, arrivedPos, 'left')));
+        setInteractionPhase('FACING_NPC');
+        const delayMs = reducedMotion ? 0 : 160;
+        faceTimerRef.current = window.setTimeout(() => {
+          faceTimerRef.current = null;
+          setInteractionPhase('TALKING');
+          setJourney((j) => advanceGuidedJourney(j, { type: 'TALK_TO_GUIDE' }));
+          playHeritageFeedbackTone('DISCOVER', audioEnabled);
+        }, delayMs);
+      },
+      'APPROACH_NPC',
+    );
+  }, [audioEnabled, guideFootPos, innerSpatial, reducedMotion, walkToPoint]);
 
   const policy = HUE03_GRADE_POLICIES[gradeBand];
   const currentMissionId = journey.currentMissionId as Hue03MissionId | null;
@@ -518,15 +873,6 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
     }
   };
 
-  const guideDialogueOpen =
-    !activeMission &&
-    !inspectingArtifact &&
-    !summaryOpen &&
-    (journey.phase === 'MEET_GUIDE' ||
-      journey.phase === 'INTRODUCTION' ||
-      journey.phase === 'FEEDBACK' ||
-      journey.phase === 'NEXT_ACTIVITY');
-
   const activeGuideCopy = (() => {
     if (journey.phase === 'MEET_GUIDE') {
       return {
@@ -577,151 +923,324 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
       className="relative h-screen w-screen overflow-hidden bg-[#FFF8E8] text-[#243A36] select-none"
     >
       {/* =====================================================================
-          2D HAND-PAINTED IMPERIAL CITY ENVIRONMENT (Unmounted during MISSION_ACTIVE)
+          2D ORTHOGRAPHIC ĐẠI NỘI FORECOURT & DROP-OFF EXPLORATION (STEPS 11–15)
           ===================================================================== */}
-      {!activeMission && (
-        <div
-          data-testid="hue03-2d-world-stage"
-        onClick={(e) => {
-          if (guideDialogueOpen || activeMission) return;
-          const rect = e.currentTarget.getBoundingClientRect();
-          const xPct = ((e.clientX - rect.left) / rect.width) * 100;
-          const yPct = ((e.clientY - rect.top) / rect.height) * 100;
-          walkToPoint(xPct, yPct);
-        }}
-        className="relative h-full w-full cursor-pointer overflow-hidden"
-      >
-        {/* Background & Architecture 2D Illustrated Layer */}
-        <img
-          src={sceneBackdrop}
-          alt={
-            area === 'NGO_MON_PLAZA'
-              ? 'Bối cảnh 2D Quảng trường Ngọ Môn và Lầu Ngũ Phụng Đại Nội Huế'
-              : 'Bối cảnh 2D Sân trong Đại Nội Huế, Cầu Trung Đạo và Điện Thái Hòa'
-          }
-          className="h-full w-full object-cover object-center transition-opacity duration-300"
-          draggable={false}
-        />
-
-        {/* Soft Daylight Atmosphere Wash (Bright Cream / Sky Blue — Zero Dark Overlay!) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(163, 220, 242, 0.14) 0%, rgba(255, 248, 232, 0.04) 55%, rgba(255, 248, 232, 0.34) 100%)',
-          }}
-        />
-
-        {/* Walkable Stone Courtyard Pathway Indicator */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[36%]"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(255,248,232,0) 0%, rgba(255,248,232,0.42) 100%)',
-          }}
-        />
-
-        {/* Scene Area Connector Portal (Walk cleanly between Ngọ Môn Plaza & Inner Courtyard) */}
-        <button
-          type="button"
-          data-testid="hue03-switch-area-btn"
-          onClick={(e) => {
-            e.stopPropagation();
-            setArea((prev) => (prev === 'NGO_MON_PLAZA' ? 'INNER_COURTYARD' : 'NGO_MON_PLAZA'));
-            walkToPoint(50, 76);
-          }}
-          className="pointer-events-auto absolute top-[50%] left-1/2 z-15 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-2 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFCF5]/95 px-4 py-2.5 text-base font-extrabold text-[#243A36] shadow-lg transition hover:scale-105 cursor-pointer"
-        >
-          <MapPin className="h-5 w-5 text-[#9C2824]" />
-          <span>
-            {area === 'NGO_MON_PLAZA'
-              ? 'Bước qua cổng Ngọ Môn → Sân trong Đại Nội'
-              : '← Quay lại Quảng trường Ngọ Môn'}
-          </span>
-        </button>
-
-        {/* 2D Guide NPC (Cô Minh Khuê — Prominent Gentle Ring Cue) */}
-        <button
-          type="button"
-          data-testid="hue03-guide-npc"
-          onClick={(e) => {
-            e.stopPropagation();
-            walkToPoint(54, 76);
-            setJourney((j) => advanceGuidedJourney(j, { type: 'TALK_TO_GUIDE' }));
-            playHeritageFeedbackTone('DISCOVER', audioEnabled);
-          }}
-          style={{ left: '58%', top: '72%' }}
-          className="pointer-events-auto absolute z-20 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer group"
-          aria-label="Gặp Cô Minh Khuê - Hướng dẫn viên Hoàng thành Huế"
-        >
-          <span className="mb-1 inline-flex items-center gap-1.5 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFCF5] px-3.5 py-1.5 text-sm font-extrabold text-[#243A36] shadow-md group-hover:bg-[#FDF1CF]">
-            <Sparkles className="h-4 w-4 text-[#B77014]" />
-            <span>{journey.hasMetGuide ? 'Cô Minh Khuê' : 'Chạm gặp Cô Minh Khuê'}</span>
-          </span>
-          <div className="relative">
-            <span
-              aria-hidden="true"
-              className="animate-gentle-pulse absolute -bottom-1 left-1/2 h-6 w-20 -translate-x-1/2 rounded-full border-2 border-[#F8CC65] bg-[#F8CC65]/25"
-            />
-            <ChibiSprite2D
-              archetype="GUIDE_IMPERIAL"
-              sizePx={104}
-              animState="IDLE"
-              reducedMotion={reducedMotion}
-              label="Cô Minh Khuê"
-            />
-          </div>
-        </button>
-
-        {/* ONLY THE CURRENT ACTIVE MISSION HOTSPOT GLOWS IN THE 2D SCENE (No cluttered list of locked tasks!) */}
-        {journey.hasMetGuide && currentZone && currentZone.area === area && (
-          <button
-            type="button"
-            data-testid={`hue03-active-hotspot-${currentZone.missionId}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              walkToPoint(currentZone.xPct, currentZone.yPct + 5);
-              handleOpenCurrentMission(currentZone.missionId);
+      {!activeMission && forecourtMode && (
+        <div data-testid="hue03-forecourt-2d-world" className="relative h-full w-full">
+          <IsometricWorldViewport
+            userId={userId}
+            sceneId="dai_noi_forecourt"
+            spawnId="at_dropoff_curb"
+            playerConfig={playerConfig}
+            transportSession={arrivalTransport}
+            sceneMode={sceneMode}
+            controlsDisabled={!modePolicy.worldInputEnabled || galleryOpen || passportOpen || journalOpen || dauOpen}
+            highlightInteractableIds={['npc_dainoi_guide', 'gate_enter_hue03_missions']}
+            onSceneTransition={() => {}}
+            onInteract={handleForecourtInteract}
+            onTransportPhaseUpdate={(next) => {
+              setArrivalTransport(next);
+              progressManager.saveTransportSession(userId, next);
             }}
-            style={{ left: `${currentZone.xPct}%`, top: `${currentZone.yPct}%` }}
-            className="animate-float-slow pointer-events-auto absolute z-20 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer"
-          >
-            <span className="rounded-2xl border-2 border-[#28584C] bg-[#F8CC65] px-4 py-2 text-base font-extrabold text-[#243A36] shadow-xl">
-              ★ {currentZone.label}
-            </span>
-            <span className="mt-1.5 h-4 w-4 rounded-full border-2 border-white bg-[#9C2824] shadow-md" />
-          </button>
-        )}
-
-        {/* 2D Chibi Player Explorer Sprite (Depth-sorted smoothly over pathway) */}
-        <div
-          style={{
-            left: `${playerPos.x}%`,
-            top: `${playerPos.y}%`,
-            transition: reducedMotion ? 'none' : 'left 340ms ease-out, top 340ms ease-out',
-          }}
-          className="pointer-events-none absolute z-25 -translate-x-1/2 -translate-y-full"
-        >
-          <ChibiSprite2D
-            gender={playerConfig.gender}
-            direction={direction}
-            animState={isWalking ? 'WALK' : 'IDLE'}
-            outfitId={playerConfig.outfitId}
-            accessoryIds={playerConfig.accessoryIds}
-            sizePx={112}
-            reducedMotion={reducedMotion}
-            label={playerConfig.displayName}
+            onDropoffCompleted={(completedSession) => {
+              markTravelSessionCompleted(completedSession.sessionId);
+              setArrivalTransport(null);
+              progressManager.saveTransportSession(userId, null);
+              navigate(location.pathname, { replace: true, state: null });
+              showToast('Đã xuống xe an toàn! Hãy đi qua cầu đá gặp Cô Minh Khuê hoặc bước vào Cổng Ngọ Môn.');
+            }}
           />
         </div>
-      </div>
+      )}
+
+      {/* =====================================================================
+          2D HAND-PAINTED IMPERIAL CITY ENVIRONMENT (Unmounted during MISSION_ACTIVE)
+          ===================================================================== */}
+      {!activeMission && !forecourtMode && (
+        <div
+          ref={innerStageRef}
+          data-testid="hue03-2d-world-stage"
+          onClick={(e) => {
+            if (
+              guideDialogueOpen ||
+              activeMission ||
+              interactionPhase === 'FACING_NPC' ||
+              interactionPhase === 'TALKING'
+            ) {
+              return;
+            }
+            const rect = e.currentTarget.getBoundingClientRect();
+            const xPct =
+              ((e.clientX - rect.left - innerStageBox.offsetX) /
+                Math.max(1, innerStageBox.renderedWidth)) *
+              100;
+            const yPct =
+              ((e.clientY - rect.top - innerStageBox.offsetY) /
+                Math.max(1, innerStageBox.renderedHeight)) *
+              100;
+            walkToPoint(xPct, yPct);
+          }}
+          className="relative h-full w-full cursor-pointer overflow-hidden"
+        >
+          {/* Cover-Synced Artwork & World Entity Frame (resize-invariant coordinates) */}
+          <div
+            style={{
+              left: `${innerStageBox.offsetX}px`,
+              top: `${innerStageBox.offsetY}px`,
+              width: `${innerStageBox.renderedWidth}px`,
+              height: `${innerStageBox.renderedHeight}px`,
+            }}
+            className="absolute"
+          >
+            {/* Background & Architecture 2D Illustrated Layer */}
+            <img
+              src={sceneBackdrop}
+              alt={
+                area === 'NGO_MON_PLAZA'
+                  ? 'Bối cảnh 2D Quảng trường Ngọ Môn và Lầu Ngũ Phụng Đại Nội Huế'
+                  : 'Bối cảnh 2D Sân trong Đại Nội Huế, Cầu Trung Đạo và Điện Thái Hòa'
+              }
+              className="pointer-events-none absolute inset-0 h-full w-full object-fill transition-opacity duration-300"
+              draggable={false}
+            />
+
+            {/* Soft Daylight Atmosphere Wash (Bright Cream / Sky Blue — Zero Dark Overlay!) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(163, 220, 242, 0.14) 0%, rgba(255, 248, 232, 0.04) 55%, rgba(255, 248, 232, 0.34) 100%)',
+              }}
+            />
+
+            {/* Walkable Stone Courtyard Pathway Indicator */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[36%]"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(255,248,232,0) 0%, rgba(255,248,232,0.42) 100%)',
+              }}
+            />
+
+            {/* Scene Area Connector Portal (Walk cleanly between Ngọ Môn Plaza & Inner Courtyard) */}
+            <button
+              type="button"
+              data-testid="hue03-switch-area-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                setArea((prev) => (prev === 'NGO_MON_PLAZA' ? 'INNER_COURTYARD' : 'NGO_MON_PLAZA'));
+              }}
+              className="pointer-events-auto absolute top-[50%] left-1/2 z-15 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-2 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFCF5]/95 px-4 py-2.5 text-base font-extrabold text-[#243A36] shadow-lg transition hover:scale-105 cursor-pointer"
+            >
+              <MapPin className="h-5 w-5 text-[#9C2824]" />
+              <span>
+                {area === 'NGO_MON_PLAZA'
+                  ? 'Bước qua cổng Ngọ Môn → Sân trong Đại Nội'
+                  : '← Quay lại Quảng trường Ngọ Môn'}
+              </span>
+            </button>
+
+            {/* V13.4 Isolated WorldCharacterLayer — Strictly hidden during NPC_DIALOGUE / MISSION_ACTIVE / MENU_OPEN */}
+            {(modePolicy.showWorldNpcs || modePolicy.showWorldPlayer || modePolicy.showWorldInteractables) && (
+              <div
+                data-layer="world-character-layer"
+                data-scene-mode={sceneMode}
+                className="pointer-events-none absolute inset-0"
+              >
+                {/* 2D Guide NPC (Cô Minh Khuê — Adult Female in Purple Huế Áo Dài, Feet-Grounded, Y-Sorted) */}
+                {modePolicy.showWorldNpcs && (() => {
+                  const npcSizePx = computeCharacterHeightPx(
+                    guideFootPos.y,
+                    innerStageBox.renderedHeight,
+                    innerSpatial.perspective,
+                    true,
+                    debugOverride,
+                  );
+                  const npcZ = computeDepthZIndex(guideFootPos.y, 20);
+                  return (
+                    <button
+                      type="button"
+                      data-testid="hue03-guide-npc"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        approachGuideNpc();
+                      }}
+                      style={{
+                        left: `${guideFootPos.x}%`,
+                        top: `${guideFootPos.y}%`,
+                        zIndex: npcZ,
+                      }}
+                      className="pointer-events-auto absolute -translate-x-1/2 -translate-y-full flex flex-col items-center cursor-pointer group"
+                      aria-label="Gặp Cô Minh Khuê - Hướng dẫn viên Hoàng thành Huế"
+                    >
+                      <span className="mb-1 inline-flex items-center gap-1.5 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFCF5] px-3.5 py-1.5 text-sm font-extrabold text-[#243A36] shadow-md group-hover:bg-[#FDF1CF]">
+                        <Sparkles className="h-4 w-4 text-[#B77014]" />
+                        <span>{journey.hasMetGuide ? 'Cô Minh Khuê' : 'Chạm gặp Cô Minh Khuê'}</span>
+                      </span>
+                      <div className="relative">
+                        <span
+                          aria-hidden="true"
+                          className="animate-gentle-pulse absolute -bottom-1 left-1/2 h-6 w-20 -translate-x-1/2 rounded-full border-2 border-[#F8CC65] bg-[#F8CC65]/25"
+                        />
+                        <ChibiSprite2D
+                          archetype="GUIDE_IMPERIAL"
+                          direction={npcDir}
+                          sizePx={npcSizePx}
+                          animState={interactionPhase === 'TALKING' ? 'TALK' : 'IDLE'}
+                          showShadow
+                          reducedMotion={reducedMotion}
+                          label="Cô Minh Khuê"
+                        />
+                      </div>
+                    </button>
+                  );
+                })()}
+
+                {/* ONLY THE CURRENT ACTIVE MISSION HOTSPOT GLOWS IN THE 2D SCENE */}
+                {modePolicy.showWorldInteractables &&
+                  journey.hasMetGuide &&
+                  currentZone &&
+                  currentZone.area === area && (
+                    <button
+                      type="button"
+                      data-testid={`hue03-active-hotspot-${currentZone.missionId}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const standFloor = resolveWalkablePosition(
+                          { x: currentZone.xPct, y: Math.min(92, currentZone.yPct + 7) },
+                          playerPosRef.current,
+                          innerSpatial,
+                        );
+                        walkToPoint(standFloor.x, standFloor.y, () =>
+                          handleOpenCurrentMission(currentZone.missionId),
+                        );
+                      }}
+                      style={{ left: `${currentZone.xPct}%`, top: `${currentZone.yPct}%` }}
+                      className="animate-float-slow pointer-events-auto absolute z-20 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer"
+                    >
+                      <span className="rounded-2xl border-2 border-[#28584C] bg-[#F8CC65] px-4 py-2 text-base font-extrabold text-[#243A36] shadow-xl">
+                        ★ {currentZone.label}
+                      </span>
+                      <span className="mt-1.5 h-4 w-4 rounded-full border-2 border-white bg-[#9C2824] shadow-md" />
+                    </button>
+                  )}
+
+                {/* 2D Chibi Player Explorer Sprite (Feet-Grounded, Perspective Scaled, Y-Sorted) */}
+                {modePolicy.showWorldPlayer && (() => {
+                  const studentSizePx = computeCharacterHeightPx(
+                    playerPos.y,
+                    innerStageBox.renderedHeight,
+                    innerSpatial.perspective,
+                    false,
+                    debugOverride,
+                  );
+                  const studentZ = computeDepthZIndex(playerPos.y, 20);
+                  return (
+                    <div
+                      style={{
+                        left: `${playerPos.x}%`,
+                        top: `${playerPos.y}%`,
+                        zIndex: studentZ,
+                      }}
+                      className="pointer-events-none absolute -translate-x-1/2 -translate-y-full"
+                    >
+                      <ChibiSprite2D
+                        gender={playerConfig.gender}
+                        direction={direction}
+                        animState={isWalking ? 'WALK' : 'IDLE'}
+                        outfitId={playerConfig.outfitId}
+                        accessoryIds={playerConfig.accessoryIds}
+                        sizePx={studentSizePx}
+                        showShadow
+                        reducedMotion={reducedMotion}
+                        label={playerConfig.displayName}
+                      />
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            {/* Admin-Only Scene Debug SVG Layer (Strictly hidden for STUDENT accounts) */}
+            {debugAllowed && debugEnabled && (
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-30 h-full w-full"
+              >
+                {innerSpatial.walkablePolygons.map((poly, idx) => (
+                  <polygon
+                    key={`walk-${idx}`}
+                    points={poly.map((p) => `${p.x},${p.y}`).join(' ')}
+                    fill="rgba(34,197,94,0.16)"
+                    stroke="#16A34A"
+                    strokeWidth="0.45"
+                  />
+                ))}
+                {innerSpatial.collisionPolygons.map((poly, idx) => (
+                  <polygon
+                    key={`obs-${idx}`}
+                    points={poly.map((p) => `${p.x},${p.y}`).join(' ')}
+                    fill="rgba(239,68,68,0.28)"
+                    stroke="#DC2626"
+                    strokeWidth="0.45"
+                  />
+                ))}
+                {activePathDebug.length > 0 && (
+                  <polyline
+                    points={[playerPos, ...activePathDebug].map((p) => `${p.x},${p.y}`).join(' ')}
+                    fill="none"
+                    stroke="#0284C7"
+                    strokeWidth="0.55"
+                    strokeDasharray="1.2 0.8"
+                  />
+                )}
+                <circle
+                  cx={guideFootPos.x}
+                  cy={guideFootPos.y}
+                  r="1.4"
+                  fill="rgba(37,99,235,0.35)"
+                  stroke="#2563EB"
+                  strokeWidth="0.35"
+                />
+                <circle
+                  cx={playerPos.x}
+                  cy={playerPos.y}
+                  r="1.3"
+                  fill="rgba(234,88,12,0.45)"
+                  stroke="#EA580C"
+                  strokeWidth="0.4"
+                />
+              </svg>
+            )}
+          </div>
+
+          {/* Admin-only Scene Calibration Debug Panel (NEVER shown to STUDENT accounts) */}
+          {debugAllowed && (
+            <SceneDebugControlPanel
+              sceneId={innerSpatial.sceneId}
+              sceneName={innerSpatial.sceneName}
+              scaleConfig={{
+                baseCharacterScale: innerSpatial.perspective.baseCharacterScale ?? 1,
+                farScale: innerSpatial.perspective.farScale ?? 0.88,
+                nearScale: innerSpatial.perspective.nearScale ?? 1.12,
+              }}
+              override={debugOverride}
+              enabled={debugEnabled}
+              onToggle={() => setDebugEnabled((v) => !v)}
+              onChangeOverride={setDebugOverride}
+            />
+          )}
+        </div>
       )}
 
       {/* =====================================================================
           BRIEF AUTO-COLLAPSING ARRIVAL BANNER (3.2s)
           ===================================================================== */}
-      {!activeMission && (
+      {!activeMission && !forecourtMode && (
         <ArrivalStationBanner
           stationNumber="03"
           title="GIẢI MÃ HOÀNG THÀNH"
@@ -746,7 +1265,17 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
             <span>Bản đồ Huế</span>
           </button>
 
-          <div className="hidden rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 px-4 py-2 text-base font-bold text-[#243A36] shadow-md md:flex md:items-center md:gap-2">
+          <button
+            type="button"
+            data-testid="hue03-toggle-forecourt-btn"
+            onClick={() => setForecourtMode((v) => !v)}
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 px-3.5 py-2 text-sm font-extrabold text-[#164E3F] shadow-md hover:bg-[#FFF8E8]"
+          >
+            <MapPin className="h-4 w-4 text-[#F26F1D]" />
+            <span>{forecourtMode ? 'Vào Hoàng thành (Nhiệm vụ)' : 'Quảng trường & Điểm đón xe'}</span>
+          </button>
+
+          <div className="hidden rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 px-4 py-2 text-base font-bold text-[#243A36] shadow-md lg:flex lg:items-center lg:gap-2">
             <Compass className="h-5 w-5 text-[#9C2824]" />
             <span>
               Hoạt động {Math.min(requiredDoneCount + (currentZone ? 1 : 0), policy.requiredMissionIds.length)}/
@@ -800,7 +1329,7 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
       )}
 
       {/* Subtle Bottom Utility Bar (Compact, never covers playfield) */}
-      {!guideDialogueOpen && !activeMission && (
+      {!guideDialogueOpen && !activeMission && !forecourtMode && (
         <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex items-center justify-between gap-2 px-4">
           <button
             type="button"
@@ -842,8 +1371,9 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
       {/* =====================================================================
           GUIDED NPC DIALOGUE (Only appears when talking to Guide or after activity)
           ===================================================================== */}
-      {guideDialogueOpen && activeGuideCopy && (
+      {guideDialogueOpen && !forecourtMode && activeGuideCopy && (
         <NpcGuideDialogue
+          npcId="npc_co_minh_khue"
           guideArchetype="GUIDE_IMPERIAL"
           guideName={HUE03_SEQUENCE_CONFIG.guideName}
           guideRole={HUE03_SEQUENCE_CONFIG.guideRole}

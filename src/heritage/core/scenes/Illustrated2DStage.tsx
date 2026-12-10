@@ -8,11 +8,21 @@ import {
 } from '../../../components/character2d/ChibiSprite2D';
 import { resolveAvatarSpriteProps } from '../../../config/CharacterAssetRegistry';
 import type { CharacterConfigModel } from '../../../features/character/types/character.types';
+import { useSessionStore } from '../../../stores/sessionStore';
+import {
+  canUseSceneDebug,
+  computeCoverProjection,
+  loadSceneDebugOverride,
+  type CoverProjectionMetrics,
+} from '../../../world/SceneDebugManager';
+import { SceneDebugControlPanel } from '../../../world/components/SceneDebugOverlay';
+import type { NpcInteractionLifecycle, SceneDebugOverride } from '../../../world/types';
 import {
   computeCharacterHeightPx,
   computeDepthZIndex,
+  computeFacingDirection2D,
   findWalkablePath,
-  isSegmentWalkable,
+  resolveSweptWalkableMove,
   resolveWalkablePosition,
   type Point2D,
   type SceneSpatialMetadata,
@@ -52,9 +62,13 @@ export interface StageHotspotConfig {
 
 export type SceneLifecycleState =
   | 'EXPLORATION'
+  | 'WORLD_EXPLORE'
+  | 'NPC_APPROACH'
   | 'NPC_DIALOGUE'
   | 'MISSION_ACTIVE'
-  | 'MISSION_RESULT';
+  | 'MISSION_PAUSED'
+  | 'MISSION_RESULT'
+  | 'MENU_OPEN';
 
 export interface Illustrated2DStageProps {
   backdropSrc: string;
@@ -79,10 +93,18 @@ export interface Illustrated2DStageProps {
   testId?: string;
 }
 
+function polyToSvgPoints(poly: readonly Point2D[]): string {
+  return poly.map((p) => `${p.x},${p.y}`).join(' ');
+}
+
 /**
- * V10.0 / V11.3 Reusable 2D Illustrated Environment Stage.
- * Combines full-bleed hand-painted 2D artwork + WorldScaleSystem walkable/collision polygons +
- * A* obstacle-avoidance pathfinding + perspective scaling + feet-grounded Y-depth sorting.
+ * V11.3.1 Reusable 2D Illustrated Environment Stage (powers HUE-01, HUE-02, etc.).
+ * - Locks artwork, actors, hotspots, occlusion masks, and clicks inside an exact
+ *   object-cover coordinate frame so resizing the browser NEVER drifts feet or targets.
+ * - Enforces substep swept collision & A* pathfinding around tables/vitrines/pits.
+ * - Enforces strict NPC interaction flow: APPROACHING_NPC -> FACING_NPC -> TALKING -> IDLE
+ *   so player and NPC ALWAYS face each other BEFORE dialogue opens.
+ * - Renders real artwork clip-path foreground occlusion masks & Admin-only Debug SVG.
  */
 export function Illustrated2DStage({
   backdropSrc,
@@ -102,10 +124,21 @@ export function Illustrated2DStage({
   className = '',
   testId,
 }: Illustrated2DStageProps) {
-  const isMissionActive = sceneState === 'MISSION_ACTIVE';
-  const effectiveDisabled = disabled || isMissionActive || sceneState === 'NPC_DIALOGUE';
+  const sessionRole = useSessionStore((s) => s.role);
+  const allowSceneDebug = canUseSceneDebug(sessionRole);
+
+  const isMissionActive = sceneState === 'MISSION_ACTIVE' || sceneState === 'MISSION_PAUSED' || sceneState === 'MISSION_RESULT';
+  const isDialogueActive = sceneState === 'NPC_DIALOGUE';
+  const isMenuOpen = sceneState === 'MENU_OPEN';
+  const hideWorldCharacterLayer = isMissionActive || isDialogueActive || isMenuOpen;
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const [stageHeightPx, setStageHeightPx] = useState(640);
+  const [stageBox, setStageBox] = useState<CoverProjectionMetrics>({
+    renderedWidth: 1120,
+    renderedHeight: 630,
+    offsetX: 0,
+    offsetY: 0,
+    scale: 1,
+  });
 
   const safeStart = resolveWalkablePosition(
     initialPos ?? spatial.spawnPoint,
@@ -116,34 +149,76 @@ export function Illustrated2DStage({
   const [playerPos, setPlayerPos] = useState<Point2D>(safeStart);
   const [playerDir, setPlayerDir] = useState<Chibi2DDirection>('front');
   const [isWalking, setIsWalking] = useState(false);
+  const [interactionPhase, setInteractionPhase] = useState<NpcInteractionLifecycle>('IDLE');
+  const [activeTalkingNpcId, setActiveTalkingNpcId] = useState<string | null>(null);
+  const [npcFacingOverrides, setNpcFacingOverrides] = useState<Record<string, Chibi2DDirection>>({});
   const [clickRipple, setClickRipple] = useState<{ x: number; y: number; id: number } | null>(null);
+  const [debugPath, setDebugPath] = useState<Point2D[]>([]);
+  const [debugEnabled, setDebugEnabled] = useState(false);
+  const [debugOverride, setDebugOverride] = useState<SceneDebugOverride | null>(() =>
+    loadSceneDebugOverride(spatial.sceneId),
+  );
+
+  const effectiveDisabled =
+    disabled ||
+    isMissionActive ||
+    isDialogueActive ||
+    interactionPhase === 'FACING_NPC' ||
+    interactionPhase === 'TALKING';
 
   const posRef = useRef<Point2D>(safeStart);
   const pathQueueRef = useRef<Point2D[]>([]);
   const arrivalCbRef = useRef<(() => void) | null>(null);
+  const facingTimerRef = useRef<number | null>(null);
   const keysRef = useRef<Set<string>>(new Set());
   const dirRef = useRef<Chibi2DDirection>('front');
   const walkingRef = useRef(false);
   const onPlayerMoveRef = useRef(onPlayerMove);
   onPlayerMoveRef.current = onPlayerMove;
 
-  // Keep stage height measured for exact perspective character height scaling
+  // Release talking lock cleanly when external NPC dialogue closes
+  useEffect(() => {
+    if (!isDialogueActive && interactionPhase === 'TALKING') {
+      setInteractionPhase('IDLE');
+      setActiveTalkingNpcId(null);
+      setNpcFacingOverrides({});
+    }
+  }, [isDialogueActive, interactionPhase]);
+
+  useEffect(() => {
+    setDebugOverride(loadSceneDebugOverride(spatial.sceneId));
+  }, [spatial.sceneId]);
+
+  useEffect(() => {
+    return () => {
+      if (facingTimerRef.current) window.clearTimeout(facingTimerRef.current);
+    };
+  }, []);
+
+  // Measure container and compute exact resize-proof object-cover projection box
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
+    const aspect = spatial.backgroundAspectRatio || 16 / 9;
     const sync = () => {
-      const h = el.getBoundingClientRect().height;
-      if (h > 100) setStageHeightPx(h);
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 80 && rect.height > 80) {
+        setStageBox(computeCoverProjection(rect.width, rect.height, aspect * 100, 100));
+      }
     };
     sync();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(sync);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [spatial.backgroundAspectRatio]);
 
   const walkTo = useCallback(
-    (dest: Point2D, onArrived?: () => void) => {
+    (dest: Point2D, onArrived?: () => void, phaseOnWalk: NpcInteractionLifecycle = 'WALKING') => {
+      if (facingTimerRef.current) {
+        window.clearTimeout(facingTimerRef.current);
+        facingTimerRef.current = null;
+      }
       const resolved = resolveWalkablePosition(dest, posRef.current, spatial);
       const dist = Math.hypot(resolved.x - posRef.current.x, resolved.y - posRef.current.y);
       if (reducedMotion || dist < 1.8) {
@@ -151,8 +226,10 @@ export function Illustrated2DStage({
         pathQueueRef.current = [];
         arrivalCbRef.current = null;
         walkingRef.current = false;
+        setDebugPath([]);
         setPlayerPos(resolved);
         setIsWalking(false);
+        setInteractionPhase('IDLE');
         onPlayerMoveRef.current?.(resolved, dirRef.current, false);
         onArrived?.();
         return;
@@ -161,9 +238,57 @@ export function Illustrated2DStage({
       const finalTarget = waypoints[waypoints.length - 1] ?? resolved;
       pathQueueRef.current = waypoints;
       arrivalCbRef.current = onArrived ?? null;
+      setDebugPath(waypoints);
+      setInteractionPhase(phaseOnWalk);
       setClickRipple({ x: finalTarget.x, y: finalTarget.y, id: Date.now() });
     },
     [reducedMotion, spatial],
+  );
+
+  /**
+   * V11.3.1 §8 — Strict NPC interaction pipeline:
+   * 1. Walk via A* to valid interactStandPos (APPROACHING_NPC)
+   * 2. Compute Player->NPC & NPC->Player facing vectors and turn BOTH face-to-face (FACING_NPC)
+   * 3. Brief 160ms turn beat, switch to TALKING, then open dialogue!
+   */
+  const approachAndTalkToNpc = useCallback(
+    (npc: StageNpcConfig) => {
+      if (effectiveDisabled) return;
+      const standTarget = resolveWalkablePosition(
+        npc.interactStandPos,
+        posRef.current,
+        spatial,
+      );
+      walkTo(
+        standTarget,
+        () => {
+          const curPos = posRef.current;
+          const pFace = computeFacingDirection2D(curPos, npc.pos, dirRef.current);
+          const nFace = computeFacingDirection2D(npc.pos, curPos, npc.direction ?? 'front');
+
+          dirRef.current = pFace;
+          setPlayerDir(pFace);
+          setActiveTalkingNpcId(npc.id);
+          setNpcFacingOverrides({ [npc.id]: nFace });
+          setInteractionPhase('FACING_NPC');
+          setIsWalking(false);
+          onPlayerMoveRef.current?.(curPos, pFace, false);
+
+          const openNow = () => {
+            setInteractionPhase('TALKING');
+            npc.onInteract();
+          };
+
+          if (reducedMotion) {
+            openNow();
+          } else {
+            facingTimerRef.current = window.setTimeout(openNow, 160);
+          }
+        },
+        'APPROACHING_NPC',
+      );
+    },
+    [effectiveDisabled, reducedMotion, spatial, walkTo],
   );
 
   // Respond to external walk requests (e.g. Robot DẤU guide button or quest drawer)
@@ -179,12 +304,13 @@ export function Illustrated2DStage({
     return () => window.clearTimeout(t);
   }, [clickRipple]);
 
-  // Keyboard WASD / Arrow controls (paused & cleared during NPC_DIALOGUE / MISSION_ACTIVE)
+  // Keyboard WASD / Arrow controls (paused & cleared during FACING_NPC / NPC_DIALOGUE / MISSION_ACTIVE)
   useEffect(() => {
     if (effectiveDisabled) {
       keysRef.current.clear();
       pathQueueRef.current = [];
       arrivalCbRef.current = null;
+      setDebugPath([]);
       if (walkingRef.current) {
         walkingRef.current = false;
         setIsWalking(false);
@@ -201,6 +327,8 @@ export function Illustrated2DStage({
         keysRef.current.add(k);
         pathQueueRef.current = [];
         arrivalCbRef.current = null;
+        setDebugPath([]);
+        setInteractionPhase('WALKING');
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
@@ -218,7 +346,7 @@ export function Illustrated2DStage({
     };
   }, [effectiveDisabled]);
 
-  // Smooth RAF locomotion loop with A* waypoint following & segment collision resolution
+  // Smooth RAF locomotion loop with substep swept collision & A* waypoint following
   useEffect(() => {
     if (effectiveDisabled) return;
     let rafId = 0;
@@ -245,10 +373,7 @@ export function Illustrated2DStage({
             x: posRef.current.x + (dx / len) * speedPctPerSec * dt,
             y: posRef.current.y + (dy / len) * speedPctPerSec * dt,
           };
-          const resolved = resolveWalkablePosition(candidate, posRef.current, spatial);
-          const safeNext = isSegmentWalkable(posRef.current, resolved, spatial, 0.5)
-            ? resolved
-            : posRef.current;
+          const safeNext = resolveSweptWalkableMove(posRef.current, candidate, spatial, 0.55);
           const nextDir: Chibi2DDirection =
             Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'back' : 'front';
 
@@ -269,11 +394,13 @@ export function Illustrated2DStage({
             posRef.current = waypoint;
             setPlayerPos(waypoint);
             pathQueueRef.current.shift();
+            setDebugPath([...pathQueueRef.current]);
             if (pathQueueRef.current.length === 0) {
               const cb = arrivalCbRef.current;
               arrivalCbRef.current = null;
               walkingRef.current = false;
               setIsWalking(false);
+              setInteractionPhase('IDLE');
               onPlayerMoveRef.current?.(posRef.current, dirRef.current, false);
               cb?.();
             }
@@ -283,13 +410,11 @@ export function Illustrated2DStage({
               x: posRef.current.x + (tx / dist) * step,
               y: posRef.current.y + (ty / dist) * step,
             };
-            const resolved = resolveWalkablePosition(candidate, posRef.current, spatial);
+            const resolved = resolveSweptWalkableMove(posRef.current, candidate, spatial, 0.55);
             const progressed = Math.hypot(resolved.x - posRef.current.x, resolved.y - posRef.current.y);
-            const nextDir: Chibi2DDirection =
-              Math.abs(tx) >= Math.abs(ty) ? (tx < 0 ? 'left' : 'right') : ty < 0 ? 'back' : 'front';
+            const nextDir = computeFacingDirection2D(posRef.current, waypoint, dirRef.current);
 
             if (progressed < 0.04) {
-              // Drop blocked intermediate node or finish gracefully if near destination
               const finalGoal = pathQueueRef.current[pathQueueRef.current.length - 1];
               const distToFinal = finalGoal
                 ? Math.hypot(finalGoal.x - posRef.current.x, finalGoal.y - posRef.current.y)
@@ -297,8 +422,10 @@ export function Illustrated2DStage({
               const cb = arrivalCbRef.current;
               pathQueueRef.current = [];
               arrivalCbRef.current = null;
+              setDebugPath([]);
               walkingRef.current = false;
               setIsWalking(false);
+              setInteractionPhase('IDLE');
               if (distToFinal < 14) cb?.();
             } else {
               posRef.current = resolved;
@@ -313,6 +440,7 @@ export function Illustrated2DStage({
         } else if (walkingRef.current) {
           walkingRef.current = false;
           setIsWalking(false);
+          setInteractionPhase('IDLE');
           onPlayerMoveRef.current?.(posRef.current, dirRef.current, false);
         }
       }
@@ -327,22 +455,35 @@ export function Illustrated2DStage({
   const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (effectiveDisabled) return;
     if ((e.target as HTMLElement).closest('button, [role="dialog"]')) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width) * 100;
-    const ny = ((e.clientY - rect.top) / rect.height) * 100;
+    const outerRect = stageRef.current?.getBoundingClientRect();
+    if (!outerRect) return;
+    // Exact resize-proof coordinate projection into cover-synced artwork frame
+    const localX = e.clientX - outerRect.left - stageBox.offsetX;
+    const localY = e.clientY - outerRect.top - stageBox.offsetY;
+    const nx = (localX / Math.max(1, stageBox.renderedWidth)) * 100;
+    const ny = (localY / Math.max(1, stageBox.renderedHeight)) * 100;
     walkTo({ x: nx, y: ny });
   };
 
+  const resolvedPose: Chibi2DPose =
+    playerPoseOverride ??
+    (interactionPhase === 'TALKING' || isDialogueActive
+      ? 'talk'
+      : isWalking
+        ? 'walk'
+        : 'idle');
+
   const resolvedAvatar = resolveAvatarSpriteProps(playerConfig, {
-    pose: playerPoseOverride ?? (isWalking ? 'walk' : 'idle'),
+    pose: resolvedPose,
     direction: playerDir,
   });
 
   const studentSizePx = computeCharacterHeightPx(
     playerPos.y,
-    stageHeightPx,
+    stageBox.renderedHeight,
     spatial.perspective,
     false,
+    debugOverride,
   );
   const studentZIndex = computeDepthZIndex(playerPos.y, 20);
 
@@ -352,171 +493,292 @@ export function Illustrated2DStage({
       data-testid={testId}
       data-render-engine="V10_ILLUSTRATED_2D_STAGE"
       data-scene-state={sceneState}
+      data-interaction-phase={interactionPhase}
       onClick={handleStageClick}
       className={`relative h-full w-full overflow-hidden select-none cursor-pointer bg-[#efe4ce] ${className}`}
     >
-      {/* Full-bleed Hand-Painted 2D Scene Artwork */}
-      <img
-        src={backdropSrc}
-        alt={backdropAlt}
-        referrerPolicy="no-referrer"
-        draggable={false}
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-      />
+      {/* Cover-Synced Artwork Coordinate Frame: guarantees 0px drift on any window resize! */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1f2c26]/14 via-transparent to-[#fff9eb]/8"
-      />
+        style={{
+          left: `${stageBox.offsetX}px`,
+          top: `${stageBox.offsetY}px`,
+          width: `${stageBox.renderedWidth}px`,
+          height: `${stageBox.renderedHeight}px`,
+        }}
+        className="absolute"
+      >
+        {/* Layer 1: Full-bleed Hand-Painted 2D Scene Artwork */}
+        <img
+          src={backdropSrc}
+          alt={backdropAlt}
+          referrerPolicy="no-referrer"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full object-fill"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1f2c26]/14 via-transparent to-[#fff9eb]/8"
+        />
 
-      {/* V11.1 §2: Unmount ALL world actors, NPCs, hotspots & multiplayer/bubbles during MISSION_ACTIVE */}
-      {!isMissionActive && (
-        <>
-          {/* Click-to-Walk Ground Ripple */}
-          {clickRipple && !reducedMotion && (
-            <span
-              key={clickRipple.id}
-              aria-hidden="true"
-              style={{ left: `${clickRipple.x}%`, top: `${clickRipple.y}%` }}
-              className="pointer-events-none absolute z-15 h-8 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#F5BF53] bg-[#F5BF53]/25 animate-ping"
-            />
-          )}
-
-          {/* Clean Interactive Exhibit / Landmark Hotspots (Icon-only markers, zero floating text clutter) */}
-          {hotspots.map((spot) => (
-            <button
-              key={spot.id}
-              type="button"
-              data-testid={spot.testId}
-              aria-label={spot.label}
-              title={spot.label}
-              onClick={(e) => {
-                e.stopPropagation();
-                walkTo(spot.interactStandPos, spot.onInteract);
-              }}
-              style={{
-                left: `${spot.pos.x}%`,
-                top: `${spot.pos.y}%`,
-                zIndex: 18,
-              }}
-              className="group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5BF53]"
-            >
+        {/* V13.4: Unmount ALL WorldCharacterLayer actors, NPCs, hotspots & bubbles during NPC_DIALOGUE, MISSION_ACTIVE, and MENU_OPEN */}
+        {!hideWorldCharacterLayer && (
+          <div data-layer="world-character-layer" className="contents">
+            {/* Click-to-Walk Ground Ripple */}
+            {clickRipple && !reducedMotion && (
               <span
-                className={`relative flex h-11 w-11 items-center justify-center rounded-2xl border-2 shadow-lg transition ${
-                  spot.completed
-                    ? 'border-[#3B8F6C] bg-[#EDF9F2]/96 text-[#1B5742]'
-                    : spot.active
-                      ? 'border-[#F5BF53] bg-[#FFFBF0]/98 text-[#243A36] ring-4 ring-[#F5BF53]/45'
-                      : 'border-[#DFC697] bg-[#FFFDF6]/94 text-[#28584C] hover:border-[#F5BF53]'
-                }`}
-              >
-                {spot.icon ?? <Sparkles className="h-5 w-5 text-[#C87A14]" />}
-                {spot.completed && (
-                  <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#227A59]" />
-                  </span>
-                )}
-              </span>
-            </button>
-          ))}
+                key={clickRipple.id}
+                aria-hidden="true"
+                style={{ left: `${clickRipple.x}%`, top: `${clickRipple.y}%` }}
+                className="pointer-events-none absolute z-15 h-8 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#F5BF53] bg-[#F5BF53]/25 animate-ping"
+              />
+            )}
 
-          {/* Y-Sorted Grounded 2D NPCs (Subtle interaction icon only, zero persistent overhead text) */}
-          {npcs.map((npc) => {
-            const npcHeight = computeCharacterHeightPx(
-              npc.pos.y,
-              stageHeightPx,
-              spatial.perspective,
-              npc.isAdult ?? true,
-            );
-            const npcZ = computeDepthZIndex(npc.pos.y, 20);
-            return (
+            {/* Layer 6: Clean Interactive Exhibit / Landmark Hotspots */}
+            {hotspots.map((spot) => (
               <button
-                key={npc.id}
+                key={spot.id}
                 type="button"
-                data-testid={npc.testId}
-                aria-label={`Trò chuyện với ${npc.name}`}
-                title={npc.role ? `${npc.name} · ${npc.role}` : npc.name}
+                data-testid={spot.testId}
+                aria-label={spot.label}
+                title={spot.label}
                 onClick={(e) => {
                   e.stopPropagation();
-                  walkTo(npc.interactStandPos, npc.onInteract);
+                  walkTo(spot.interactStandPos, () => {
+                    const face = computeFacingDirection2D(posRef.current, spot.pos, dirRef.current);
+                    dirRef.current = face;
+                    setPlayerDir(face);
+                    spot.onInteract();
+                  });
                 }}
                 style={{
-                  left: `${npc.pos.x}%`,
-                  top: `${npc.pos.y}%`,
-                  zIndex: npcZ,
+                  left: `${spot.pos.x}%`,
+                  top: `${spot.pos.y}%`,
+                  zIndex: 18,
                 }}
-                className="group absolute -translate-x-1/2 -translate-y-full flex flex-col items-center cursor-pointer focus:outline-none"
+                className="group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5BF53]"
               >
                 <span
-                  aria-hidden="true"
-                  className={`mb-1 flex h-6 w-6 items-center justify-center rounded-full border-2 shadow-md transition group-hover:scale-110 ${
-                    npc.highlight
-                      ? 'border-[#F8CC65] bg-[#1F4F3C] text-[#F8CC65]'
-                      : 'border-[#E6CFA1] bg-[#FFFDF6]/95 text-[#C87A14]'
+                  className={`relative flex h-11 w-11 items-center justify-center rounded-2xl border-2 shadow-lg transition ${
+                    spot.completed
+                      ? 'border-[#3B8F6C] bg-[#EDF9F2]/96 text-[#1B5742]'
+                      : spot.active
+                        ? 'border-[#F5BF53] bg-[#FFFBF0]/98 text-[#243A36] ring-4 ring-[#F5BF53]/45'
+                        : 'border-[#DFC697] bg-[#FFFDF6]/94 text-[#28584C] hover:border-[#F5BF53]'
                   }`}
                 >
-                  <Sparkles className="h-3 w-3" />
+                  {spot.icon ?? <Sparkles className="h-5 w-5 text-[#C87A14]" />}
+                  {spot.completed && (
+                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#227A59]" />
+                    </span>
+                  )}
                 </span>
-                <ChibiSprite2D
-                  archetype={npc.archetype}
-                  direction={npc.direction ?? 'front'}
-                  pose={npc.pose ?? 'idle'}
-                  sizePx={npcHeight}
-                  showGroundShadow
-                  reducedMotion={reducedMotion}
-                  label={npc.name}
-                />
               </button>
-            );
-          })}
+            ))}
 
-          {/* Unified THCS Student Avatar (Feet-Grounded, Perspective Scaled, Zero Overhead Nameplate) */}
-          <div
-            data-testid="v10-student-avatar-actor"
-            style={{
-              left: `${playerPos.x}%`,
-              top: `${playerPos.y}%`,
-              zIndex: studentZIndex,
-            }}
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-full flex flex-col items-center"
-          >
-            <ChibiSprite2D
-              gender={resolvedAvatar.gender}
-              direction={resolvedAvatar.direction}
-              pose={resolvedAvatar.pose}
-              outfitId={resolvedAvatar.outfitId}
-              accessoryIds={resolvedAvatar.accessoryIds}
-              skinToneId={resolvedAvatar.skinToneId}
-              hairColorId={resolvedAvatar.hairColorId}
-              faceId={resolvedAvatar.faceId}
-              sizePx={studentSizePx}
-              showGroundShadow
-              reducedMotion={reducedMotion}
-              label={playerConfig?.displayName || 'Học sinh FPT School Huế'}
-            />
-          </div>
+            {/* Layer 4: Y-Sorted Grounded 2D NPCs (auto-faces player during FACING_NPC / TALKING) */}
+            {npcs.map((npc) => {
+              const npcHeight = computeCharacterHeightPx(
+                npc.pos.y,
+                stageBox.renderedHeight,
+                spatial.perspective,
+                npc.isAdult ?? true,
+                debugOverride,
+              );
+              const npcZ = computeDepthZIndex(npc.pos.y, 20);
+              const isNpcConversing =
+                activeTalkingNpcId === npc.id &&
+                (interactionPhase === 'FACING_NPC' ||
+                  interactionPhase === 'TALKING' ||
+                  isDialogueActive);
+              const effectiveNpcDir =
+                npcFacingOverrides[npc.id] ?? npc.direction ?? 'front';
+              const effectiveNpcPose: Chibi2DPose = isNpcConversing
+                ? 'talk'
+                : npc.pose ?? 'idle';
 
-          {/* Optional Foreground Occlusion Props (rendered above student when student stands behind splitY) */}
-          {spatial.occlusionZones?.map((zone) => {
-            const occludesPlayer = playerPos.y < zone.splitY;
-            if (!occludesPlayer) return null;
-            return (
-              <div
-                key={zone.id}
-                aria-hidden="true"
-                style={{
-                  left: `${zone.bounds.x}%`,
-                  top: `${zone.bounds.y}%`,
-                  width: `${zone.bounds.width}%`,
-                  height: `${zone.bounds.height}%`,
-                  zIndex: computeDepthZIndex(zone.splitY + 2, 20),
-                }}
-                className="pointer-events-none absolute rounded-xl border border-[#7A5434]/20 bg-gradient-to-b from-transparent via-transparent to-[#5D3D23]/12"
+              return (
+                <button
+                  key={npc.id}
+                  type="button"
+                  data-testid={npc.testId}
+                  data-npc-direction={effectiveNpcDir}
+                  aria-label={`Trò chuyện với ${npc.name}`}
+                  title={npc.role ? `${npc.name} · ${npc.role}` : npc.name}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    approachAndTalkToNpc(npc);
+                  }}
+                  style={{
+                    left: `${npc.pos.x}%`,
+                    top: `${npc.pos.y}%`,
+                    zIndex: npcZ,
+                  }}
+                  className="group absolute -translate-x-1/2 -translate-y-full flex flex-col items-center cursor-pointer focus:outline-none"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`mb-1 flex h-6 w-6 items-center justify-center rounded-full border-2 shadow-md transition group-hover:scale-110 ${
+                      npc.highlight
+                        ? 'border-[#F8CC65] bg-[#1F4F3C] text-[#F8CC65]'
+                        : 'border-[#E6CFA1] bg-[#FFFDF6]/95 text-[#C87A14]'
+                    }`}
+                  >
+                    <Sparkles className="h-3 w-3" />
+                  </span>
+                  <ChibiSprite2D
+                    archetype={npc.archetype}
+                    direction={effectiveNpcDir}
+                    pose={effectiveNpcPose}
+                    sizePx={npcHeight}
+                    showGroundShadow
+                    reducedMotion={reducedMotion}
+                    label={npc.name}
+                  />
+                </button>
+              );
+            })}
+
+            {/* Layer 4: Unified THCS Student Avatar (Feet-Grounded, Perspective Scaled, Y-Sorted) */}
+            <div
+              data-testid="v10-student-avatar-actor"
+              data-player-direction={playerDir}
+              style={{
+                left: `${playerPos.x}%`,
+                top: `${playerPos.y}%`,
+                zIndex: studentZIndex,
+              }}
+              className="pointer-events-none absolute -translate-x-1/2 -translate-y-full flex flex-col items-center"
+            >
+              <ChibiSprite2D
+                gender={resolvedAvatar.gender}
+                direction={resolvedAvatar.direction}
+                pose={resolvedAvatar.pose}
+                outfitId={resolvedAvatar.outfitId}
+                accessoryIds={resolvedAvatar.accessoryIds}
+                skinToneId={resolvedAvatar.skinToneId}
+                hairColorId={resolvedAvatar.hairColorId}
+                faceId={resolvedAvatar.faceId}
+                sizePx={studentSizePx}
+                showGroundShadow
+                reducedMotion={reducedMotion}
+                label={playerConfig?.displayName || 'Học sinh FPT School Huế'}
               />
-            );
-          })}
+            </div>
 
-          {children}
-        </>
+            {/* Layer 5: True Artwork Clip-Path Foreground Occlusion Masks (tables/vitrines hide legs when walking behind!) */}
+            {spatial.occlusionZones?.map((zone) => {
+              const occludesPlayer = playerPos.y < zone.splitY;
+              if (!occludesPlayer) return null;
+              const topPct = Math.max(0, zone.bounds.y);
+              const leftPct = Math.max(0, zone.bounds.x);
+              const rightPct = Math.max(0, 100 - (zone.bounds.x + zone.bounds.width));
+              const bottomPct = Math.max(0, 100 - (zone.bounds.y + zone.bounds.height));
+              return (
+                <img
+                  key={zone.id}
+                  src={backdropSrc}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  style={{
+                    clipPath: `inset(${topPct}% ${rightPct}% ${bottomPct}% ${leftPct}%)`,
+                    zIndex: computeDepthZIndex(zone.splitY + 2, 20),
+                  }}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-fill"
+                />
+              );
+            })}
+
+            {/* Optional Admin-Only Scene Debug SVG Overlay (NEVER visible to STUDENT accounts) */}
+            {allowSceneDebug && debugEnabled && (
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 z-35 h-full w-full"
+              >
+                {spatial.walkablePolygons.map((poly, idx) => (
+                  <polygon
+                    key={`walk-${idx}`}
+                    points={polyToSvgPoints(poly)}
+                    fill="rgba(34,197,94,0.16)"
+                    stroke="#16A34A"
+                    strokeWidth="0.45"
+                  />
+                ))}
+                {spatial.collisionPolygons.map((poly, idx) => (
+                  <polygon
+                    key={`col-${idx}`}
+                    points={polyToSvgPoints(poly)}
+                    fill="rgba(239,68,68,0.28)"
+                    stroke="#DC2626"
+                    strokeWidth="0.45"
+                  />
+                ))}
+                {npcs.map((n) => (
+                  <g key={`dbg-npc-${n.id}`}>
+                    <line
+                      x1={n.interactStandPos.x}
+                      y1={n.interactStandPos.y}
+                      x2={n.pos.x}
+                      y2={n.pos.y}
+                      stroke="#2563EB"
+                      strokeWidth="0.35"
+                      strokeDasharray="1,1"
+                    />
+                    <circle
+                      cx={n.interactStandPos.x}
+                      cy={n.interactStandPos.y}
+                      r="1.1"
+                      fill="#2563EB"
+                    />
+                  </g>
+                ))}
+                {debugPath.length > 0 && (
+                  <polyline
+                    points={`${playerPos.x},${playerPos.y} ${polyToSvgPoints(debugPath)}`}
+                    fill="none"
+                    stroke="#0284C7"
+                    strokeWidth="0.55"
+                  />
+                )}
+                <circle
+                  cx={spatial.spawnPoint.x}
+                  cy={spatial.spawnPoint.y}
+                  r="1.1"
+                  fill="#7C3AED"
+                />
+                <circle
+                  cx={playerPos.x}
+                  cy={playerPos.y}
+                  r="1.35"
+                  fill="rgba(234,88,12,0.35)"
+                  stroke="#EA580C"
+                  strokeWidth="0.45"
+                />
+              </svg>
+            )}
+
+            {children}
+          </div>
+        )}
+      </div>
+
+      {/* Admin-Only Scene Debug Calibration Panel */}
+      {allowSceneDebug && !isMissionActive && (
+        <SceneDebugControlPanel
+          sceneId={spatial.sceneId}
+          sceneName={spatial.sceneName}
+          scaleConfig={{
+            baseCharacterScale: spatial.perspective.baseCharacterScale ?? 1,
+            farScale: spatial.perspective.farScale ?? 0.92,
+            nearScale: spatial.perspective.nearScale ?? 1.08,
+          }}
+          override={debugOverride}
+          enabled={debugEnabled}
+          onToggle={() => setDebugEnabled((v) => !v)}
+          onChangeOverride={setDebugOverride}
+        />
       )}
     </div>
   );

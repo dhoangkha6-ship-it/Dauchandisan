@@ -24,12 +24,23 @@ import {
   V10_SCENE_SPATIAL_CONFIGS,
   computeCharacterHeightPx,
   computeDepthZIndex,
+  computeFacingDirection2D,
   findWalkablePath,
-  isSegmentWalkable,
+  resolveSweptWalkableMove,
   resolveWalkablePosition,
+  type CardinalDirection2D,
   type Point2D,
   type SceneSpatialMetadata,
 } from '../../core/scenes/WorldScaleSystem';
+import {
+  canUseSceneDebug,
+  computeCoverProjection,
+  loadSceneDebugOverride,
+  type CoverProjectionMetrics,
+} from '../../../world/SceneDebugManager';
+import { SceneDebugControlPanel } from '../../../world/components/SceneDebugOverlay';
+import { getSceneModePolicy, resolveSceneMode } from '../../../world/SceneMode';
+import type { NpcInteractionLifecycle, SceneDebugOverride } from '../../../world/types';
 import { getMissionVisualCue } from '../visuals/heritageVisualRegistry';
 import { HeritageMotifIcon } from '../visuals/HeritageVisualCueCard';
 import { ROUTES } from '../../../constants/routes';
@@ -167,6 +178,8 @@ export function ReusableIsometricStationScene({
   const navigate = useNavigate();
   const sessionToken = useSessionStore((s) => s.accessToken);
   const sessionLoginId = useSessionStore((s) => s.loginIdentifier);
+  const sessionRole = useSessionStore((s) => s.role);
+  const debugAllowed = canUseSceneDebug(sessionRole);
   const earnedStampsCount = usePassportStore((s) => s.summary.earnedStampsCount);
   const totalStampsCount = usePassportStore((s) => s.summary.totalSlotsCount || 8);
 
@@ -213,8 +226,21 @@ export function ReusableIsometricStationScene({
   const [completedMissions, setCompletedMissions] = useState<Record<string, boolean>>({});
   const [playerPos, setPlayerPos] = useState(() => ({ ...stationSpatial.spawnPoint }));
   const [playerDir, setPlayerDir] = useState<SpriteDirection2D>('FRONT');
+  const [npcDir, setNpcDir] = useState<SpriteDirection2D>('FRONT');
+  const [interactionPhase, setInteractionPhase] = useState<NpcInteractionLifecycle>('IDLE');
   const [isWalking, setIsWalking] = useState(false);
-  const [stageHeightPx, setStageHeightPx] = useState(560);
+  const [stageBox, setStageBox] = useState<CoverProjectionMetrics>({
+    renderedWidth: 960,
+    renderedHeight: 540,
+    offsetX: 0,
+    offsetY: 0,
+    scale: 1,
+  });
+  const [debugEnabled, setDebugEnabled] = useState(false);
+  const [debugOverride, setDebugOverride] = useState<SceneDebugOverride | null>(() =>
+    loadSceneDebugOverride(stationSpatial.sceneId),
+  );
+  const [activePathDebug, setActivePathDebug] = useState<Point2D[]>([]);
   const [arrivalVisible, setArrivalVisible] = useState(true);
   const [npcDialogOpen, setNpcDialogOpen] = useState(false);
   const [guideDialogueStep, setGuideDialogueStep] = useState<'GREETING' | 'INTRO_MISSION'>('GREETING');
@@ -237,24 +263,63 @@ export function ReusableIsometricStationScene({
   const [worldFullscreen, setWorldFullscreen] = useState(false);
   const [modalExpanded, setModalExpanded] = useState(false);
   const worldStageRef = useRef<HTMLElement | null>(null);
+  const faceTimerRef = useRef<number | null>(null);
+
+  const stageHeightPx = stageBox.renderedHeight;
+
+  const sceneMode = resolveSceneMode({
+    isMissionActive: Boolean(activeMission),
+    isMissionResult: completionModalOpen,
+    isDialogueOpen: npcDialogOpen && !activeMission,
+    isMenuOpen: drawerOpen || reflectionOpen || passportOpen || journalOpen || dauOpen,
+    isApproachingNpc:
+      interactionPhase === 'APPROACHING_NPC' || interactionPhase === 'FACING_NPC',
+  });
+  const modePolicy = getSceneModePolicy(sceneMode);
+
+  const npcFootPos = useMemo(
+    () =>
+      spec.worldTheme === 'CRAFT_WORKSHOP'
+        ? { x: 78, y: 86 }
+        : resolveWalkablePosition(
+            { x: spec.npc.x, y: Math.max(78, spec.npc.y) },
+            stationSpatial.spawnPoint,
+            stationSpatial,
+          ),
+    [spec.worldTheme, spec.npc.x, spec.npc.y, stationSpatial],
+  );
 
   useEffect(() => {
     setPlayerPos({ ...stationSpatial.spawnPoint });
+    setNpcDir('FRONT');
+    setInteractionPhase('IDLE');
+    setActivePathDebug([]);
+    setDebugOverride(loadSceneDebugOverride(stationSpatial.sceneId));
   }, [stationSpatial]);
+
+  useEffect(() => {
+    if (!npcDialogOpen) {
+      setInteractionPhase((prev) => (prev === 'TALKING' ? 'IDLE' : prev));
+      setNpcDir('FRONT');
+    }
+  }, [npcDialogOpen]);
 
   useEffect(() => {
     const el = worldStageRef.current;
     if (!el) return;
     const sync = () => {
-      const h = el.getBoundingClientRect().height;
-      if (h > 100) setStageHeightPx(h);
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 100 && rect.height > 100) {
+        const aspect = stationSpatial.backgroundAspectRatio || 16 / 9;
+        setStageBox(computeCoverProjection(rect.width, rect.height, 1600, 1600 / aspect));
+      }
     };
     sync();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(sync);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [worldFullscreen]);
+  }, [worldFullscreen, activeMission, stationSpatial.backgroundAspectRatio]);
 
   const toggleWorldFullscreen = () => {
     const el = worldStageRef.current;
@@ -332,13 +397,32 @@ export function ReusableIsometricStationScene({
   useEffect(() => {
     return () => {
       if (walkRafRef.current) window.cancelAnimationFrame(walkRafRef.current);
+      if (faceTimerRef.current) window.clearTimeout(faceTimerRef.current);
     };
   }, []);
 
-  // Keyboard WASD / Arrow movement inside the 2D sunlit world with segment collision guard
+  const toSpriteDir = (d: CardinalDirection2D): SpriteDirection2D => {
+    if (d === 'left') return 'LEFT';
+    if (d === 'right') return 'RIGHT';
+    if (d === 'back') return 'BACK';
+    return 'FRONT';
+  };
+
+  // Keyboard WASD / Arrow movement inside the 2D sunlit world with substep swept collision guard
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (activeMission || reflectionOpen || passportOpen || journalOpen || drawerOpen) return;
+      if (
+        npcDialogOpen ||
+        interactionPhase === 'FACING_NPC' ||
+        interactionPhase === 'TALKING' ||
+        activeMission ||
+        reflectionOpen ||
+        passportOpen ||
+        journalOpen ||
+        drawerOpen
+      ) {
+        return;
+      }
       const step = 3.2;
       let dx = 0;
       let dy = 0;
@@ -360,42 +444,82 @@ export function ReusableIsometricStationScene({
       }
       if (dx !== 0 || dy !== 0) {
         e.preventDefault();
+        if (walkRafRef.current) {
+          window.cancelAnimationFrame(walkRafRef.current);
+          walkRafRef.current = 0;
+        }
+        if (faceTimerRef.current) {
+          window.clearTimeout(faceTimerRef.current);
+          faceTimerRef.current = null;
+        }
         pathQueueRef.current = [];
         walkArrivalCbRef.current = null;
+        setActivePathDebug([]);
         setIsWalking(true);
+        setInteractionPhase('WALKING');
         const cur = playerPosRef.current;
-        const resolved = resolveWalkablePosition({ x: cur.x + dx, y: cur.y + dy }, cur, stationSpatial);
-        const safeNext = isSegmentWalkable(cur, resolved, stationSpatial, 0.5) ? resolved : cur;
+        const safeNext = resolveSweptWalkableMove(
+          cur,
+          { x: cur.x + dx, y: cur.y + dy },
+          stationSpatial,
+          0.55,
+        );
         playerPosRef.current = safeNext;
         setPlayerPos(safeNext);
-        window.setTimeout(() => setIsWalking(false), 220);
+        window.setTimeout(() => {
+          setIsWalking(false);
+          setInteractionPhase((prev) => (prev === 'WALKING' ? 'IDLE' : prev));
+        }, 220);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeMission, drawerOpen, journalOpen, passportOpen, reflectionOpen, stationSpatial]);
+  }, [
+    activeMission,
+    drawerOpen,
+    interactionPhase,
+    journalOpen,
+    npcDialogOpen,
+    passportOpen,
+    reflectionOpen,
+    stationSpatial,
+  ]);
 
-  // V11.3 — A* Obstacle-Avoidance Pathfinding Walk (never cuts through tables, vitrines, or water)
-  const walkTo = (x: number, y: number, after?: () => void) => {
+  // V11.3.1 — A* Obstacle-Avoidance Pathfinding Walk with substep collision & facing alignment
+  const walkTo = (
+    x: number,
+    y: number,
+    after?: () => void,
+    mode: 'FREE' | 'APPROACH_NPC' = 'FREE',
+  ) => {
     if (walkRafRef.current) {
       window.cancelAnimationFrame(walkRafRef.current);
       walkRafRef.current = 0;
     }
+    if (faceTimerRef.current) {
+      window.clearTimeout(faceTimerRef.current);
+      faceTimerRef.current = null;
+    }
     const start = playerPosRef.current;
     const waypoints = findWalkablePath(start, { x, y }, stationSpatial);
-    const finalDest = waypoints[waypoints.length - 1] ?? resolveWalkablePosition({ x, y }, start, stationSpatial);
+    const finalDest =
+      waypoints[waypoints.length - 1] ?? resolveWalkablePosition({ x, y }, start, stationSpatial);
 
     if (reducedMotion || Math.hypot(finalDest.x - start.x, finalDest.y - start.y) < 1.5) {
       playerPosRef.current = finalDest;
       setPlayerPos(finalDest);
       setIsWalking(false);
+      setActivePathDebug([]);
+      if (mode === 'FREE') setInteractionPhase('IDLE');
       after?.();
       return;
     }
 
     pathQueueRef.current = waypoints;
     walkArrivalCbRef.current = after ?? null;
+    setActivePathDebug(waypoints);
     setIsWalking(true);
+    setInteractionPhase(mode === 'APPROACH_NPC' ? 'APPROACHING_NPC' : 'WALKING');
 
     let lastTs = performance.now();
     const speedPctPerSec = 30;
@@ -407,6 +531,8 @@ export function ReusableIsometricStationScene({
       const queue = pathQueueRef.current;
       if (queue.length === 0) {
         setIsWalking(false);
+        setActivePathDebug([]);
+        if (mode === 'FREE') setInteractionPhase('IDLE');
         walkRafRef.current = 0;
         const cb = walkArrivalCbRef.current;
         walkArrivalCbRef.current = null;
@@ -424,8 +550,10 @@ export function ReusableIsometricStationScene({
         playerPosRef.current = target;
         setPlayerPos(target);
         queue.shift();
+        setActivePathDebug([...queue]);
         if (queue.length === 0) {
           setIsWalking(false);
+          if (mode === 'FREE') setInteractionPhase('IDLE');
           walkRafRef.current = 0;
           const cb = walkArrivalCbRef.current;
           walkArrivalCbRef.current = null;
@@ -438,24 +566,45 @@ export function ReusableIsometricStationScene({
           x: cur.x + (dx / dist) * move,
           y: cur.y + (dy / dist) * move,
         };
-        const resolved = resolveWalkablePosition(candidate, cur, stationSpatial);
+        const resolved = resolveSweptWalkableMove(cur, candidate, stationSpatial, 0.55);
         playerPosRef.current = resolved;
         setPlayerPos(resolved);
-        setPlayerDir(
-          Math.abs(dx) >= Math.abs(dy)
-            ? dx < 0
-              ? 'LEFT'
-              : 'RIGHT'
-            : dy < 0
-              ? 'BACK'
-              : 'FRONT',
-        );
+        setPlayerDir(toSpriteDir(computeFacingDirection2D(cur, target, 'front')));
       }
 
       walkRafRef.current = window.requestAnimationFrame(stepFrame);
     };
 
     walkRafRef.current = window.requestAnimationFrame(stepFrame);
+  };
+
+  // V11.3.1 §8 — Full NPC interaction pipeline: APPROACHING_NPC -> FACING_NPC -> TALKING
+  const approachGuideNpc = (step: 'GREETING' | 'INTRO_MISSION') => {
+    const preferOffsetX = npcFootPos.x >= 50 ? -10 : 10;
+    const standPoint = resolveWalkablePosition(
+      { x: npcFootPos.x + preferOffsetX, y: Math.min(93, npcFootPos.y + 2) },
+      playerPosRef.current,
+      stationSpatial,
+    );
+    walkTo(
+      standPoint.x,
+      standPoint.y,
+      () => {
+        const arrivedPos = playerPosRef.current;
+        setPlayerDir(toSpriteDir(computeFacingDirection2D(arrivedPos, npcFootPos, 'right')));
+        setNpcDir(toSpriteDir(computeFacingDirection2D(npcFootPos, arrivedPos, 'left')));
+        setInteractionPhase('FACING_NPC');
+        const delayMs = reducedMotion ? 0 : 160;
+        faceTimerRef.current = window.setTimeout(() => {
+          faceTimerRef.current = null;
+          setInteractionPhase('TALKING');
+          setHasMetGuide(true);
+          setGuideDialogueStep(step);
+          setNpcDialogOpen(true);
+        }, delayMs);
+      },
+      'APPROACH_NPC',
+    );
   };
 
   const handleMissionComplete = async (result: MissionCompletionResult) => {
@@ -718,9 +867,20 @@ export function ReusableIsometricStationScene({
           ref={worldStageRef}
           aria-label={`Không gian khám phá 2D ${spec.stationTitle}`}
           onClick={(e) => {
+            if (
+              npcDialogOpen ||
+              interactionPhase === 'FACING_NPC' ||
+              interactionPhase === 'TALKING'
+            ) {
+              return;
+            }
             const rect = e.currentTarget.getBoundingClientRect();
-            const nx = ((e.clientX - rect.left) / rect.width) * 100;
-            const ny = ((e.clientY - rect.top) / rect.height) * 100;
+            const nx =
+              ((e.clientX - rect.left - stageBox.offsetX) / Math.max(1, stageBox.renderedWidth)) *
+              100;
+            const ny =
+              ((e.clientY - rect.top - stageBox.offsetY) / Math.max(1, stageBox.renderedHeight)) *
+              100;
             walkTo(nx, ny);
           }}
           className={`relative aspect-[16/9] min-h-[430px] w-full overflow-hidden rounded-3xl border-2 border-[#EBD9B5] shadow-xl select-none cursor-crosshair ${
@@ -742,209 +902,301 @@ export function ReusableIsometricStationScene({
             <span className="hidden sm:inline">{worldFullscreen ? 'Thu gọn' : 'Toàn màn hình'}</span>
           </button>
 
-          {/* Bright Hand-Painted Station Environment or Illustrated Hue Future City Panorama */}
-          {palette.backdrop ? (
-            <>
-              <img
-                src={palette.backdrop}
-                alt={palette.landmark}
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#243A36]/18 via-transparent to-[#FFF8E8]/10"
-              />
-            </>
-          ) : (
-            <svg viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
-              <defs>
-                <linearGradient id={`sky-${spec.stationId}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#A3DCF2" />
-                  <stop offset="50%" stopColor="#DFF3FF" />
-                  <stop offset="100%" stopColor="#FFF8E8" />
-                </linearGradient>
-                <linearGradient id={`river-${spec.stationId}`} x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#65BDE2" />
-                  <stop offset="50%" stopColor="#A3DCF2" />
-                  <stop offset="100%" stopColor="#5BB3D9" />
-                </linearGradient>
-              </defs>
-              <rect width="1200" height="675" fill={`url(#sky-${spec.stationId})`} />
-              <circle cx="980" cy="110" r="46" fill="#F8CC65" opacity="0.92" />
-              <g fill="#FFFFFF" opacity="0.9">
-                <ellipse cx="210" cy="110" rx="68" ry="22" />
-                <ellipse cx="640" cy="95" rx="74" ry="20" />
-              </g>
-              <path d="M0,255 Q210,165 440,235 Q710,155 960,225 Q1090,195 1200,235 L1200,320 L0,320 Z" fill="#99CEA5" opacity="0.7" />
-              <path d="M0,295 Q280,225 560,275 Q850,215 1200,270 L1200,360 L0,360 Z" fill="#79B98A" opacity="0.78" />
-              <g transform="translate(150,225)">
-                <polygon points="70,0 148,38 -8,38" fill="#A8422D" />
-                <rect x="14" y="38" width="112" height="50" rx="4" fill="#FFF8E8" stroke="#C8933A" strokeWidth="2.5" />
-                <rect x="52" y="54" width="36" height="34" fill="#28584C" />
-              </g>
-              <g transform="translate(815,215)">
-                <rect x="0" y="18" width="54" height="72" rx="6" fill="#FFFCF5" stroke="#79B98A" strokeWidth="2.5" />
-                <rect x="64" y="0" width="66" height="90" rx="6" fill="#E8F8EE" stroke="#28584C" strokeWidth="2.5" />
-                <rect x="140" y="28" width="56" height="62" rx="6" fill="#FFF8E8" stroke="#F09B78" strokeWidth="2.5" />
-              </g>
-              <path d="M0,340 Q320,312 640,345 T1200,330 L1200,432 Q840,454 540,420 T0,435 Z" fill={`url(#river-${spec.stationId})`} />
-              <path d="M320,365 Q410,315 500,365 Q590,315 680,365 Q770,315 860,365" fill="none" stroke="#FFFCF5" strokeWidth="5" opacity="0.92" />
-              <line x1="295" y1="368" x2="885" y2="368" stroke="#FFF8E8" strokeWidth="7" strokeLinecap="round" />
-              <path d="M0,430 Q420,400 760,432 T1200,420 L1200,675 L0,675 Z" fill="#A8D8A8" />
-              <path d="M90,545 Q420,470 670,535 T1120,495" fill="none" stroke="#FFF8E8" strokeWidth="36" strokeLinecap="round" opacity="0.92" />
-            </svg>
-          )}
-
-          {/* 2D Hand-Painted Guide NPC (Feet-Grounded, Realistic Adult Scale beside table) */}
-          {(() => {
-            const npcFootPos =
-              spec.worldTheme === 'CRAFT_WORKSHOP'
-                ? { x: 78, y: 86 }
-                : resolveWalkablePosition({ x: spec.npc.x, y: Math.max(78, spec.npc.y) }, stationSpatial.spawnPoint, stationSpatial);
-            const npcSizePx = computeCharacterHeightPx(
-              npcFootPos.y,
-              stageHeightPx,
-              stationSpatial.perspective,
-              true,
-            );
-            const npcZ = computeDepthZIndex(npcFootPos.y, 20);
-            return (
-              <button
-                type="button"
-                data-testid={`npc-guide-${spec.stationId}`}
-                aria-label={`Trò chuyện với ${spec.npc.name}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  walkTo(npcFootPos.x - 10, Math.min(93, npcFootPos.y + 3), () => {
-                    setGuideDialogueStep('GREETING');
-                    setNpcDialogOpen(true);
-                  });
-                }}
-                style={{ left: `${npcFootPos.x}%`, top: `${npcFootPos.y}%`, zIndex: npcZ }}
-                className="group absolute -translate-x-1/2 -translate-y-full flex flex-col items-center cursor-pointer"
-              >
-                <span
+          {/* Cover-Synced Artwork & World Entity Layer (resize-invariant 0..100% coordinate space) */}
+          <div
+            style={{
+              left: `${stageBox.offsetX}px`,
+              top: `${stageBox.offsetY}px`,
+              width: `${stageBox.renderedWidth}px`,
+              height: `${stageBox.renderedHeight}px`,
+            }}
+            className="absolute"
+          >
+            {/* Bright Hand-Painted Station Environment or Illustrated Hue Future City Panorama */}
+            {palette.backdrop ? (
+              <>
+                <img
+                  src={palette.backdrop}
+                  alt={palette.landmark}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-fill"
+                />
+                <div
                   aria-hidden="true"
-                  className="mb-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#F8CC65] bg-[#28584C] text-[#FFF8E8] shadow-md transition group-hover:scale-110"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-[#F8CC65]" />
-                </span>
-                <ChibiSprite2D
-                  archetype={palette.guideArchetype}
-                  direction="FRONT"
-                  animState="IDLE"
-                  sizePx={npcSizePx}
-                  showShadow
-                  reducedMotion={reducedMotion}
-                  label={spec.npc.name}
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#243A36]/18 via-transparent to-[#FFF8E8]/10"
                 />
-              </button>
-            );
-          })()}
+              </>
+            ) : (
+              <svg viewBox="0 0 1200 675" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
+                <defs>
+                  <linearGradient id={`sky-${spec.stationId}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#A3DCF2" />
+                    <stop offset="50%" stopColor="#DFF3FF" />
+                    <stop offset="100%" stopColor="#FFF8E8" />
+                  </linearGradient>
+                  <linearGradient id={`river-${spec.stationId}`} x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#65BDE2" />
+                    <stop offset="50%" stopColor="#A3DCF2" />
+                    <stop offset="100%" stopColor="#5BB3D9" />
+                  </linearGradient>
+                </defs>
+                <rect width="1200" height="675" fill={`url(#sky-${spec.stationId})`} />
+                <circle cx="980" cy="110" r="46" fill="#F8CC65" opacity="0.92" />
+                <g fill="#FFFFFF" opacity="0.9">
+                  <ellipse cx="210" cy="110" rx="68" ry="22" />
+                  <ellipse cx="640" cy="95" rx="74" ry="20" />
+                </g>
+                <path d="M0,255 Q210,165 440,235 Q710,155 960,225 Q1090,195 1200,235 L1200,320 L0,320 Z" fill="#99CEA5" opacity="0.7" />
+                <path d="M0,295 Q280,225 560,275 Q850,215 1200,270 L1200,360 L0,360 Z" fill="#79B98A" opacity="0.78" />
+                <g transform="translate(150,225)">
+                  <polygon points="70,0 148,38 -8,38" fill="#A8422D" />
+                  <rect x="14" y="38" width="112" height="50" rx="4" fill="#FFF8E8" stroke="#C8933A" strokeWidth="2.5" />
+                  <rect x="52" y="54" width="36" height="34" fill="#28584C" />
+                </g>
+                <g transform="translate(815,215)">
+                  <rect x="0" y="18" width="54" height="72" rx="6" fill="#FFFCF5" stroke="#79B98A" strokeWidth="2.5" />
+                  <rect x="64" y="0" width="66" height="90" rx="6" fill="#E8F8EE" stroke="#28584C" strokeWidth="2.5" />
+                  <rect x="140" y="28" width="56" height="62" rx="6" fill="#FFF8E8" stroke="#F09B78" strokeWidth="2.5" />
+                </g>
+                <path d="M0,340 Q320,312 640,345 T1200,330 L1200,432 Q840,454 540,420 T0,435 Z" fill={`url(#river-${spec.stationId})`} />
+                <path d="M320,365 Q410,315 500,365 Q590,315 680,365 Q770,315 860,365" fill="none" stroke="#FFFCF5" strokeWidth="5" opacity="0.92" />
+                <line x1="295" y1="368" x2="885" y2="368" stroke="#FFF8E8" strokeWidth="7" strokeLinecap="round" />
+                <path d="M0,430 Q420,400 760,432 T1200,420 L1200,675 L0,675 Z" fill="#A8D8A8" />
+                <path d="M90,545 Q420,470 670,535 T1120,495" fill="none" stroke="#FFF8E8" strokeWidth="36" strokeLinecap="round" opacity="0.92" />
+              </svg>
+            )}
 
-          {/* Guided Active Hotspot(s): Clean Icon Marker Only (no floating M01-M05 clutter) */}
-          {spec.missions.map((m) => {
-            const done = Boolean(completedMissions[m.missionId]);
-            const isActiveNext = nextGuidedMission?.missionId === m.missionId;
-            if (!isActiveNext && !done) return null;
-            const cue = getMissionVisualCue(m.missionId, spec.stationId);
-            return (
-              <button
-                key={m.missionId}
-                type="button"
-                data-testid={`zone-pin-${m.missionId}`}
-                aria-label={done ? `Đã hoàn thành: ${m.zoneLabel}` : `Khám phá: ${m.zoneLabel}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const standFloor = resolveWalkablePosition(
-                    { x: m.zonePos.x, y: Math.min(93, m.zonePos.y + 12) },
-                    playerPos,
-                    stationSpatial,
+            {/* V13.4 Isolated WorldCharacterLayer — Strictly hidden during NPC_DIALOGUE / MISSION_ACTIVE / MENU_OPEN */}
+            {(modePolicy.showWorldNpcs || modePolicy.showWorldPlayer || modePolicy.showWorldInteractables) && (
+              <div
+                data-layer="world-character-layer"
+                data-scene-mode={sceneMode}
+                className="pointer-events-none absolute inset-0"
+              >
+                {/* 2D Hand-Painted Guide NPC (Feet-Grounded, Realistic Adult Scale beside table, auto-turns to student) */}
+                {modePolicy.showWorldNpcs && (() => {
+                  const npcSizePx = computeCharacterHeightPx(
+                    npcFootPos.y,
+                    stageHeightPx,
+                    stationSpatial.perspective,
+                    true,
+                    debugOverride,
                   );
-                  walkTo(standFloor.x, standFloor.y, () => setActiveMission(m));
-                }}
-                style={{ left: `${m.zonePos.x}%`, top: `${m.zonePos.y}%` }}
-                className={`absolute z-18 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-2xl border-2 p-2 shadow-lg transition hover:scale-110 cursor-pointer ${
-                  done
-                    ? 'border-[#79B98A] bg-[#EEFAF2]/95 text-[#1E4738]'
-                    : 'border-[#F8CC65] bg-[#FFFCF5]/98 text-[#243A36] ring-4 ring-[#F8CC65]/45'
-                }`}
-              >
-                <div className="relative shrink-0 rounded-xl bg-white p-1 shadow-xs">
-                  <HeritageMotifIcon motif={cue.motif} className="h-8 w-8" />
-                  <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow">
-                    {done ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#559B72]" />
-                    ) : (
-                      <Sparkles className="h-3.5 w-3.5 text-[#D69A2B]" />
-                    )}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+                  const npcZ = computeDepthZIndex(npcFootPos.y, 20);
+                  return (
+                    <button
+                      type="button"
+                      data-testid={`npc-guide-${spec.stationId}`}
+                      aria-label={`Trò chuyện với ${spec.npc.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        approachGuideNpc('GREETING');
+                      }}
+                      style={{ left: `${npcFootPos.x}%`, top: `${npcFootPos.y}%`, zIndex: npcZ }}
+                      className="pointer-events-auto group absolute -translate-x-1/2 -translate-y-full flex flex-col items-center cursor-pointer"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mb-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#F8CC65] bg-[#28584C] text-[#FFF8E8] shadow-md transition group-hover:scale-110"
+                      >
+                        <Sparkles className="h-3.5 w-3.5 text-[#F8CC65]" />
+                      </span>
+                      <ChibiSprite2D
+                        archetype={palette.guideArchetype}
+                        direction={npcDir}
+                        animState={interactionPhase === 'TALKING' ? 'TALK' : 'IDLE'}
+                        sizePx={npcSizePx}
+                        showShadow
+                        reducedMotion={reducedMotion}
+                        label={spec.npc.name}
+                      />
+                    </button>
+                  );
+                })()}
 
-          {/* Student's Unified THCS 2D Avatar (Feet-Grounded, Perspective Scaled, Y-Sorted) */}
-          {(() => {
-            const studentSizePx = computeCharacterHeightPx(
-              playerPos.y,
-              stageHeightPx,
-              stationSpatial.perspective,
-              false,
-            );
-            const studentZ = computeDepthZIndex(playerPos.y, 20);
-            return (
-              <div
-                style={{
-                  left: `${playerPos.x}%`,
-                  top: `${playerPos.y}%`,
-                  zIndex: studentZ,
-                }}
-                className="pointer-events-none absolute -translate-x-1/2 -translate-y-full flex flex-col items-center"
-              >
-                <ChibiSprite2D
-                  gender={playerConfig.gender}
-                  direction={playerDir}
-                  animState={isWalking ? 'WALK' : 'IDLE'}
-                  outfitId={playerConfig.outfitId}
-                  accessoryIds={playerConfig.accessoryIds}
-                  skinToneId={playerConfig.skinToneId}
-                  hairColorId={playerConfig.hairColorId}
-                  faceId={playerConfig.faceId}
-                  sizePx={studentSizePx}
-                  showShadow
-                  reducedMotion={reducedMotion}
-                  label={playerConfig.displayName}
-                />
+                {/* Guided Active Hotspot(s): Clean Icon Marker Only */}
+                {modePolicy.showWorldInteractables &&
+                  spec.missions.map((m) => {
+                    const done = Boolean(completedMissions[m.missionId]);
+                    const isActiveNext = nextGuidedMission?.missionId === m.missionId;
+                    if (!isActiveNext && !done) return null;
+                    const cue = getMissionVisualCue(m.missionId, spec.stationId);
+                    return (
+                      <button
+                        key={m.missionId}
+                        type="button"
+                        data-testid={`zone-pin-${m.missionId}`}
+                        aria-label={done ? `Đã hoàn thành: ${m.zoneLabel}` : `Khám phá: ${m.zoneLabel}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const standFloor = resolveWalkablePosition(
+                            { x: m.zonePos.x, y: Math.min(93, m.zonePos.y + 12) },
+                            playerPosRef.current,
+                            stationSpatial,
+                          );
+                          walkTo(standFloor.x, standFloor.y, () => setActiveMission(m));
+                        }}
+                        style={{ left: `${m.zonePos.x}%`, top: `${m.zonePos.y}%` }}
+                        className={`pointer-events-auto absolute z-18 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-2xl border-2 p-2 shadow-lg transition hover:scale-110 cursor-pointer ${
+                          done
+                            ? 'border-[#79B98A] bg-[#EEFAF2]/95 text-[#1E4738]'
+                            : 'border-[#F8CC65] bg-[#FFFCF5]/98 text-[#243A36] ring-4 ring-[#F8CC65]/45'
+                        }`}
+                      >
+                        <div className="relative shrink-0 rounded-xl bg-white p-1 shadow-xs">
+                          <HeritageMotifIcon motif={cue.motif} className="h-8 w-8" />
+                          <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow">
+                            {done ? (
+                              <CheckCircle2 className="h-3.5 w-3.5 text-[#559B72]" />
+                            ) : (
+                              <Sparkles className="h-3.5 w-3.5 text-[#D69A2B]" />
+                            )}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+
+                {/* Student's Unified THCS 2D Avatar (Feet-Grounded, Perspective Scaled, Y-Sorted) */}
+                {modePolicy.showWorldPlayer && (() => {
+                  const studentSizePx = computeCharacterHeightPx(
+                    playerPos.y,
+                    stageHeightPx,
+                    stationSpatial.perspective,
+                    false,
+                    debugOverride,
+                  );
+                  const studentZ = computeDepthZIndex(playerPos.y, 20);
+                  return (
+                    <div
+                      style={{
+                        left: `${playerPos.x}%`,
+                        top: `${playerPos.y}%`,
+                        zIndex: studentZ,
+                      }}
+                      className="pointer-events-none absolute -translate-x-1/2 -translate-y-full flex flex-col items-center"
+                    >
+                      <ChibiSprite2D
+                        gender={playerConfig.gender}
+                        direction={playerDir}
+                        animState={isWalking ? 'WALK' : 'IDLE'}
+                        outfitId={playerConfig.outfitId}
+                        accessoryIds={playerConfig.accessoryIds}
+                        skinToneId={playerConfig.skinToneId}
+                        hairColorId={playerConfig.hairColorId}
+                        faceId={playerConfig.faceId}
+                        sizePx={studentSizePx}
+                        showShadow
+                        reducedMotion={reducedMotion}
+                        label={playerConfig.displayName}
+                      />
+                    </div>
+                  );
+                })()}
+
+                {/* True Foreground Occlusion Cutouts when student walks behind tables/vitrines */}
+                {modePolicy.showWorldPlayer &&
+                  stationSpatial.occlusionZones?.map((oz) => {
+                    if (playerPos.y >= oz.splitY) return null;
+                    const zIndex = computeDepthZIndex(oz.splitY + 2, 20);
+                    if (palette.backdrop) {
+                      const topPct = oz.bounds.y;
+                      const rightPct = Math.max(0, 100 - (oz.bounds.x + oz.bounds.width));
+                      const bottomPct = Math.max(0, 100 - (oz.bounds.y + oz.bounds.height));
+                      const leftPct = oz.bounds.x;
+                      return (
+                        <img
+                          key={oz.id}
+                          src={palette.backdrop}
+                          alt=""
+                          aria-hidden="true"
+                          style={{
+                            zIndex,
+                            clipPath: `inset(${topPct}% ${rightPct}% ${bottomPct}% ${leftPct}%)`,
+                          }}
+                          className="pointer-events-none absolute inset-0 h-full w-full object-fill"
+                        />
+                      );
+                    }
+                    return (
+                      <div
+                        key={oz.id}
+                        aria-hidden="true"
+                        style={{
+                          left: `${oz.bounds.x}%`,
+                          top: `${oz.bounds.y}%`,
+                          width: `${oz.bounds.width}%`,
+                          height: `${oz.bounds.height}%`,
+                          zIndex,
+                        }}
+                        className="pointer-events-none absolute rounded-xl bg-gradient-to-b from-transparent via-[#28584C]/12 to-[#28584C]/22"
+                      />
+                    );
+                  })}
               </div>
-            );
-          })()}
+            )}
 
-          {/* Foreground Craft Table Occlusion Zone when student walks behind table */}
-          {stationSpatial.occlusionZones?.map((oz) =>
-            playerPos.y < oz.splitY ? (
-              <div
-                key={oz.id}
+            {/* Admin-Only Scene Debug SVG Layer (Strictly hidden for STUDENT accounts) */}
+            {debugAllowed && debugEnabled && (
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
                 aria-hidden="true"
-                style={{
-                  left: `${oz.bounds.x}%`,
-                  top: `${oz.bounds.y}%`,
-                  width: `${oz.bounds.width}%`,
-                  height: `${oz.bounds.height}%`,
-                  zIndex: computeDepthZIndex(oz.splitY + 2, 20),
-                }}
-                className="pointer-events-none absolute rounded-xl bg-gradient-to-b from-transparent via-transparent to-[#4B311B]/14"
-              />
-            ) : null,
-          )}
+                className="pointer-events-none absolute inset-0 z-30 h-full w-full"
+              >
+                {stationSpatial.walkablePolygons.map((poly, idx) => (
+                  <polygon
+                    key={`walk-${idx}`}
+                    points={poly.map((p) => `${p.x},${p.y}`).join(' ')}
+                    fill="rgba(34,197,94,0.16)"
+                    stroke="#16A34A"
+                    strokeWidth="0.45"
+                  />
+                ))}
+                {stationSpatial.collisionPolygons.map((poly, idx) => (
+                  <polygon
+                    key={`obs-${idx}`}
+                    points={poly.map((p) => `${p.x},${p.y}`).join(' ')}
+                    fill="rgba(239,68,68,0.28)"
+                    stroke="#DC2626"
+                    strokeWidth="0.45"
+                  />
+                ))}
+                {activePathDebug.length > 0 && (
+                  <polyline
+                    points={[playerPos, ...activePathDebug].map((p) => `${p.x},${p.y}`).join(' ')}
+                    fill="none"
+                    stroke="#0284C7"
+                    strokeWidth="0.55"
+                    strokeDasharray="1.2 0.8"
+                  />
+                )}
+                <circle
+                  cx={npcFootPos.x}
+                  cy={npcFootPos.y}
+                  r="1.4"
+                  fill="rgba(37,99,235,0.35)"
+                  stroke="#2563EB"
+                  strokeWidth="0.35"
+                />
+                <circle
+                  cx={playerPos.x}
+                  cy={playerPos.y}
+                  r="1.3"
+                  fill="rgba(234,88,12,0.45)"
+                  stroke="#EA580C"
+                  strokeWidth="0.4"
+                />
+              </svg>
+            )}
+          </div>
 
-          {/* Real Multiplayer Peers, Friend Interaction, Moderated Chat & Temporary Bubbles (Unmounted during MISSION_ACTIVE) */}
-          {!activeMission && (
+          {/* Real Multiplayer Peers, Friend Interaction, Moderated Chat & Temporary Bubbles (Unmounted during MISSION_ACTIVE / DIALOGUE / MENU) */}
+          {!activeMission && modePolicy.showWorldInteractables && (
             <SocialAndPresenceOverlay roomId={`station_${spec.stationId}`} playerPos={playerPos} />
           )}
 
           {/* Minimal Bottom Helper Prompt */}
-          <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="pointer-events-none absolute bottom-3 left-3 right-3 z-25 flex flex-wrap items-center justify-between gap-2">
             <span className="rounded-xl border border-[#EBD9B5] bg-[#FFFCF5]/95 px-3.5 py-1.5 text-sm font-bold text-[#243A36] shadow-xs">
               Chạm để di chuyển hoặc gặp <strong>{spec.npc.name}</strong> để bắt đầu
             </span>
@@ -953,8 +1205,7 @@ export function ReusableIsometricStationScene({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setGuideDialogueStep('INTRO_MISSION');
-                  setNpcDialogOpen(true);
+                  approachGuideNpc('INTRO_MISSION');
                 }}
                 className="pointer-events-auto inline-flex items-center gap-1.5 rounded-xl bg-[#28584C] px-4 py-2 text-sm font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#1E473D] cursor-pointer"
               >
@@ -963,6 +1214,23 @@ export function ReusableIsometricStationScene({
               </button>
             )}
           </div>
+
+          {/* Admin-only Scene Calibration Debug Panel (NEVER shown to STUDENT accounts) */}
+          {debugAllowed && !activeMission && (
+            <SceneDebugControlPanel
+              sceneId={stationSpatial.sceneId}
+              sceneName={stationSpatial.sceneName}
+              scaleConfig={{
+                baseCharacterScale: stationSpatial.perspective.baseCharacterScale ?? 1,
+                farScale: stationSpatial.perspective.farScale ?? 0.92,
+                nearScale: stationSpatial.perspective.nearScale ?? 1.08,
+              }}
+              override={debugOverride}
+              enabled={debugEnabled}
+              onToggle={() => setDebugEnabled((v) => !v)}
+              onChangeOverride={setDebugOverride}
+            />
+          )}
         </section>
       </div>
       )}

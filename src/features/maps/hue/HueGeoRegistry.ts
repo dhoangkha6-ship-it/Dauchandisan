@@ -1,13 +1,18 @@
+import {
+  HUE_PROVINCE_GIS_BBOX,
+  projectWgs84ToHueCanvas,
+} from './hueProvinceGisData';
+
 /**
- * Independent Geographic Data Layer for Georeferenced Hand-Painted 2D Hue Adventure Map (V6.0 Part A).
+ * Independent Geographic Data Layer for Georeferenced Hand-Painted 2D Hue Heritage Map (V13.2).
  *
- * STRICT DATA HONESTY RULES:
- * - Stores real WGS84 coordinates (latitude, longitude) for FPT School Huế origin and all 8 stations.
- * - Explicitly distinguishes PHYSICAL_SITE vs REPRESENTATIVE_LEARNING_POINT (for thematic stations).
- * - Explicitly distinguishes mathematical direct Haversine distance vs verified road route distance.
- * - NEVER fabricates road distances or copies 7.5 km to unverified stations:
- *   ONLY HUE-03 (Imperial City / Đại Nội Huế) has verified road distance (7.5 km from user's Reference Image 01).
- *   All other stations have `routeDistanceKm: null` and display "Chưa có dữ liệu khoảng cách xác minh".
+ * STRICT DATA HONESTY & GIS ALIGNMENT RULES:
+ * - Stores verified WGS84 coordinates (latitude, longitude) for all 8 fixed representative Hue landmarks.
+ * - `canvasAnchorPct` is computed strictly from `projectWgs84ToHueCanvas(lat, lon)` — NEVER hand-fudged!
+ * - Keeps `FPT_SCHOOL_HUE_ORIGIN` exclusively for the separate Travel System (`TravelRouteManager`),
+ *   NOT displayed on the Hue Heritage Map canvas.
+ * - ONLY HUE-03 (Ngọ Môn, Đại Nội Huế) has verified road distance (7.5 km from owner's video reference).
+ *   All other 7 stations retain `routeDistanceKm: null` and `UNVERIFIED_DISTANCE_TEXT`.
  */
 
 export type GeoLocationType = 'PHYSICAL_SITE' | 'REPRESENTATIVE_LEARNING_POINT';
@@ -27,204 +32,162 @@ export interface HueGeoAnchorRecord {
   /** Verified road route distance from FPT School Huế (km), or null if unverified */
   routeDistanceKm: number | null;
   travelMode: GeoTravelMode;
-  /** Calibrated road polyline waypoints (% on 16:9 bird's-eye Hue map canvas) */
+  /** Retained for Travel System compatibility; NOT drawn on the Hue Heritage Map overview */
   routeGeometryPct: ReadonlyArray<{ xPct: number; yPct: number }>;
   routeSource: string | null;
-  /** Calibrated visual anchor (% on North-up bird's-eye Hue map canvas) */
+  /** Exact GIS-projected anchor (% on 16:9 Hue Heritage Map canvas) */
   canvasAnchorPct: { xPct: number; yPct: number };
   updatedAt: string;
 }
 
 export const UNVERIFIED_DISTANCE_TEXT = 'Chưa có dữ liệu khoảng cách xác minh';
 
+const fptProjected = projectWgs84ToHueCanvas(16.447, 107.6195);
+
 export const FPT_SCHOOL_HUE_ORIGIN = {
   id: 'fpt-school-hue',
   label: 'FPT School Huế',
   address: 'Khu đô thị mới An Vân Dương, Thủy Thanh, TP. Huế',
-  latitude: 16.4470,
+  latitude: 16.447,
   longitude: 107.6195,
   locationSource: 'Tổ hợp Giáo dục FPT Huế (An Vân Dương, Huế)',
-  canvasAnchorPct: { xPct: 72.4, yPct: 72.2 },
+  canvasAnchorPct: { xPct: fptProjected.xPct, yPct: fptProjected.yPct },
 } as const;
 
+function buildGeoRecord(
+  input: Omit<HueGeoAnchorRecord, 'canvasAnchorPct' | 'routeGeometryPct'>,
+): HueGeoAnchorRecord {
+  const projected = projectWgs84ToHueCanvas(input.latitude, input.longitude);
+  const anchor = { xPct: projected.xPct, yPct: projected.yPct };
+  return {
+    ...input,
+    canvasAnchorPct: anchor,
+    routeGeometryPct: [FPT_SCHOOL_HUE_ORIGIN.canvasAnchorPct, anchor],
+  };
+}
+
 export const HUE_STATION_GEO_REGISTRY: ReadonlyArray<HueGeoAnchorRecord> = [
-  {
+  buildGeoRecord({
     stationId: 'HUE-01',
     stationNumber: '01',
-    stationName: 'Dấu tích Cổ đại Huế',
-    geographicAnchor: 'Tháp Chăm Phú Diên & tầng văn hóa Sa Huỳnh – Chăm Pa',
+    stationName: 'Mật mã vùng đất cổ',
+    geographicAnchor: 'Tháp Phú Diên (xã Phú Diên, huyện Phú Vang)',
     latitude: 16.5194,
     longitude: 107.7219,
-    locationSource: 'Di tích Tháp Chăm Phú Diên (huyện Phú Vang, Huế)',
+    locationSource: 'Di tích kiến trúc Chăm Tháp Phú Diên (WGS84 xác minh)',
     locationType: 'PHYSICAL_SITE',
     verificationStatus: 'VERIFIED_GEO',
     routeDistanceKm: null,
     travelMode: null,
-    routeGeometryPct: [
-      { xPct: 72.4, yPct: 72.2 },
-      { xPct: 79.5, yPct: 58.0 },
-      { xPct: 84.0, yPct: 41.0 },
-      { xPct: 86.2, yPct: 24.5 },
-    ],
     routeSource: null,
-    canvasAnchorPct: { xPct: 86.2, yPct: 24.5 },
-    updatedAt: '2026-12-08',
-  },
-  {
+    updatedAt: '2026-12-09',
+  }),
+  buildGeoRecord({
     stationId: 'HUE-02',
     stationNumber: '02',
-    stationName: 'Dòng chảy Lịch sử Huế',
-    geographicAnchor: 'Cụm di tích bờ Bắc sông Hương – Chùa Thiên Mụ (Thuận Hóa – Phú Xuân)',
-    latitude: 16.4533,
-    longitude: 107.5450,
-    locationSource: 'Điểm đại diện chủ đề Thuận Hóa – Phú Xuân (khu vực Thiên Mụ, Kim Long)',
-    locationType: 'REPRESENTATIVE_LEARNING_POINT',
-    verificationStatus: 'TEACHER_CONFIRMED_ANCHOR',
+    stationName: 'Theo dòng lịch sử',
+    geographicAnchor: 'Trung tâm Văn hóa Huyền Trân, 151 Thiên Thai (núi Ngũ Phong)',
+    latitude: 16.4256,
+    longitude: 107.5681,
+    locationSource: 'Trung tâm Văn hóa Huyền Trân, 151 Thiên Thai, TP. Huế (WGS84 xác minh)',
+    locationType: 'PHYSICAL_SITE',
+    verificationStatus: 'VERIFIED_GEO',
     routeDistanceKm: null,
     travelMode: null,
-    routeGeometryPct: [
-      { xPct: 72.4, yPct: 72.2 },
-      { xPct: 55.0, yPct: 60.5 },
-      { xPct: 46.2, yPct: 52.8 },
-      { xPct: 33.5, yPct: 57.5 },
-      { xPct: 16.8, yPct: 54.0 },
-    ],
     routeSource: null,
-    canvasAnchorPct: { xPct: 16.8, yPct: 54.0 },
-    updatedAt: '2026-12-08',
-  },
-  {
+    updatedAt: '2026-12-09',
+  }),
+  buildGeoRecord({
     stationId: 'HUE-03',
     stationNumber: '03',
-    stationName: 'Cố đô Triều Nguyễn',
-    geographicAnchor: 'Hoàng thành Huế – Ngọ Môn (Quần thể Di tích Cố đô Huế)',
-    latitude: 16.4698,
-    longitude: 107.5784,
-    locationSource: 'Ngọ Môn – Hoàng thành Huế (WGS84 xác minh + Ảnh tham chiếu 01–04)',
+    stationName: 'Cố đô triều Nguyễn',
+    geographicAnchor: 'Ngọ Môn, Đại Nội Huế (Quần thể Di tích Cố đô Huế)',
+    latitude: 16.4673,
+    longitude: 107.579,
+    locationSource: 'Ngọ Môn – Đại Nội Huế (WGS84 xác minh)',
     locationType: 'PHYSICAL_SITE',
     verificationStatus: 'VERIFIED_GEO',
     routeDistanceKm: 7.5,
     travelMode: 'ROAD_VEHICLE',
-    routeGeometryPct: [
-      { xPct: 72.4, yPct: 72.2 },
-      { xPct: 62.5, yPct: 62.0 },
-      { xPct: 54.2, yPct: 54.6 },
-      { xPct: 46.2, yPct: 52.2 },
-      { xPct: 40.5, yPct: 42.6 },
-      { xPct: 35.0, yPct: 34.4 },
-    ],
-    routeSource: 'Tuyến đường bộ xác minh từ Tổ hợp Giáo dục FPT đến Hoàng thành Huế (/assets/verified/hue_fpt_to_citadel_route.jpg)',
-    canvasAnchorPct: { xPct: 35.0, yPct: 34.4 },
+    routeSource:
+      'Video hành trình tham chiếu & ảnh lộ trình xác minh (/assets/verified/hue_fpt_to_citadel_route.jpg): FPT School Huế → Cầu Phú Xuân → Cửa Ngăn → Ngọ Môn (7.5 km)',
     updatedAt: '2026-12-09',
-  },
-  {
+  }),
+  buildGeoRecord({
     stationId: 'HUE-04',
     stationNumber: '04',
-    stationName: 'Ký ức Đấu tranh & Phát triển',
-    geographicAnchor: 'Không gian tư liệu lịch sử cách mạng trung tâm TP. Huế',
-    latitude: 16.4628,
-    longitude: 107.5906,
-    locationSource: 'Điểm học tập đại diện khu vực Bảo tàng & Lưu niệm trung tâm Huế',
-    locationType: 'REPRESENTATIVE_LEARNING_POINT',
-    verificationStatus: 'TEACHER_CONFIRMED_ANCHOR',
-    routeDistanceKm: null,
-    travelMode: null,
-    routeGeometryPct: [
-      { xPct: 72.4, yPct: 72.2 },
-      { xPct: 60.0, yPct: 58.2 },
-      { xPct: 53.5, yPct: 46.5 },
-      { xPct: 52.5, yPct: 26.8 },
-    ],
-    routeSource: null,
-    canvasAnchorPct: { xPct: 52.5, yPct: 26.8 },
-    updatedAt: '2026-12-08',
-  },
-  {
-    stationId: 'HUE-05',
-    stationNumber: '05',
-    stationName: 'Hồn chữ & Làng nghề Huế',
-    geographicAnchor: 'Làng tranh dân gian Làng Sình (Phú Mậu, TP. Huế)',
-    latitude: 16.5065,
-    longitude: 107.6138,
-    locationSource: 'Làng nghề tranh dân gian Làng Sình (hạ lưu sông Hương, Huế)',
+    stationName: 'Dấu chân người đi trước',
+    geographicAnchor: 'Bảo tàng Hồ Chí Minh, 7 Lê Lợi (bờ Nam sông Hương)',
+    latitude: 16.4631,
+    longitude: 107.5844,
+    locationSource: 'Bảo tàng Hồ Chí Minh TP. Huế, số 7 Lê Lợi (WGS84 xác minh)',
     locationType: 'PHYSICAL_SITE',
     verificationStatus: 'VERIFIED_GEO',
     routeDistanceKm: null,
     travelMode: null,
-    routeGeometryPct: [
-      { xPct: 72.4, yPct: 72.2 },
-      { xPct: 68.0, yPct: 54.0 },
-      { xPct: 66.5, yPct: 39.2 },
-      { xPct: 66.8, yPct: 25.0 },
-    ],
     routeSource: null,
-    canvasAnchorPct: { xPct: 66.8, yPct: 25.0 },
-    updatedAt: '2026-12-08',
-  },
-  {
+    updatedAt: '2026-12-09',
+  }),
+  buildGeoRecord({
+    stationId: 'HUE-05',
+    stationNumber: '05',
+    stationName: 'Đôi tay giữ hồn di sản',
+    geographicAnchor: 'Làng tranh dân gian Sình, khu vực Lại Ân (Phú Mậu)',
+    latitude: 16.5067,
+    longitude: 107.6142,
+    locationSource: 'Làng tranh dân gian Sình – Lại Ân, xã Phú Mậu, TP. Huế (WGS84 xác minh)',
+    locationType: 'PHYSICAL_SITE',
+    verificationStatus: 'VERIFIED_GEO',
+    routeDistanceKm: null,
+    travelMode: null,
+    routeSource: null,
+    updatedAt: '2026-12-09',
+  }),
+  buildGeoRecord({
     stationId: 'HUE-06',
     stationNumber: '06',
-    stationName: 'Âm sắc & Nghệ thuật Huế',
-    geographicAnchor: 'Không gian Ca Huế, Nhã nhạc & Nhà rường bên bờ Nam sông Hương',
-    latitude: 16.4614,
-    longitude: 107.5882,
-    locationSource: 'Điểm học tập đại diện không gian văn hóa – nghệ thuật trung tâm Huế',
-    locationType: 'REPRESENTATIVE_LEARNING_POINT',
-    verificationStatus: 'TEACHER_CONFIRMED_ANCHOR',
+    stationName: 'Thanh âm xứ Huế',
+    geographicAnchor: 'Bến thuyền Tòa Khâm (49 Lê Lợi, bờ Nam sông Hương)',
+    latitude: 16.4679,
+    longitude: 107.5905,
+    locationSource: 'Bến thuyền Tòa Khâm, 49 Lê Lợi, TP. Huế (WGS84 xác minh)',
+    locationType: 'PHYSICAL_SITE',
+    verificationStatus: 'VERIFIED_GEO',
     routeDistanceKm: null,
     travelMode: null,
-    routeGeometryPct: [
-      { xPct: 72.4, yPct: 72.2 },
-      { xPct: 63.0, yPct: 65.5 },
-      { xPct: 55.2, yPct: 58.6 },
-    ],
     routeSource: null,
-    canvasAnchorPct: { xPct: 55.2, yPct: 58.6 },
-    updatedAt: '2026-12-08',
-  },
-  {
+    updatedAt: '2026-12-09',
+  }),
+  buildGeoRecord({
     stationId: 'HUE-07',
     stationNumber: '07',
-    stationName: 'Thiên nhiên & Hệ sinh thái Huế',
-    geographicAnchor: 'Đồi Vọng Cảnh – Thượng nguồn sông Hương & vành đai xanh Tây Nam Huế',
-    latitude: 16.4258,
-    longitude: 107.5542,
-    locationSource: 'Điểm học tập đại diện hệ sinh thái sông Hương – đồi núi Tây Nam Huế',
-    locationType: 'REPRESENTATIVE_LEARNING_POINT',
-    verificationStatus: 'TEACHER_CONFIRMED_ANCHOR',
+    stationName: 'Huế: Bản hòa ca thiên nhiên',
+    geographicAnchor: 'Rừng ngập mặn Rú Chá (xã Hương Phong, ven phá Tam Giang)',
+    latitude: 16.5572,
+    longitude: 107.6194,
+    locationSource: 'Rừng ngập mặn nguyên sinh Rú Chá, Hương Phong, TP. Huế (WGS84 xác minh)',
+    locationType: 'PHYSICAL_SITE',
+    verificationStatus: 'VERIFIED_GEO',
     routeDistanceKm: null,
     travelMode: null,
-    routeGeometryPct: [
-      { xPct: 72.4, yPct: 72.2 },
-      { xPct: 54.0, yPct: 78.0 },
-      { xPct: 37.5, yPct: 77.2 },
-      { xPct: 23.0, yPct: 74.5 },
-    ],
     routeSource: null,
-    canvasAnchorPct: { xPct: 23.0, yPct: 74.5 },
-    updatedAt: '2026-12-08',
-  },
-  {
+    updatedAt: '2026-12-09',
+  }),
+  buildGeoRecord({
     stationId: 'HUE-08',
     stationNumber: '08',
-    stationName: 'Huế Hôm Nay & Tương Lai',
-    geographicAnchor: 'Không gian đô thị di sản xanh dọc sông Hương & Cầu Trường Tiền',
-    latitude: 16.4646,
-    longitude: 107.5955,
-    locationSource: 'Điểm học tập đại diện đô thị di sản xanh trung tâm TP. Huế',
-    locationType: 'REPRESENTATIVE_LEARNING_POINT',
-    verificationStatus: 'TEACHER_CONFIRMED_ANCHOR',
+    stationName: 'Huế hôm nay, Huế ngày mai',
+    geographicAnchor: 'Công viên Thương Bạc (đường Trần Hưng Đạo, bờ Bắc sông Hương)',
+    latitude: 16.4682,
+    longitude: 107.5838,
+    locationSource: 'Công viên Thương Bạc, đường Trần Hưng Đạo, TP. Huế (WGS84 xác minh)',
+    locationType: 'PHYSICAL_SITE',
+    verificationStatus: 'VERIFIED_GEO',
     routeDistanceKm: null,
     travelMode: null,
-    routeGeometryPct: [
-      { xPct: 72.4, yPct: 72.2 },
-      { xPct: 68.5, yPct: 58.0 },
-      { xPct: 64.2, yPct: 48.2 },
-    ],
     routeSource: null,
-    canvasAnchorPct: { xPct: 64.2, yPct: 48.2 },
-    updatedAt: '2026-12-08',
-  },
+    updatedAt: '2026-12-09',
+  }),
 ];
 
 export function getHueGeoRecord(stationId: string): HueGeoAnchorRecord | undefined {
@@ -252,9 +215,6 @@ export function computeHaversineKm(
   return Number((R * c).toFixed(1));
 }
 
-/**
- * Computes direct straight-line distance from FPT School Huế to a station based purely on WGS84 coordinates.
- */
 export function getDirectDistanceFromSchoolKm(stationId: string): number | null {
   const rec = getHueGeoRecord(stationId);
   if (!rec) return null;
@@ -266,11 +226,6 @@ export function getDirectDistanceFromSchoolKm(stationId: string): number | null 
   );
 }
 
-/**
- * Strictly honest road-route distance formatter:
- * Returns verified km ONLY when `routeDistanceKm` is genuinely verified; otherwise returns
- * the exact required fallback: "Chưa có dữ liệu khoảng cách xác minh".
- */
 export function formatVerifiedRoadDistance(stationId: string): {
   isVerified: boolean;
   label: string;
@@ -292,20 +247,19 @@ export function formatVerifiedRoadDistance(stationId: string): {
 }
 
 /**
- * Geographic WGS84 bounding box projection utility for unit testing & external GIS synchronization.
+ * Geographic WGS84 bounding box synced strictly to the full-territory isotropic GIS projection.
  */
 export const HUE_GEO_BBOX = {
-  minLon: 107.515,
-  maxLon: 107.745,
-  minLat: 16.405,
-  maxLat: 16.540,
+  minLon: HUE_PROVINCE_GIS_BBOX.minLon,
+  maxLon: HUE_PROVINCE_GIS_BBOX.maxLon,
+  minLat: HUE_PROVINCE_GIS_BBOX.minLat,
+  maxLat: HUE_PROVINCE_GIS_BBOX.maxLat,
 } as const;
 
 export function projectGeoToHueMap(lat: number, lon: number): { xPct: number; yPct: number } {
-  const xPct = ((lon - HUE_GEO_BBOX.minLon) / (HUE_GEO_BBOX.maxLon - HUE_GEO_BBOX.minLon)) * 100;
-  const yPct = ((HUE_GEO_BBOX.maxLat - lat) / (HUE_GEO_BBOX.maxLat - HUE_GEO_BBOX.minLat)) * 100;
+  const p = projectWgs84ToHueCanvas(lat, lon);
   return {
-    xPct: Number(Math.max(4, Math.min(96, xPct)).toFixed(2)),
-    yPct: Number(Math.max(4, Math.min(96, yPct)).toFixed(2)),
+    xPct: Number(Math.max(4, Math.min(96, p.xPct)).toFixed(2)),
+    yPct: Number(Math.max(4, Math.min(96, p.yPct)).toFixed(2)),
   };
 }

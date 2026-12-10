@@ -19,7 +19,6 @@ import {
 import {
   getHeritageStationById,
   HERITAGE_STATION_REGISTRY,
-  HUE_STARTING_POINT_3D,
   resolveStationVisualState,
   type HeritageStationSpec,
   type StationVisualState,
@@ -30,19 +29,31 @@ import {
   saveHueMapProgress,
   type HueMapProgressSnapshot,
 } from './hue/HeritageProgressService';
+import { getHueGeoRecord } from './hue/HueGeoRegistry';
 import {
-  HueIllustratedMap2D,
-  projectHueCoordTo2DPercent,
-} from './hue/HueIllustratedMap2D';
+  HUE_MAP_SVG_HEIGHT,
+  HUE_MAP_SVG_WIDTH,
+  projectWgs84ToHueCanvas,
+  type HueMarkerClusterNode,
+} from './hue/hueProvinceGisData';
+import { HueIllustratedMap2D } from './hue/HueIllustratedMap2D';
+import { DestinationCard } from './hue/DestinationCard';
 import { MapHUD } from './hue/MapHUD';
-import { StationPreview } from './hue/StationPreview';
 import { AIMapGuide } from './hue/AIMapGuide';
+import {
+  claimTravelChargeOnce,
+  progressManager,
+  transportManager,
+  travelRouteManager,
+  type TransportOptionSpec,
+  type TravelRouteSpec,
+} from '../../world';
+import { TransportSelectorModal } from '../../world/components/TransportSelectorModal';
 
 declare global {
   interface Window {
     __HUE_WORLD_MAP__?: {
       focusStation: (stationId: string, instant?: boolean) => void;
-      focusSchool: (instant?: boolean) => void;
       resetOverview: (instant?: boolean) => void;
       setQuality: (tier: HueMapQualityTier) => void;
       skipCinematic: () => void;
@@ -61,16 +72,55 @@ declare global {
 }
 
 /**
- * Master Prompt V5.0 — Hand-Painted 2D Illustrated Huế Heritage World Map (`/student/map/hue`).
- * - Zero Three.js world rendering: crisp, sunlit, storybook 2D Huế map with interactive pan/zoom.
- * - Preserves Passport guard, 8 anti-spoiler numbered pins ("01".."08"), FPT School Huế starting point,
- *   Robot DẤU guide, PassportViewer overlay, and SQLite `/api/maps/hue/progress` persistence.
+ * Computes exact CSS translate3d(panX, panY) so a target GIS point `(xPct, yPct)`
+ * lands cleanly at screen focal point `(targetScreenXPct, targetScreenYPct)` at `targetZoom`.
+ * Shifts slightly left (`36%`) when DestinationCard is open on the right so UI NEVER overlaps the pin!
+ */
+function computeSmoothCameraPanForGeoPoint(
+  xPct: number,
+  yPct: number,
+  targetZoom: number,
+  viewportW: number,
+  viewportH: number,
+  leaveRoomForRightCard: boolean,
+): { panX: number; panY: number } {
+  const stageW = Math.min(viewportW, (viewportH * HUE_MAP_SVG_WIDTH) / HUE_MAP_SVG_HEIGHT, 1720);
+  const stageH = (stageW * HUE_MAP_SVG_HEIGHT) / HUE_MAP_SVG_WIDTH;
+
+  const targetXPct = leaveRoomForRightCard && viewportW >= 768 ? 35 : 50;
+  const targetYPct = 48;
+
+  const dxNormalized = (50 - xPct) / 100;
+  const dyNormalized = (50 - yPct) / 100;
+  const cardShiftX = ((targetXPct - 50) / 100) * stageW;
+  const cardShiftY = ((targetYPct - 50) / 100) * stageH;
+
+  const panX = Math.round(dxNormalized * stageW * targetZoom + cardShiftX);
+  const panY = Math.round(dyNormalized * stageH * targetZoom + cardShiftY);
+
+  const maxPanX = Math.round(stageW * 0.48 * Math.max(0.6, targetZoom - 0.5));
+  const maxPanY = Math.round(stageH * 0.48 * Math.max(0.6, targetZoom - 0.5));
+
+  return {
+    panX: Math.max(-maxPanX, Math.min(maxPanX, panX)),
+    panY: Math.max(-maxPanY, Math.min(maxPanY, panY)),
+  };
+}
+
+/**
+ * V13.2 — Hue Heritage Map (`/student/map/hue`).
+ * - Verified GIS-aligned hand-painted 2D 16:9 Hue territory map with 8 numbered stations (`01`..`08`).
+ * - Screen-space auto-clustering for dense central Hue pins (03, 04, 06, 08) without altering coordinates.
+ * - Unified `DestinationCard` for all 8 landmarks with unique bespoke 2D art, grade-tailored knowledge,
+ *   real progress/stamp status, and "Bắt đầu hành trình" passing `destinationId` into TravelController.
+ * - Zero FPT School pin on map, zero school-to-station route lines, zero travel animation baked into map.
  */
 export function HueMapScene() {
   const navigate = useNavigate();
   const location = useLocation();
 
   const accessToken = useSessionStore((s) => s.accessToken);
+  const sessionUserId = useSessionStore((s) => s.userId) || 'student-local';
   const sessionDisplayName = useSessionStore((s) => s.displayName);
   const charState = useCharacterStore();
   const passportState = usePassportStore();
@@ -91,21 +141,15 @@ export function HueMapScene() {
   const [zoom, setZoom] = useState<number>(1);
   const [panX, setPanX] = useState<number>(0);
   const [panY, setPanY] = useState<number>(0);
-  const [travelingToStationId, setTravelingToStationId] = useState<string | null>(null);
-  const travelTimerRef = useRef<number | null>(null);
+  const [transportModalRoute, setTransportModalRoute] = useState<TravelRouteSpec | null>(null);
+  const [journeyPoints, setJourneyPoints] = useState<number>(
+    () => progressManager.load(sessionUserId).journeyPoints,
+  );
 
   const accessTokenRef = useRef(accessToken);
   accessTokenRef.current = accessToken;
 
-  useEffect(() => {
-    return () => {
-      if (travelTimerRef.current !== null) {
-        window.clearTimeout(travelTimerRef.current);
-      }
-    };
-  }, []);
-
-  // Hydrate Passport, Character, and real SQLite Hue Map Progress once on mount
+  // Hydrate Passport, Character, and SQLite Hue Map Progress once on mount
   useEffect(() => {
     let active = true;
     setActiveLocation({ regionId: 'REG-HUE' });
@@ -220,34 +264,53 @@ export function HueMapScene() {
     });
   }, []);
 
-  const focusMapOn2DPos = useCallback((pos: { x: number; z: number }) => {
-    const projected = projectHueCoordTo2DPercent(pos);
-    // Pan gently so focused landmark stays clearly visible in center-left safe area (away from bottom-right card)
-    const offsetX = (44 - projected.leftPct) * 4.2;
-    const offsetY = (48 - projected.topPct) * 3.1;
-    setZoom(1.22);
-    setPanX(Math.max(-240, Math.min(240, Math.round(offsetX))));
-    setPanY(Math.max(-170, Math.min(170, Math.round(offsetY))));
-  }, []);
-
+  // Smooth zoom & center onto any selected station's verified WGS84 coordinate
   const handleSelectStation = useCallback(
     (stationId: string) => {
-      const station = getHeritageStationById(stationId);
+      const geo = getHueGeoRecord(stationId);
       setSelectedId(stationId);
       setGuideOpen(false);
-      if (station) {
-        focusMapOn2DPos(station.mapPosition);
+      if (geo) {
+        const pt = projectWgs84ToHueCanvas(geo.latitude, geo.longitude);
+        const isDenseCentral = ['HUE-03', 'HUE-04', 'HUE-06', 'HUE-08'].includes(stationId);
+        const targetZoom = Math.max(zoom, isDenseCentral ? 11.5 : 2.8);
+        const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+        const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
+        const nextPan = computeSmoothCameraPanForGeoPoint(
+          pt.xPct,
+          pt.yPct,
+          targetZoom,
+          vw,
+          vh,
+          true,
+        );
+        setZoom(targetZoom);
+        setPanX(nextPan.panX);
+        setPanY(nextPan.panY);
       }
       persistStationVisit(stationId);
     },
-    [focusMapOn2DPos, persistStationVisit],
+    [persistStationVisit, zoom],
   );
 
-  const handleSelectStartingPoint = useCallback(() => {
-    setSelectedId('fpt-school-hue');
+  // Smooth zoom onto an auto-clustered marker group until its members separate cleanly
+  const handleFocusCluster = useCallback((cluster: HueMarkerClusterNode) => {
     setGuideOpen(false);
-    focusMapOn2DPos(HUE_STARTING_POINT_3D.mapPosition);
-  }, [focusMapOn2DPos]);
+    const targetZoom = Math.min(15.5, Math.max(4.5, cluster.recommendedExpandZoom));
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
+    const nextPan = computeSmoothCameraPanForGeoPoint(
+      cluster.xPct,
+      cluster.yPct,
+      targetZoom,
+      vw,
+      vh,
+      false,
+    );
+    setZoom(targetZoom);
+    setPanX(nextPan.panX);
+    setPanY(nextPan.panY);
+  }, []);
 
   const handleCloseSelection = useCallback(() => {
     setSelectedId(null);
@@ -261,15 +324,8 @@ export function HueMapScene() {
     document.body.dataset.state = 'playing';
 
     window.__HUE_WORLD_MAP__ = {
-      focusStation: (stationId) => {
-        handleSelectStation(stationId);
-      },
-      focusSchool: () => {
-        handleSelectStartingPoint();
-      },
-      resetOverview: () => {
-        handleCloseSelection();
-      },
+      focusStation: (stationId) => handleSelectStation(stationId),
+      resetOverview: () => handleCloseSelection(),
       setQuality: (tier) => setQualityTier(tier),
       skipCinematic: () => setGuideOpen(false),
       openPassport: () => setPassportOverlayOpen(true),
@@ -298,7 +354,6 @@ export function HueMapScene() {
     hydrating,
     passportIssued,
     handleSelectStation,
-    handleSelectStartingPoint,
     handleCloseSelection,
     zoom,
     panX,
@@ -306,58 +361,65 @@ export function HueMapScene() {
     selectedId,
   ]);
 
-  const handleEnterStation = useCallback(
-    (station: HeritageStationSpec) => {
-      if (reducedMotion) {
-        navigate(station.sceneRoute, {
-          state: { fromHueMap: true, stationId: station.stationId },
-        });
-        return;
-      }
-      // Animated route travel preview from FPT School Huế to the chosen station before entering
+  // "Bắt đầu hành trình" -> hands destinationId into existing TravelRouteManager / TransportSelectorModal -> TravelController
+  const handleStartJourney = useCallback(
+    (destinationId: string, _station: HeritageStationSpec) => {
+      const route = travelRouteManager.getRouteToStation(destinationId);
+      setJourneyPoints(progressManager.load(sessionUserId).journeyPoints);
+      setTransportModalRoute(route);
       setSelectedId(null);
-      setZoom(1.06);
-      setPanX(0);
-      setPanY(0);
-      setTravelingToStationId(station.stationId);
-      if (travelTimerRef.current !== null) {
-        window.clearTimeout(travelTimerRef.current);
-      }
-      travelTimerRef.current = window.setTimeout(() => {
-        setTravelingToStationId(null);
-        navigate(station.sceneRoute, {
-          state: { fromHueMap: true, stationId: station.stationId },
-        });
-      }, 1150);
     },
-    [navigate, reducedMotion],
+    [sessionUserId],
   );
 
-  const handleSkipTravelNow = useCallback(() => {
-    if (!travelingToStationId) return;
-    if (travelTimerRef.current !== null) {
-      window.clearTimeout(travelTimerRef.current);
-      travelTimerRef.current = null;
-    }
-    const target = getHeritageStationById(travelingToStationId);
-    setTravelingToStationId(null);
-    if (target) {
-      navigate(target.sceneRoute, {
-        state: { fromHueMap: true, stationId: target.stationId },
+  const handleConfirmTransport = useCallback(
+    (option: TransportOptionSpec) => {
+      if (!transportModalRoute) return;
+      const session = transportManager.startJourney({
+        route: transportModalRoute,
+        mode: option.mode,
+        pointCost: option.pointCost,
+        scaledDurationSec: option.scaledDurationSec,
       });
-    }
-  }, [navigate, travelingToStationId]);
-
-  const handleReturnToSchool = useCallback(() => {
-    navigate(HUE_STARTING_POINT_3D.targetRoute, {
-      state: { returnedFromHueMap: true },
-    });
-  }, [navigate]);
+      const chargeDelta =
+        option.pointCost > 0 && claimTravelChargeOnce(session.sessionId)
+          ? -option.pointCost
+          : 0;
+      const saved = progressManager.saveTransportSession(
+        sessionUserId,
+        session,
+        chargeDelta,
+      );
+      setJourneyPoints(saved.journeyPoints);
+      setTransportModalRoute(null);
+      navigate(`${ROUTES.STUDENT_SCHOOL}?scene=fpt_campus`, {
+        state: {
+          fromHueMap: true,
+          startTransportSession: session,
+          targetStationId: transportModalRoute.destinationStationId,
+          destinationId: transportModalRoute.destinationStationId,
+        },
+      });
+    },
+    [navigate, sessionUserId, transportModalRoute],
+  );
 
   const selectedStation = useMemo(
-    () => (selectedId && selectedId !== 'fpt-school-hue' ? getHeritageStationById(selectedId) : null),
+    () => (selectedId ? getHeritageStationById(selectedId) : null),
     [selectedId],
   );
+
+  const selectedStationCompletedMissions = useMemo(() => {
+    if (!selectedStation) return 0;
+    const isDone =
+      earnedStampIds.includes(selectedStation.stampId) ||
+      completedStations.includes(selectedStation.stationId);
+    if (isDone) return selectedStation.missionIds.length;
+    if (progress.inProgressStations.includes(selectedStation.stationId)) {
+      return Math.max(1, Math.floor(selectedStation.missionIds.length / 2));
+    }
+    return 0;
+  }, [selectedStation, earnedStampIds, completedStations, progress.inProgressStations]);
 
   if (hydrating) {
     return (
@@ -376,7 +438,7 @@ export function HueMapScene() {
     );
   }
 
-  // Passport Access Guard: Cannot bypass Library passport issuance via direct URL
+  // Passport Access Guard
   if (!passportIssued) {
     return (
       <main
@@ -432,9 +494,9 @@ export function HueMapScene() {
       data-quality={qualityTier}
       data-selected-id={selectedId ?? ''}
       data-earned-stamps={earnedStampIds.length}
-      className="relative h-screen w-screen overflow-hidden bg-[#D8EFFA] select-none"
+      className="relative h-screen w-screen overflow-hidden bg-[#BFE6F2] select-none"
     >
-      {/* Full-Viewport Georeferenced Hand-Painted 2D Illustrated Huế Map */}
+      {/* Full-Viewport GIS-Aligned Hand-Painted 2D Hue Heritage Map */}
       <HueIllustratedMap2D
         stationVisualStates={stationVisualStates}
         selectedId={selectedId}
@@ -446,15 +508,13 @@ export function HueMapScene() {
         explorerGender={characterConfig.gender}
         explorerOutfitId={characterConfig.outfitId}
         explorerAccessoryIds={characterConfig.accessoryIds}
-        travelingToStationId={travelingToStationId}
-        onCancelTravel={handleSkipTravelNow}
         onZoomChange={setZoom}
         onPanChange={(nx, ny) => {
           setPanX(nx);
           setPanY(ny);
         }}
+        onFocusCluster={handleFocusCluster}
         onSelectStation={handleSelectStation}
-        onSelectStartingPoint={handleSelectStartingPoint}
       />
 
       {/* Minimalist Heritage HUD */}
@@ -478,12 +538,33 @@ export function HueMapScene() {
         }}
         onChangeQuality={setQualityTier}
         onToggleReducedMotion={() => setReducedMotion(!reducedMotion)}
-        onZoomIn={() => setZoom((z) => Math.min(1.85, Number((z + 0.18).toFixed(2))))}
-        onZoomOut={() => setZoom((z) => Math.max(0.88, Number((z - 0.18).toFixed(2))))}
-        onTiltToggle={() => setZoom((z) => (z > 1.15 ? 1 : 1.32))}
+        onZoomIn={() => setZoom((z) => Math.min(16, Number((z * 1.32).toFixed(2))))}
+        onZoomOut={() =>
+          setZoom((z) => {
+            const next = Math.max(1, Number((z / 1.32).toFixed(2)));
+            if (next <= 1.02) {
+              setPanX(0);
+              setPanY(0);
+            }
+            return next;
+          })
+        }
+        onTiltToggle={() => {
+          if (zoom > 1.8) {
+            handleCloseSelection();
+          } else {
+            const central = projectWgs84ToHueCanvas(16.4666, 107.5844);
+            const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+            const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
+            const nextPan = computeSmoothCameraPanForGeoPoint(central.xPct, central.yPct, 11.5, vw, vh, false);
+            setZoom(11.5);
+            setPanX(nextPan.panX);
+            setPanY(nextPan.panY);
+          }
+        }}
         onResetCamera={handleCloseSelection}
         onQuickSelectStation={handleSelectStation}
-        onQuickSelectSchool={handleSelectStartingPoint}
+        onQuickSelectSchool={() => navigate(`${ROUTES.STUDENT_SCHOOL}?scene=fpt_campus`)}
       />
 
       {/* Robot AI Guide DẤU */}
@@ -496,32 +577,36 @@ export function HueMapScene() {
         onClose={() => setGuideOpen(false)}
       />
 
-      {/* Destination Reveal Card: FPT School Huế or Selected Station */}
-      {selectedId === 'fpt-school-hue' ? (
-        <StationPreview
-          mode="starting_point"
-          station={null}
-          passportIssued={passportIssued}
-          onEnterStation={handleEnterStation}
-          onReturnToSchool={handleReturnToSchool}
-          onClose={handleCloseSelection}
-        />
-      ) : null}
-
+      {/* Unified DestinationCard used identically across ALL 8 fixed Hue Landmarks */}
       {selectedStation ? (
-        <StationPreview
-          mode="station"
+        <DestinationCard
+          key={selectedStation.stationId}
           station={selectedStation}
-          visualState={stationVisualStates[selectedStation.stationId]}
+          visualState={stationVisualStates[selectedStation.stationId] ?? 'AVAILABLE'}
           visited={progress.visitedStations.includes(selectedStation.stationId)}
-          passportIssued={passportIssued}
-          onEnterStation={handleEnterStation}
-          onReturnToSchool={handleReturnToSchool}
+          completedMissionCount={selectedStationCompletedMissions}
+          totalMissionCount={selectedStation.missionIds.length}
+          hasStamp={earnedStampIds.includes(selectedStation.stampId)}
+          onStartJourney={handleStartJourney}
           onClose={handleCloseSelection}
         />
       ) : null}
 
-      {/* Reused Official Heritage Passport Book Overlay */}
+      {/* Existing Transport Selector Modal -> hands off to TravelController (separate module) */}
+      <TransportSelectorModal
+        open={transportModalRoute !== null}
+        route={transportModalRoute}
+        options={
+          transportModalRoute
+            ? travelRouteManager.getTransportOptionsForRoute(transportModalRoute, journeyPoints)
+            : []
+        }
+        journeyPoints={journeyPoints}
+        onConfirm={handleConfirmTransport}
+        onClose={() => setTransportModalRoute(null)}
+      />
+
+      {/* Official Heritage Passport Book Overlay */}
       {passportOverlayOpen ? (
         <PassportViewer
           mode="overlay"

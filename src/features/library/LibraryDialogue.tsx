@@ -1,8 +1,9 @@
 import { ArrowLeft, BookOpen, ChevronRight, Compass, Loader2, Sparkles } from 'lucide-react';
 import { DialogueBox } from '../../components/game/DialogueBox';
+import { OverlayRoot } from '../../components/game/OverlayRoot';
+import { resolveNpcProfile } from '../../world/NPCRegistry';
 import {
   LIBRARY_DIALOGUE_SCRIPT,
-  LIBRARY_SCENE_METADATA,
   type LibraryDialogueChoice,
   type LibraryDialogueNodeId,
 } from './LibrarySceneConfig';
@@ -22,9 +23,8 @@ const PREVIOUS_NODE_MAP: Partial<Record<LibraryDialogueNodeId, LibraryDialogueNo
 };
 
 /**
- * Library Dialogue Orchestrator wrapping the shared DialogueBox (V10.0 high-contrast fix).
- * Driven strictly by LIBRARY_DIALOGUE_SCRIPT configuration with guaranteed visible button contrast,
- * non-empty Vietnamese fallback labels, and step-back support.
+ * V13.4 — Library Dialogue Orchestrator rendered strictly inside isolated OverlayRoot.
+ * Uses authentic librarian bust portrait from NPCRegistry with zero world sprite overlap.
  */
 export function LibraryDialogue({
   open,
@@ -38,27 +38,36 @@ export function LibraryDialogue({
 
   const node = LIBRARY_DIALOGUE_SCRIPT[nodeId];
   const prevNodeId = PREVIOUS_NODE_MAP[nodeId];
+  const librarianProfile = resolveNpcProfile({ npcId: 'npc_librarian_fpt' });
 
   return (
-    <div
-      data-testid="library-dialogue-container"
-      data-node-id={nodeId}
-      className="pointer-events-auto absolute inset-x-3 bottom-3 z-[105] mx-auto max-w-2xl sm:inset-x-6 sm:bottom-5"
-    >
-      <div className="space-y-2.5">
-        <DialogueBox
-          speakerName={node.speakerName}
-          speakerRole={node.speakerRole}
-          text={node.text}
-          portraitSrc={LIBRARY_SCENE_METADATA.assets.librarianNpc}
-          portraitAlt="Quản thủ thư viện"
-          stepIndex={typeof node.stepNumber === 'number' ? node.stepNumber - 1 : undefined}
-          totalSteps={node.totalSteps}
-          onClose={busy ? undefined : onClose}
-          typewriter
-          reducedMotion={reducedMotion}
-          disabled={busy}
-        />
+    <OverlayRoot layer="dialogue" testId="library-dialogue-overlay-root">
+      <div
+        className="pointer-events-auto flex h-full w-full items-end justify-center bg-[#142620]/26 p-3 sm:p-5"
+        onClick={(e) => {
+          if (!busy && e.target === e.currentTarget) onClose();
+        }}
+      >
+        <div
+          data-testid="library-dialogue-container"
+          data-node-id={nodeId}
+          className="w-full max-w-2xl"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="space-y-2.5">
+            <DialogueBox
+              speakerName={node.speakerName}
+              speakerRole={node.speakerRole}
+              text={node.text}
+              portraitSrc={librarianProfile.portraitAsset}
+              portraitAlt="Cô Thủ thư FPT School Huế"
+              stepIndex={typeof node.stepNumber === 'number' ? node.stepNumber - 1 : undefined}
+              totalSteps={node.totalSteps}
+              onClose={busy ? undefined : onClose}
+              typewriter
+              reducedMotion={reducedMotion}
+              disabled={busy}
+            />
 
         {/* Branching & Action Choices Bar — Guaranteed WCAG AA contrast on every step */}
         <div
@@ -135,9 +144,11 @@ export function LibraryDialogue({
                 </button>
               );
             })}
+            </div>
           </div>
         </div>
       </div>
     </div>
+    </OverlayRoot>
   );
 }

@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import {
   Box,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   HelpCircle,
   Maximize2,
   Minimize2,
@@ -246,6 +248,151 @@ export function MissionActionBar({
   );
 }
 
+export interface MissionStepItem {
+  id: string;
+  label: string;
+  completed: boolean;
+}
+
+/**
+ * Reusable Step-by-Step Navigation Bar for MissionStage (Master Prompt V13.0 Phase F §24–§25).
+ * Displays clear numbered stages (`Bước 1/N`) so students focus on one cognitive step per screen.
+ */
+export function MissionStepBar({
+  steps,
+  activeStepIndex,
+  onSelectStep,
+  rightSlot,
+}: {
+  steps: readonly MissionStepItem[];
+  activeStepIndex: number;
+  onSelectStep: (idx: number) => void;
+  rightSlot?: ReactNode;
+}) {
+  if (steps.length <= 1 && !rightSlot) return null;
+  return (
+    <nav
+      aria-label="Tiến trình các bước nhiệm vụ"
+      data-testid="mission-step-bar"
+      className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#E3D1A7] bg-[#FFFDF7] px-3.5 py-2 text-[#20332E]"
+    >
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 rounded-lg bg-[#194C42] px-2.5 py-1 text-xs font-extrabold text-[#FFF9ED]">
+          Bước {activeStepIndex + 1}/{Math.max(1, steps.length)}
+        </span>
+        {steps.map((step, idx) => {
+          const isActive = idx === activeStepIndex;
+          return (
+            <button
+              key={step.id}
+              type="button"
+              data-testid={`mission-step-tab-${idx}`}
+              onClick={() => onSelectStep(idx)}
+              className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-extrabold transition sm:text-sm ${
+                isActive
+                  ? 'border-[#194C42] bg-[#194C42] text-[#FFF9ED] shadow-xs'
+                  : step.completed
+                    ? 'border-[#194C42]/40 bg-[#E8F6EE] text-[#194C42] hover:bg-[#D7EFE1]'
+                    : 'border-[#D9C7A1] bg-white text-[#3D564E] hover:border-[#194C42] hover:bg-[#FFF8E8]'
+              }`}
+            >
+              {step.completed ? (
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-current/15 text-[11px] font-black">
+                  {idx + 1}
+                </span>
+              )}
+              <span>{step.label}</span>
+            </button>
+          );
+        })}
+      </div>
+      {rightSlot && <div className="flex flex-wrap items-center gap-2">{rightSlot}</div>}
+    </nav>
+  );
+}
+
+/**
+ * Fixed Bottom Step Action Bar (Left: Back · Center: Contextual Status/Hint · Right: Next / Complete).
+ * Keeps primary navigation pinned inside the 100dvh viewport with zero vertical scroll hunting.
+ */
+export function MissionStepFooter({
+  canGoPrev,
+  canGoNext,
+  isLastStep,
+  canComplete,
+  completeLabel,
+  completeTestId,
+  statusText,
+  onPrev,
+  onNext,
+  onComplete,
+}: {
+  canGoPrev: boolean;
+  canGoNext: boolean;
+  isLastStep: boolean;
+  canComplete: boolean;
+  completeLabel: string;
+  completeTestId: string;
+  statusText?: string | null;
+  onPrev: () => void;
+  onNext: () => void;
+  onComplete: () => void;
+}) {
+  return (
+    <div
+      data-testid="mission-step-footer"
+      className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 rounded-2xl border-2 border-[#DFCBA4] bg-[#FFFDF7] px-4 py-2.5 text-[#20332E] shadow-xs"
+    >
+      <button
+        type="button"
+        disabled={!canGoPrev}
+        data-testid="mission-step-prev-btn"
+        onClick={onPrev}
+        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#CBB890] bg-white px-4 py-2 text-sm font-extrabold text-[#20332E] transition hover:bg-[#F5EBD4] disabled:cursor-not-allowed disabled:border-[#E2DAC9] disabled:bg-[#F5F1E8] disabled:text-[#8E8677]"
+      >
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        <span>Quay lại</span>
+      </button>
+
+      <div className="min-w-0 flex-1 text-center">
+        {statusText ? (
+          <p className="truncate text-sm font-bold text-[#6E460D] sm:text-base">{statusText}</p>
+        ) : (
+          <p className="hidden text-xs font-semibold text-[#566E66] sm:block">
+            Hoàn thành từng bước để nắm chắc kiến thức di sản Huế
+          </p>
+        )}
+      </div>
+
+      {isLastStep ? (
+        <button
+          type="button"
+          disabled={!canComplete}
+          data-testid={completeTestId}
+          onClick={onComplete}
+          className="v5-game-btn inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-[#194C42] px-5 py-2 text-sm font-extrabold text-[#FFF9ED] transition hover:bg-[#133C34] disabled:cursor-not-allowed disabled:bg-[#C6BEB0] disabled:text-[#4E473D] sm:text-base"
+        >
+          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+          <span>{completeLabel}</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          disabled={!canGoNext}
+          data-testid="mission-step-next-btn"
+          onClick={onNext}
+          className="v5-game-btn inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#194C42] px-5 py-2 text-sm font-extrabold text-[#FFF9ED] transition hover:bg-[#133C34] disabled:cursor-not-allowed disabled:bg-[#C6BEB0] disabled:text-[#4E473D] sm:text-base"
+        >
+          <span>Bước tiếp theo</span>
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}
+
 /**
  * High-contrast opaque Mission Result card (never blurred, never washed out).
  */
@@ -434,19 +581,18 @@ export function FullscreenMissionPlayer({
         onExit={onExit}
       />
 
-      {/* Full-Bleed Solid Opaque Gameplay Area (zero dimmed overlay, zero cramped max-width) */}
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto bg-[#FFF9ED] px-4 py-3 opacity-100 sm:px-6 sm:py-4">
-        <div className="flex min-h-full w-full flex-1 flex-col gap-3">
+      {/* Full-Bleed Solid Opaque Gameplay Area (16:9 zero-scroll game frame on desktop) */}
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto bg-[#FFF9ED] px-4 py-2.5 opacity-100 sm:px-5 sm:py-3 lg:overflow-hidden">
+        <div className="flex min-h-0 w-full flex-1 flex-col gap-2.5">
           {npcIntro && (
             <div
-              className="shrink-0 rounded-2xl border-2 border-[#B5D6C9] bg-[#EBF7F2] px-4 py-3 font-medium leading-relaxed text-[#20332E]"
-              style={{ fontSize: 'var(--text-npc-dialogue, clamp(1.125rem, 1.3vw, 1.3125rem))' }}
+              className="shrink-0 rounded-xl border-2 border-[#B5D6C9] bg-[#EBF7F2] px-4 py-2 text-sm font-medium leading-snug text-[#20332E] sm:text-base"
             >
               {npcSpeaker ? <strong className="text-[#194C42]">{npcSpeaker}: </strong> : null}“{npcIntro}”
             </div>
           )}
 
-          <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
         </div>
 
         {/* High-Contrast Solid Pause Overlay (ZERO backdrop-blur) */}

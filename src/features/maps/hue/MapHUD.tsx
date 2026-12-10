@@ -71,7 +71,6 @@ export function MapHUD({
   onTiltToggle,
   onResetCamera,
   onQuickSelectStation,
-  onQuickSelectSchool,
 }: MapHUDProps) {
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -293,22 +292,9 @@ export function MapHUD({
 
             {/* Accessible Keyboard & Touch Station Bar (Strictly Numbers 01..08 — ZERO Spoiler Names!) */}
             <nav
-              aria-label="Chọn nhanh 8 trạm khám phá và điểm xuất phát"
+              aria-label="Chọn nhanh 8 trạm di sản Huế"
               className="flex flex-wrap items-center gap-1"
             >
-              <button
-                type="button"
-                data-testid="hue-quick-school-btn"
-                aria-label="Điểm xuất phát FPT School Huế"
-                onClick={onQuickSelectSchool}
-                className={`rounded-lg border px-2 py-1 text-[11px] font-extrabold transition cursor-pointer ${
-                  selectedStationId === 'fpt-school-hue'
-                    ? 'border-[#E98B59] bg-[#E98B59] text-white'
-                    : 'border-[#EBD9B5] bg-[#FFF8E8] text-[#B84E1A] hover:bg-[#FDF1CF]'
-                }`}
-              >
-                FPT
-              </button>
               {HERITAGE_STATION_REGISTRY.map((station) => {
                 const isSelected = selectedStationId === station.stationId;
                 return (
