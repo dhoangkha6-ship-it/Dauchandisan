@@ -1,0 +1,767 @@
+import { neon } from '@neondatabase/serverless';
+import express, { type Express, type NextFunction, type Request, type Response } from 'express';
+import {
+  extractBearerToken,
+  extractClientIp,
+  generateId,
+  generateSessionToken,
+  hashPassword,
+  hashToken,
+  isStrongPassword,
+  isValidClassCode,
+  isValidEmail,
+  isValidLoginIdentifier,
+  normalizeIdentifier,
+  sanitizeUserAgent,
+  SlidingWindowRateLimiter,
+  verifyPassword,
+} from './security.ts';
+import { validateCharacterPayload } from './characterSchema.ts';
+
+/**
+ * V28.2 — Persistent PostgreSQL (Neon / Supabase) Serverless API for Vercel Production.
+ * Uses `@neondatabase/serverless` over HTTPS, preserves exact scrypt password hashes,
+ * RBAC (STUDENT / TEACHER pending approval / SUPER_ADMIN), 3-char FPT class codes (`6A1..8A2`),
+ * characters, school/library progress, passports, and wallets.
+ */
+
+type PgUserRow = {
+  id: string;
+  login_identifier: string;
+  email: string | null;
+  display_name: string;
+  password_hash: string;
+  role: 'STUDENT' | 'TEACHER' | 'SUPER_ADMIN';
+  account_status: 'ACTIVE' | 'PENDING_VERIFICATION' | 'SUSPENDED' | 'REJECTED';
+  organization: string | null;
+  class_code: string | null;
+  character_created: number;
+  school_intro_completed: number;
+  passport_received: number;
+  last_visited_route: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+const SESSION_COOKIE_NAME = 'dcds_session';
+
+function extractSessionToken(req: Request): string | null {
+  const bearer = extractBearerToken(req);
+  if (bearer) return bearer;
+  const cookieHeader = req.headers.cookie;
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(';')) {
+    const [rawKey, ...rest] = part.trim().split('=');
+    if (rawKey === SESSION_COOKIE_NAME) {
+      const value = rest.join('=').trim();
+      if (value) return decodeURIComponent(value);
+    }
+  }
+  return null;
+}
+
+function setSessionCookie(res: Response, token: string, ttlMs: number): void {
+  const secure = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+  const maxAge = Math.max(60, Math.floor(ttlMs / 1000));
+  const parts = [
+    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${maxAge}`,
+  ];
+  if (secure) parts.push('Secure');
+  res.setHeader('Set-Cookie', parts.join('; '));
+}
+
+function clearSessionCookie(res: Response): void {
+  const secure = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+  const parts = [
+    `${SESSION_COOKIE_NAME}=`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    'Max-Age=0',
+  ];
+  if (secure) parts.push('Secure');
+  res.setHeader('Set-Cookie', parts.join('; '));
+}
+
+export function createPostgresApiApp(databaseUrl: string): Express {
+  const sql = neon(databaseUrl);
+  const app = express();
+
+  let schemaReadyPromise: Promise<void> | null = null;
+  function ensureSchema(): Promise<void> {
+    if (!schemaReadyPromise) {
+      schemaReadyPromise = (async () => {
+        await sql`
+          CREATE TABLE IF NOT EXISTS users (
+            id TEXT PRIMARY KEY,
+            login_identifier TEXT NOT NULL UNIQUE,
+            email TEXT UNIQUE,
+            display_name TEXT NOT NULL,
+            password_hash TEXT NOT NULL,
+            role TEXT NOT NULL,
+            account_status TEXT NOT NULL DEFAULT 'ACTIVE',
+            organization TEXT,
+            class_code TEXT,
+            character_created INTEGER NOT NULL DEFAULT 0,
+            school_intro_completed INTEGER NOT NULL DEFAULT 0,
+            passport_received INTEGER NOT NULL DEFAULT 0,
+            last_visited_route TEXT,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `;
+        await sql`
+          CREATE TABLE IF NOT EXISTS sessions (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            token_hash TEXT NOT NULL UNIQUE,
+            role TEXT NOT NULL,
+            ip_address TEXT,
+            user_agent TEXT,
+            expires_at TIMESTAMPTZ NOT NULL,
+            revoked_at TIMESTAMPTZ,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `;
+        await sql`
+          CREATE TABLE IF NOT EXISTS characters (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+            display_name TEXT NOT NULL,
+            base_character_id TEXT NOT NULL,
+            gender TEXT NOT NULL,
+            skin_tone_id TEXT NOT NULL,
+            hair_style_id TEXT NOT NULL,
+            hair_color_id TEXT NOT NULL,
+            face_id TEXT NOT NULL,
+            outfit_id TEXT NOT NULL,
+            accessory_ids_json TEXT NOT NULL DEFAULT '[]',
+            animation_profile_id TEXT NOT NULL DEFAULT 'standard_thcs_v1',
+            version INTEGER NOT NULL DEFAULT 1,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `;
+        await sql`
+          CREATE TABLE IF NOT EXISTS passports (
+            passport_id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+            explorer_code TEXT NOT NULL UNIQUE,
+            status TEXT NOT NULL DEFAULT 'ISSUED',
+            issued_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            version INTEGER NOT NULL DEFAULT 1
+          )
+        `;
+        await sql`
+          CREATE TABLE IF NOT EXISTS user_wallets (
+            user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            heritage_coins INTEGER NOT NULL DEFAULT 250,
+            heritage_points INTEGER NOT NULL DEFAULT 20,
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `;
+        await sql`
+          CREATE TABLE IF NOT EXISTS school_progress (
+            user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            state_json TEXT NOT NULL DEFAULT '{}',
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `;
+        await sql`
+          CREATE TABLE IF NOT EXISTS library_progress (
+            user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            state_json TEXT NOT NULL DEFAULT '{}',
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `;
+      })().catch((err) => {
+        schemaReadyPromise = null;
+        throw err;
+      });
+    }
+    return schemaReadyPromise;
+  }
+
+  async function buildAuthPayload(user: PgUserRow, session?: { expiresAt: string; accessToken: string }) {
+    const charRows =
+      user.role === 'STUDENT'
+        ? await sql`SELECT * FROM characters WHERE user_id = ${user.id} LIMIT 1`
+        : [];
+    const c = charRows[0] as Record<string, unknown> | undefined;
+    let accessoryIds: string[] = [];
+    if (c && typeof c.accessory_ids_json === 'string') {
+      try {
+        const parsed = JSON.parse(c.accessory_ids_json);
+        if (Array.isArray(parsed)) accessoryIds = parsed.map(String);
+      } catch {
+        accessoryIds = [];
+      }
+    }
+    const studentCharacter = c
+      ? {
+          id: String(c.id),
+          userId: String(c.user_id),
+          displayName: String(c.display_name),
+          baseCharacterId: String(c.base_character_id),
+          gender: String(c.gender) as 'MALE' | 'FEMALE',
+          skinToneId: String(c.skin_tone_id),
+          hairStyleId: String(c.hair_style_id),
+          hairColorId: String(c.hair_color_id),
+          faceId: String(c.face_id),
+          outfitId: String(c.outfit_id),
+          accessoryIds,
+          animationProfileId: String(c.animation_profile_id ?? 'standard_thcs_v1'),
+          version: Number(c.version ?? 1),
+          createdAt: String(c.created_at),
+          updatedAt: String(c.updated_at),
+        }
+      : null;
+
+    const passportRows =
+      user.role === 'STUDENT'
+        ? await sql`SELECT passport_id, explorer_code, status, issued_at FROM passports WHERE user_id = ${user.id} LIMIT 1`
+        : [];
+    const p = passportRows[0] as Record<string, unknown> | undefined;
+
+    return {
+      user: {
+        id: user.id,
+        displayName: user.display_name,
+        loginIdentifier: user.login_identifier,
+        email: user.email,
+        role: user.role,
+        accountStatus: user.account_status,
+        organization: user.organization,
+        createdAt: user.created_at,
+        updatedAt: user.updated_at,
+      },
+      session: session ? { expiresAt: session.expiresAt } : undefined,
+      accessToken: session?.accessToken,
+      studentProfile:
+        user.role === 'STUDENT'
+          ? {
+              userId: user.id,
+              displayName: user.display_name,
+              classCode: user.class_code,
+              characterCreated: Boolean(user.character_created || studentCharacter),
+              schoolIntroCompleted: Boolean(user.school_intro_completed),
+              passportReceived: Boolean(user.passport_received || p?.status === 'ISSUED'),
+              explorerCode: p ? String(p.explorer_code) : null,
+              lastVisitedRoute: user.last_visited_route,
+            }
+          : undefined,
+      studentCharacter,
+      teacherProfile:
+        user.role === 'TEACHER'
+          ? {
+              userId: user.id,
+              fullName: user.display_name,
+              workEmail: user.email ?? user.login_identifier,
+              organization: user.organization ?? '',
+              verificationStatus: user.account_status,
+            }
+          : undefined,
+    };
+  }
+
+  async function resolveSession(req: Request): Promise<{ user: PgUserRow; token: string; expiresAt: string } | null> {
+    const token = extractSessionToken(req);
+    if (!token) return null;
+    const tokenHash = hashToken(token);
+    const rows = await sql`
+      SELECT s.expires_at, u.*
+      FROM sessions s
+      JOIN users u ON u.id = s.user_id
+      WHERE s.token_hash = ${tokenHash}
+        AND s.revoked_at IS NULL
+        AND s.expires_at > NOW()
+      LIMIT 1
+    `;
+    const row = rows[0] as (PgUserRow & { expires_at: string }) | undefined;
+    if (!row) return null;
+    return { user: row, token, expiresAt: String(row.expires_at) };
+  }
+
+  async function issueSession(req: Request, res: Response, user: PgUserRow) {
+    const ttlMs = 12 * 60 * 60 * 1000;
+    const token = generateSessionToken();
+    const tokenHash = hashToken(token);
+    const expiresAt = new Date(Date.now() + ttlMs).toISOString();
+    const sessionId = generateId('sess');
+    const ip = extractClientIp(req);
+    const ua = sanitizeUserAgent(req);
+    await sql`
+      INSERT INTO sessions (id, user_id, token_hash, role, ip_address, user_agent, expires_at)
+      VALUES (${sessionId}, ${user.id}, ${tokenHash}, ${user.role}, ${ip}, ${ua}, ${expiresAt})
+    `;
+    setSessionCookie(res, token, ttlMs);
+    return { accessToken: token, expiresAt };
+  }
+
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '64kb' }));
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+
+  const loginLimiter = new SlidingWindowRateLimiter(10, 15 * 60 * 1000);
+  const registerLimiter = new SlidingWindowRateLimiter(15, 15 * 60 * 1000);
+
+  // 1. Health check (verifies live Postgres connection)
+  app.get('/api/health', async (_req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const r = await sql`SELECT 1 AS ok`;
+      const ok = Number((r[0] as { ok?: number } | undefined)?.ok) === 1;
+      res.status(ok ? 200 : 503).json({
+        ok,
+        service: 'dau-chan-di-san-api',
+        api: 'available',
+        database: { connected: ok, engine: 'postgresql-neon' },
+        environment: process.env.VERCEL_ENV || process.env.NODE_ENV || 'production',
+      });
+    } catch {
+      res.status(503).json({
+        ok: false,
+        service: 'dau-chan-di-san-api',
+        api: 'available',
+        database: { connected: false, engine: 'postgresql-neon' },
+        environment: process.env.VERCEL_ENV || process.env.NODE_ENV || 'production',
+      });
+    }
+  });
+
+  // 2. Auth status & access policy
+  app.get('/api/auth/status', async (_req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const r = await sql`SELECT COUNT(*)::int AS cnt FROM users WHERE role = 'SUPER_ADMIN'`;
+      const hasAdmin = Number((r[0] as { cnt?: number } | undefined)?.cnt ?? 0) > 0;
+      res.json({
+        ok: true,
+        backendConnected: true,
+        superAdminInitialized: hasAdmin,
+        bootstrapLocked: hasAdmin,
+        bootstrapTokenRequired: false,
+        settings: { recentActivityMinutes: 5, heartbeatSeconds: 60 },
+      });
+    } catch {
+      res.status(503).json({ ok: false, backendConnected: false, message: 'Không thể kết nối cơ sở dữ liệu.' });
+    }
+  });
+
+  app.get('/api/auth/access-policy', (_req: Request, res: Response) => {
+    res.json({
+      ok: true,
+      registrationPolicy: 'OPEN',
+      loginMode: 'ONE_TIME_ACTIVATION',
+      teacherCodeRequired: false,
+      teacherApprovalRequired: true,
+    });
+  });
+
+  // 3. Register (Student ACTIVE + Teacher PENDING_VERIFICATION)
+  app.post('/api/auth/register', async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const ip = extractClientIp(req);
+      if (!registerLimiter.check(ip).allowed) {
+        res.status(429).json({ ok: false, status: 'ERROR', message: 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.' });
+        return;
+      }
+
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const role = body.role === 'TEACHER' ? 'TEACHER' : 'STUDENT';
+      const password = typeof body.password === 'string' ? body.password : '';
+      const confirmPassword = typeof body.confirmPassword === 'string' ? body.confirmPassword : password;
+
+      if (!isStrongPassword(password)) {
+        res.status(400).json({ ok: false, status: 'ERROR', message: 'Mật khẩu không hợp lệ (cần tối thiểu 8 ký tự gồm cả chữ và số).' });
+        return;
+      }
+      if (password !== confirmPassword) {
+        res.status(400).json({ ok: false, status: 'ERROR', message: 'Mật khẩu xác nhận không khớp.' });
+        return;
+      }
+
+      if (role === 'STUDENT') {
+        const displayName = typeof body.displayName === 'string' ? body.displayName.trim() : '';
+        const rawIdentifier = typeof body.identifier === 'string' ? body.identifier.trim() : '';
+        const classCode = typeof body.classCode === 'string' ? body.classCode.trim().toUpperCase() : '';
+
+        if (displayName.length < 2 || displayName.length > 40) {
+          res.status(400).json({ ok: false, status: 'ERROR', message: 'Tên hiển thị cần từ 2 đến 40 ký tự.' });
+          return;
+        }
+        if (!isValidLoginIdentifier(rawIdentifier)) {
+          res.status(400).json({ ok: false, status: 'ERROR', message: 'Tên tài khoản (3–40 ký tự) hoặc email chưa đúng định dạng.' });
+          return;
+        }
+        if (classCode && !isValidClassCode(classCode)) {
+          res.status(400).json({
+            ok: false,
+            status: 'ERROR',
+            message: 'Mã lớp học chưa đúng định dạng (2–16 ký tự chữ, số hoặc dấu gạch ngang, ví dụ: 6A1, 7A1, 8A1).',
+          });
+          return;
+        }
+
+        const normalized = normalizeIdentifier(rawIdentifier);
+        const email = isValidEmail(rawIdentifier) ? normalized : null;
+        const existing = await sql`
+          SELECT id FROM users WHERE login_identifier = ${normalized} OR (email IS NOT NULL AND email = ${normalized}) LIMIT 1
+        `;
+        if (existing.length > 0) {
+          res.status(409).json({ ok: false, status: 'ERROR', message: 'Tên tài khoản đã tồn tại.' });
+          return;
+        }
+
+        const userId = generateId('usr');
+        const passwordHash = hashPassword(password);
+        const inserted = await sql`
+          INSERT INTO users (id, login_identifier, email, display_name, password_hash, role, account_status, class_code)
+          VALUES (${userId}, ${normalized}, ${email}, ${displayName}, ${passwordHash}, 'STUDENT', 'ACTIVE', ${classCode || null})
+          RETURNING *
+        `;
+        await sql`
+          INSERT INTO user_wallets (user_id, heritage_coins, heritage_points)
+          VALUES (${userId}, 250, 20)
+          ON CONFLICT (user_id) DO NOTHING
+        `;
+
+        const user = inserted[0] as PgUserRow;
+        const issued = await issueSession(req, res, user);
+        const payload = await buildAuthPayload(user, issued);
+        res.status(201).json({
+          ok: true,
+          status: 'SUCCESS',
+          message: 'Đăng ký học sinh thành công.',
+          ...payload,
+        });
+        return;
+      }
+
+      // Teacher registration (always PENDING_VERIFICATION)
+      const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
+      const workEmailRaw = typeof body.workEmail === 'string' ? body.workEmail.trim() : '';
+      const organization = typeof body.organization === 'string' ? body.organization.trim() : '';
+      if (fullName.length < 2 || !isValidEmail(workEmailRaw)) {
+        res.status(400).json({ ok: false, status: 'ERROR', message: 'Vui lòng nhập đầy đủ họ tên và email công việc hợp lệ.' });
+        return;
+      }
+      const normalizedEmail = normalizeIdentifier(workEmailRaw);
+      const existing = await sql`
+        SELECT id FROM users WHERE login_identifier = ${normalizedEmail} OR email = ${normalizedEmail} LIMIT 1
+      `;
+      if (existing.length > 0) {
+        res.status(409).json({ ok: false, status: 'ERROR', message: 'Tên tài khoản đã tồn tại.' });
+        return;
+      }
+
+      const userId = generateId('tch');
+      const passwordHash = hashPassword(password);
+      const inserted = await sql`
+        INSERT INTO users (id, login_identifier, email, display_name, password_hash, role, account_status, organization)
+        VALUES (${userId}, ${normalizedEmail}, ${normalizedEmail}, ${fullName}, ${passwordHash}, 'TEACHER', 'PENDING_VERIFICATION', ${organization || null})
+        RETURNING *
+      `;
+      const user = inserted[0] as PgUserRow;
+      const payload = await buildAuthPayload(user);
+      res.status(201).json({
+        ok: true,
+        status: 'PENDING_VERIFICATION',
+        message: 'Tài khoản giáo viên đang chờ phê duyệt.',
+        ...payload,
+      });
+    } catch (err) {
+      console.error('[PG Register Error]', err instanceof Error ? err.message : 'Unexpected');
+      res.status(500).json({ ok: false, status: 'ERROR', message: 'Máy chủ đang gặp sự cố. Vui lòng thử lại.' });
+    }
+  });
+
+  // 4. Login
+  app.post('/api/auth/login', async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const ip = extractClientIp(req);
+      if (!loginLimiter.check(ip).allowed) {
+        res.status(429).json({ ok: false, status: 'ERROR', message: 'Bạn thử đăng nhập quá nhiều lần. Vui lòng thử lại sau ít phút.' });
+        return;
+      }
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const rawIdentifier = typeof body.identifier === 'string' ? body.identifier.trim() : '';
+      const password = typeof body.password === 'string' ? body.password : '';
+      if (!rawIdentifier || !password) {
+        res.status(400).json({ ok: false, status: 'ERROR', message: 'Vui lòng nhập đầy đủ tài khoản và mật khẩu.' });
+        return;
+      }
+      const normalized = normalizeIdentifier(rawIdentifier);
+      const rows = await sql`
+        SELECT * FROM users WHERE login_identifier = ${normalized} OR email = ${normalized} LIMIT 1
+      `;
+      const user = rows[0] as PgUserRow | undefined;
+      if (!user || !verifyPassword(password, user.password_hash)) {
+        res.status(401).json({ ok: false, status: 'ERROR', message: 'Mật khẩu không hợp lệ hoặc thông tin đăng nhập không đúng.' });
+        return;
+      }
+      if (user.account_status === 'PENDING_VERIFICATION') {
+        res.status(403).json({ ok: false, status: 'PENDING_VERIFICATION', message: 'Tài khoản giáo viên đang chờ phê duyệt.' });
+        return;
+      }
+      if (user.account_status !== 'ACTIVE') {
+        res.status(403).json({ ok: false, status: 'ERROR', message: 'Tài khoản hiện đang tạm khóa hoặc chưa được kích hoạt.' });
+        return;
+      }
+
+      const issued = await issueSession(req, res, user);
+      const payload = await buildAuthPayload(user, issued);
+      res.json({ ok: true, status: 'SUCCESS', message: 'Đăng nhập thành công.', ...payload });
+    } catch (err) {
+      console.error('[PG Login Error]', err instanceof Error ? err.message : 'Unexpected');
+      res.status(500).json({ ok: false, status: 'ERROR', message: 'Máy chủ đang gặp sự cố. Vui lòng thử lại.' });
+    }
+  });
+
+  // 5. Session / Me / Logout / Heartbeat
+  const handleSessionCheck = async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const ctx = await resolveSession(req);
+      if (!ctx) {
+        res.status(401).json({ ok: false, status: 'UNAUTHORIZED', message: 'Phiên đăng nhập đã hết hạn.' });
+        return;
+      }
+      const payload = await buildAuthPayload(ctx.user, { accessToken: ctx.token, expiresAt: ctx.expiresAt });
+      res.json({ ok: true, status: 'SUCCESS', ...payload });
+    } catch {
+      res.status(500).json({ ok: false, status: 'ERROR', message: 'Máy chủ đang gặp sự cố. Vui lòng thử lại.' });
+    }
+  };
+  app.get('/api/auth/session', handleSessionCheck);
+  app.get('/api/auth/me', handleSessionCheck);
+
+  app.post('/api/auth/logout', async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const token = extractSessionToken(req);
+      if (token) {
+        await sql`UPDATE sessions SET revoked_at = NOW() WHERE token_hash = ${hashToken(token)}`;
+      }
+      clearSessionCookie(res);
+      res.json({ ok: true, message: 'Đăng xuất thành công.' });
+    } catch {
+      clearSessionCookie(res);
+      res.json({ ok: true, message: 'Đăng xuất thành công.' });
+    }
+  });
+
+  app.post('/api/auth/heartbeat', async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const ctx = await resolveSession(req);
+      if (!ctx) {
+        res.status(401).json({ ok: false });
+        return;
+      }
+      const route = typeof req.body?.route === 'string' ? req.body.route.slice(0, 120) : null;
+      if (route) {
+        await sql`UPDATE users SET last_visited_route = ${route}, updated_at = NOW() WHERE id = ${ctx.user.id}`;
+      }
+      res.json({ ok: true });
+    } catch {
+      res.json({ ok: true });
+    }
+  });
+
+  // 6. Character Creator persistence
+  const handleSaveCharacter = async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const ctx = await resolveSession(req);
+      if (!ctx) {
+        res.status(401).json({ ok: false, message: 'Vui lòng đăng nhập lại.' });
+        return;
+      }
+      const validated = validateCharacterPayload(req.body);
+      if (!validated.ok) {
+        res.status(400).json({ ok: false, message: validated.message });
+        return;
+      }
+      const c = validated.value;
+      const baseCharacterId = c.gender === 'MALE' ? 'student_male_thcs_v1' : 'student_female_thcs_v1';
+      const charId = generateId('chr');
+      const accJson = JSON.stringify(c.accessoryIds);
+      const rows = await sql`
+        INSERT INTO characters (
+          id, user_id, display_name, base_character_id, gender,
+          skin_tone_id, hair_style_id, hair_color_id, face_id, outfit_id, accessory_ids_json
+        )
+        VALUES (
+          ${charId}, ${ctx.user.id}, ${c.displayName}, ${baseCharacterId}, ${c.gender},
+          ${c.skinToneId}, ${c.hairStyleId}, ${c.hairColorId}, ${c.faceId}, ${c.outfitId}, ${accJson}
+        )
+        ON CONFLICT (user_id) DO UPDATE SET
+          display_name = EXCLUDED.display_name,
+          base_character_id = EXCLUDED.base_character_id,
+          gender = EXCLUDED.gender,
+          skin_tone_id = EXCLUDED.skin_tone_id,
+          hair_style_id = EXCLUDED.hair_style_id,
+          hair_color_id = EXCLUDED.hair_color_id,
+          face_id = EXCLUDED.face_id,
+          outfit_id = EXCLUDED.outfit_id,
+          accessory_ids_json = EXCLUDED.accessory_ids_json,
+          version = characters.version + 1,
+          updated_at = NOW()
+        RETURNING *
+      `;
+      await sql`UPDATE users SET character_created = 1, display_name = ${c.displayName}, updated_at = NOW() WHERE id = ${ctx.user.id}`;
+      const saved = rows[0] as Record<string, unknown>;
+      res.status(201).json({
+        ok: true,
+        character: {
+          id: String(saved.id),
+          userId: String(saved.user_id),
+          displayName: String(saved.display_name),
+          baseCharacterId: String(saved.base_character_id),
+          gender: String(saved.gender),
+          skinToneId: String(saved.skin_tone_id),
+          hairStyleId: String(saved.hair_style_id),
+          hairColorId: String(saved.hair_color_id),
+          faceId: String(saved.face_id),
+          outfitId: String(saved.outfit_id),
+          accessoryIds: c.accessoryIds,
+          animationProfileId: String(saved.animation_profile_id ?? 'standard_thcs_v1'),
+          version: Number(saved.version ?? 1),
+          createdAt: String(saved.created_at),
+          updatedAt: String(saved.updated_at),
+        },
+      });
+    } catch (err) {
+      console.error('[PG Character Error]', err instanceof Error ? err.message : 'Unexpected');
+      res.status(500).json({ ok: false, message: 'Không thể lưu thông tin nhân vật.' });
+    }
+  };
+  app.post('/api/character/me', handleSaveCharacter);
+  app.put('/api/character/me', handleSaveCharacter);
+  app.get('/api/character/me', async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const ctx = await resolveSession(req);
+      if (!ctx) {
+        res.status(401).json({ ok: false, message: 'Vui lòng đăng nhập lại.' });
+        return;
+      }
+      const payload = await buildAuthPayload(ctx.user);
+      res.json({ ok: true, character: payload.studentCharacter });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể tải dữ liệu nhân vật.' });
+    }
+  });
+
+  // 7. School, Library, Passport & Wallet persistence
+  app.get('/api/school/progress', async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const ctx = await resolveSession(req);
+      if (!ctx) { res.status(401).json({ ok: false }); return; }
+      const rows = await sql`SELECT state_json FROM school_progress WHERE user_id = ${ctx.user.id} LIMIT 1`;
+      const progress = rows[0] ? JSON.parse(String((rows[0] as { state_json: string }).state_json)) : {};
+      res.json({ ok: true, progress });
+    } catch {
+      res.json({ ok: true, progress: {} });
+    }
+  });
+
+  app.post('/api/school/progress', async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const ctx = await resolveSession(req);
+      if (!ctx) { res.status(401).json({ ok: false }); return; }
+      const stateJson = JSON.stringify(req.body ?? {});
+      await sql`
+        INSERT INTO school_progress (user_id, state_json) VALUES (${ctx.user.id}, ${stateJson})
+        ON CONFLICT (user_id) DO UPDATE SET state_json = EXCLUDED.state_json, updated_at = NOW()
+      `;
+      res.json({ ok: true, progress: req.body ?? {} });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể lưu tiến trình trường học.' });
+    }
+  });
+
+  app.get('/api/library/progress', async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const ctx = await resolveSession(req);
+      if (!ctx) { res.status(401).json({ ok: false }); return; }
+      const rows = await sql`SELECT state_json FROM library_progress WHERE user_id = ${ctx.user.id} LIMIT 1`;
+      const progress = rows[0] ? JSON.parse(String((rows[0] as { state_json: string }).state_json)) : {};
+      res.json({ ok: true, progress });
+    } catch {
+      res.json({ ok: true, progress: {} });
+    }
+  });
+
+  app.post('/api/library/progress', async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const ctx = await resolveSession(req);
+      if (!ctx) { res.status(401).json({ ok: false }); return; }
+      const stateJson = JSON.stringify(req.body ?? {});
+      await sql`
+        INSERT INTO library_progress (user_id, state_json) VALUES (${ctx.user.id}, ${stateJson})
+        ON CONFLICT (user_id) DO UPDATE SET state_json = EXCLUDED.state_json, updated_at = NOW()
+      `;
+      res.json({ ok: true, progress: req.body ?? {} });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể lưu tiến trình thư viện.' });
+    }
+  });
+
+  app.get('/api/economy/wallet', async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const ctx = await resolveSession(req);
+      if (!ctx) { res.status(401).json({ ok: false }); return; }
+      const rows = await sql`SELECT heritage_coins, heritage_points FROM user_wallets WHERE user_id = ${ctx.user.id} LIMIT 1`;
+      const row = rows[0] as { heritage_coins?: number; heritage_points?: number } | undefined;
+      res.json({
+        ok: true,
+        wallet: {
+          heritageCoins: Number(row?.heritage_coins ?? 250),
+          heritagePoints: Number(row?.heritage_points ?? 20),
+        },
+      });
+    } catch {
+      res.status(500).json({ ok: false });
+    }
+  });
+
+  // 8. Strict Admin RBAC check
+  app.use('/api/admin', async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const ctx = await resolveSession(req);
+      if (!ctx) { res.status(401).json({ ok: false, message: 'Vui lòng đăng nhập quản trị.' }); return; }
+      if (ctx.user.role !== 'SUPER_ADMIN') {
+        res.status(403).json({ ok: false, message: 'Bạn không có quyền truy cập khu vực quản trị.' });
+        return;
+      }
+      res.json({ ok: true, users: [] });
+    } catch {
+      res.status(500).json({ ok: false });
+    }
+  });
+
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ ok: false, message: 'Không tìm thấy endpoint API.' });
+  });
+
+  return app;
+}

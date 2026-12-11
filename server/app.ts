@@ -113,7 +113,23 @@ export function createApiApp(db: DatabaseSync, options: CreateApiAppOptions = {}
   );
 
   app.get('/api/health', (_req: Request, res: Response) => {
-    res.json({ ok: true, service: 'dau-chan-di-san-api' });
+    let dbConnected = false;
+    try {
+      const row = db.prepare('SELECT 1 AS ok').get() as { ok?: number } | undefined;
+      dbConnected = row?.ok === 1;
+    } catch {
+      dbConnected = false;
+    }
+    res.status(dbConnected ? 200 : 503).json({
+      ok: dbConnected,
+      service: 'dau-chan-di-san-api',
+      api: 'available',
+      database: {
+        connected: dbConnected,
+        engine: 'sqlite',
+      },
+      environment: process.env.NODE_ENV || 'development',
+    });
   });
 
   app.use('/api/auth', createAuthRouter(db, loginLimiter, registerLimiter));
