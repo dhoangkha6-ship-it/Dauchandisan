@@ -934,76 +934,106 @@ export function ChibiSprite2D({
 
           {/* ================= TORSO & UNIFORM ================= */}
           <g>
-            {/* Torso base */}
-            <path
-              d={
-                isSide
-                  ? 'M61 100 C62 96, 97 96, 98 101 L101 154 C101 158, 59 158, 59 154 Z'
-                  : 'M57 100 C59 95, 101 95, 103 100 L103 153 C103 158, 57 158, 57 153 Z'
-              }
-              fill={outfit.topMain}
-              stroke={INK}
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-            {/* Soft fabric shade along hem */}
-            <path
-              d={isSide ? 'M61 145 H99 L99 154 H61 Z' : 'M58 145 H102 L102 154 H58 Z'}
-              fill={outfit.topShade}
-              opacity="0.38"
-            />
-
-            {/* Bottom garment: Flowing Áo dài panels (tà trước & tà sau + quần lụa) / Pleated knee-length skirt / Trousers waist */}
             {outfit.isAoDai ? (
+              /* V28.3 §07 — Authentic Seamless Áo Dài (Collar -> Shoulder -> Fitted Waist -> Flowing Tà, ZERO waist cut!) */
               <g>
-                {/* Wide silk trousers peeking gracefully at the side slits */}
+                {/* Wide silk trousers (quần lụa) visible cleanly at ankles & side slits */}
                 <path
                   d={
                     isSide
-                      ? 'M60 151 L55 212 H104 L99 151 Z'
-                      : 'M57 151 L52 214 H76 L80 184 L84 214 H108 L103 151 Z'
+                      ? 'M63 158 L58 219 H101 L96 158 Z'
+                      : 'M59 158 L54 220 H76 L80 186 L84 220 H106 L101 158 Z'
                   }
                   fill={outfit.bottomMain}
                   stroke={INK}
                   strokeWidth="1.9"
                   strokeLinejoin="round"
                 />
-                {/* Back tà áo dài peeking behind side slit */}
+                {/* Soft inner trouser fold shade */}
+                <path
+                  d={isSide ? 'M76 164 V217' : 'M66 164 L64 218 M94 164 L96 218'}
+                  fill="none"
+                  stroke={outfit.bottomShade}
+                  strokeWidth="1.5"
+                  opacity="0.65"
+                />
+                {/* Back flowing tà áo dài peeking behind side slit */}
                 <path
                   d={
                     isSide
-                      ? 'M62 150 L56 208 C64 210, 74 210, 80 207 L78 150 Z'
-                      : 'M60 150 L54 209 C68 212, 92 212, 106 209 L100 150 Z'
+                      ? isFemale
+                        ? 'M62 146 C59 168, 56 190, 54 210 C62 213, 72 213, 79 209 L77 146 Z'
+                        : 'M62 146 C60 164, 59 178, 58 190 C65 192, 74 192, 80 189 L78 146 Z'
+                      : isFemale
+                        ? 'M61 146 C57 170, 55 192, 53 211 C67 215, 93 215, 107 211 C105 192, 103 170, 99 146 Z'
+                        : 'M60 146 C58 164, 57 178, 56 191 C69 194, 91 194, 104 191 C103 178, 102 164, 100 146 Z'
                   }
                   fill={outfit.topShade}
                   stroke={INK}
                   strokeWidth="1.8"
                   strokeLinejoin="round"
                 />
-                {/* Front flowing tà áo dài panel */}
+                {/* SINGLE CONTINUOUS SEAMLESS BODICE + FRONT TÀ (Zero horizontal waist seam!) */}
                 <path
                   d={
                     isSide
-                      ? 'M72 149 L76 207 C87 210, 98 209, 104 204 L99 149 Z'
-                      : 'M61 149 L57 206 C71 210, 89 210, 103 206 L99 149 Z'
+                      ? isFemale
+                        ? 'M61 100 C63 95, 96 95, 98 100 C100 116, 97 132, 98 146 C100 168, 103 189, 105 206 C95 212, 82 212, 73 207 C72 188, 70 167, 68 148 C65 133, 60 118, 61 100 Z'
+                        : 'M60 100 C62 95, 98 95, 100 100 C101 118, 101 136, 101 150 C102 164, 103 178, 103 188 C93 192, 78 192, 68 188 C67 176, 66 162, 65 148 C62 134, 59 118, 60 100 Z'
+                      : isFemale
+                        ? 'M58 100 C61 95, 99 95, 102 100 C103 116, 99 131, 98 145 C100 167, 102 189, 104 208 C89 213, 71 213, 56 208 C58 189, 60 167, 62 145 C61 131, 57 116, 58 100 Z'
+                        : 'M56 100 C59 95, 101 95, 104 100 C105 118, 104 134, 103 148 C104 163, 104 176, 105 189 C90 193, 70 193, 55 189 C56 176, 56 163, 57 148 C56 134, 55 118, 56 100 Z'
                   }
                   fill={outfit.topMain}
                   stroke={INK}
-                  strokeWidth="2.1"
+                  strokeWidth="2.15"
+                  strokeLinejoin="round"
+                />
+                {/* Soft vertical silk drape shading (no horizontal waist bar!) */}
+                <path
+                  d={
+                    isSide
+                      ? isFemale
+                        ? 'M78 122 C79 152, 81 180, 82 204 M92 126 C94 154, 96 180, 98 202'
+                        : 'M78 122 C79 148, 80 168, 80 185 M92 124 C93 148, 94 168, 95 184'
+                      : isFemale
+                        ? 'M68 124 C66 154, 64 182, 63 204 M92 124 C94 154, 96 182, 97 204'
+                        : 'M68 124 C67 148, 66 168, 66 185 M92 124 C93 148, 94 168, 94 185'
+                  }
+                  fill="none"
+                  stroke={outfit.topShade}
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  opacity="0.48"
+                />
+                {/* Standing mandarin collar (cổ trụ áo dài) */}
+                <path
+                  d={isSide ? 'M70 94 H88 V101 C83 103, 75 103, 70 101 Z' : 'M69 93 H91 V100 C85 103, 75 103, 69 100 Z'}
+                  fill={outfit.topCollar}
+                  stroke={INK}
+                  strokeWidth="1.9"
                   strokeLinejoin="round"
                 />
                 {/* Delicate imperial/lotus hem embroidery trim */}
                 <path
-                  d={isSide ? 'M77 200 Q90 204 102 198' : 'M59 200 Q80 204 101 200'}
+                  d={
+                    isSide
+                      ? isFemale
+                        ? 'M76 201 Q89 205 102 200'
+                        : 'M70 182 Q85 186 101 182'
+                      : isFemale
+                        ? 'M59 202 Q80 207 101 202'
+                        : 'M58 183 Q80 187 102 183'
+                  }
                   fill="none"
                   stroke={outfit.trim}
-                  strokeWidth="2.4"
+                  strokeWidth="2.3"
                   strokeLinecap="round"
                 />
-                {/* Traditional diagonal placket clasp (khuy áo dài) on front view */}
+                {/* Traditional diagonal placket clasp (khuy áo dài chéo) on front view */}
                 {!isBack && !isSide && (
                   <path
-                    d="M74 102 Q89 109 98 124"
+                    d="M74 100 Q89 108 98 124"
                     fill="none"
                     stroke={outfit.trim}
                     strokeWidth="2"
@@ -1011,45 +1041,68 @@ export function ChibiSprite2D({
                   />
                 )}
               </g>
-            ) : isFemale ? (
-              <g>
-                {/* Navy pleated THCS knee-length skirt */}
-                <path
-                  d={
-                    isSide
-                      ? 'M59 151 L52 184 C68 189, 95 189, 108 183 L100 151 Z'
-                      : 'M57 151 L48 184 C65 189, 95 189, 112 184 L103 151 Z'
-                  }
-                  fill={outfit.bottomMain}
-                  stroke={INK}
-                  strokeWidth="2.1"
-                  strokeLinejoin="round"
-                />
-                {/* Crisp skirt pleats */}
-                <line x1="65" y1="153" x2="60" y2="185" stroke={outfit.bottomShade} strokeWidth="1.8" />
-                <line x1="74" y1="153" x2="72" y2="186" stroke={outfit.bottomShade} strokeWidth="1.8" />
-                <line x1="86" y1="153" x2="88" y2="186" stroke={outfit.bottomShade} strokeWidth="1.8" />
-                <line x1="95" y1="153" x2="100" y2="185" stroke={outfit.bottomShade} strokeWidth="1.8" />
-              </g>
             ) : (
-              <g>
-                {/* Waistband & hip block for trousers */}
+              <>
+                {/* Torso base (Polo / Shirt / Explorer / Festival) */}
                 <path
                   d={
                     isSide
-                      ? 'M60 151 H100 L99 167 H61 Z'
-                      : 'M57 151 H103 L102 167 H58 Z'
+                      ? 'M61 100 C62 96, 97 96, 98 101 L101 154 C101 158, 59 158, 59 154 Z'
+                      : 'M57 100 C59 95, 101 95, 103 100 L103 153 C103 158, 57 158, 57 153 Z'
                   }
-                  fill={outfit.bottomMain}
+                  fill={outfit.topMain}
                   stroke={INK}
-                  strokeWidth="2.1"
+                  strokeWidth="2.2"
                   strokeLinejoin="round"
                 />
-                <rect x="60" y="150" width="40" height="4.5" fill={outfit.bottomShade} />
-                {!isBack && (
-                  <rect x="76" y="150" width="8" height="4.5" rx="1" fill="#DCE5F2" stroke={INK} strokeWidth="1.1" />
+                {/* Soft fabric shade along hem */}
+                <path
+                  d={isSide ? 'M61 145 H99 L99 154 H61 Z' : 'M58 145 H102 L102 154 H58 Z'}
+                  fill={outfit.topShade}
+                  opacity="0.38"
+                />
+                {/* Bottom garment: Pleated knee-length skirt (Female) or Trousers waistband (Male) */}
+                {isFemale ? (
+                  <g>
+                    {/* Navy pleated THCS knee-length skirt */}
+                    <path
+                      d={
+                        isSide
+                          ? 'M59 151 L52 184 C68 189, 95 189, 108 183 L100 151 Z'
+                          : 'M57 151 L48 184 C65 189, 95 189, 112 184 L103 151 Z'
+                      }
+                      fill={outfit.bottomMain}
+                      stroke={INK}
+                      strokeWidth="2.1"
+                      strokeLinejoin="round"
+                    />
+                    {/* Crisp skirt pleats */}
+                    <line x1="65" y1="153" x2="60" y2="185" stroke={outfit.bottomShade} strokeWidth="1.8" />
+                    <line x1="74" y1="153" x2="72" y2="186" stroke={outfit.bottomShade} strokeWidth="1.8" />
+                    <line x1="86" y1="153" x2="88" y2="186" stroke={outfit.bottomShade} strokeWidth="1.8" />
+                    <line x1="95" y1="153" x2="100" y2="185" stroke={outfit.bottomShade} strokeWidth="1.8" />
+                  </g>
+                ) : (
+                  <g>
+                    {/* Waistband & hip block for trousers */}
+                    <path
+                      d={
+                        isSide
+                          ? 'M60 151 H100 L99 167 H61 Z'
+                          : 'M57 151 H103 L102 167 H58 Z'
+                      }
+                      fill={outfit.bottomMain}
+                      stroke={INK}
+                      strokeWidth="2.1"
+                      strokeLinejoin="round"
+                    />
+                    <rect x="60" y="150" width="40" height="4.5" fill={outfit.bottomShade} />
+                    {!isBack && (
+                      <rect x="76" y="150" width="8" height="4.5" rx="1" fill="#DCE5F2" stroke={INK} strokeWidth="1.1" />
+                    )}
+                  </g>
                 )}
-              </g>
+              </>
             )}
 
             {/* Collar & Placket details (Front & Side — clean plain FPT orange polo, ZERO logo!) */}
