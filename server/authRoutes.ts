@@ -718,7 +718,7 @@ export function createAuthRouter(
         res.status(400).json({
           ok: false,
           status: 'ERROR',
-          message: 'Mã lớp học chưa đúng định dạng (4–16 ký tự chữ, số hoặc dấu gạch ngang).',
+          message: 'Mã lớp học chưa đúng định dạng (2–16 ký tự chữ, số hoặc dấu gạch ngang, ví dụ: 6A1, 7A1, 8A1).',
         });
         return;
       }
