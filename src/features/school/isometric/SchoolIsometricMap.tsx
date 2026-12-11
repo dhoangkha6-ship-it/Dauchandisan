@@ -1098,7 +1098,7 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
       data-testid="school-isometric-map"
       data-scene-id={currentSceneId}
       data-view-mode={showBoardingViewport ? 'BOARDING_2D' : 'FIRST_PERSON_2D'}
-      className="relative h-[calc(100vh-4rem)] min-h-[600px] w-full overflow-hidden bg-[#1D3B32] select-none"
+      className="relative h-[100dvh] min-h-[600px] w-full overflow-hidden bg-[#1D3B32] select-none"
     >
       {showBoardingViewport ? (
         <IsometricWorldViewport
