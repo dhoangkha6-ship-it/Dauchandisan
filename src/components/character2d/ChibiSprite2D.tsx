@@ -43,6 +43,7 @@ export interface ChibiSprite2DProps {
   outfitId?: string;
   accessoryIds?: string[];
   skinToneId?: string;
+  hairStyleId?: string;
   hairColorId?: string;
   faceId?: string;
   pose?: Chibi2DPose;
@@ -315,6 +316,7 @@ export function ChibiSprite2D({
   outfitId,
   accessoryIds = [],
   skinToneId = 'skin_natural',
+  hairStyleId = 'hair_default',
   hairColorId = 'hair_dark_espresso',
   faceId = 'face_cheerful',
   pose,
@@ -448,19 +450,35 @@ export function ChibiSprite2D({
   const isSide = safeDirection === 'left' || safeDirection === 'right';
   const sideFlip = safeDirection === 'left' ? -1 : 1;
 
-  const isHappySquint = activePose === 'smile' || activePose === 'celebrate';
+  const isHappySquint = activePose === 'smile' || activePose === 'celebrate' || faceId === 'face_gentle';
   const isTalking = activePose === 'talk';
   const isReading = activePose === 'read';
   const isObserving = activePose === 'observe';
   const isInteracting = activePose === 'interact' || activePose === 'pickup' || activePose === 'point';
   const isCurious = faceId === 'face_curious' || isObserving;
   const isDetermined = faceId === 'face_determined';
+  const isScholarly = faceId === 'face_scholarly';
+  const isPlayful = faceId === 'face_playful';
+  const isProud = faceId === 'face_proud';
+  const isCalm = faceId === 'face_calm';
+
+  const resolvedHairStyle = hairStyleId || 'hair_default';
+  const hasLongBackHair =
+    resolvedHairStyle === 'hair_long_straight' ||
+    resolvedHairStyle === 'hair_wavy_medium' ||
+    resolvedHairStyle === 'hair_twin_braids' ||
+    resolvedHairStyle === 'hair_bob_classic' ||
+    resolvedHairStyle === 'hair_ponytail_high' ||
+    resolvedHairStyle === 'hair_low_ponytail' ||
+    (isFemale && resolvedHairStyle === 'hair_default');
 
   return (
     <div
       data-testid="chibi-sprite-2d"
       data-gender={isFemale ? 'FEMALE' : 'MALE'}
       data-outfit={resolvedOutfitId}
+      data-hair-style={resolvedHairStyle}
+      data-face={faceId}
       data-pose={activePose}
       data-direction={safeDirection}
       aria-label={label}
@@ -653,10 +671,88 @@ export function ChibiSprite2D({
             </g>
           )}
 
-          {/* ================= GIRL LOW PONYTAIL / LONG HAIR BACK (matches homepage THCS girl) ================= */}
-          {isFemale && !isBack && (
+          {/* ================= REAR HAIR SILHOUETTE (12 Hairstyles Unified) ================= */}
+          {hasLongBackHair && !isBack && (
             <g>
-              {!isSide ? (
+              {resolvedHairStyle === 'hair_long_straight' ? (
+                <path
+                  d={
+                    isSide
+                      ? 'M52 54 C42 74, 42 118, 49 144 L76 144 C78 118, 76 74, 72 54 Z'
+                      : 'M46 54 C42 82, 43 122, 48 145 L112 145 C117 122, 118 82, 114 54 Z'
+                  }
+                  fill={hair.base}
+                  stroke={INK}
+                  strokeWidth="2.1"
+                  strokeLinejoin="round"
+                />
+              ) : resolvedHairStyle === 'hair_wavy_medium' ? (
+                <path
+                  d={
+                    isSide
+                      ? 'M52 56 C41 72, 47 92, 41 112 C49 124, 62 124, 70 116 L74 58 Z'
+                      : 'M45 58 C38 76, 46 92, 42 114 C50 124, 64 123, 72 118 L88 118 C96 123, 110 124, 118 114 C114 92, 122 76, 115 58 Z'
+                  }
+                  fill={hair.base}
+                  stroke={INK}
+                  strokeWidth="2.1"
+                  strokeLinejoin="round"
+                />
+              ) : resolvedHairStyle === 'hair_bob_classic' ? (
+                <path
+                  d={
+                    isSide
+                      ? 'M50 54 C43 72, 45 92, 56 98 L78 96 L76 54 Z'
+                      : 'M44 54 C39 74, 43 92, 56 97 L104 97 C117 92, 121 74, 116 54 Z'
+                  }
+                  fill={hair.base}
+                  stroke={INK}
+                  strokeWidth="2.1"
+                  strokeLinejoin="round"
+                />
+              ) : resolvedHairStyle === 'hair_twin_braids' ? (
+                <g>
+                  <path
+                    d="M52 68 C44 82, 48 96, 44 114 C48 122, 54 122, 56 114 C58 98, 56 82, 58 68 Z"
+                    fill={hair.base}
+                    stroke={INK}
+                    strokeWidth="2"
+                  />
+                  {!isSide && (
+                    <path
+                      d="M108 68 C116 82, 112 96, 116 114 C112 122, 106 122, 104 114 C102 98, 104 82, 102 68 Z"
+                      fill={hair.base}
+                      stroke={INK}
+                      strokeWidth="2"
+                    />
+                  )}
+                  <circle cx="50" cy="114" r="3.4" fill="#F58220" stroke={INK} strokeWidth="1.4" />
+                  {!isSide && <circle cx="110" cy="114" r="3.4" fill="#F58220" stroke={INK} strokeWidth="1.4" />}
+                </g>
+              ) : resolvedHairStyle === 'hair_ponytail_high' ? (
+                <g>
+                  <path
+                    d={
+                      isSide
+                        ? 'M52 36 C32 34, 28 66, 42 84 C52 78, 56 60, 56 44 Z'
+                        : 'M98 30 C118 28, 125 56, 115 76 C106 72, 102 58, 98 42 Z'
+                    }
+                    fill={hair.base}
+                    stroke={INK}
+                    strokeWidth="2.1"
+                    strokeLinejoin="round"
+                  />
+                  <ellipse
+                    cx={isSide ? '53' : '100'}
+                    cy={isSide ? '39' : '34'}
+                    rx="4.8"
+                    ry="3.6"
+                    fill="#E4577A"
+                    stroke={INK}
+                    strokeWidth="1.6"
+                  />
+                </g>
+              ) : !isSide ? (
                 <>
                   {/* Sleek THCS low ponytail / softly flowing rear hair */}
                   <path
@@ -667,7 +763,6 @@ export function ChibiSprite2D({
                     strokeLinejoin="round"
                   />
                   <ellipse cx="99" cy="70" rx="4.5" ry="3.5" fill="#F58220" stroke={INK} strokeWidth="1.6" />
-                  {/* Subtle nape hair silhouette */}
                   <path
                     d="M52 60 C48 76, 51 89, 57 94 L103 94 C109 89, 112 76, 108 60 Z"
                     fill={hair.shade}
@@ -1197,7 +1292,7 @@ export function ChibiSprite2D({
                 <ellipse cx={isSide ? '68' : '61'} cy="68" rx="5.2" ry="3" fill={skin.blush} opacity="0.48" />
                 {!isSide && <ellipse cx="99" cy="68" rx="5.2" ry="3" fill={skin.blush} opacity="0.48" />}
 
-                {/* Eyes */}
+                {/* Eyes — 8 Distinct Facial Expressions */}
                 <g className="chibi2d-eyes">
                   {isHappySquint ? (
                     <>
@@ -1216,18 +1311,44 @@ export function ChibiSprite2D({
                         strokeLinecap="round"
                       />
                     </>
+                  ) : isPlayful ? (
+                    <>
+                      {/* Playful wink (right eye winking arc, left eye sparkling) */}
+                      <ellipse cx={isSide ? '72' : '67'} cy="58" rx={isSide ? '4.8' : '5.4'} ry="6.1" fill="#2E1D15" />
+                      <ellipse cx={isSide ? '72' : '67'} cy="59.5" rx={isSide ? '3.3' : '3.8'} ry="3.6" fill="#633D26" />
+                      <circle cx={isSide ? '73.8' : '69'} cy="55.5" r="2.1" fill="#FFFFFF" />
+                      <path
+                        d={isSide ? 'M86 58 Q91 53 96 58' : 'M87 58 Q93 53 99 58'}
+                        fill="none"
+                        stroke={INK}
+                        strokeWidth="2.7"
+                        strokeLinecap="round"
+                      />
+                    </>
                   ) : (
                     <>
                       {/* Left eye */}
-                      <ellipse cx={isSide ? '72' : '67'} cy="58" rx={isSide ? '4.8' : '5.4'} ry={isCurious ? '6.6' : '6.1'} fill="#2E1D15" />
-                      <ellipse cx={isSide ? '72' : '67'} cy="59.5" rx={isSide ? '3.3' : '3.8'} ry="3.6" fill="#633D26" />
-                      <circle cx={isSide ? '73.8' : '69'} cy="55.5" r="2" fill="#FFFFFF" />
+                      <ellipse
+                        cx={isSide ? '72' : '67'}
+                        cy={isCalm ? '59' : '58'}
+                        rx={isSide ? '4.8' : '5.4'}
+                        ry={isCurious ? '6.8' : isCalm || isScholarly ? '4.9' : isProud ? '5.4' : '6.1'}
+                        fill="#2E1D15"
+                      />
+                      <ellipse cx={isSide ? '72' : '67'} cy="59.5" rx={isSide ? '3.3' : '3.8'} ry={isCalm ? '2.8' : '3.6'} fill="#633D26" />
+                      <circle cx={isSide ? '73.8' : '69'} cy="55.5" r={isCurious || isProud ? '2.2' : '1.9'} fill="#FFFFFF" />
                       <circle cx={isSide ? '70.5' : '65.3'} cy="60.5" r="1" fill="#FFFFFF" />
 
                       {/* Right eye */}
-                      <ellipse cx={isSide ? '92' : '93'} cy="58" rx={isSide ? '4.3' : '5.4'} ry={isCurious ? '6.6' : '6.1'} fill="#2E1D15" />
-                      <ellipse cx={isSide ? '92' : '93'} cy="59.5" rx={isSide ? '3' : '3.8'} ry="3.6" fill="#633D26" />
-                      <circle cx={isSide ? '93.5' : '95'} cy="55.5" r="2" fill="#FFFFFF" />
+                      <ellipse
+                        cx={isSide ? '92' : '93'}
+                        cy={isCalm ? '59' : '58'}
+                        rx={isSide ? '4.3' : '5.4'}
+                        ry={isCurious ? '6.8' : isCalm || isScholarly ? '4.9' : isProud ? '5.4' : '6.1'}
+                        fill="#2E1D15"
+                      />
+                      <ellipse cx={isSide ? '92' : '93'} cy="59.5" rx={isSide ? '3' : '3.8'} ry={isCalm ? '2.8' : '3.6'} fill="#633D26" />
+                      <circle cx={isSide ? '93.5' : '95'} cy="55.5" r={isCurious || isProud ? '2.2' : '1.9'} fill="#FFFFFF" />
                       <circle cx={isSide ? '90.8' : '91.3'} cy="60.5" r="1" fill="#FFFFFF" />
                     </>
                   )}
@@ -1242,36 +1363,88 @@ export function ChibiSprite2D({
                   strokeLinecap="round"
                 />
 
-                {/* Eyebrows */}
+                {/* Eyebrows — tailored to all 8 expressions */}
                 <path
                   d={
                     isDetermined
-                      ? isSide ? 'M67 49 L77 51' : 'M61 49 L73 51'
-                      : isSide ? 'M67 50 Q72 47 77 49' : 'M61 50 Q67 47 73 49'
+                      ? isSide ? 'M67 49 L77 51.5' : 'M61 49 L73 51.5'
+                      : isCurious
+                        ? isSide ? 'M66 47.5 Q72 44 77 47.5' : 'M61 47.5 Q67 44 73 47.5'
+                        : isScholarly
+                          ? isSide ? 'M67 50 L77 50.5' : 'M61 50 L73 50.5'
+                          : isProud
+                            ? isSide ? 'M66 48 Q72 45 77 49' : 'M60 48.5 Q67 45 73 49'
+                            : isSide ? 'M67 50 Q72 47 77 49' : 'M61 50 Q67 47 73 49'
                   }
                   fill="none"
                   stroke={hair.shade}
-                  strokeWidth="2"
+                  strokeWidth={isDetermined ? '2.4' : '2'}
                   strokeLinecap="round"
                 />
                 <path
                   d={
                     isDetermined
-                      ? isSide ? 'M87 51 L96 49' : 'M87 51 L99 49'
-                      : isSide ? 'M87 49 Q92 47 96 50' : 'M87 49 Q93 47 99 50'
+                      ? isSide ? 'M87 51.5 L96 49' : 'M87 51.5 L99 49'
+                      : isCurious
+                        ? isSide ? 'M87 48 Q92 45 96 48' : 'M87 48 Q93 45 99 48'
+                        : isScholarly
+                          ? isSide ? 'M87 50.5 L96 50' : 'M87 50.5 L99 50'
+                          : isProud
+                            ? isSide ? 'M87 49 Q92 45 97 48' : 'M87 49 Q93 45 100 48.5'
+                            : isSide ? 'M87 49 Q92 47 96 50' : 'M87 49 Q93 47 99 50'
                   }
                   fill="none"
                   stroke={hair.shade}
-                  strokeWidth="2"
+                  strokeWidth={isDetermined ? '2.4' : '2'}
                   strokeLinecap="round"
                 />
 
-                {/* Warm expressive mouth */}
+                {/* Warm expressive mouth — 8 Distinct Expressions */}
                 <g className="chibi2d-mouth">
                   {isTalking ? (
                     <ellipse cx={isSide ? '82' : '80'} cy="74.5" rx="4.6" ry="4.1" fill="#DF7275" stroke={INK} strokeWidth="1.7" />
                   ) : isCurious ? (
-                    <circle cx={isSide ? '82' : '80'} cy="74.5" r="3.2" fill="#DF7275" stroke={INK} strokeWidth="1.7" />
+                    <circle cx={isSide ? '82' : '80'} cy="74.5" r="3.4" fill="#DF7275" stroke={INK} strokeWidth="1.7" />
+                  ) : isProud ? (
+                    <path
+                      d={isSide ? 'M75 72 Q82 81.5 89 72 Z' : 'M72 72 Q80 82 88 72 Z'}
+                      fill="#E57373"
+                      stroke={INK}
+                      strokeWidth="1.9"
+                      strokeLinejoin="round"
+                    />
+                  ) : isPlayful ? (
+                    <path
+                      d={isSide ? 'M76 73 Q82 78.5 89 71.5' : 'M73 73.5 Q80 79 88 71.5'}
+                      fill="none"
+                      stroke={INK}
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                    />
+                  ) : isScholarly ? (
+                    <path
+                      d={isSide ? 'M77 74.5 Q82 75.5 87 74.2' : 'M75 74.5 Q80 75.8 85 74.2'}
+                      fill="none"
+                      stroke={INK}
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  ) : isCalm ? (
+                    <path
+                      d={isSide ? 'M77 73.5 Q82 76.5 87 73.5' : 'M75 73.5 Q80 76.5 85 73.5'}
+                      fill="none"
+                      stroke={INK}
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  ) : isDetermined ? (
+                    <path
+                      d={isSide ? 'M76 74 Q83 74.5 88 71.8' : 'M74 74.2 Q81 74.5 87 71.8'}
+                      fill="none"
+                      stroke={INK}
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                    />
                   ) : (
                     <path
                       d={isSide ? 'M76 72 Q82 80 88 72' : 'M73 72 Q80 81 87 72'}
@@ -1294,7 +1467,7 @@ export function ChibiSprite2D({
               </g>
             )}
 
-            {/* ================= HAIR (Matches THCS homepage students & teachers) ================= */}
+            {/* ================= FRONT HAIR (12 Distinct Hairstyles!) ================= */}
             {isBack ? (
               <g>
                 <path
@@ -1305,7 +1478,7 @@ export function ChibiSprite2D({
                   strokeLinejoin="round"
                 />
                 <path d="M58 35 Q80 26 102 35" fill="none" stroke={hair.highlight} strokeWidth="3.8" strokeLinecap="round" opacity="0.65" />
-                {isFemale && (
+                {hasLongBackHair && (
                   <>
                     <path
                       d="M72 78 C66 95, 70 112, 80 116 C90 112, 94 95, 88 78 Z"
@@ -1319,8 +1492,67 @@ export function ChibiSprite2D({
               </g>
             ) : (
               <g>
-                {isFemale ? (
-                  /* THCS Girl neat bangs & framing side locks */
+                {resolvedHairStyle === 'hair_sporty_spiky' ? (
+                  <path
+                    d="M46 56 C44 36, 52 20, 64 16 L69 9 L77 15 L84 8 L90 16 L101 13 L103 22 C112 29, 115 41, 113 56 C108 45, 100 44, 95 50 C88 41, 79 42, 74 49 C67 41, 56 44, 46 56 Z"
+                    fill={hair.base}
+                    stroke={INK}
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                  />
+                ) : resolvedHairStyle === 'hair_short_neat' ? (
+                  <path
+                    d="M48 54 C46 31, 61 18, 80 18 C99 18, 114 31, 112 54 C107 43, 98 41, 90 44 C84 40, 74 40, 68 44 C60 41, 53 44, 48 54 Z"
+                    fill={hair.base}
+                    stroke={INK}
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                  />
+                ) : resolvedHairStyle === 'hair_side_part' ? (
+                  <path
+                    d="M47 58 C45 30, 60 17, 82 17 C101 17, 115 30, 113 57 C108 44, 96 40, 86 46 C77 36, 65 40, 56 50 C52 52, 49 54, 47 58 Z"
+                    fill={hair.base}
+                    stroke={INK}
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                  />
+                ) : resolvedHairStyle === 'hair_comma_bangs' ? (
+                  <path
+                    d="M47 58 C44 30, 61 16, 80 16 C99 16, 116 30, 113 58 C108 48, 102 45, 96 52 C91 40, 84 40, 80 48 C77 38, 66 38, 61 53 C56 47, 51 48, 47 58 Z"
+                    fill={hair.base}
+                    stroke={INK}
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                  />
+                ) : resolvedHairStyle === 'hair_layer_soft' ? (
+                  <path
+                    d="M46 62 C44 32, 60 17, 80 17 C100 17, 116 32, 114 62 C110 50, 104 47, 98 55 C92 46, 84 46, 80 54 C76 46, 68 46, 62 55 C56 47, 50 50, 46 62 Z"
+                    fill={hair.base}
+                    stroke={INK}
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                  />
+                ) : resolvedHairStyle === 'hair_bob_classic' ? (
+                  <path
+                    d="M45 64 C44 29, 60 17, 80 17 C100 17, 116 29, 115 64 C112 50, 104 44, 97 46 L63 46 C56 44, 48 50, 45 64 Z"
+                    fill={hair.base}
+                    stroke={INK}
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                  />
+                ) : resolvedHairStyle === 'hair_wavy_medium' ? (
+                  <path
+                    d="M46 61 C42 32, 58 16, 80 16 C102 16, 118 32, 114 61 C109 49, 102 46, 95 54 C89 44, 82 46, 77 52 C70 43, 62 45, 57 54 C52 47, 49 52, 46 61 Z"
+                    fill={hair.base}
+                    stroke={INK}
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                  />
+                ) : resolvedHairStyle === 'hair_twin_braids' ||
+                  resolvedHairStyle === 'hair_ponytail_high' ||
+                  resolvedHairStyle === 'hair_low_ponytail' ||
+                  resolvedHairStyle === 'hair_long_straight' ||
+                  isFemale ? (
                   <path
                     d="M48 57 C46 28, 62 17, 80 17 C98 17, 114 28, 112 57 C110 47, 104 45, 101 52 C96 43, 89 44, 86 52 C81 42, 74 43, 70 52 C65 44, 58 45, 55 53 C52 47, 49 50, 48 57 Z"
                     fill={hair.base}
@@ -1329,7 +1561,6 @@ export function ChibiSprite2D({
                     strokeLinejoin="round"
                   />
                 ) : (
-                  /* THCS Boy natural neat layered hair */
                   <path
                     d="M47 58 C43 38, 55 19, 75 17 L81 14 L86 18 C103 19, 115 31, 113 57 C109 46, 102 45, 98 53 C93 43, 85 43, 81 52 C75 42, 68 43, 63 52 C58 44, 52 46, 47 58 Z"
                     fill={hair.base}

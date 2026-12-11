@@ -180,7 +180,7 @@ export class TransportManager {
       mode: params.mode,
       pointCost: params.pointCost,
       phase: 'STEP_02_SHOW_PICKUP_MARKER',
-      viewMode: 'EXTERIOR_FOLLOW',
+      viewMode: 'INTERIOR_WINDOW',
       transitProgress: 0,
       scaledDurationSec: Math.max(6, params.scaledDurationSec),
       elapsedTransitSec: 0,

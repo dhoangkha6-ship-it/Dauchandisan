@@ -44,6 +44,11 @@ import type {
   QuestRuntimeState,
 } from '../../../shared/types/heritageGameplay.types';
 import { createHue01Minigame } from '../minigames';
+import {
+  FirstPersonViewStage2D,
+  type FirstPersonHotspot2D,
+} from '../../../../world/components/FirstPersonViewStage2D';
+import { getStationViewpoints } from '../../../../world/v21AssetPipeline';
 import { HUE01_ASSET_DISCLOSURE_LABEL, HUE01_ASSETS, loadHue01Image } from '../station.assets';
 import { evaluateHue01Completion } from '../station.completion';
 import {
@@ -691,27 +696,89 @@ export function Hue01StationScene({ playerConfig }: Hue01StationSceneProps) {
       data-station-id="HUE-01"
       className="relative h-screen w-screen overflow-hidden bg-[#ead9b1] select-none"
     >
-      {/* Full-Viewport V10.0 Hand-Painted 2D Archaeological Museum Stage */}
-      <Illustrated2DStage
-        testId="hue01-museum-stage"
-        backdropSrc={hue01MuseumBackdrop}
-        backdropAlt="Bảo tàng Khảo cổ học Sa Huỳnh và Champa — Trạm 01 Mật mã vùng đất cổ"
-        spatial={V10_SCENE_SPATIAL_CONFIGS.hue01Museum}
-        playerConfig={playerConfig}
-        sceneState={
-          activeMinigame
-            ? 'MISSION_ACTIVE'
-            : dialogueQueue
-              ? 'NPC_DIALOGUE'
-              : 'EXPLORATION'
-        }
-        externalWalkRequest={externalWalkReq}
-        npcs={museumNpcs}
-        hotspots={museumHotspots}
-        disabled={Boolean(activeMinigame || dialogueQueue || reflectionOpen || passportOpen)}
+      {/* V21.0 FINAL §04 & §18 — True 2D First-Person Eye-Level Tháp Phú Diên Stage */}
+      <FirstPersonViewStage2D
+        stageTestId="hue01-first-person-stage"
+        locationTitle="Trạm 01 · Tháp Phú Diên – Mật mã vùng đất cổ"
+        locationSubtitle="Di tích khảo cổ Sa Huỳnh & Champa ven biển Phú Vang"
+        viewpoints={getStationViewpoints('HUE-01')}
+        hotspots={([
+          {
+            id: 'npc_archaeologist',
+            viewpointId: 'h01_tower_front',
+            label: 'Nhà khảo cổ học',
+            subtitle: 'Hướng dẫn khai quật & giải mã Tháp Phú Diên',
+            xPct: 30,
+            yPct: 58,
+            kind: 'npc',
+            highlighted: completedMissionIds.length === 0,
+          },
+          {
+            id: 'H01_M01',
+            viewpointId: 'h01_tower_front',
+            label: 'NV1 · Khai quật công cụ đá cổ',
+            subtitle: 'Khai quật và phân loại di vật đá',
+            xPct: 68,
+            yPct: 56,
+            kind: 'mission',
+            completed: completedMissionIds.includes('H01_M01'),
+            highlighted: !completedMissionIds.includes('H01_M01'),
+          },
+          {
+            id: 'H01_M02',
+            viewpointId: 'h01_excavation',
+            label: 'NV2 · Mộ chum Cồn Ràng – Sa Huỳnh',
+            subtitle: 'Quan sát và phân loại hiện vật Sa Huỳnh',
+            xPct: 34,
+            yPct: 60,
+            kind: 'mission',
+            completed: completedMissionIds.includes('H01_M02'),
+            highlighted: completedMissionIds.includes('H01_M01') && !completedMissionIds.includes('H01_M02'),
+          },
+          {
+            id: 'H01_M03',
+            viewpointId: 'h01_excavation',
+            label: 'NV3 · Phục dựng mảnh ghép cổ vật',
+            subtitle: 'Ghép hoàn thiện hiện vật khảo cổ',
+            xPct: 70,
+            yPct: 60,
+            kind: 'mission',
+            completed: completedMissionIds.includes('H01_M03'),
+            highlighted: completedMissionIds.includes('H01_M02') && !completedMissionIds.includes('H01_M03'),
+          },
+          {
+            id: 'H01_M04',
+            viewpointId: 'h01_panorama',
+            label: 'NV4 · Dòng thời gian di chỉ cổ',
+            subtitle: 'Sắp xếp các lớp văn hóa tiền sử – sơ sử Huế',
+            xPct: 35,
+            yPct: 60,
+            kind: 'mission',
+            completed: completedMissionIds.includes('H01_M04'),
+            highlighted: completedMissionIds.includes('H01_M03') && !completedMissionIds.includes('H01_M04'),
+          },
+          {
+            id: 'H01_M05',
+            viewpointId: 'h01_panorama',
+            label: 'NV5 · Bí mật kiến trúc Tháp Phú Diên',
+            subtitle: 'Giải mã kỹ thuật xây gạch cổ Champa',
+            xPct: 68,
+            yPct: 60,
+            kind: 'mission',
+            completed: completedMissionIds.includes('H01_M05'),
+            highlighted: completedMissionIds.includes('H01_M04') && !completedMissionIds.includes('H01_M05'),
+          },
+        ] as FirstPersonHotspot2D[])}
         reducedMotion={reducedMotion}
-        playerPoseOverride={dialogueQueue ? 'talk' : null}
-        onPlayerMove={handleStagePlayerMove}
+        controlsDisabled={Boolean(activeMinigame || dialogueQueue || reflectionOpen || passportOpen)}
+        onHotspotSelect={(hotspotId) => {
+          if (hotspotId === 'npc_archaeologist') {
+            const guideZone = HUE01_ZONES.find((z) => z.isMainGuideZone);
+            if (guideZone) openZoneInteraction(guideZone);
+            return;
+          }
+          launchMissionMinigame(hotspotId as Hue01MissionId);
+        }}
       />
 
       {!cinematicActive && (

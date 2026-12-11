@@ -907,36 +907,53 @@ export function StylizedCharacter25D({
 
                   {!isBackView && (
                     <g transform={`translate(${(pose.eyeGazeX * 0.55).toFixed(2)} 0)`}>
-                      <ellipse cx="94" cy="73" rx="6" ry="3.2" fill={skin.blush} opacity="0.28" />
-                      <ellipse cx="126" cy="73" rx="6" ry="3.2" fill={skin.blush} opacity="0.28" />
+                      {/* Expression-aware cheeks */}
+                      <ellipse
+                        cx="94"
+                        cy="73"
+                        rx={faceId === 'face_cheerful' ? 6.8 : 5.4}
+                        ry={faceId === 'face_cheerful' ? 3.8 : 2.8}
+                        fill={skin.blush}
+                        opacity={faceId === 'face_cheerful' ? 0.42 : faceId === 'face_curious' ? 0.3 : 0.18}
+                      />
+                      <ellipse
+                        cx="126"
+                        cy="73"
+                        rx={faceId === 'face_cheerful' ? 6.8 : 5.4}
+                        ry={faceId === 'face_cheerful' ? 3.8 : 2.8}
+                        fill={skin.blush}
+                        opacity={faceId === 'face_cheerful' ? 0.42 : faceId === 'face_curious' ? 0.3 : 0.18}
+                      />
 
+                      {/* Eyebrows — distinctly posed per faceId */}
                       <path
                         d={
                           faceId === 'face_determined'
-                            ? 'M91 53 Q97 52 103 55'
+                            ? 'M90 52 L104 56.2'
                             : faceId === 'face_curious'
-                              ? 'M91 51 Q97 48 103 51'
-                              : 'M91 53 Q97 50 103 52.5'
+                              ? 'M90.5 49.5 Q97 45.2 103.5 49.5'
+                              : 'M91 52.8 Q97 49.2 103 52'
                         }
                         fill="none"
                         stroke={hair.dark}
-                        strokeWidth="2.0"
+                        strokeWidth={faceId === 'face_determined' ? '2.5' : '2.1'}
                         strokeLinecap="round"
                       />
                       <path
                         d={
                           faceId === 'face_determined'
-                            ? 'M117 55 Q123 52 129 53'
+                            ? 'M116 56.2 L130 52'
                             : faceId === 'face_curious'
-                              ? 'M117 52 Q123 49.5 129 53'
-                              : 'M117 52.5 Q123 50 129 53'
+                              ? 'M116.5 52.5 Q123 50.2 129.5 52.8'
+                              : 'M117 52 Q123 49.2 129 52.8'
                         }
                         fill="none"
                         stroke={hair.dark}
-                        strokeWidth="2.0"
+                        strokeWidth={faceId === 'face_determined' ? '2.5' : '2.1'}
                         strokeLinecap="round"
                       />
 
+                      {/* Eyes — cheerful warm arcs, curious wide starlight, determined focused lid */}
                       {isBlinking || forceBlink ? (
                         <>
                           <path d="M92 62 Q97.5 65.5 103 62" fill="none" stroke="#2d1c12" strokeWidth="2.1" strokeLinecap="round" />
@@ -944,22 +961,71 @@ export function StylizedCharacter25D({
                         </>
                       ) : (
                         <>
-                          <path d="M91.5 62 Q97.5 56.5 103.5 62 Q97.5 67 91.5 62 Z" fill="#ffffff" />
-                          <circle cx={97.8 + pose.eyeGazeX * 0.45} cy="62.2" r="3.6" fill={`url(#${uid}-iris)`} />
-                          <circle cx={99.0 + pose.eyeGazeX * 0.45} cy="60.8" r="1.25" fill="#ffffff" />
-                          <circle cx={96.5 + pose.eyeGazeX * 0.45} cy="63.7" r="0.65" fill="#ffffff" opacity="0.7" />
-                          <path d="M91 61.5 Q97.5 56 104 61.5" fill="none" stroke="#2a190f" strokeWidth="1.9" strokeLinecap="round" />
+                          <path
+                            d={
+                              faceId === 'face_curious'
+                                ? 'M90.5 62 Q97.5 54.5 104.5 62 Q97.5 68.5 90.5 62 Z'
+                                : faceId === 'face_determined'
+                                  ? 'M91 62.5 Q97.5 58.8 104 62.5 Q97.5 66.2 91 62.5 Z'
+                                  : 'M91.5 62 Q97.5 56.5 103.5 62 Q97.5 66.8 91.5 62 Z'
+                            }
+                            fill="#ffffff"
+                          />
+                          <circle
+                            cx={97.8 + pose.eyeGazeX * 0.45}
+                            cy={faceId === 'face_curious' ? 61.5 : 62.2}
+                            r={faceId === 'face_curious' ? 4.2 : faceId === 'face_determined' ? 3.2 : 3.6}
+                            fill={`url(#${uid}-iris)`}
+                          />
+                          <circle cx={99.1 + pose.eyeGazeX * 0.45} cy="60.4" r={faceId === 'face_curious' ? 1.55 : 1.25} fill="#ffffff" />
+                          <circle cx={96.4 + pose.eyeGazeX * 0.45} cy="63.6" r="0.7" fill="#ffffff" opacity="0.8" />
+                          <path
+                            d={
+                              faceId === 'face_determined'
+                                ? 'M90.5 60.8 L104.2 61.8'
+                                : 'M91 61.5 Q97.5 55.6 104 61.5'
+                            }
+                            fill="none"
+                            stroke="#2a190f"
+                            strokeWidth={faceId === 'face_determined' ? '2.2' : '1.9'}
+                            strokeLinecap="round"
+                          />
 
-                          <path d="M116.5 62 Q122.5 56.5 128.5 62 Q122.5 67 116.5 62 Z" fill="#ffffff" />
-                          <circle cx={122.2 + pose.eyeGazeX * 0.45} cy="62.2" r="3.6" fill={`url(#${uid}-iris)`} />
-                          <circle cx={123.4 + pose.eyeGazeX * 0.45} cy="60.8" r="1.25" fill="#ffffff" />
-                          <circle cx={120.9 + pose.eyeGazeX * 0.45} cy="63.7" r="0.65" fill="#ffffff" opacity="0.7" />
-                          <path d="M116 61.5 Q122.5 56 129 61.5" fill="none" stroke="#2a190f" strokeWidth="1.9" strokeLinecap="round" />
+                          <path
+                            d={
+                              faceId === 'face_curious'
+                                ? 'M115.5 62 Q122.5 54.5 129.5 62 Q122.5 68.5 115.5 62 Z'
+                                : faceId === 'face_determined'
+                                  ? 'M116 62.5 Q122.5 58.8 129 62.5 Q122.5 66.2 116 62.5 Z'
+                                  : 'M116.5 62 Q122.5 56.5 128.5 62 Q122.5 66.8 116.5 62 Z'
+                            }
+                            fill="#ffffff"
+                          />
+                          <circle
+                            cx={122.2 + pose.eyeGazeX * 0.45}
+                            cy={faceId === 'face_curious' ? 61.5 : 62.2}
+                            r={faceId === 'face_curious' ? 4.2 : faceId === 'face_determined' ? 3.2 : 3.6}
+                            fill={`url(#${uid}-iris)`}
+                          />
+                          <circle cx={123.5 + pose.eyeGazeX * 0.45} cy="60.4" r={faceId === 'face_curious' ? 1.55 : 1.25} fill="#ffffff" />
+                          <circle cx={120.8 + pose.eyeGazeX * 0.45} cy="63.6" r="0.7" fill="#ffffff" opacity="0.8" />
+                          <path
+                            d={
+                              faceId === 'face_determined'
+                                ? 'M115.8 61.8 L129.5 60.8'
+                                : 'M116 61.5 Q122.5 55.6 129 61.5'
+                            }
+                            fill="none"
+                            stroke="#2a190f"
+                            strokeWidth={faceId === 'face_determined' ? '2.2' : '1.9'}
+                            strokeLinecap="round"
+                          />
                         </>
                       )}
 
                       <path d="M109.5 64 L109.5 70 Q111.2 72.2 109.2 73" fill="none" stroke={skin.shadow} strokeWidth="1.5" strokeLinecap="round" />
 
+                      {/* Mouth — open happy smile (cheerful), surprised "o" (curious), firm smirk (determined) */}
                       {pose.mouthOpen > 0.25 ? (
                         <path
                           d={`M103 79.5 Q110 ${(81 + pose.mouthOpen * 7.5).toFixed(1)} 117 79.5 Q110 81 103 79.5 Z`}
@@ -967,20 +1033,37 @@ export function StylizedCharacter25D({
                           stroke={outline}
                           strokeWidth="1.2"
                         />
+                      ) : faceId === 'face_curious' ? (
+                        <ellipse
+                          cx="110"
+                          cy="81.2"
+                          rx="3.4"
+                          ry="3.9"
+                          fill="#c25953"
+                          stroke="#8f3b35"
+                          strokeWidth="1.4"
+                        />
+                      ) : faceId === 'face_determined' ? (
+                        <>
+                          <path
+                            d="M103.5 81.2 Q111 81.5 117.2 78.8"
+                            fill="none"
+                            stroke="#8f3b35"
+                            strokeWidth="2.0"
+                            strokeLinecap="round"
+                          />
+                          <path d="M107.5 83.6 Q110 84.4 112.5 83.4" fill="none" stroke={skin.shadow} strokeWidth="0.9" opacity="0.65" />
+                        </>
                       ) : (
                         <>
                           <path
-                            d={
-                              faceId === 'face_determined'
-                                ? 'M103.5 80 Q110 82.5 116.5 79.2'
-                                : 'M103 79.5 Q110 84 117 79.5'
-                            }
-                            fill="none"
-                            stroke="#a24c41"
-                            strokeWidth="1.8"
-                            strokeLinecap="round"
+                            d="M102.2 78.6 Q110 86.2 117.8 78.6 Q110 80.2 102.2 78.6 Z"
+                            fill="#c65b55"
+                            stroke="#8f3b35"
+                            strokeWidth="1.35"
+                            strokeLinejoin="round"
                           />
-                          <path d="M107 83.2 Q110 84.5 113 83.2" fill="none" stroke={skin.shadow} strokeWidth="0.9" opacity="0.65" />
+                          <path d="M105.5 79.3 Q110 80.5 114.5 79.3" fill="none" stroke="#ffffff" strokeWidth="1.15" strokeLinecap="round" />
                         </>
                       )}
                     </g>

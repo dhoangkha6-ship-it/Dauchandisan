@@ -40,6 +40,30 @@ export type CharacterLayerSlot =
   | 'FRONT_HAIR'
   | 'FRONT_ACCESSORIES';
 
+export type CharacterHairStyleId =
+  | 'hair_default'
+  | 'hair_short_neat'
+  | 'hair_side_part'
+  | 'hair_layer_soft'
+  | 'hair_comma_bangs'
+  | 'hair_wavy_medium'
+  | 'hair_ponytail_high'
+  | 'hair_low_ponytail'
+  | 'hair_bob_classic'
+  | 'hair_twin_braids'
+  | 'hair_sporty_spiky'
+  | 'hair_long_straight';
+
+export type CharacterFaceId =
+  | 'face_cheerful'
+  | 'face_curious'
+  | 'face_determined'
+  | 'face_gentle'
+  | 'face_scholarly'
+  | 'face_playful'
+  | 'face_proud'
+  | 'face_calm';
+
 export interface CharacterConfigModel {
   id: string | null;
   userId: string | null;
@@ -47,9 +71,9 @@ export interface CharacterConfigModel {
   baseCharacterId: 'student_boy_default' | 'student_girl_default';
   gender: CharacterGender;
   skinToneId: 'skin_natural' | 'skin_warm' | 'skin_bright';
-  hairStyleId: 'hair_default';
+  hairStyleId: CharacterHairStyleId;
   hairColorId: 'hair_chestnut' | 'hair_dark_espresso' | 'hair_warm_amber';
-  faceId: 'face_cheerful' | 'face_curious' | 'face_determined';
+  faceId: CharacterFaceId;
   outfitId: CharacterOutfitId;
   accessoryIds: string[];
   animationProfileId: 'student_idle_v1';
@@ -81,9 +105,9 @@ export interface CharacterSaveResponse {
     baseCharacterId: 'student_boy_default' | 'student_girl_default';
     gender: 'MALE' | 'FEMALE';
     skinToneId: 'skin_natural' | 'skin_warm' | 'skin_bright';
-    hairStyleId: 'hair_default';
+    hairStyleId: CharacterHairStyleId;
     hairColorId: 'hair_chestnut' | 'hair_dark_espresso' | 'hair_warm_amber';
-    faceId: 'face_cheerful' | 'face_curious' | 'face_determined';
+    faceId: CharacterFaceId;
     outfitId: CharacterOutfitId;
     accessoryIds: string[];
     animationProfileId: 'student_idle_v1';

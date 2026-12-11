@@ -2,9 +2,31 @@ export type ServerCharacterGender = 'MALE' | 'FEMALE';
 
 export const ALLOWED_BASE_CHARACTER_IDS = ['student_boy_default', 'student_girl_default'] as const;
 export const ALLOWED_SKIN_TONE_IDS = ['skin_natural', 'skin_warm', 'skin_bright'] as const;
-export const ALLOWED_HAIR_STYLE_IDS = ['hair_default'] as const;
+export const ALLOWED_HAIR_STYLE_IDS = [
+  'hair_default',
+  'hair_short_neat',
+  'hair_side_part',
+  'hair_layer_soft',
+  'hair_comma_bangs',
+  'hair_wavy_medium',
+  'hair_ponytail_high',
+  'hair_low_ponytail',
+  'hair_bob_classic',
+  'hair_twin_braids',
+  'hair_sporty_spiky',
+  'hair_long_straight',
+] as const;
 export const ALLOWED_HAIR_COLOR_IDS = ['hair_chestnut', 'hair_dark_espresso', 'hair_warm_amber'] as const;
-export const ALLOWED_FACE_IDS = ['face_cheerful', 'face_curious', 'face_determined'] as const;
+export const ALLOWED_FACE_IDS = [
+  'face_cheerful',
+  'face_curious',
+  'face_determined',
+  'face_gentle',
+  'face_scholarly',
+  'face_playful',
+  'face_proud',
+  'face_calm',
+] as const;
 export const ALLOWED_OUTFIT_IDS = [
   'uniform_default',
   'outfit_white_shirt',

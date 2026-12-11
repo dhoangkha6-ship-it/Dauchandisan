@@ -26,6 +26,12 @@ import {
   type StageNpcConfig,
 } from '../../../core/scenes/Illustrated2DStage';
 import { V10_SCENE_SPATIAL_CONFIGS, type Point2D } from '../../../core/scenes/WorldScaleSystem';
+import {
+  FirstPersonViewStage2D,
+  type FirstPersonHotspot2D,
+} from '../../../../world/components/FirstPersonViewStage2D';
+import { getStationViewpoints, getV21MissionAsset } from '../../../../world/v21AssetPipeline';
+import { CanvasMissionEngine2D } from '../../../core/minigames/CanvasMissionEngine2D';
 import { AiLearningCompanion } from '../../../core/ai/AiLearningCompanion';
 import { DauCompanionDrawer } from '../../../core/ai/DauCompanionDrawer';
 import { ReflectionModal } from '../../../core/assessment/ReflectionModal';
@@ -441,27 +447,88 @@ export function Hue02StationScene({ playerConfig }: Hue02StationSceneProps) {
         />
       )}
 
-      {/* Full-Viewport V10.0 Hand-Painted 2D Historical Museum Stage */}
-      <Illustrated2DStage
-        testId="hue02-museum-stage"
-        backdropSrc={hue02MuseumBackdrop}
-        backdropAlt="Bảo tàng Lịch sử Thuận Hóa – Phú Xuân — Trạm 02 Theo dòng lịch sử"
-        spatial={V10_SCENE_SPATIAL_CONFIGS.hue02Museum}
-        playerConfig={playerConfig}
-        sceneState={
-          activeMission
-            ? 'MISSION_ACTIVE'
-            : guideOpen
-              ? 'NPC_DIALOGUE'
-              : 'EXPLORATION'
-        }
-        externalWalkRequest={externalWalkReq}
-        npcs={museumNpcs}
-        hotspots={museumHotspots}
-        disabled={Boolean(activeMission || guideOpen || reflectionOpen || passportOpen)}
+      {/* V21.0 FINAL §04 & §18 — True 2D First-Person Eye-Level Trung tâm Văn hóa Huyền Trân Stage */}
+      <FirstPersonViewStage2D
+        stageTestId="hue02-first-person-stage"
+        locationTitle="Trạm 02 · Trung tâm Văn hóa Huyền Trân – Theo dòng lịch sử"
+        locationSubtitle="Hành trình Thuận Hóa – Phú Xuân (1306–1788)"
+        viewpoints={getStationViewpoints('HUE-02')}
+        hotspots={([
+          {
+            id: 'npc_historian',
+            viewpointId: 'h02_gate',
+            label: HUE02_STATION_CONFIG.mainGuideName,
+            subtitle: 'Người giữ sử liệu Thuận Hóa – Phú Xuân',
+            xPct: 30,
+            yPct: 58,
+            kind: 'npc',
+            highlighted: completedMissions.size === 0,
+          },
+          {
+            id: 'H02_M01',
+            viewpointId: 'h02_gate',
+            label: 'NV1 · Cỗ máy thời gian',
+            subtitle: 'Sắp xếp 4 mốc lịch sử Thuận Hóa – Phú Xuân',
+            xPct: 68,
+            yPct: 58,
+            kind: 'mission',
+            completed: completedMissions.has('H02_M01'),
+            highlighted: !completedMissions.has('H02_M01'),
+          },
+          {
+            id: 'H02_M02',
+            viewpointId: 'h02_temple',
+            label: 'NV2 · Mảnh ghép Thuận Hóa',
+            subtitle: 'Ghép bản đồ & địa danh vùng đất 1306',
+            xPct: 34,
+            yPct: 60,
+            kind: 'mission',
+            completed: completedMissions.has('H02_M02'),
+            highlighted: completedMissions.has('H02_M01') && !completedMissions.has('H02_M02'),
+          },
+          {
+            id: 'H02_M03',
+            viewpointId: 'h02_temple',
+            label: 'NV3 · Nhân vật bí ẩn',
+            subtitle: 'Giải mã hồ sơ danh nhân lịch sử xứ Huế',
+            xPct: 70,
+            yPct: 60,
+            kind: 'mission',
+            completed: completedMissions.has('H02_M03'),
+            highlighted: completedMissions.has('H02_M02') && !completedMissions.has('H02_M03'),
+          },
+          {
+            id: 'H02_M04',
+            viewpointId: 'h02_shrine',
+            label: 'NV4 · Sử liệu biết nói',
+            subtitle: 'Phân tích nguồn tư liệu lịch sử gốc',
+            xPct: 35,
+            yPct: 60,
+            kind: 'mission',
+            completed: completedMissions.has('H02_M04'),
+            highlighted: completedMissions.has('H02_M03') && !completedMissions.has('H02_M04'),
+          },
+          {
+            id: 'H02_M05',
+            viewpointId: 'h02_shrine',
+            label: 'NV5 · Khôi phục sử ký',
+            subtitle: 'Hoàn thiện Trang Sử ký Điện tử',
+            xPct: 68,
+            yPct: 60,
+            kind: 'mission',
+            completed: completedMissions.has('H02_M05'),
+            highlighted: completedMissions.has('H02_M04') && !completedMissions.has('H02_M05'),
+          },
+        ] as FirstPersonHotspot2D[])}
         reducedMotion={reducedMotion}
-        playerPoseOverride={guideOpen ? 'talk' : null}
-        onPlayerMove={handleStagePlayerMove}
+        controlsDisabled={Boolean(activeMission || guideOpen || reflectionOpen || passportOpen)}
+        onHotspotSelect={(hotspotId) => {
+          if (hotspotId === 'npc_historian') {
+            setGuideOpen(true);
+            return;
+          }
+          setActiveMission(hotspotId as Hue02MissionId);
+        }}
       />
 
       {/* Brief Auto-Collapsing Arrival Banner */}
@@ -868,8 +935,21 @@ function Hue02MissionModal({
           </div>
         </header>
 
-        {/* Full-Bleed Gameplay Body */}
+        {/* Full-Bleed Gameplay Body with Verified V16.4 Historical Visual Reference */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+          {(() => {
+            const v21Asset = getV21MissionAsset(missionId);
+            if (!v21Asset) return null;
+            return (
+              <div data-testid={`v21-mission-asset-${missionId}`} className="mb-4">
+                <CanvasMissionEngine2D
+                  missionId={missionId}
+                  title={v21Asset.completionCondition}
+                  compact
+                />
+              </div>
+            );
+          })()}
           {missionId === 'H02_M01' && (
             <M01TimelineGame gradeBand={gradeBand} onComplete={onComplete} />
           )}

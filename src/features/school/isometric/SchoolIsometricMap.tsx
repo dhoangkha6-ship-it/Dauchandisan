@@ -35,6 +35,14 @@ import { WalletHudAndModal } from '../../economy/WalletHudAndModal';
 import { OverlayRoot } from '../../../components/game/OverlayRoot';
 import { HueStreetTransitScene } from '../../../world/components/HueStreetTransitScene';
 import { IsometricWorldViewport } from '../../../world/components/IsometricWorldViewport';
+import {
+  FirstPersonViewStage2D,
+  type FirstPersonHotspot2D,
+} from '../../../world/components/FirstPersonViewStage2D';
+import {
+  V21_FPT_SCHOOL_VIEWPOINTS,
+  V21_SCHOOL_FLOORPLAN_URL,
+} from '../../../world/v21AssetPipeline';
 import { TransportSelectorModal } from '../../../world/components/TransportSelectorModal';
 import { resolveNpcProfile } from '../../../world/NPCRegistry';
 import { resolveSceneMode } from '../../../world/SceneMode';
@@ -867,39 +875,273 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
     [streetTransitSession],
   );
 
+  const schoolKey =
+    currentSceneId === 'fpt_library' || currentSceneId === 'fpt_campus'
+      ? currentSceneId
+      : 'fpt_lobby';
+
+  const schoolFirstPersonViewpoints = V21_FPT_SCHOOL_VIEWPOINTS[schoolKey];
+
+  const schoolFirstPersonHotspots = useMemo<FirstPersonHotspot2D[]>(() => {
+    if (schoolKey === 'fpt_lobby') {
+      return [
+        {
+          id: 'npc_lobby_teacher',
+          viewpointId: 'lobby_main_hall',
+          label: 'Cô giáo hướng dẫn',
+          subtitle: 'Đón học sinh & hướng dẫn lộ trình',
+          xPct: 36,
+          yPct: 58,
+          kind: 'npc',
+          highlighted: !schoolProgress.teacherMet,
+        },
+        {
+          id: 'portal_to_library',
+          viewpointId: 'lobby_main_hall',
+          label: 'Vào Thư viện Gamma 1.01',
+          subtitle: !hasPassport ? 'Gặp Cô Thủ thư nhận Hộ chiếu' : 'Đọc tư liệu Huế',
+          xPct: 72,
+          yPct: 56,
+          kind: 'portal',
+          highlighted: !hasPassport,
+          badgeText: !hasPassport ? 'Bước 1' : undefined,
+        },
+        {
+          id: 'portal_to_campus',
+          viewpointId: 'lobby_main_hall',
+          label: 'Ra Sân trường & Điểm đón xe',
+          subtitle: 'Khởi hành đi Đại Nội Huế',
+          xPct: 54,
+          yPct: 74,
+          kind: 'portal',
+          highlighted: hasPassport,
+          badgeText: hasPassport ? 'Đi tiếp' : undefined,
+        },
+        {
+          id: 'obj_side_quest_board',
+          viewpointId: 'lobby_fstar_corner',
+          label: 'Bảng Nhiệm vụ phụ & F-Star',
+          subtitle: 'Nhận thêm Xu & Điểm Di sản',
+          xPct: 48,
+          yPct: 56,
+          kind: 'landmark',
+        },
+        {
+          id: 'npc_heritage_shop',
+          viewpointId: 'lobby_20_11',
+          label: 'Quầy Trang phục & Lưu niệm',
+          subtitle: 'Đổi trang phục di sản bằng Xu',
+          xPct: 52,
+          yPct: 60,
+          kind: 'service',
+        },
+        {
+          id: 'portal_to_library',
+          viewpointId: 'lobby_library_glass',
+          label: 'Bước qua cửa kính vào Thư viện',
+          subtitle: 'Phòng Gamma 1.01',
+          xPct: 50,
+          yPct: 58,
+          kind: 'portal',
+          highlighted: !hasPassport,
+        },
+      ];
+    }
+
+    if (schoolKey === 'fpt_library') {
+      return [
+        {
+          id: 'npc_librarian',
+          viewpointId: 'library_counter',
+          label: 'Cô Thủ thư Gamma 1.01',
+          subtitle: hasPassport ? 'Xem lại Hộ chiếu Di sản' : 'Nhận Hộ chiếu Di sản chính thức',
+          xPct: 50,
+          yPct: 55,
+          kind: 'npc',
+          highlighted: !hasPassport,
+          badgeText: !hasPassport ? 'Nhận Hộ chiếu' : undefined,
+        },
+        {
+          id: 'portal_to_lobby',
+          viewpointId: 'library_counter',
+          label: 'Quay lại Sảnh chính',
+          subtitle: 'Tầng 1 FPT School Huế',
+          xPct: 22,
+          yPct: 70,
+          kind: 'portal',
+          highlighted: hasPassport,
+        },
+        {
+          id: 'landmark_reading_desk',
+          viewpointId: 'library_reading_hall',
+          label: 'Kho Học liệu Giáo dục Địa phương',
+          subtitle: 'Mở Bản đồ Huế & 8 Trạm Di sản',
+          xPct: 54,
+          yPct: 58,
+          kind: 'landmark',
+        },
+        {
+          id: 'obj_side_quest_board',
+          viewpointId: 'library_shelves',
+          label: 'Kệ tư liệu & Thử thách phụ',
+          subtitle: 'Ôn tập lịch sử – địa lý Huế',
+          xPct: 50,
+          yPct: 56,
+          kind: 'landmark',
+        },
+        {
+          id: 'portal_to_lobby',
+          viewpointId: 'library_sunlit_exit',
+          label: 'Ra Sảnh chính FPT',
+          subtitle: 'Tiếp tục xuống Sân trường đón xe',
+          xPct: 50,
+          yPct: 58,
+          kind: 'portal',
+          highlighted: hasPassport,
+        },
+      ];
+    }
+
+    return [
+      {
+        id: 'pickup_stop_fpt',
+        viewpointId: 'campus_main_gate',
+        label: 'Điểm đón xe FPT School Huế',
+        subtitle: 'Chọn Xe đưa đón FPT, Xe buýt, Taxi hoặc Xe đạp',
+        xPct: 62,
+        yPct: 62,
+        kind: 'transport',
+        highlighted: hasPassport,
+        badgeText: 'Lên xe',
+      },
+      {
+        id: 'npc_campus_guard',
+        viewpointId: 'campus_main_gate',
+        label: 'Chú Bảo vệ Cổng trường',
+        subtitle: 'Hướng dẫn đón xe an toàn',
+        xPct: 30,
+        yPct: 62,
+        kind: 'npc',
+      },
+      {
+        id: 'portal_to_lobby',
+        viewpointId: 'campus_main_gate',
+        label: 'Vào lại Sảnh chính FPT',
+        subtitle: 'Quay lại Tầng 1 & Thư viện',
+        xPct: 48,
+        yPct: 44,
+        kind: 'portal',
+      },
+      {
+        id: 'pickup_stop_fpt',
+        viewpointId: 'campus_pickup_lane',
+        label: 'Đặt vé & Lên xe đi Đại Nội Huế',
+        subtitle: 'Góc nhìn thứ nhất trong khoang hành khách',
+        xPct: 52,
+        yPct: 60,
+        kind: 'transport',
+        highlighted: hasPassport,
+        badgeText: 'Khởi hành',
+      },
+      {
+        id: 'gate_hue_city_map',
+        viewpointId: 'campus_pickup_lane',
+        label: 'Mở Bản đồ Di sản Huế (8 Trạm)',
+        subtitle: 'Chọn trạm di sản bất kỳ để xuất phát',
+        xPct: 24,
+        yPct: 64,
+        kind: 'landmark',
+      },
+    ];
+  }, [schoolKey, hasPassport, schoolProgress.teacherMet]);
+
+  const handleFirstPersonHotspot = useCallback(
+    (hotspotId: string) => {
+      if (hotspotId === 'portal_to_library') {
+        handleSceneTransition('fpt_library', 'from_lobby_door');
+        return;
+      }
+      if (hotspotId === 'portal_to_lobby') {
+        handleSceneTransition('fpt_lobby', 'from_campus_entrance');
+        return;
+      }
+      if (hotspotId === 'portal_to_campus') {
+        handleSceneTransition('fpt_campus', 'from_lobby_exit');
+        return;
+      }
+      if (hotspotId === 'landmark_reading_desk') {
+        if (!hasPassport) {
+          handleOpenLibrarian();
+        } else {
+          navigate(ROUTES.STUDENT_MAP_HUE);
+        }
+        return;
+      }
+      handleWorldInteract({
+        id: hotspotId,
+        label: hotspotId,
+        kind: 'NPC',
+        position: { x: 800, y: 500 },
+        interactRadius: 120,
+        prompt: 'Tương tác',
+      });
+    },
+    [handleOpenLibrarian, handleSceneTransition, handleWorldInteract, hasPassport, navigate],
+  );
+
+  // Use IsometricWorldViewport ONLY during active vehicle boarding sequence on campus;
+  // otherwise always render true 2D First-Person Eye-Level Exploration (`FirstPersonViewStage2D`).
+  const showBoardingViewport = Boolean(activeTransport);
+
   return (
     <div
       data-testid="school-isometric-map"
       data-scene-id={currentSceneId}
+      data-view-mode={showBoardingViewport ? 'BOARDING_2D' : 'FIRST_PERSON_2D'}
       className="relative h-[calc(100vh-4rem)] min-h-[600px] w-full overflow-hidden bg-[#1D3B32] select-none"
     >
-      {/* Full-Bleed 60 FPS Multi-Layer 2D Orthographic RPG World Viewport */}
-      <IsometricWorldViewport
-        userId={userId}
-        sceneId={currentSceneId}
-        spawnId={spawnId}
-        initialPosition={restoredPos}
-        initialFacing={restoredFacing}
-        playerConfig={characterConfig}
-        transportSession={activeTransport}
-        sceneMode={sceneMode}
-        controlsDisabled={isModalOpen}
-        highlightInteractableIds={highlightIds}
-        onSceneTransition={handleSceneTransition}
-        onInteract={handleWorldInteract}
-        onTransportPhaseUpdate={(next) => {
-          setActiveTransport(next);
-          progressManager.saveTransportSession(userId, next);
-        }}
-        onBeginStreetTransit={handleBeginStreetTransit}
-        onPlayerPositionPersist={(_sid, pos) => {
-          playerPosRef.current = pos;
-        }}
-      />
+      {showBoardingViewport ? (
+        <IsometricWorldViewport
+          userId={userId}
+          sceneId={currentSceneId}
+          spawnId={spawnId}
+          initialPosition={restoredPos}
+          initialFacing={restoredFacing}
+          playerConfig={characterConfig}
+          transportSession={activeTransport}
+          sceneMode={sceneMode}
+          controlsDisabled={isModalOpen}
+          highlightInteractableIds={highlightIds}
+          onSceneTransition={handleSceneTransition}
+          onInteract={handleWorldInteract}
+          onTransportPhaseUpdate={(next) => {
+            setActiveTransport(next);
+            progressManager.saveTransportSession(userId, next);
+          }}
+          onBeginStreetTransit={handleBeginStreetTransit}
+          onPlayerPositionPersist={(_sid, pos) => {
+            playerPosRef.current = pos;
+          }}
+        />
+      ) : (
+        <FirstPersonViewStage2D
+          stageTestId="school-first-person-stage"
+          locationTitle={sceneDef.title}
+          locationSubtitle={sceneDef.subtitle}
+          viewpoints={schoolFirstPersonViewpoints}
+          hotspots={schoolFirstPersonHotspots}
+          reducedMotion={reducedMotion}
+          controlsDisabled={isModalOpen}
+          floorplanImageUrl={V21_SCHOOL_FLOORPLAN_URL}
+          floorplanTitle="Sơ đồ tầng 1 FPT"
+          onHotspotSelect={handleFirstPersonHotspot}
+        />
+      )}
 
-      {/* ==================== TOP-LEFT LOCATION & OBJECTIVE HUD ==================== */}
-      <div className="pointer-events-none fixed top-[4.6rem] left-4 z-25 flex max-w-sm flex-col gap-2">
-        <div className="pointer-events-auto rounded-2xl border-2 border-[#D8C49B] bg-[#FFFDF8] px-3.5 py-2.5 text-[#1B332B] shadow-lg">
+      {/* ==================== NON-OVERLAPPING TOP HUD BAR ==================== */}
+      <div className="pointer-events-none absolute inset-x-3 top-3 z-25 flex items-start justify-between gap-3">
+        {/* Top-Left Compact Location & Current Objective */}
+        <div className="pointer-events-auto max-w-[290px] rounded-2xl border-2 border-[#D8C49B] bg-[#FFFDF8] px-3 py-2 text-[#1B332B] shadow-lg lg:max-w-[330px]">
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 shrink-0 text-[#F26F1D]" aria-hidden="true" />
             <div className="min-w-0">
@@ -908,104 +1150,93 @@ export function SchoolIsometricMap({ initialArea }: SchoolIsometricMapProps) {
             </div>
           </div>
 
-          <div className="mt-2 border-t border-[#E8DEC8] pt-1.5 text-[11px] leading-snug text-[#2D453D]">
-            <span className="font-extrabold text-[#B45309]">Hành trình: </span>
+          <div className="mt-1.5 border-t border-[#E8DEC8] pt-1 text-[11px] leading-snug text-[#2D453D]">
+            <span className="font-extrabold text-[#B45309]">Mục tiêu: </span>
             {hydrating
               ? 'Đang đồng bộ dữ liệu khám phá...'
               : !hasPassport
                 ? currentSceneId === 'fpt_library'
-                  ? 'Gặp Cô Thủ thư tại quầy INFORMATION để nhận Hộ chiếu Di sản.'
-                  : 'Bước qua cửa kính vào Thư viện Gamma 1.01 để nhận Hộ chiếu Di sản.'
+                  ? 'Gặp Cô Thủ thư để nhận Hộ chiếu Di sản.'
+                  : 'Vào Thư viện Gamma 1.01 nhận Hộ chiếu Di sản.'
                 : currentSceneId === 'fpt_campus'
-                  ? 'Đi tới Điểm đón xe FPT hoặc mở Bản đồ Huế để chọn phương tiện đến Đại Nội!'
-                  : 'Bước ra cửa chính xuống Khuôn viên & Cổng trường để đón xe đi khám phá Huế!'}
+                  ? 'Chọn Điểm đón xe FPT hoặc Bản đồ Huế để khởi hành!'
+                  : 'Ra Sân trường & Điểm đón xe để đi khám phá Đại Nội!'}
           </div>
         </div>
-      </div>
 
-      {/* ==================== TOP-RIGHT COMPACT ACTIONS ==================== */}
-      <div className="fixed top-[4.6rem] right-4 z-25 flex flex-wrap items-center justify-end gap-2">
-        <WalletHudAndModal stampCount={passportState.summary.earnedStampsCount} />
+        {/* Top-Right Compact Actions (Single clean strip — zero overlap at 1024px/1366px/1920px) */}
+        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
+          <WalletHudAndModal stampCount={passportState.summary.earnedStampsCount} />
 
-        <button
-          type="button"
-          data-testid="iso-open-shop-btn"
-          onClick={() => setShopModalOpen(true)}
-          className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8A84E] bg-[#FFF8E1] px-3 py-1.5 text-xs font-extrabold text-[#92400E] shadow-sm hover:bg-[#FEF0C7]"
-        >
-          <ShoppingBag className="h-3.5 w-3.5 text-[#B45309]" aria-hidden="true" />
-          <span>Cửa hàng</span>
-        </button>
-
-        {hasPassport && (
           <button
             type="button"
-            data-testid="iso-open-passport-btn"
-            onClick={() => setPassportOverlayOpen(true)}
-            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8A84E] bg-[#FFFDF8] px-3 py-1.5 text-xs font-extrabold text-[#164E3F] shadow-sm hover:bg-[#F7EFE0]"
+            data-testid="iso-open-shop-btn"
+            onClick={() => setShopModalOpen(true)}
+            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8A84E] bg-[#FFF8E1] px-2.5 py-1.5 text-xs font-extrabold text-[#92400E] shadow-sm hover:bg-[#FEF0C7]"
           >
-            <BookOpen className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
-            <span>Hộ chiếu</span>
+            <ShoppingBag className="h-3.5 w-3.5 text-[#B45309]" aria-hidden="true" />
+            <span>Cửa hàng</span>
           </button>
-        )}
 
-        {hasPassport && (
+          {hasPassport && (
+            <button
+              type="button"
+              data-testid="iso-open-passport-btn"
+              onClick={() => setPassportOverlayOpen(true)}
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8A84E] bg-[#FFFDF8] px-2.5 py-1.5 text-xs font-extrabold text-[#164E3F] shadow-sm hover:bg-[#F7EFE0]"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
+              <span>Hộ chiếu</span>
+            </button>
+          )}
+
+          {hasPassport && (
+            <button
+              type="button"
+              data-testid="iso-open-huemap-btn"
+              onClick={() => navigate(ROUTES.STUDENT_MAP_HUE)}
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#164E3F] px-2.5 py-1.5 text-xs font-extrabold text-[#FFFDF5] shadow-sm hover:bg-[#1E6350]"
+            >
+              <Compass className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden="true" />
+              <span>Bản đồ Huế</span>
+            </button>
+          )}
+
+          {hasPassport && currentSceneId === 'fpt_campus' && !activeTransport && (
+            <button
+              type="button"
+              data-testid="campus-quick-transport-btn"
+              onClick={() => {
+                setTransportError(null);
+                void refreshWallet(accessToken);
+                setTransportModalRoute(travelRouteManager.getRouteToStation('HUE-03'));
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#F26F1D] px-2.5 py-1.5 text-xs font-extrabold text-white shadow-sm hover:bg-[#D95B0E]"
+            >
+              <Bus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Đón xe</span>
+            </button>
+          )}
+
           <button
             type="button"
-            data-testid="iso-open-huemap-btn"
-            onClick={() => navigate(ROUTES.STUDENT_MAP_HUE)}
-            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#164E3F] px-3 py-1.5 text-xs font-extrabold text-[#FFFDF5] shadow-sm hover:bg-[#1E6350]"
+            data-testid="iso-dau-helper-btn"
+            onClick={() => setDauHelpOpen((v) => !v)}
+            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#F26F1D] bg-[#FFFDF8] px-2.5 py-1.5 text-xs font-extrabold text-[#C2410C] shadow-sm hover:bg-[#FFF0E5]"
           >
-            <Compass className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden="true" />
-            <span>Bản đồ Huế</span>
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>DẤU</span>
           </button>
-        )}
 
-        {hasPassport && currentSceneId === 'fpt_campus' && !activeTransport && (
           <button
             type="button"
-            data-testid="campus-quick-transport-btn"
-            onClick={() => {
-              setTransportError(null);
-              void refreshWallet(accessToken);
-              setTransportModalRoute(travelRouteManager.getRouteToStation('HUE-03'));
-            }}
-            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#F26F1D] px-3 py-1.5 text-xs font-extrabold text-white shadow-sm hover:bg-[#D95B0E]"
+            onClick={() => navigate(ROUTES.STUDENT_CHARACTER)}
+            className="hidden cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8C49B] bg-[#FFFDF8] px-2.5 py-1.5 text-xs font-bold text-[#1B332B] shadow-sm hover:bg-[#F5EFE0] xl:inline-flex"
           >
-            <Bus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Đón xe đi Đại Nội</span>
+            <Shirt className="h-3.5 w-3.5 text-[#B45309]" aria-hidden="true" />
+            <span>Tủ đồ</span>
           </button>
-        )}
-
-        {(hasPassport || libraryProgress.worldMapUnlocked) && (
-          <button
-            type="button"
-            data-testid="iso-open-worldmap-btn"
-            onClick={() => navigate(ROUTES.STUDENT_WORLD_MAP)}
-            className="hidden cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8C49B] bg-[#FFFDF8] px-3 py-1.5 text-xs font-bold text-[#1B332B] shadow-sm hover:bg-[#F5EFE0] lg:inline-flex"
-          >
-            <span>Bản đồ Việt Nam</span>
-          </button>
-        )}
-
-        <button
-          type="button"
-          data-testid="iso-dau-helper-btn"
-          onClick={() => setDauHelpOpen((v) => !v)}
-          className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#F26F1D] bg-[#FFFDF8] px-3 py-1.5 text-xs font-extrabold text-[#C2410C] shadow-sm hover:bg-[#FFF0E5]"
-        >
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>DẤU (H)</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => navigate(ROUTES.STUDENT_CHARACTER)}
-          className="hidden cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8C49B] bg-[#FFFDF8] px-3 py-1.5 text-xs font-bold text-[#1B332B] shadow-sm hover:bg-[#F5EFE0] sm:inline-flex"
-        >
-          <Shirt className="h-3.5 w-3.5 text-[#B45309]" aria-hidden="true" />
-          <span>Tủ đồ</span>
-        </button>
+        </div>
       </div>
 
       {/* ==================== TOAST NOTIFICATION ==================== */}

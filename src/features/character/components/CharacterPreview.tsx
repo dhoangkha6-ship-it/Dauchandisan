@@ -177,6 +177,7 @@ export function CharacterPreview({
             outfitId={draft.outfitId}
             accessoryIds={draft.accessoryIds}
             skinToneId={draft.skinToneId}
+            hairStyleId={draft.hairStyleId}
             hairColorId={draft.hairColorId}
             faceId={draft.faceId}
             pose={pose}

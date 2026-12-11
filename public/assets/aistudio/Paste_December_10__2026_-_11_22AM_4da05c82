@@ -1,0 +1,1470 @@
+# MASTER PATCH V16.0
+## DẤU CHÂN DI SẢN — COMPLETE 2D WORLD, REALISTIC NAVIGATION & COMPETITIVE LEARNING
+### AI EDUCAMP 2027
+
+## 1. VAI TRÒ VÀ MỤC TIÊU
+
+Bạn là một nhóm phát triển game giáo dục chuyên nghiệp gồm:
+
+- Senior Game Developer.
+- 2D Environment Artist.
+- Game Animation Designer.
+- GIS Developer.
+- UI/UX Designer.
+- Educational Game Designer.
+- Backend Developer.
+- QA Engineer.
+
+Hãy trực tiếp kiểm tra và hiệu chỉnh dự án website DẤU CHÂN DI SẢN hiện tại.
+
+Đây là bản cập nhật tích hợp toàn bộ yêu cầu V15.1, V15.2 và V15.3, đồng thời xử lý các lỗi nghiêm trọng chưa được khắc phục.
+
+Mục tiêu là xây dựng một thế giới game giáo dục 2D về di sản Huế có đồ họa đẹp, địa lý chính xác, nhân vật thống nhất, hành trình tự nhiên, hệ thống kinh tế và chế độ học tập thi đấu thực sự hoạt động.
+
+Không chỉ trả lời bằng kế hoạch, mô tả, pseudocode hoặc bản thiết kế. Hãy chỉnh sửa trực tiếp các file trong dự án, chạy kiểm thử và hoàn thiện chức năng.
+
+## 2. NGUYÊN TẮC BẢO TOÀN DỰ ÁN VÀ TIẾT KIỆM TÀI NGUYÊN
+
+Trước khi thực hiện:
+
+1. Kiểm tra cấu trúc source code, package, database, asset và các component hiện có.
+2. Tạo checkpoint có thể khôi phục.
+3. Xác định chức năng nào đã hoạt động, chức năng nào còn lỗi và chức năng nào chưa tồn tại.
+4. Sửa nguyên nhân gốc thay vì tiếp tục bổ sung các lớp code tạm thời.
+5. Tái sử dụng tối đa tài nguyên đạt chuẩn.
+
+Không được:
+
+- Xóa hoặc xây dựng lại toàn bộ website.
+- Thay đổi framework nếu không thực sự cần thiết.
+- Thay đổi thiết kế trang chủ và đăng nhập đã được duyệt.
+- Xóa 45 nhiệm vụ tại 8 trạm.
+- Thay đổi tùy tiện nội dung GDĐP lớp 6, 7, 8.
+- Làm mất tài khoản, dữ liệu học sinh, tiến trình, điểm, xu, hộ chiếu và túi đồ.
+- Tạo nhiều hệ thống nhân vật, di chuyển, ví xu hoặc quản lý trạng thái song song.
+- Cài đặt thư viện nặng khi code hiện tại có thể xử lý.
+- Gọi AI hoặc API bản đồ ở mỗi frame.
+- Tạo chức năng giả chỉ để giao diện trông hoàn chỉnh.
+
+Nếu tên component trong prompt khác với tên trong source code, sử dụng component tương đương đang tồn tại.
+
+Chỉ chỉnh sửa file liên quan. Không xuất lại toàn bộ source code trong phần trả lời.
+
+---
+
+# PHASE A — KHẮC PHỤC TOÀN BỘ LỖI DI CHUYỂN
+
+## 3. VEHICLE NAVIGATION ENGINE
+
+Đây là lỗi có mức độ ưu tiên cao nhất.
+
+Hiện tại phương tiện đang:
+
+- Đi xuyên nhà.
+- Leo lên bụi cây.
+- Chạy xuyên công trình.
+- Đi thẳng từ điểm A đến điểm B bất kể đường cong.
+- Di chuyển ngang dù đường đi hướng vào chiều sâu.
+- Cắt ngang vòng xuyến.
+- Không tuân thủ hình dạng đường.
+- Không khớp với bản đồ thu nhỏ.
+
+Phải sửa triệt để cơ chế này.
+
+Không sử dụng nội suy tuyến tính từ tọa độ xuất phát đến tọa độ đích nếu giữa hai điểm có đường cong hoặc vật cản.
+
+Xây dựng hoặc chuẩn hóa VehicleNavigationController dùng chung cho tất cả phương tiện.
+
+Mỗi cảnh giao thông cần có:
+
+- Road geometry: hình học mặt đường.
+- Road mask: vùng phương tiện được phép di chuyển.
+- Lane centerline: đường tim làn xe.
+- Waypoint sequence: thứ tự các điểm di chuyển.
+- Turn radius: bán kính quay đầu hoặc rẽ.
+- Intersection graph: cấu trúc các nút giao.
+- Obstacle polygons: vùng cấm.
+- Vehicle footprint: kích thước chiếm chỗ thực tế của xe.
+- Entry anchor.
+- Exit anchor.
+- Parking anchor.
+
+Phương tiện phải bám sát đường tim của làn đường, đi theo cung đường được thiết kế.
+
+Dùng polyline, spline hoặc phương pháp nội suy phù hợp để tạo chuyển động mượt, nhưng đường cong nội suy không được vượt ra ngoài road mask.
+
+Không chỉ kiểm tra tọa độ tâm xe. Phải kiểm tra toàn bộ diện tích chiếm chỗ của phương tiện khi di chuyển.
+
+Nếu đường cong hoặc hướng rẽ khiến xe chạm vật cản, điều chỉnh quỹ đạo hợp lệ hoặc dừng ở vị trí an toàn. Không cho xe tiếp tục đi xuyên vật thể.
+
+Tách biệt:
+
+- Tọa độ địa lý.
+- Tọa độ world.
+- Tọa độ màn hình.
+- Tọa độ camera.
+
+Tất cả phép chuyển đổi phải đồng nhất giữa đường đi, bối cảnh, vật cản và phương tiện.
+
+## 4. XỬ LÝ XE KHI RẼ VÀ QUA VÒNG XUYẾN
+
+Hướng đầu xe phải được tính theo hướng tiếp tuyến của quỹ đạo di chuyển.
+
+Khi phương tiện đi:
+
+- Đường thẳng: giữ đúng hướng làn đường.
+- Đường cong: đổi hướng liên tục.
+- Rẽ trái, rẽ phải: giảm tốc và đi theo cung rẽ.
+- Vòng xuyến: đi đúng quỹ đạo vòng xuyến và đúng lối ra.
+- Qua cầu: giữ xe trên mặt cầu.
+- Đi vào đường làng: phù hợp chiều rộng đường.
+- Đến điểm dừng: giảm tốc và dừng đúng vị trí.
+
+Không cắt qua tâm vòng xuyến.
+
+Không xoay một ảnh xe nhìn ngang để giả lập mọi góc nhìn.
+
+Sử dụng các góc hình ảnh hoặc sprite phù hợp:
+
+- Chính diện.
+- Phía sau.
+- Bên trái.
+- Bên phải.
+- Chéo trước.
+- Chéo sau.
+
+Không dùng phương tiện lớn nếu hình học đoạn đường không cho phép.
+
+Không tạo tuyến đi xuyên khu vực chỉ dành cho người đi bộ.
+
+## 5. DEBUG MODE KIỂM TRA QUỸ ĐẠO
+
+Bổ sung chế độ kiểm tra kỹ thuật dành cho developer, mặc định ẩn với học sinh.
+
+Khi bật, hiển thị:
+
+- Đường màu xanh: quỹ đạo hợp lệ.
+- Vùng màu đỏ: vật cản.
+- Vùng màu xanh trong: mặt đường được phép đi.
+- Mũi tên chỉ hướng đầu xe.
+- Waypoint.
+- Collision footprint.
+- Điểm xuất phát và kết thúc.
+- Vị trí phương tiện tại từng frame kiểm tra.
+
+Kiểm tra toàn bộ tuyến trước khi cho phép chạy.
+
+Không được báo sửa thành công nếu xe vẫn rời mặt đường.
+
+## 6. NHÂN VẬT VÀ PHƯƠNG TIỆN
+
+Giữ những phương tiện hiện tại đã đạt chất lượng, đặc biệt là taxi và xe buýt.
+
+Xe đưa đón FPT phải đúng ảnh tham chiếu:
+
+- Xe dạng van/minibus.
+- Màu trắng hoặc bạc.
+- Dải nhận diện FPT.
+- Kích thước, cửa sổ và hình dáng phù hợp.
+
+Không thay thế bằng xe buýt màu cam tùy ý.
+
+Khi nhân vật đi xe đạp:
+
+- Tỷ lệ người và xe phù hợp.
+- Tay nắm ghi đông.
+- Chân khớp bàn đạp.
+- Hông đặt đúng vị trí yên.
+- Có chuyển động đạp xe.
+- Bánh xe tiếp xúc mặt đường.
+- Giữ nguyên nhận diện avatar.
+
+Khi đợi xe:
+
+- Camera cố định.
+- Không thay đổi zoom khi xe xuất hiện.
+- Hiển thị toàn bộ xe và nhân vật.
+- Không để HUD che xe.
+
+Khi đến điểm đích:
+
+- Xe giảm tốc.
+- Dừng một lần.
+- Nhân vật xuống xe một lần.
+- Chuyển sang trạng thái đi bộ.
+- Kích hoạt cảnh đến đúng một lần.
+
+Dùng state machine và travelId duy nhất để tránh lặp animation và xử lý sự kiện trùng lặp.
+
+---
+
+# PHASE B — CHUẨN HÓA ĐỒ HỌA 2D TOÀN GAME
+
+## 7. THIẾT LẬP ART DIRECTION
+
+Phong cách chính thức:
+
+Premium Hand-painted 2D Heritage Adventure RPG.
+
+Yêu cầu:
+
+- Đồ họa vẽ tay chi tiết.
+- Màu sắc tươi sáng, tự nhiên.
+- Ánh sáng mềm mại.
+- Kiến trúc Việt Nam chính xác.
+- Chất liệu gạch, đá, gỗ, ngói, kính và cây xanh rõ ràng.
+- Phù hợp học sinh THCS.
+- Không gian có chiều sâu.
+- Nhân vật đồng nhất.
+- Hình ảnh sắc nét ở màn hình Full HD.
+
+Không sử dụng đồ họa hình học thô sơ làm giao diện chính thức.
+
+Không chuyển toàn bộ web sang 3D.
+
+Các hiện vật đã có chế độ quan sát 3D vẫn giữ nguyên chức năng xoay, zoom và quan sát.
+
+## 8. LOẠI BỎ PHƯƠNG PHÁP GHÉP ẢNH
+
+Lỗi hiện tại là đặt ảnh Ngọ Môn, nhà trường và các địa danh lên một nền được vẽ bằng hình chữ nhật, hình tròn và ô gạch.
+
+Cách dựng này phải được loại bỏ.
+
+Ảnh tham chiếu thực tế chỉ dùng để nghiên cứu:
+
+- Kiến trúc.
+- Hình dáng.
+- Vật liệu.
+- Màu sắc.
+- Phối cảnh.
+- Cách tổ chức không gian.
+- Vị trí các vật thể.
+
+Chuyển thể thành đồ họa 2D nhất quán.
+
+Không đặt ảnh chữ nhật của công trình lên background đơn sắc.
+
+Không để lộ cạnh ảnh hoặc đường ghép.
+
+Không dùng cây hình tròn, hồ nước hình chữ nhật, nhà hình hộp đơn giản trong bản chính thức.
+
+Cho phép sử dụng background minh họa 2D hoàn chỉnh được thiết kế đồng nhất, kết hợp với sprite, lớp tiền cảnh và vùng tương tác.
+
+Không bắt buộc mọi chi tiết đều phải được vẽ bằng code. Ưu tiên asset 2D có chất lượng cao và phù hợp phối cảnh.
+
+Ảnh tư liệu gốc vẫn được giữ nguyên trong album học tập, bảng kiến thức và nhiệm vụ quan sát.
+
+## 9. UNIFIED SCENE RENDERER
+
+Chuẩn hóa toàn bộ bối cảnh theo các lớp:
+
+- Atmosphere.
+- Terrain.
+- Road.
+- Water.
+- Architecture.
+- Environmental objects.
+- Characters.
+- Vehicles.
+- Foreground.
+- Lighting and effects.
+- HUD and interface.
+
+Tất cả lớp phải dùng chung phép chiếu và world coordinate system.
+
+Không để mặt đất thuộc góc nhìn từ trên xuống nhưng công trình lại thuộc ảnh phối cảnh chính diện không tương thích.
+
+Tường phải đứng thẳng trên mặt đất.
+
+Mái, cửa, cửa sổ, bậc thềm và sân phải liên kết đúng cấu trúc.
+
+Camera không được làm nhân vật và công trình biến đổi tỷ lệ độc lập.
+
+Sử dụng depth sorting và occlusion mask để nhân vật có thể đi phía sau cây, cột và kiến trúc một cách tự nhiên.
+
+Không dùng z-index tùy tiện để giả lập chiều sâu.
+
+## 10. HIỆU CHỈNH TRƯỜNG FPT HUẾ
+
+Sử dụng toàn bộ ảnh và video thực tế chủ dự án đã cung cấp.
+
+Hiệu chỉnh:
+
+- Bản đồ tổng quan trường.
+- Khuôn viên.
+- Cổng chính.
+- Sân trường.
+- Sảnh chính.
+- Thư viện Gamma 1.01.
+- F-STAR Corner.
+- Đàn piano.
+- Khu vực bàn cờ.
+- Bảng 20/11.
+- Điểm đón xe.
+
+Giữ đúng kiến trúc và vị trí tương đối đã xác minh.
+
+Không dùng ảnh mặt tiền trường dán lên một mặt phẳng sân.
+
+Không để học sinh cao gần bằng tòa nhà hoặc lớn hơn cửa ra vào.
+
+Phân biệt bản đồ tổng quan với cảnh khám phá ở tỷ lệ con người.
+
+Ở thư viện, bảo toàn vị trí cửa kính, quầy thủ thư, kệ sách, bàn đọc, đèn trần và các lối đi theo tư liệu đã có.
+
+Tường kính là vật cản, chỉ được đi qua vị trí cửa.
+
+Không cho nhân vật leo lên bàn, kệ sách, đàn piano hoặc bàn cờ.
+
+## 11. ĐỒ HỌA RIÊNG CHO 8 TRẠM
+
+Chỉ thay tài nguyên chưa đạt chuẩn. Giữ các cảnh minh họa đẹp và chính xác đã có.
+
+TRẠM 01 — MẬT MÃ VÙNG ĐẤT CỔ
+
+- Tháp Phú Diên đúng hình dạng thực tế.
+- Không gian khảo cổ.
+- Địa tầng.
+- Gạch Chăm.
+- Mộ chum chính xác theo tư liệu.
+- Hiện vật có thể phóng to.
+- Không sử dụng tháp Chăm hoặc bình gốm tùy ý thay thế.
+
+TRẠM 02 — THEO DÒNG LỊCH SỬ
+
+- Trung tâm Văn hóa Huyền Trân.
+- Cổng, sân, kiến trúc thờ tự và cảnh quan đồi núi theo tư liệu.
+- Không gian lịch sử và tư liệu số.
+- Không dùng Ngọ Môn hoặc cung điện khác thay thế.
+
+TRẠM 03 — CỐ ĐÔ TRIỀU NGUYỄN
+
+- Cửa Ngăn.
+- Ngọ Môn.
+- Lầu Ngũ Phụng.
+- Mái ngói.
+- Nền đài.
+- Tường thành.
+- Sân.
+- Lối vào.
+- Hào nước và cảnh quan đúng tư liệu.
+
+Không gộp Cửa Ngăn, Ngọ Môn, Kinh thành và Hoàng thành thành cùng một kiến trúc.
+
+Không tự tạo hồ sen, cầu hoặc công trình sai vị trí.
+
+TRẠM 04 — DẤU CHÂN NGƯỜI ĐI TRƯỚC
+
+- Bảo tàng Hồ Chí Minh tại Huế.
+- Không gian trưng bày lịch sử và cách mạng.
+- Tư liệu được xác minh.
+- Không trùng nội dung Trạm 06.
+
+TRẠM 05 — ĐÔI TAY GIỮ HỒN DI SẢN
+
+- Làng Sình.
+- Nhà nghệ nhân Kỳ Hữu Phước.
+- Không gian chế tác tranh.
+- Mộc bản.
+- Giấy in.
+- Khay màu.
+- Giá treo và phơi tranh.
+- Bàn thực hành.
+
+Không sử dụng tranh Đông Hồ, Hàng Trống hoặc tranh Trung Quốc thay thế tranh làng Sình.
+
+TRẠM 06 — THANH ÂM XỨ HUẾ
+
+- Bến thuyền Tòa Khâm.
+- Sông Hương.
+- Thuyền rồng.
+- Không gian Ca Huế.
+- Nhạc cụ.
+- Nghệ nhân.
+
+Nhân vật lên thuyền qua điểm tiếp cận hợp lệ.
+
+TRẠM 07 — HUẾ, BẢN HÒA CA THIÊN NHIÊN
+
+- Rú Chá.
+- Rừng ngập mặn.
+- Cây chá.
+- Mặt nước.
+- Cảnh quan sinh thái.
+- Lối tham quan theo tư liệu.
+
+Không cho nhân vật đi trên mặt nước hoặc tán cây.
+
+TRẠM 08 — HUẾ HÔM NAY, HUẾ NGÀY MAI
+
+- Công viên Thương Bạc.
+- Không gian ven sông.
+- Cây xanh.
+- Đường đi bộ.
+- Hoạt động bảo vệ môi trường.
+- Phát triển đô thị bền vững.
+
+Phân biệt địa danh thực tế và mô hình tương lai.
+
+Các khu vực học tập được thiết kế bổ sung phải được ghi rõ là mô phỏng nếu không tồn tại thật ở địa điểm.
+
+---
+
+# PHASE C — BỔ SUNG ĐẦY ĐỦ DỊCH VỤ ĐẠI NỘI
+
+## 12. MỞ RỘNG TRẠM 03 THÀNH HÀNH TRÌNH THAM QUAN
+
+Luồng bắt buộc:
+
+Điểm xuống xe → Phố dịch vụ → Cửa hàng nón lá → Cửa hàng thuê áo dài → Cửa Ngăn → Khu vực bán vé → Máy bán nước tự động → Ngọ Môn → Gặp hướng dẫn viên → Nhiệm vụ → Nhận dấu hộ chiếu.
+
+Các cửa hàng và điểm dịch vụ phải xuất hiện trực tiếp trong thế giới game, có kiến trúc, nhân viên, vật thể và vùng tương tác.
+
+Không chỉ thêm biểu tượng hoặc nút trên thanh menu.
+
+Không bắt buộc học sinh phải mua đồ để được tiếp tục hành trình.
+
+Nếu chưa xác minh vị trí thực tế của cửa hàng và quầy dịch vụ, thiết kế chúng như khu dịch vụ mô phỏng, không gắn tọa độ giả vào bản đồ GIS.
+
+## 13. CỬA HÀNG NÓN LÁ HUẾ
+
+Thiết kế cửa hàng 2D hoàn chỉnh trước khu vực tiếp cận Cửa Ngăn.
+
+Có:
+
+- Mái hoặc gian hàng.
+- Giá treo nón.
+- Nón lá truyền thống.
+- Nón bài thơ.
+- Nón trang trí nghệ thuật.
+- Nhân viên cửa hàng.
+- Biển hiệu.
+- Không gian để người chơi đứng tương tác.
+
+Khi đến gần cửa hàng, hiển thị nút Xem nón lá.
+
+Giao diện:
+
+- Hình ảnh sản phẩm.
+- Tên.
+- Giá xu.
+- Giới thiệu văn hóa.
+- Thử trực tiếp trên avatar.
+- Mua.
+- Trang bị.
+- Bỏ về.
+
+Giá đề xuất nếu hệ thống chưa có bảng giá:
+
+- Nón lá thường: 25 xu.
+- Nón bài thơ: 40 xu.
+- Nón nghệ thuật: 50 xu.
+
+Nón được thêm vào Inventory và có thể trang bị từ túi đồ.
+
+Nón phải đi theo đầu, hướng nhìn và animation của nhân vật.
+
+## 14. CỬA HÀNG THUÊ ÁO DÀI
+
+Tạo cửa hàng có:
+
+- Giá treo áo dài.
+- Trang phục nhiều màu.
+- Gương soi.
+- Khu thử đồ.
+- Nhân viên.
+- Không gian đi bộ.
+
+Cho phép nhân vật thực sự bước vào hoặc tương tác từ vị trí hợp lệ.
+
+Các lựa chọn:
+
+- Áo dài nam.
+- Áo dài nữ.
+- Tím Huế.
+- Trắng.
+- Xanh ngọc.
+- Đỏ.
+- Vàng nhạt.
+- Áo dài họa tiết truyền thống.
+
+Giao diện thử đồ hiển thị avatar toàn thân, hỗ trợ đổi góc nhìn trước, sau và bên.
+
+Không thay người chơi bằng một nhân vật có sẵn.
+
+Giữ nguyên:
+
+- Khuôn mặt.
+- Kiểu tóc.
+- Màu da.
+- Tỷ lệ cơ thể.
+- Phụ kiện đã chọn.
+
+Áo dài phải có tà trước, tà sau, quần dài và chuyển động mềm mại.
+
+Không cắt tà áo ngang thắt lưng.
+
+Không dùng một hình chữ nhật làm thân áo.
+
+Giá thuê đề xuất:
+
+- Áo dài cơ bản: 30 xu.
+- Áo dài họa tiết: 50 xu.
+
+Khi thuê:
+
+1. Kiểm tra số dư.
+2. Xác nhận.
+3. Trừ xu đúng một lần.
+4. Lưu thông tin thuê.
+5. Tự động trang bị nếu người chơi chọn.
+6. Giữ nguyên trang phục qua tất cả phân cảnh Đại Nội.
+7. Cho phép trả đồ và khôi phục trang phục ban đầu khi kết thúc chuyến tham quan.
+
+Không thuê áo dài vẫn được thực hiện toàn bộ nhiệm vụ.
+
+## 15. ĐI QUA CỬA NGĂN
+
+Phải sử dụng đúng kiến trúc Cửa Ngăn theo tư liệu.
+
+Vòm cửa là một khoảng không gian thực sự có thể đi xuyên qua.
+
+Nhân vật:
+
+- Tiến thẳng đến cửa.
+- Quay mặt theo hướng di chuyển.
+- Đi vào vòm cửa theo chiều sâu.
+- Được che khuất phù hợp với kiến trúc.
+- Xuất hiện ở vị trí hợp lệ trong cảnh tiếp theo.
+
+Không chạy ngang mặt tiền cửa.
+
+Không đi xuyên tường.
+
+Không leo qua nóc cổng.
+
+Nếu sử dụng phương tiện, tuân thủ tuyến tiếp cận hợp lệ; chuyển sang đi bộ tại khu vực không cho phép xe đi vào.
+
+## 16. QUẦY BÁN VÉ
+
+Bổ sung một quầy bán vé có thể nhìn thấy rõ trong khu vực tham quan.
+
+Có:
+
+- Nhân viên bán vé.
+- Mái quầy.
+- Bảng thông tin.
+- Cửa giao dịch.
+- Hàng chờ.
+- Biển chỉ dẫn.
+- Máy bán nước bên cạnh.
+
+Khi đến gần quầy, hiển thị:
+
+"Nhận vé tham quan Đại Nội".
+
+Cho phép học sinh nhận vé học tập miễn phí.
+
+Vé phải có thiết kế đồ họa riêng và được lưu vào túi đồ hoặc hộ chiếu.
+
+Thông tin:
+
+- Mã vé.
+- Tên địa điểm.
+- Tên hiển thị người chơi.
+- Trạng thái vé.
+- Lượt tham quan.
+
+Không mua hoặc nhận lại vé ở từng nhiệm vụ trong cùng lượt tham quan.
+
+Vé trong game không phải vé thật ngoài đời.
+
+Sau khi nhận vé, cho phép học sinh đi đến khu vực gặp hướng dẫn viên.
+
+## 17. MÁY BÁN NƯỚC TỰ ĐỘNG
+
+Đặt máy bán nước cạnh quầy vé, không chỉ xuất hiện trong menu.
+
+Thiết kế chi tiết:
+
+- Mặt kính.
+- Các hàng chai nước.
+- Bảng giá.
+- Màn hình.
+- Nút chọn.
+- Ngăn nhận nước.
+
+Khi học sinh tương tác, mở giao diện mua nước có hình sản phẩm.
+
+Giá đề xuất:
+
+- Nước suối: 5 xu.
+- Nước khoáng: 10 xu.
+- Nước trái cây: 15 xu.
+
+Luồng:
+
+Chọn nước → Kiểm tra xu → Xác nhận → Thanh toán → Animation nước rơi xuống ngăn → Nhận vật phẩm.
+
+Có âm thanh nhẹ và hiệu ứng giao dịch.
+
+Cho phép lấy nước, lưu trong túi đồ hoặc sử dụng.
+
+Không buộc học sinh mua nước mới được tham quan.
+
+Không tự tạo cơ chế mất máu hoặc phạt vì không mua nước.
+
+## 18. TƯƠNG TÁC VÀ TRẢI NGHIỆM VĂN HÓA
+
+Lồng ghép các nội dung ngắn:
+
+- Tìm hiểu nón bài thơ Huế.
+- Cấu tạo và đặc trưng áo dài.
+- Quy tắc ứng xử tại di tích.
+- Bảo vệ môi trường.
+- Quản lý xu.
+- Chụp ảnh lưu niệm.
+
+Bố trí điểm chụp ảnh có thể lưu hình nhân vật đang mặc áo dài và nón lá trong bối cảnh Đại Nội.
+
+Không yêu cầu AI sinh ảnh mới mỗi lần chụp.
+
+Sử dụng chính đồ họa game đang render.
+
+---
+
+# PHASE D — TÍCH HỢP LỘ TRÌNH THỰC TẾ TRẠM 02 VÀ TRẠM 05
+
+## 19. DỮ LIỆU ĐỊA LÝ ĐÃ XÁC NHẬN
+
+Tọa độ WGS84 theo điểm địa danh trong các liên kết Google Maps do chủ dự án cung cấp.
+
+Điểm xuất phát:
+
+FPT School Huế:
+
+- Latitude: 16.4591559
+- Longitude: 107.6295939
+
+Trạm 02 — Trung tâm Văn hóa Huyền Trân:
+
+- Latitude: 16.4177941
+- Longitude: 107.6084502
+- Địa chỉ tham chiếu: 151 Thiên Thai, Huế.
+
+Nguồn:
+
+https://maps.app.goo.gl/5tEBT6H22445B6Wp7
+
+Trạm 05 — Tranh làng Sình, Nghệ nhân Kỳ Hữu Phước:
+
+- Latitude: 16.5225155
+- Longitude: 107.5762058
+- Lại Ân, Dương Nỗ, Huế.
+
+Nguồn:
+
+https://maps.app.goo.gl/4vZqJDRxwL9ScgH3A
+
+Cập nhật marker 02 và 05.
+
+Không tự thay đổi vị trí các trạm còn lại.
+
+Tọa độ địa danh không mặc định là tọa độ chính xác của cửa vào, bãi đỗ xe hoặc điểm xuống xe.
+
+## 20. LỘ TRÌNH TRẠM 02
+
+Route ID: FPT_TO_H02.
+
+Khoảng cách tham chiếu: 8,8 km.
+
+Thời gian ô tô tham chiếu: 16 phút.
+
+Thứ tự cảnh:
+
+T02_01:
+
+FPT School Huế đến Võ Chí Công — 550 m.
+
+T02_02:
+
+Rẽ trái vào Võ Chí Công / QL49 — 5,1 km.
+
+T02_03:
+
+Rẽ trái vào Tam Thai — 2,8 km.
+
+T02_04:
+
+Rẽ trái tại khu vực di tích Chín Hầm — 400 m.
+
+T02_05:
+
+Đến Trung tâm Văn hóa Huyền Trân.
+
+Tái sử dụng cảnh xuất phát nếu đúng địa điểm.
+
+Thể hiện quá trình chuyển đổi cảnh quan từ đường lớn sang khu dân cư, vùng ngoại vi và điểm đến theo tư liệu.
+
+Không sử dụng cảnh cầu Phú Xuân hoặc ngã Sáu Hùng Vương cho tuyến này.
+
+Thời lượng game đề xuất 50–75 giây.
+
+Đến nơi, xuống xe, đi bộ vào khu tham quan và gặp hướng dẫn viên Trạm 02.
+
+## 21. LỘ TRÌNH TRẠM 05
+
+Route ID: FPT_TO_H05.
+
+Khoảng cách tham chiếu: 15 km.
+
+Thời gian ô tô tham chiếu: 21 phút.
+
+Thứ tự cảnh:
+
+T05_01:
+
+FPT School Huế đến Võ Chí Công — 550 m.
+
+T05_02:
+
+Rẽ phải vào Võ Chí Công / QL49 — 3,9 km.
+
+T05_03:
+
+Tiếp tục vào Võ Văn Kiệt — 4,2 km.
+
+T05_04:
+
+Tiếp tục QL49B — 300 m.
+
+T05_05:
+
+Tại vòng xuyến, đi theo lối ra thứ ba để vào ĐT2 — 5,6 km.
+
+T05_06:
+
+Rẽ phải vào đường địa phương — 180 m.
+
+T05_07:
+
+Rẽ phải vào đường xóm 8 tại khu vực Coffee Nhật Huy — 160 m.
+
+T05_08:
+
+Đến nhà nghệ nhân Kỳ Hữu Phước ở phía bên phải.
+
+Phương tiện phải đi theo đúng quỹ đạo vòng xuyến.
+
+Không cắt ngang đảo giao thông.
+
+Không tự đặt tên đường ở đoạn chưa xác minh.
+
+Không sử dụng hình ảnh vòng xuyến ngã Sáu Hùng Vương làm cảnh thay thế.
+
+Thời lượng game đề xuất 65–90 giây.
+
+Đến nơi, xuống xe tại vị trí hợp lệ, đi bộ đến không gian làm tranh và gặp nghệ nhân.
+
+Đặc biệt:
+
+Trạm 02 rẽ TRÁI vào Võ Chí Công.
+
+Trạm 05 rẽ PHẢI vào Võ Chí Công.
+
+Không tạo hai tuyến giống nhau rồi thay tên điểm đến.
+
+## 22. BẢO TOÀN TUYẾN TRẠM 03
+
+Giữ nguyên thứ tự hành trình đã xác định từ video Google Maps chủ dự án cung cấp.
+
+FPT → Hoàng Quốc Việt → Võ Chí Công → Tố Hữu → Tôn Đức Thắng → Lê Quý Đôn → Ngã Sáu Hùng Vương → Hà Nội → Cầu Phú Xuân → Lê Duẩn → Cửa Ngăn → Khu vực tiếp cận Ngọ Môn.
+
+Khoảng cách 7,5 km và thời gian 16 phút là thông tin tham chiếu từ video đã cung cấp.
+
+Chỉ sửa quỹ đạo sai, đồ họa, góc nhìn, camera và chuyển động.
+
+Không tự thay đổi tuyến.
+
+Ngã Sáu và cầu Phú Xuân phải đúng ảnh tham chiếu.
+
+Không nhầm cầu Phú Xuân với cầu Trường Tiền.
+
+Phân biệt đoạn xe di chuyển và đoạn người chơi đi bộ.
+
+## 23. ROUTE REGISTRY DÙNG CHUNG
+
+Mỗi tuyến gồm:
+
+- routeId.
+- sourceUrl.
+- origin.
+- destination.
+- referenceDistanceKm.
+- referenceDurationMinutes.
+- segments.
+- roadName.
+- turnDirection.
+- routeGeometry.
+- lanePath.
+- roadMask.
+- obstacleMask.
+- sceneAsset.
+- entryPoint.
+- exitPoint.
+- arrivalScene.
+- verificationStatus.
+
+Nếu chưa có polyline GIS đầy đủ, không tự tạo tọa độ trung gian rồi tuyên bố là tuyến địa lý đã xác minh.
+
+Tách quỹ đạo mô phỏng trên cảnh 2D khỏi dữ liệu tuyến GIS.
+
+Dù chưa có polyline GIS, phương tiện vẫn phải đi đúng đường được thiết kế trong từng cảnh và đúng thứ tự các đoạn đường đã biết.
+
+Mini-map phải ghi rõ là sơ đồ mô phỏng nếu chưa có hình học địa lý đầy đủ.
+
+Không sử dụng dịch vụ thu thập ảnh hoặc dữ liệu trái phép.
+
+Không gọi API trả phí khi chưa được cấp quyền.
+
+Thiết kế hệ thống để sau này bổ sung năm tuyến còn lại chỉ bằng cấu hình và asset mới.
+
+## 24. HIỂN THỊ THÔNG TIN ĐƯỜNG ĐI
+
+Trong quá trình di chuyển:
+
+- Tên đường hiện tại.
+- Hướng rẽ tiếp theo.
+- Điểm đến.
+- Phương tiện.
+- Khoảng cách tham chiếu.
+- Tiến độ.
+- Mini-map.
+- Điều chỉnh tốc độ.
+- Tạm dừng.
+- Bỏ qua.
+
+Tên đường và chỉ dẫn rẽ phải xuất hiện trước đoạn chuyển hướng khoảng 2–3 giây ở tốc độ mô phỏng thông thường.
+
+Mini-map và phương tiện sử dụng chung route progress.
+
+Không chạy hai tiến trình độc lập.
+
+---
+
+# PHASE E — NHÂN VẬT, CAMERA VÀ CHUYỂN CẢNH
+
+## 25. AVATAR RENDERER
+
+Sử dụng một hệ thống avatar duy nhất.
+
+Đồng bộ từ:
+
+Trang tạo nhân vật → Trường FPT → Thư viện → Phương tiện → 8 trạm → Túi đồ → Kết bạn → Đấu trường.
+
+Không sử dụng bộ nhân vật khác nhau tại mỗi trạm.
+
+Giữ gương mặt, kiểu tóc, trang phục và phụ kiện.
+
+Bổ sung góc nhìn trước, sau, trái, phải và góc chéo nếu asset hỗ trợ.
+
+Animation:
+
+- Idle.
+- Walk.
+- Run.
+- Talk.
+- Sit.
+- Board vehicle.
+- Exit vehicle.
+- Cycle.
+- Celebrate.
+
+Foot anchor đặt ở vị trí tiếp xúc mặt đất.
+
+NPC có nhận diện riêng và không dùng nhầm avatar của người chơi.
+
+Khi đối thoại, hai nhân vật quay về phía nhau.
+
+Không xuất hiện hai sprite người chơi trong cùng một cảnh.
+
+## 26. WALKABLE AREA VÀ PATHFINDING
+
+Áp dụng cho tất cả bản đồ có thể di chuyển.
+
+- Walkable polygon.
+- Collision polygon.
+- Navigation graph.
+- Obstacle avoidance.
+- Interaction radius.
+- Safe spawn point.
+- Portal.
+
+Click-to-move, WASD, joystick và tự động dẫn đường đều phải tuân thủ vùng di chuyển hợp lệ.
+
+Hiển thị đường dẫn bằng nét đứt, dấu chân hoặc mũi tên nhỏ.
+
+Đường dẫn không xuyên tường, bàn, cây, hồ nước, kệ sách hoặc công trình.
+
+Tự ẩn khi học sinh đến đích.
+
+## 27. CHUYỂN CẢNH
+
+Không dùng hiệu ứng trình chiếu ảnh.
+
+Sử dụng:
+
+- Camera tracking.
+- Camera easing.
+- Parallax.
+- Occlusion.
+- Transition mask.
+- Preload.
+- Chuyển động môi trường.
+- Ánh sáng.
+
+Chuyển cảnh đi qua cửa phải dựa trên chính kiến trúc cửa.
+
+Chuyển cảnh khi xe rẽ phải phù hợp hướng xe và đường.
+
+Không phóng to hoặc thu nhỏ đột ngột.
+
+Không tái phát animation lên xuống xe.
+
+---
+
+# PHASE F — HOÀN THIỆN HỆ THỐNG KINH TẾ
+
+## 28. HỆ THỐNG ĐIỂM, XU VÀ CON DẤU
+
+Phân biệt ba loại dữ liệu:
+
+- Điểm học tập: phản ánh thành tích.
+- Xu di sản: dùng cho giao dịch trong game.
+- Con dấu: xác nhận hoàn thành trạm.
+
+Không quy đổi thành tiền thật.
+
+Không sử dụng xu để mua điểm học tập, con dấu hoặc quyền vượt lớp.
+
+Tái sử dụng ví xu nếu đã tồn tại.
+
+Nếu chưa có, triển khai cơ chế mặc định có thể cấu hình:
+
+- Khởi tạo tài khoản: 200 xu, một lần duy nhất.
+- Nhận hộ chiếu lần đầu: 20 điểm và 50 xu.
+- Hoàn thành nhiệm vụ thường: 50 điểm và 30 xu.
+- Hoàn thành nhiệm vụ nâng cao: 80 điểm và 50 xu.
+- Hoàn thành một trạm: 150 điểm và 100 xu.
+- Hoàn thành tám trạm: 500 điểm và 300 xu.
+
+Không ghi đè bảng thưởng hiện hành nếu đã được phê duyệt.
+
+## 29. PHƯƠNG TIỆN VÀ CỬA HÀNG
+
+Giữ bảng giá hiện tại nếu đã có.
+
+Nếu chưa có:
+
+- Đi bộ: miễn phí.
+- Xe đưa đón FPT: miễn phí.
+- Xe đạp: 10 xu.
+- Xe buýt: 20 xu.
+- Xích lô: 25 xu.
+- Xe điện: 35 xu.
+- Taxi: 40 xu.
+- Thuyền rồng: 50 xu, chỉ tại tuyến phù hợp.
+
+Mọi học sinh phải có ít nhất một lựa chọn tiếp cận nội dung học tập miễn phí.
+
+Chỉ bật các phương tiện phù hợp với tuyến hoặc ghi rõ tính chất mô phỏng.
+
+Tất cả cửa hàng Đại Nội phải sử dụng cùng ví xu.
+
+## 30. KIỂM SOÁT GIAO DỊCH
+
+- Wallet HUD hiển thị xuyên suốt.
+- Lịch sử cộng và trừ xu.
+- Transaction ID.
+- Atomic transaction.
+- Idempotency.
+- Không số dư âm.
+- Không nhận thưởng lặp.
+- Không thanh toán hai lần.
+- Không mất vật phẩm khi tải lại.
+- Hoàn xu đúng một lần khi giao dịch thất bại và đủ điều kiện.
+
+Sử dụng backend hiện có để lưu và xác thực giao dịch.
+
+Không chỉ dùng localStorage như cơ sở dữ liệu chính của hệ thống nhiều người chơi.
+
+Nếu chưa có backend phù hợp, không trình bày số dư thử nghiệm là ví trực tuyến hoàn chỉnh.
+
+---
+
+# PHASE G — KẾT BẠN VÀ ĐẤU TRƯỜNG DI SẢN
+
+## 31. TRUNG TÂM KẾT BẠN
+
+Bổ sung chức năng Kết bạn tại thanh điều hướng chính và khu vực tương tác trong game.
+
+Các chức năng:
+
+- Tìm theo Explorer ID hoặc tên hiển thị được phép.
+- Gửi lời mời.
+- Chấp nhận.
+- Từ chối.
+- Hủy lời mời.
+- Danh sách bạn bè.
+- Trạng thái trực tuyến thực tế.
+- Mời tham gia thử thách.
+- Chặn.
+- Báo cáo.
+
+Không tạo tài khoản học sinh giả hoặc trạng thái online giả.
+
+Hạn chế tìm kiếm và tương tác theo phạm vi trường học được phép.
+
+Không hiển thị thông tin liên hệ cá nhân.
+
+Ưu tiên hệ thống câu giao tiếp nhanh. Chat tự do chỉ triển khai nếu có cơ chế quản lý và kiểm duyệt phù hợp cho học sinh.
+
+## 32. ĐẤU TRƯỜNG DI SẢN
+
+Tạo một khu vực game riêng có thiết kế 2D đẹp, truy cập được từ trường FPT, bản đồ hoặc menu chính.
+
+Tên khu vực: ĐẤU TRƯỜNG DI SẢN.
+
+Không chỉ tạo một modal có các nút không hoạt động.
+
+Giao diện gồm:
+
+- Avatar.
+- Cấp độ.
+- Điểm học tập.
+- Thành tích.
+- Danh sách đối thủ được phép.
+- Phòng thi đấu.
+- Lịch sử trận.
+- Bảng xếp hạng.
+- Nút luyện tập.
+- Nút thi đấu.
+- Nút thách đấu.
+- Nút vượt lớp.
+
+Các chế độ phải được triển khai thành luồng chức năng hoàn chỉnh.
+
+## 33. CHẾ ĐỘ LUYỆN TẬP
+
+Học sinh có thể luyện tập cá nhân với nhiều loại thử thách từ nội dung đã được mở khóa.
+
+- Nhận diện hiện vật.
+- Giải mã địa danh.
+- Ghép bản đồ.
+- Xác định vị trí.
+- Sắp xếp trục thời gian.
+- Giải mã ký hiệu.
+- Quan sát và suy luận.
+- Phục dựng tranh.
+- Nhận diện kiến trúc.
+- Thử thách trí nhớ.
+
+Có phản hồi và giải thích sau câu hỏi.
+
+Không cấp xu không giới hạn khi chơi lại.
+
+## 34. CHẾ ĐỘ THI ĐẤU
+
+Hỗ trợ:
+
+- Thi đấu cùng lớp.
+- Thi đấu cùng khối.
+- Thi đấu liên lớp.
+- Sự kiện do giáo viên tổ chức.
+
+Giáo viên có thể cấu hình:
+
+- Tên cuộc thi.
+- Khối lớp.
+- Nội dung.
+- Số vòng.
+- Thời lượng.
+- Số người.
+- Hình thức cá nhân hoặc đội.
+- Thời gian mở và đóng.
+- Quy tắc tính điểm.
+
+Tính điểm ưu tiên mức độ chính xác, sau đó mới sử dụng thời gian làm tiêu chí phụ khi phù hợp.
+
+Có điều chỉnh thời gian dành cho học sinh cần hỗ trợ.
+
+Không để học sinh thuộc lớp khác hoặc không có quyền tham gia tự ý vào cuộc thi.
+
+## 35. CHẾ ĐỘ THÁCH ĐẤU
+
+Hỗ trợ thách đấu trực tiếp giữa hai học sinh.
+
+Luồng:
+
+Chọn bạn → Gửi lời mời → Đối phương chấp nhận → Chọn bộ thử thách → Vào phòng → Đếm ngược → Thi đấu → Công bố kết quả → Xem giải thích → Nhận thưởng hợp lệ.
+
+Yêu cầu:
+
+- Đồng bộ thời gian giữa hai người chơi.
+- Bộ thử thách tương đương về độ khó.
+- Không hiển thị đáp án của đối phương khi trận chưa kết thúc.
+- Điểm được backend xác thực.
+- Có xử lý mất kết nối.
+- Có thể từ chối hoặc rời lời mời.
+- Không ghép học sinh với tài khoản giả.
+
+Có thể bổ sung chế độ nhóm 2–4 người nếu backend hiện tại hỗ trợ ổn định.
+
+Không đặt cược xu.
+
+Không trừ xu của người thua.
+
+## 36. CHẾ ĐỘ VƯỢT LỚP
+
+Tên hiển thị: THỬ THÁCH VƯỢT LỚP.
+
+Đây là chế độ mở rộng kiến thức và tư duy, không phải tự động thay đổi khối lớp học sinh trong hệ thống nhà trường.
+
+Học sinh lớp 6 có thể mở thử thách lớp 7.
+
+Học sinh lớp 7 có thể mở thử thách lớp 8.
+
+Học sinh lớp 8 có thể mở thử thách chuyên sâu dựa trên nội dung được giáo viên phê duyệt.
+
+Điều kiện đề xuất:
+
+- Hoàn thành nhiệm vụ nền tảng tương ứng.
+- Đạt tối thiểu 80% bài kiểm tra năng lực.
+- Đáp ứng điều kiện do giáo viên cấu hình.
+- Có phê duyệt của giáo viên nếu được yêu cầu.
+
+Không dùng xu để mua quyền vượt lớp.
+
+Thiết kế nhiều dạng thử thách:
+
+- Mật mã Morse.
+- Giải mã ký hiệu giả lập.
+- Suy luận từ tư liệu.
+- Phát hiện dữ kiện sai.
+- Tìm mối liên hệ lịch sử.
+- Đọc bản đồ nâng cao.
+- Giải quyết vấn đề địa lý.
+- So sánh di sản.
+- Phục dựng hiện vật.
+- Xử lý tình huống bảo tồn di sản.
+
+Mỗi thử thách có mục tiêu học tập, độ khó, dữ liệu đã xác minh và phản hồi.
+
+Thưởng huy hiệu, điểm và xu theo quy định.
+
+Không tự ý thay đổi kết quả đánh giá chính khóa.
+
+## 37. BẢNG XẾP HẠNG
+
+Cho phép lọc:
+
+- Theo lớp.
+- Theo khối.
+- Theo tuần.
+- Theo tháng.
+- Theo sự kiện.
+- Theo thành tích vượt lớp.
+
+Chỉ hiển thị dữ liệu phù hợp phạm vi được phép.
+
+Không xếp hạng bằng số xu đang sở hữu.
+
+Không công khai dữ liệu cá nhân hoặc thông tin học tập nhạy cảm.
+
+Không thiết kế cơ chế bêu tên người thua hoặc học sinh có thành tích thấp.
+
+## 38. TÍCH HỢP BACKEND THI ĐẤU
+
+Kiểm tra backend hiện có trước khi triển khai.
+
+Cần các thực thể tương đương:
+
+- FriendRequests.
+- Friendships.
+- ChallengeInvitations.
+- GameRooms.
+- MatchParticipants.
+- MatchQuestions.
+- MatchResults.
+- Leaderboards.
+- AdvancedLearningProgress.
+- TeacherEvents.
+- WalletTransactions.
+
+Thực hiện phân quyền cho học sinh, giáo viên và quản trị viên.
+
+Kết quả và giao dịch phải được kiểm tra phía server.
+
+Nếu project chưa có backend hoặc chức năng realtime, triển khai bằng dịch vụ hiện có nếu được hỗ trợ.
+
+Không giả lập multiplayer bằng cách tạo đối thủ ảo rồi gọi đó là thi đấu trực tuyến.
+
+Chế độ luyện tập AI, nếu có, phải ghi rõ là luyện tập với AI.
+
+Bất kỳ tính năng nào chưa có đủ điều kiện kỹ thuật để hoạt động thực sự phải được ghi BLOCKED, không được báo hoàn thành.
+
+---
+
+# PHASE H — NÂNG CẤP TRÒ CHƠI VÀ MISSIONSTAGE
+
+## 39. MISSIONSTAGE DÙNG CHUNG
+
+Tất cả nhiệm vụ phải:
+
+- Sử dụng khung hiển thị đủ lớn.
+- Tận dụng diện tích 16:9.
+- Có chữ rõ ràng, tương phản cao.
+- Không sử dụng nền trong suốt làm chữ khó đọc.
+- Không bị thu nhỏ ở chính giữa màn hình.
+- Có header và thanh điều khiển ổn định.
+- Có hình ảnh đủ lớn.
+- Có nút hoàn thành dễ tiếp cận.
+
+Không để nhân vật hoặc NPC đè lên câu hỏi và nút bấm.
+
+Chuyển sang MissionMode thì tạm dừng input di chuyển của world và ẩn lớp nhân vật thế giới đúng cách.
+
+Khi kết thúc, khôi phục chính xác vị trí nhân vật.
+
+## 40. NÂNG CAO CHẤT LƯỢNG 45 NHIỆM VỤ
+
+Giữ nguyên nguồn học liệu, mục tiêu, ID và tiến trình đã xây dựng.
+
+Không biến toàn bộ nhiệm vụ thành đọc đoạn văn rồi ghép dữ kiện.
+
+Tái sử dụng các game template:
+
+- Khai quật khảo cổ.
+- Phục dựng mộ chum.
+- Kính lúp tìm dấu vết.
+- Giải mã kiến trúc.
+- Phục dựng sa bàn.
+- Thám hiểm bản đồ.
+- Trục thời gian tương tác.
+- Phân tích chứng cứ.
+- In tranh làng Sình.
+- Tô màu tranh.
+- Nhận diện âm thanh.
+- Khám phá nhạc cụ.
+- Điều chỉnh dòng chảy.
+- Mô phỏng sinh thái.
+- Quy hoạch đô thị bền vững.
+- Giải mật mã.
+- Truy tìm manh mối.
+
+Mỗi nhiệm vụ có:
+
+- Đồ họa hoặc tư liệu trực quan.
+- Thao tác chơi.
+- Phản hồi tức thời.
+- Mục tiêu rõ.
+- Gợi ý học tập.
+- Kết quả.
+- Phần giải thích.
+
+Không sử dụng chung một giao diện ghép thẻ cho tất cả 45 nhiệm vụ.
+
+Ưu tiên sửa template dùng chung để tiết kiệm tài nguyên.
+
+---
+
+# PHASE I — BẢN ĐỒ VÀ TỐI ƯU HIỆU SUẤT
+
+## 41. BẢN ĐỒ VIỆT NAM VÀ HUẾ
+
+Không sử dụng bản đồ tự vẽ sai hình dạng.
+
+Dùng dữ liệu địa lý hợp lệ đã được xác minh.
+
+Giữ đúng hình dạng lãnh thổ, đường bờ biển và vị trí các đảo.
+
+Thể hiện:
+
+- Phú Quốc.
+- Côn Đảo.
+- Quần đảo Hoàng Sa (Việt Nam).
+- Quần đảo Trường Sa (Việt Nam).
+- Biển Đông.
+
+Không tạo đảo bằng các chấm ngẫu nhiên.
+
+Bản đồ Huế:
+
+- Hình dạng địa lý chính xác.
+- Hiển thị tám marker.
+- Không dồn sáu trạm thành một tọa độ giả.
+- Chỉ hiện tên trạm khi tương tác theo thiết kế hiện hành.
+- Sử dụng zoom, inset hoặc đường dẫn nhãn để tránh chồng lấn.
+- Không di chuyển tọa độ thật chỉ để cân đối bố cục.
+- Không nối tất cả trạm bằng đường thẳng và gọi đó là tuyến giao thông.
+
+## 42. HIỆU SUẤT
+
+- Asset registry dùng chung.
+- Sprite atlas nếu phù hợp.
+- WebP hoặc định dạng tối ưu.
+- Lazy loading.
+- Preload cảnh tiếp theo.
+- Cache tài nguyên.
+- Giải phóng animation không sử dụng.
+- Không rerender toàn bộ React tree ở mỗi frame.
+- Không gọi AI liên tục khi người chơi di chuyển.
+- Không tạo asset trùng lặp giữa các trạm.
+- Không sử dụng hình ảnh độ phân giải thấp làm nền Full HD.
+
+Hỗ trợ màn hình 1920 × 1080, 1366 × 768 và thiết bị cảm ứng.
+
+---
+
+# PHASE J — KIỂM THỬ VÀ ĐIỀU KIỆN NGHIỆM THU
+
+## 43. THỨ TỰ THỰC HIỆN
+
+Thực hiện tuần tự trong một đợt cập nhật:
+
+1. Kiểm tra source code và tạo checkpoint.
+2. Khắc phục quỹ đạo xe, va chạm và đường đi.
+3. Chuẩn hóa renderer đồ họa 2D.
+4. Hoàn thiện Đại Nội làm cảnh mẫu.
+5. Áp dụng cho các trạm và cảnh trường học chưa đạt chuẩn.
+6. Triển khai quầy vé, máy bán nước và cửa hàng trang phục.
+7. Tích hợp tuyến Trạm 02 và 05.
+8. Đồng bộ avatar, animation, camera và chuyển cảnh.
+9. Hoàn thiện ví xu.
+10. Triển khai kết bạn, thi đấu, thách đấu và vượt lớp.
+11. Nâng cấp MissionStage và các template trò chơi.
+12. Kiểm thử hồi quy toàn bộ.
+
+Không chạy lại tất cả bước nếu chỉ một bước gặp lỗi.
+
+## 44. CHECKLIST BẮT BUỘC
+
+DI CHUYỂN:
+
+- Xe không đi xuyên nhà.
+- Xe không leo lên bụi cây.
+- Xe không đi khỏi mặt đường.
+- Xe đi đúng cung rẽ.
+- Xe đi đúng vòng xuyến.
+- Xe không di chuyển ngang trái với hướng đường.
+- Camera giữ đúng tỷ lệ.
+- Không lặp animation khi đến nơi.
+
+ĐỒ HỌA:
+
+- Không lộ cạnh ảnh ghép.
+- Không pha trộn nhiều phong cách.
+- Công trình đúng tư liệu.
+- Nhân vật thống nhất.
+- Phối cảnh đúng.
+- Không gian có chiều sâu.
+- Các trạm có bản sắc riêng.
+
+ĐẠI NỘI:
+
+- Có cửa hàng nón lá nhìn thấy được.
+- Có cửa hàng thuê áo dài nhìn thấy được.
+- Có thể thử và thay áo dài.
+- Có thể mua và trang bị nón.
+- Có quầy bán vé nhìn thấy được.
+- Có thể nhận vé.
+- Có máy bán nước nhìn thấy được.
+- Có thể mua nước và nhận vật phẩm.
+- Nhân vật đi qua Cửa Ngăn đúng hướng.
+- Vẫn hoàn thành được nhiệm vụ khi không có xu.
+
+LỘ TRÌNH:
+
+- Trạm 02 đúng tọa độ.
+- Trạm 05 đúng tọa độ.
+- Các ngã rẽ đúng thứ tự.
+- Tên đường đúng.
+- Mini-map đồng bộ.
+- Tuyến Trạm 03 không bị lỗi.
+
+KINH TẾ:
+
+- Xu hiển thị đúng.
+- Mua đồ trừ xu đúng.
+- Nhận thưởng đúng.
+- Không nhân đôi giao dịch.
+- Không mất dữ liệu khi tải lại.
+
+THI ĐẤU:
+
+- Hai tài khoản thực có thể kết bạn.
+- Có thể gửi và nhận lời mời thách đấu.
+- Có thể vào cùng một phòng.
+- Đồng bộ trạng thái trận đấu.
+- Có kết quả chính xác.
+- Có chức năng thi đấu do giáo viên tổ chức.
+- Có chế độ vượt lớp.
+- Điều kiện vượt lớp được kiểm tra.
+- Không sử dụng tài khoản hoặc trận đấu giả.
+
+HỌC TẬP:
+
+- 45 nhiệm vụ vẫn tồn tại.
+- Tám trạm đúng nội dung.
+- MissionStage rõ ràng.
+- Không có nhân vật đè lên câu hỏi.
+- Hộ chiếu và tiến trình được lưu đúng.
+
+## 45. BÁO CÁO SAU KHI CHỈNH SỬA
+
+Sau khi thực hiện, chạy build, kiểm tra lỗi console và tương tác trực tiếp trên giao diện.
+
+Kiểm tra ít nhất:
+
+- Toàn bộ tuyến Trạm 02.
+- Toàn bộ tuyến Trạm 03.
+- Toàn bộ tuyến Trạm 05.
+- Một nhiệm vụ tại mỗi trạm.
+- Giao dịch thuê áo dài.
+- Giao dịch mua nước.
+- Nhận vé.
+- Một phiên thách đấu giữa hai tài khoản thử nghiệm hợp lệ.
+- Luồng vượt lớp.
+- Khôi phục tiến trình sau tải lại.
+
+Không sử dụng dữ liệu tài khoản học sinh thật để thử giao dịch có thể làm thay đổi thành tích.
+
+Chụp screenshot các cảnh đã sửa nếu môi trường hỗ trợ.
+
+Báo cáo ngắn gọn bằng bảng:
+
+- Nhóm chức năng.
+- File đã sửa.
+- Kết quả.
+- PASS / FAIL / BLOCKED / NOT RUN.
+- Vấn đề còn tồn tại.
+
+Chỉ báo PASS khi đã thực sự kiểm tra.
+
+Không tuyên bố hoàn thành khi chỉ mới tạo UI, chưa hoàn thành backend, chưa kiểm thử hoặc phương tiện vẫn đi sai quỹ đạo.
+
+ƯU TIÊN CUỐI CÙNG:
+
+ĐÚNG ĐỊA LÝ.
+
+ĐÚNG KIẾN TRÚC.
+
+ĐỒ HỌA 2D THỐNG NHẤT.
+
+DI CHUYỂN KHÔNG XUYÊN VẬT THỂ.
+
+CHỨC NĂNG HOẠT ĐỘNG THỰC SỰ.
+
+BẢO TOÀN DỮ LIỆU.
+
+TIẾT KIỆM TÀI NGUYÊN.

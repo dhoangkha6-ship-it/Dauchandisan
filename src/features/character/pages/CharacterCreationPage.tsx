@@ -48,7 +48,9 @@ export function CharacterCreationPage() {
         skinToneId:
           (existingStoreChar.appearance.skinToneId as CharacterConfigModel['skinToneId']) ||
           'skin_natural',
-        hairStyleId: 'hair_default',
+        hairStyleId:
+          (existingStoreChar.appearance.hairStyleId as CharacterConfigModel['hairStyleId']) ||
+          'hair_default',
         hairColorId:
           (existingStoreChar.appearance.hairColorId as CharacterConfigModel['hairColorId']) ||
           'hair_dark_espresso',
@@ -114,6 +116,7 @@ export function CharacterCreationPage() {
           return {
             ...prev,
             skinToneId: defaults.skinToneId,
+            hairStyleId: defaults.hairStyleId,
             hairColorId: defaults.hairColorId,
             faceId: defaults.faceId,
           };

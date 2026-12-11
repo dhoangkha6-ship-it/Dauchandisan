@@ -19,6 +19,7 @@ import type {
 import { evaluateMinigameAttempt } from '../assessment/AssessmentEngine';
 import { MINIGAME_ARCHETYPE_CATALOG } from './MinigameFramework';
 import { stripMissionCodePrefix } from '../../shared/components/FullscreenMissionPlayer';
+import { getV21MissionAsset } from '../../../world/v21AssetPipeline';
 
 const BASE_CANVAS_WIDTH = 820;
 const BASE_CANVAS_HEIGHT = 460;
@@ -210,6 +211,7 @@ export function CanvasMinigameHost({
   };
 
   const archetypeInfo = MINIGAME_ARCHETYPE_CATALOG[module.archetype];
+  const v21Asset = getV21MissionAsset(module.gameId);
 
   const hostNode = (
     <div
@@ -315,22 +317,36 @@ export function CanvasMinigameHost({
             className="rounded-xl border-2 border-[#C5AA78] bg-[#FFF9ED] shadow-md touch-none"
           />
 
-          {/* Stage: Solid High-Contrast Intro Overlay */}
+          {/* Stage: Solid High-Contrast Intro Overlay with Verified Real V16.4 Archaeological Visual */}
           {phase === 'INTRO' && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#FFF9ED] p-6 text-[#20332E] opacity-100">
-              <div className="w-full max-w-2xl rounded-3xl border-2 border-[#D9A441] bg-white p-7 text-center shadow-lg sm:p-8">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#194C42] text-[#D9A441]">
-                  <Sparkles className="h-8 w-8" />
-                </div>
-                <h3 className="mt-4 font-display text-2xl font-bold text-[#194C42] sm:text-3xl">
+            <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#FFF9ED] p-4 text-[#20332E] opacity-100 sm:p-6">
+              <div className="w-full max-w-3xl rounded-3xl border-2 border-[#D9A441] bg-white p-6 text-center shadow-lg sm:p-7">
+                {v21Asset ? (
+                  <div className="mx-auto mb-4 overflow-hidden rounded-2xl border-2 border-[#DFCBA4] bg-[#FAF4E5]">
+                    <img
+                      src={v21Asset.sourceAssetPath}
+                      alt={cleanGameTitle}
+                      data-testid={`v21-mission-asset-${module.gameId}`}
+                      className="h-44 w-full object-cover sm:h-52"
+                    />
+                    <p className="bg-[#194C42] px-3 py-1.5 text-xs font-extrabold text-[#F8CC65]">
+                      Tư liệu trực quan thực tế · {v21Asset.completionCondition}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#194C42] text-[#D9A441]">
+                    <Sparkles className="h-8 w-8" />
+                  </div>
+                )}
+                <h3 className="mt-2 font-display text-2xl font-bold text-[#194C42] sm:text-3xl">
                   {cleanGameTitle}
                 </h3>
-                <p className="mt-3 text-lg leading-relaxed text-[#20332E]">
+                <p className="mt-2 text-base leading-relaxed text-[#20332E] sm:text-lg">
                   {module.instructions}
                 </p>
-                <div className="mt-5 rounded-2xl border-2 border-[#DFCBA4] bg-[#FFF9ED] p-4 text-left text-base text-[#20332E]">
+                <div className="mt-4 rounded-2xl border-2 border-[#DFCBA4] bg-[#FFF9ED] p-4 text-left text-sm text-[#20332E] sm:text-base">
                   <p className="font-extrabold text-[#194C42]">Mục tiêu học tập:</p>
-                  <ul className="mt-2 list-disc space-y-1.5 pl-5 font-medium text-[#344D46]">
+                  <ul className="mt-2 list-disc space-y-1 pl-5 font-medium text-[#344D46]">
                     {module.learningObjectives.map((obj) => (
                       <li key={obj}>{obj}</li>
                     ))}
@@ -340,7 +356,7 @@ export function CanvasMinigameHost({
                   type="button"
                   data-testid="minigame-start-btn"
                   onClick={handleStart}
-                  className="mt-6 inline-flex min-h-[52px] cursor-pointer items-center gap-2 rounded-2xl bg-[#194C42] px-8 py-3 text-lg font-extrabold text-[#FFF9ED] shadow-md transition hover:bg-[#133A32]"
+                  className="mt-5 inline-flex min-h-[50px] cursor-pointer items-center gap-2 rounded-2xl bg-[#194C42] px-8 py-3 text-base font-extrabold text-[#FFF9ED] shadow-md transition hover:bg-[#133A32] sm:text-lg"
                 >
                   <Play className="h-5 w-5 text-[#D9A441]" />
                   <span>Bắt đầu thử thách</span>

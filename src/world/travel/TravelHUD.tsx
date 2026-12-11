@@ -118,7 +118,7 @@ export function TravelHUD({
         {/* Top-Left Slim Journey Plaque */}
         <div
           data-testid="travel-hud-header"
-          className="pointer-events-auto max-w-md rounded-2xl border border-[#D5A64A]/85 bg-[#FFFDF8]/92 px-3 py-2 text-[#1B332B] shadow-lg backdrop-blur-sm"
+          className="pointer-events-auto max-w-md rounded-2xl border border-[#D5A64A]/85 bg-[#FFFDF8]/95 px-3 py-2 text-[#1B332B] shadow-lg"
         >
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#164E3F] text-[#F5C451]">
@@ -130,11 +130,13 @@ export function TravelHUD({
                   {snapshot.scene.sceneId} · {MODE_LABELS[snapshot.mode]}
                 </span>
                 <span className="text-[#94A3B8]">•</span>
-                <span>{pointCostPaid > 0 ? `${pointCostPaid} điểm` : 'Miễn phí'}</span>
+                <span className="text-[#164E3F]">
+                  {viewMode === 'INTERIOR_WINDOW' ? 'Góc nhìn hành khách' : 'Góc nhìn ngoài xe'}
+                </span>
                 {route.referenceDistanceKm !== null && (
                   <>
                     <span className="text-[#94A3B8]">•</span>
-                    <span className="text-[#164E3F]">
+                    <span className="text-[#164E3F] tabular-nums">
                       {route.referenceDistanceKm.toFixed(1)} km · ~{route.referenceDrivingMinutes}p
                     </span>
                   </>
@@ -160,8 +162,9 @@ export function TravelHUD({
           </div>
         </div>
 
-        {/* Top-Right Compact Controls */}
-        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#D5A64A]/85 bg-[#FFFDF8]/92 p-1.5 text-[#1B332B] shadow-lg backdrop-blur-sm">
+        {/* Top-Right Compact Controls + Upper-Right Minimap Column (never overlaps lower cabin seats) */}
+        <div className="flex flex-col items-end gap-2">
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#D5A64A]/85 bg-[#FFFDF8]/95 p-1.5 text-[#1B332B] shadow-lg">
           <button
             type="button"
             data-testid="transit-mute-btn"
@@ -242,29 +245,11 @@ export function TravelHUD({
             <span>Bỏ qua</span>
           </button>
         </div>
-      </div>
 
-      {/* V14.0 §04 — Dynamic Road Name & Turn Signage (sourced strictly from RouteRegistry) */}
-      {(showEnteringRoadSign || showUpcomingTurnSign) && (
-        <div
-          data-testid="travel-road-sign-banner"
-          className="pointer-events-none mx-auto mt-2 flex items-center gap-2.5 rounded-2xl border-2 border-[#F5C451] bg-[#144B3C]/94 px-4 py-2 text-[#FFFDF5] shadow-xl backdrop-blur-sm"
-        >
-          <span className="rounded-lg bg-[#F5C451] px-2 py-0.5 text-[10px] font-black tracking-wide text-[#133A2E] uppercase">
-            {activeRoadSignTag}
-          </span>
-          <span className="text-sm font-black tracking-tight sm:text-base">
-            {activeRoadSignTitle}
-          </span>
-        </div>
-      )}
-
-      {/* Bottom Area: Verified Route Minimap ONLY when route is verified + Optional Landmark Caption */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
         {hasVerifiedRouteMap ? (
           <div
             data-testid="travel-illustrative-minimap"
-            className="pointer-events-auto w-48 rounded-2xl border border-[#D5A64A]/85 bg-[#FFFDF8]/92 p-2 text-[#1B332B] shadow-lg backdrop-blur-sm sm:w-56"
+            className="pointer-events-auto w-48 rounded-2xl border border-[#D5A64A]/85 bg-[#FFFDF8]/95 p-2 text-[#1B332B] shadow-lg sm:w-52"
           >
             <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-extrabold tracking-wide text-[#3C584F] uppercase">
               <span className="inline-flex items-center gap-1">
@@ -437,16 +422,34 @@ export function TravelHUD({
             </div>
           </div>
         ) : (
-          <div className="pointer-events-auto rounded-xl border border-[#D5A64A]/80 bg-[#FFFDF8]/92 px-3 py-1.5 text-[11px] font-bold text-[#355349] shadow-md">
+          <div className="pointer-events-auto rounded-xl border border-[#D5A64A]/80 bg-[#FFFDF8]/95 px-3 py-1.5 text-[11px] font-bold text-[#355349] shadow-md">
             Chặng {snapshot.sceneIndex + 1}/{route.scenes.length} · {snapshot.scene.title}
           </div>
         )}
+        </div>
+      </div>
 
-        {/* Optional Non-Blocking Educational Landmark Caption */}
+      {/* V14.0 §04 — Dynamic Road Name & Turn Signage (sourced strictly from RouteRegistry) */}
+      {(showEnteringRoadSign || showUpcomingTurnSign) && (
+        <div
+          data-testid="travel-road-sign-banner"
+          className="pointer-events-none mx-auto mt-1 flex items-center gap-2.5 rounded-2xl border-2 border-[#F5C451] bg-[#144B3C]/95 px-4 py-2 text-[#FFFDF5] shadow-xl"
+        >
+          <span className="rounded-lg bg-[#F5C451] px-2 py-0.5 text-[10px] font-black tracking-wide text-[#133A2E] uppercase">
+            {activeRoadSignTag}
+          </span>
+          <span className="text-sm font-black tracking-tight sm:text-base">
+            {activeRoadSignTitle}
+          </span>
+        </div>
+      )}
+
+      {/* Bottom Area: Clean non-obstructive Landmark Caption only (zero overlap with cabin seats) */}
+      <div className="flex items-end justify-center pb-1">
         {snapshot.activeLandmark && (
           <div
             data-testid="travel-landmark-caption"
-            className="pointer-events-none mx-auto max-w-md rounded-2xl border border-[#F5C451]/90 bg-[#14372D]/92 px-4 py-2 text-[#FFFDF5] shadow-xl backdrop-blur-sm"
+            className="pointer-events-none mx-auto max-w-md rounded-2xl border border-[#F5C451]/90 bg-[#14372D]/95 px-4 py-2 text-[#FFFDF5] shadow-xl"
           >
             <div className="flex items-center gap-2 text-xs font-black text-[#F5C451]">
               <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -457,8 +460,6 @@ export function TravelHUD({
             </p>
           </div>
         )}
-
-        <div className="hidden w-12 sm:block" />
       </div>
     </div>
   );

@@ -21,6 +21,7 @@ import {
   BASE_CHARACTER_CATALOG,
   FACE_EXPRESSION_CATALOG,
   HAIR_COLOR_CATALOG,
+  HAIR_STYLE_CATALOG,
   OUTFIT_CATALOG,
   SKIN_TONE_CATALOG,
 } from '../config/characterCatalog';
@@ -90,6 +91,8 @@ export function CustomizationPanel({
     SKIN_TONE_CATALOG.find((item) => item.id === draft.skinToneId) ?? SKIN_TONE_CATALOG[0];
   const hairMeta =
     HAIR_COLOR_CATALOG.find((item) => item.id === draft.hairColorId) ?? HAIR_COLOR_CATALOG[0];
+  const hairStyleMeta =
+    HAIR_STYLE_CATALOG.find((item) => item.id === draft.hairStyleId) ?? HAIR_STYLE_CATALOG[0];
   const faceMeta =
     FACE_EXPRESSION_CATALOG.find((item) => item.id === draft.faceId) ?? FACE_EXPRESSION_CATALOG[0];
 
@@ -191,6 +194,7 @@ export function CustomizationPanel({
                         outfitId={draft.outfitId}
                         accessoryIds={draft.accessoryIds}
                         skinToneId={draft.skinToneId}
+                        hairStyleId={draft.hairStyleId}
                         hairColorId={draft.hairColorId}
                         faceId={draft.faceId}
                         sizePx={92}
@@ -291,8 +295,43 @@ export function CustomizationPanel({
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-extrabold text-[#3d2d16]">Thần thái khuôn mặt</p>
-              <div className="grid grid-cols-3 gap-2">
+              <p className="mb-2 text-xs font-extrabold text-[#3d2d16]">Kiểu tóc (12 kiểu)</p>
+              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                {HAIR_STYLE_CATALOG.map((style) => {
+                  const selected = draft.hairStyleId === style.id;
+                  return (
+                    <button
+                      key={style.id}
+                      type="button"
+                      data-testid={`hair-style-option-${style.id}`}
+                      aria-pressed={selected}
+                      onClick={() =>
+                        onChangeDraft((prev) => ({
+                          ...prev,
+                          hairStyleId: style.id as CharacterConfigModel['hairStyleId'],
+                        }))
+                      }
+                      className={`flex cursor-pointer items-center gap-1.5 rounded-xl border-2 px-2 py-2 text-left transition ${
+                        selected
+                          ? 'border-[#1d4b3c] bg-[#edf6f2]'
+                          : 'border-[#e6d7b9] bg-white hover:border-[#c9aa73]'
+                      }`}
+                    >
+                      <span
+                        className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/15"
+                        style={{ backgroundColor: style.swatchColor }}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate text-[10px] font-bold text-[#2b2011]">{style.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2 text-xs font-extrabold text-[#3d2d16]">Thần thái khuôn mặt (8 biểu cảm)</p>
+              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                 {FACE_EXPRESSION_CATALOG.map((face) => {
                   const selected = draft.faceId === face.id;
                   return (
@@ -307,18 +346,18 @@ export function CustomizationPanel({
                           faceId: face.id as CharacterConfigModel['faceId'],
                         }))
                       }
-                      className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-2.5 text-center transition ${
+                      className={`flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 px-2 py-2 text-center transition ${
                         selected
                           ? 'border-[#1d4b3c] bg-[#edf6f2]'
                           : 'border-[#e6d7b9] bg-white hover:border-[#c9aa73]'
                       }`}
                     >
                       <span
-                        className="h-3 w-8 rounded-full"
+                        className="h-2.5 w-7 rounded-full"
                         style={{ backgroundColor: face.swatchColor }}
                         aria-hidden="true"
                       />
-                      <span className="text-[11px] font-bold text-[#2b2011]">{face.label}</span>
+                      <span className="text-[10px] font-bold text-[#2b2011]">{face.label}</span>
                     </button>
                   );
                 })}
@@ -488,7 +527,7 @@ export function CustomizationPanel({
                 </div>
                 <div>
                   <span className="block text-[10px] font-bold text-[#7c6a4a] uppercase">Ngoại hình</span>
-                  <strong>{skinMeta.label} · {hairMeta.label}</strong>
+                  <strong>{skinMeta.label} · {hairStyleMeta.label} · {hairMeta.label}</strong>
                 </div>
                 <div>
                   <span className="block text-[10px] font-bold text-[#7c6a4a] uppercase">Thần thái</span>
