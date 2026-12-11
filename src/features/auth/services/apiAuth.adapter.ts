@@ -8,12 +8,48 @@ import type {
   TeacherRegisterInput,
 } from '../types/auth.types';
 
-async function parseJsonSafe(response: Response): Promise<Record<string, unknown>> {
+const API_TIMEOUT_MS = 15_000;
+
+function resolveApiUrl(endpoint: string): string {
+  const base = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_API_BASE_URL ?? '')
+    .trim()
+    .replace(/\/+$/, '');
+  return base ? `${base}${endpoint}` : endpoint;
+}
+
+async function fetchApiWithTimeout(endpoint: string, init: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = globalThis.setTimeout(() => controller.abort(), API_TIMEOUT_MS);
   try {
-    return (await response.json()) as Record<string, unknown>;
-  } catch {
-    return {};
+    return await fetch(resolveApiUrl(endpoint), {
+      ...init,
+      credentials: 'include',
+      signal: controller.signal,
+    });
+  } finally {
+    globalThis.clearTimeout(timer);
   }
+}
+
+async function parseJsonSafe(response: Response): Promise<{ isJson: boolean; data: Record<string, unknown> }> {
+  const contentType = (response.headers.get('content-type') ?? '').toLowerCase();
+  if (!contentType.includes('application/json')) {
+    return { isJson: false, data: {} };
+  }
+  try {
+    return { isJson: true, data: (await response.json()) as Record<string, unknown> };
+  } catch {
+    return { isJson: false, data: {} };
+  }
+}
+
+function resolveFriendlyHttpError(response: Response, fallback: string): string {
+  if (response.status === 409) return 'Tên tài khoản đã tồn tại.';
+  if (response.status === 401) return 'Mật khẩu không hợp lệ hoặc thông tin đăng nhập không đúng.';
+  if (response.status === 403) return 'Tài khoản chưa được kích hoạt hoặc đang chờ phê duyệt.';
+  if (response.status === 429) return 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.';
+  if (response.status >= 500) return 'Máy chủ đang gặp sự cố. Vui lòng thử lại.';
+  return fallback;
 }
 
 export class ApiAuthAdapter implements AuthServiceAdapter {
@@ -21,14 +57,17 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
 
   public async getStatus(): Promise<AuthBackendStatus> {
     try {
-      const response = await fetch('/api/auth/status', {
+      const response = await fetchApiWithTimeout('/api/auth/status', {
         method: 'GET',
         headers: { Accept: 'application/json' },
       });
       if (!response.ok) {
         throw new Error('Status request failed');
       }
-      const data = await parseJsonSafe(response);
+      const { isJson, data } = await parseJsonSafe(response);
+      if (!isJson) {
+        throw new Error('Non-JSON status response');
+      }
       return {
         backendConnected: Boolean(data.backendConnected),
         superAdminInitialized: Boolean(data.superAdminInitialized),
@@ -56,7 +95,7 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
 
   public async signIn(input: LoginInput): Promise<AuthOperationResult> {
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await fetchApiWithTimeout('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
@@ -67,18 +106,26 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
           sessionAccessCode: (input.sessionAccessCode ?? '').trim() || undefined,
         }),
       });
-      const data = await parseJsonSafe(response);
+      const { isJson, data } = await parseJsonSafe(response);
+      if (!isJson) {
+        return {
+          ok: false,
+          status: 'SERVICE_UNAVAILABLE',
+          message: 'Không thể kết nối máy chủ. Máy chủ API chưa sẵn sàng hoặc đang gặp sự cố.',
+        };
+      }
+      const ok = Boolean(data.ok) && response.ok;
       return {
-        ok: Boolean(data.ok) && response.ok,
-        status: (data.status as AuthOperationResult['status']) ?? (response.ok ? 'SUCCESS' : 'ERROR'),
+        ok,
+        status: (data.status as AuthOperationResult['status']) ?? (ok ? 'SUCCESS' : 'ERROR'),
         code: typeof data.code === 'string' ? data.code : undefined,
         requiresActivation: Boolean(data.requiresActivation),
         message:
-          typeof data.message === 'string'
+          typeof data.message === 'string' && data.message.trim()
             ? data.message
-            : response.ok
+            : ok
               ? 'Đăng nhập thành công.'
-              : 'Không thể đăng nhập. Vui lòng kiểm tra lại thông tin.',
+              : resolveFriendlyHttpError(response, 'Mật khẩu không hợp lệ hoặc thông tin đăng nhập không đúng.'),
         user: data.user as AuthOperationResult['user'],
         session: data.session as AuthOperationResult['session'],
         accessToken: typeof data.accessToken === 'string' ? data.accessToken : undefined,
@@ -90,14 +137,14 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
       return {
         ok: false,
         status: 'SERVICE_UNAVAILABLE',
-        message: 'Không thể kết nối máy chủ xác thực. Vui lòng thử lại sau ít phút.',
+        message: 'Không thể kết nối máy chủ.',
       };
     }
   }
 
   public async signUpStudent(input: StudentRegisterInput): Promise<AuthOperationResult> {
     try {
-      const response = await fetch('/api/auth/register', {
+      const response = await fetchApiWithTimeout('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
@@ -110,17 +157,25 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
           accessCode: (input.accessCode ?? '').trim() || undefined,
         }),
       });
-      const data = await parseJsonSafe(response);
+      const { isJson, data } = await parseJsonSafe(response);
+      if (!isJson) {
+        return {
+          ok: false,
+          status: 'SERVICE_UNAVAILABLE',
+          message: 'Không thể kết nối máy chủ. Máy chủ API chưa sẵn sàng hoặc đang gặp sự cố.',
+        };
+      }
+      const ok = Boolean(data.ok) && response.ok;
       return {
-        ok: Boolean(data.ok) && response.ok,
-        status: (data.status as AuthOperationResult['status']) ?? (response.ok ? 'SUCCESS' : 'ERROR'),
+        ok,
+        status: (data.status as AuthOperationResult['status']) ?? (ok ? 'SUCCESS' : 'ERROR'),
         code: typeof data.code === 'string' ? data.code : undefined,
         message:
-          typeof data.message === 'string'
+          typeof data.message === 'string' && data.message.trim()
             ? data.message
-            : response.ok
+            : ok
               ? 'Đăng ký học sinh thành công.'
-              : 'Không thể tạo tài khoản học sinh.',
+              : resolveFriendlyHttpError(response, 'Không thể tạo tài khoản học sinh. Vui lòng kiểm tra lại thông tin.'),
         user: data.user as AuthOperationResult['user'],
         session: data.session as AuthOperationResult['session'],
         accessToken: typeof data.accessToken === 'string' ? data.accessToken : undefined,
@@ -130,14 +185,14 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
       return {
         ok: false,
         status: 'SERVICE_UNAVAILABLE',
-        message: 'Không thể kết nối máy chủ đăng ký. Vui lòng thử lại sau.',
+        message: 'Không thể kết nối máy chủ.',
       };
     }
   }
 
   public async signUpTeacher(input: TeacherRegisterInput): Promise<AuthOperationResult> {
     try {
-      const response = await fetch('/api/auth/register', {
+      const response = await fetchApiWithTimeout('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
@@ -151,19 +206,27 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
           accessCode: (input.accessCode ?? '').trim() || undefined,
         }),
       });
-      const data = await parseJsonSafe(response);
+      const { isJson, data } = await parseJsonSafe(response);
+      if (!isJson) {
+        return {
+          ok: false,
+          status: 'SERVICE_UNAVAILABLE',
+          message: 'Không thể kết nối máy chủ. Máy chủ API chưa sẵn sàng hoặc đang gặp sự cố.',
+        };
+      }
+      const ok = Boolean(data.ok) && response.ok;
       return {
-        ok: Boolean(data.ok) && response.ok,
+        ok,
         status:
           (data.status as AuthOperationResult['status']) ??
-          (response.ok ? 'PENDING_VERIFICATION' : 'ERROR'),
+          (ok ? 'PENDING_VERIFICATION' : 'ERROR'),
         code: typeof data.code === 'string' ? data.code : undefined,
         message:
-          typeof data.message === 'string'
+          typeof data.message === 'string' && data.message.trim()
             ? data.message
-            : response.ok
-              ? 'Đăng ký thành công. Tài khoản đang chờ xác nhận.'
-              : 'Không thể gửi yêu cầu đăng ký giáo viên.',
+            : ok
+              ? 'Tài khoản giáo viên đang chờ phê duyệt.'
+              : resolveFriendlyHttpError(response, 'Không thể gửi yêu cầu đăng ký giáo viên.'),
         user: data.user as AuthOperationResult['user'],
         teacherProfile: data.teacherProfile as AuthOperationResult['teacherProfile'],
       };
@@ -171,14 +234,14 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
       return {
         ok: false,
         status: 'SERVICE_UNAVAILABLE',
-        message: 'Không thể kết nối máy chủ đăng ký. Vui lòng thử lại sau.',
+        message: 'Không thể kết nối máy chủ.',
       };
     }
   }
 
   public async bootstrapSuperAdmin(input: OwnerBootstrapInput): Promise<AuthOperationResult> {
     try {
-      const response = await fetch('/api/admin/bootstrap', {
+      const response = await fetchApiWithTimeout('/api/admin/bootstrap', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
@@ -189,17 +252,25 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
           bootstrapToken: (input.bootstrapToken ?? '').trim() || undefined,
         }),
       });
-      const data = await parseJsonSafe(response);
+      const { isJson, data } = await parseJsonSafe(response);
+      if (!isJson) {
+        return {
+          ok: false,
+          status: 'SERVICE_UNAVAILABLE',
+          message: 'Không thể kết nối máy chủ.',
+        };
+      }
+      const ok = Boolean(data.ok) && response.ok;
       return {
-        ok: Boolean(data.ok) && response.ok,
-        status: (data.status as AuthOperationResult['status']) ?? (response.ok ? 'SUCCESS' : 'ERROR'),
+        ok,
+        status: (data.status as AuthOperationResult['status']) ?? (ok ? 'SUCCESS' : 'ERROR'),
         code: typeof data.code === 'string' ? data.code : undefined,
         message:
-          typeof data.message === 'string'
+          typeof data.message === 'string' && data.message.trim()
             ? data.message
-            : response.ok
+            : ok
               ? 'Khởi tạo Super Admin thành công.'
-              : 'Không thể khởi tạo tài khoản Super Admin.',
+              : resolveFriendlyHttpError(response, 'Không thể khởi tạo tài khoản Super Admin.'),
         user: data.user as AuthOperationResult['user'],
         session: data.session as AuthOperationResult['session'],
         accessToken: typeof data.accessToken === 'string' ? data.accessToken : undefined,
@@ -208,24 +279,32 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
       return {
         ok: false,
         status: 'SERVICE_UNAVAILABLE',
-        message: 'Không thể kết nối máy chủ khởi tạo quản trị.',
+        message: 'Không thể kết nối máy chủ.',
       };
     }
   }
 
   public async getCurrentSession(accessToken: string): Promise<AuthOperationResult> {
     try {
-      const response = await fetch('/api/auth/me', {
+      const response = await fetchApiWithTimeout('/api/auth/me', {
         method: 'GET',
         headers: {
           Accept: 'application/json',
           Authorization: `Bearer ${accessToken}`,
         },
       });
-      const data = await parseJsonSafe(response);
+      const { isJson, data } = await parseJsonSafe(response);
+      if (!isJson) {
+        return {
+          ok: false,
+          status: 'SERVICE_UNAVAILABLE',
+          message: 'Không thể kết nối máy chủ.',
+        };
+      }
+      const ok = Boolean(data.ok) && response.ok;
       return {
-        ok: Boolean(data.ok) && response.ok,
-        status: (data.status as AuthOperationResult['status']) ?? (response.ok ? 'SUCCESS' : 'ERROR'),
+        ok,
+        status: (data.status as AuthOperationResult['status']) ?? (ok ? 'SUCCESS' : 'ERROR'),
         code: typeof data.code === 'string' ? data.code : undefined,
         message: typeof data.message === 'string' ? data.message : '',
         user: data.user as AuthOperationResult['user'],
@@ -239,14 +318,14 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
       return {
         ok: false,
         status: 'SERVICE_UNAVAILABLE',
-        message: 'Không thể xác minh phiên đăng nhập.',
+        message: 'Không thể kết nối máy chủ.',
       };
     }
   }
 
   public async sendHeartbeat(accessToken: string, route?: string): Promise<boolean> {
     try {
-      const response = await fetch('/api/auth/heartbeat', {
+      const response = await fetchApiWithTimeout('/api/auth/heartbeat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -257,23 +336,30 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
       });
       return response.ok;
     } catch {
-      return true; // Network glitch should not immediately destroy an in-memory session
+      return true;
     }
   }
 
   public async requestPasswordReset(identifier: string): Promise<AuthOperationResult> {
     try {
-      const response = await fetch('/api/auth/forgot-password', {
+      const response = await fetchApiWithTimeout('/api/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ identifier: identifier.trim() }),
       });
-      const data = await parseJsonSafe(response);
+      const { isJson, data } = await parseJsonSafe(response);
+      if (!isJson) {
+        return {
+          ok: false,
+          status: 'SERVICE_UNAVAILABLE',
+          message: 'Không thể kết nối máy chủ.',
+        };
+      }
       return {
         ok: Boolean(data.ok) && response.ok,
         status: response.ok ? 'SUCCESS' : 'ERROR',
         message:
-          typeof data.message === 'string'
+          typeof data.message === 'string' && data.message.trim()
             ? data.message
             : 'Yêu cầu đặt lại mật khẩu đã được ghi nhận.',
       };
@@ -281,7 +367,7 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
       return {
         ok: false,
         status: 'SERVICE_UNAVAILABLE',
-        message: 'Không thể gửi yêu cầu khôi phục mật khẩu lúc này.',
+        message: 'Không thể kết nối máy chủ.',
       };
     }
   }
@@ -289,7 +375,7 @@ export class ApiAuthAdapter implements AuthServiceAdapter {
   public async signOut(accessToken: string | null): Promise<void> {
     if (!accessToken) return;
     try {
-      await fetch('/api/auth/logout', {
+      await fetchApiWithTimeout('/api/auth/logout', {
         method: 'POST',
         headers: {
           Accept: 'application/json',

@@ -3,7 +3,7 @@ import type { Request } from 'express';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const USERNAME_PATTERN = /^[a-zA-Z0-9._-]{3,40}$/;
-const CLASS_CODE_PATTERN = /^[A-Za-z0-9-]{4,16}$/;
+const CLASS_CODE_PATTERN = /^[A-Za-z0-9-]{2,16}$/;
 const INVITE_CODE_PATTERN = /^[A-Za-z0-9-]{6,24}$/;
 const PASSWORD_HAS_LETTER = /[A-Za-z]/;
 const PASSWORD_HAS_DIGIT = /\d/;

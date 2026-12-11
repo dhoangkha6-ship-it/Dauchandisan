@@ -46,6 +46,29 @@ export function createApiApp(db: DatabaseSync, options: CreateApiAppOptions = {}
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
+    // Secure CORS support for split frontend/backend deployments (CORS_ALLOWED_ORIGINS / APP_BASE_URL)
+    const originHeader = req.headers.origin;
+    if (originHeader && req.path.startsWith('/api/')) {
+      const allowedList = [
+        process.env.APP_BASE_URL ?? '',
+        ...(process.env.CORS_ALLOWED_ORIGINS ?? '').split(','),
+      ]
+        .map((s) => s.trim().replace(/\/+$/, ''))
+        .filter(Boolean);
+      const normalizedOrigin = originHeader.trim().replace(/\/+$/, '');
+      if (allowedList.includes(normalizedOrigin)) {
+        res.setHeader('Access-Control-Allow-Origin', originHeader);
+        res.setHeader('Access-Control-Allow-Credentials', 'true');
+        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,Accept');
+        res.setHeader('Vary', 'Origin');
+        if (req.method.toUpperCase() === 'OPTIONS') {
+          res.status(204).end();
+          return;
+        }
+      }
+    }
+
     // Same-origin CSRF safeguard for cookie-authenticated mutating API calls
     if (
       req.path.startsWith('/api/') &&

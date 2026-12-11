@@ -12,7 +12,7 @@ import type {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const USERNAME_PATTERN = /^[a-zA-Z0-9._-]{3,40}$/;
-const CLASS_CODE_PATTERN = /^[A-Za-z0-9-]{4,16}$/;
+const CLASS_CODE_PATTERN = /^[A-Za-z0-9-]{2,16}$/;
 const INVITE_CODE_PATTERN = /^[A-Za-z0-9-]{6,24}$/;
 const PASSWORD_HAS_LETTER = /[A-Za-z]/;
 const PASSWORD_HAS_DIGIT = /\d/;
@@ -81,7 +81,7 @@ export function validateStudentRegisterInput(
   }
 
   if (classCode && !CLASS_CODE_PATTERN.test(classCode)) {
-    errors.classCode = 'Không thể xác nhận mã lớp học (mã gồm 4–16 ký tự chữ, số hoặc dấu gạch ngang).';
+    errors.classCode = 'Mã lớp học chưa đúng định dạng (2–16 ký tự chữ, số hoặc dấu gạch ngang, ví dụ: 6A1, 7A1).';
   }
 
   return errors;
