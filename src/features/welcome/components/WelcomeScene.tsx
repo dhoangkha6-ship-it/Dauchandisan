@@ -4,6 +4,8 @@ import {
   BookOpen,
   Compass,
   GraduationCap,
+  Maximize2,
+  Minimize2,
   Play,
   Settings,
   ShieldCheck,
@@ -40,7 +42,23 @@ export function WelcomeScene() {
   const updateAudioSettings = useUIStore((s) => s.updateAudioSettings);
   const setSoundEnabled = (enabled: boolean) => updateAudioSettings({ masterMuted: !enabled });
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const ambientCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const hasSavedProgress = authStatus === 'AUTHENTICATED' && Boolean(role);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen?.();
+    } else {
+      void document.documentElement.requestFullscreen?.();
+    }
+  };
 
   // V24.0 §06: Subtle 60 FPS Canvas 2D atmospheric water shimmer, floating leaves & warm sunlit motes
   useEffect(() => {
@@ -225,7 +243,7 @@ export function WelcomeScene() {
       </div>
 
       {/* MINIMAL TOP TITLE-SCREEN CREST */}
-      <header className="relative z-20 mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 pt-4 sm:px-8 lg:px-12 lg:pt-6">
+      <header className="relative z-20 flex w-full items-center justify-between px-5 pt-4 sm:px-8 lg:px-12 lg:pt-6">
         <div className="inline-flex items-center gap-2.5">
           <span
             aria-hidden="true"
@@ -238,17 +256,28 @@ export function WelcomeScene() {
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => navigate(ROUTES.ABOUT)}
-          className="welcome-nav-link cursor-pointer whitespace-nowrap text-xs font-semibold text-[#1E4A3E] underline-offset-4 hover:underline sm:text-sm"
-        >
-          Giới thiệu dự án
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#DFCCA3] bg-[#FFFDF7]/85 px-2.5 py-1.5 text-xs font-bold text-[#1A463A] shadow-xs transition hover:bg-[#FFF6E2]"
+          >
+            {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            <span className="hidden sm:inline">{isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate(ROUTES.ABOUT)}
+            className="welcome-nav-link cursor-pointer whitespace-nowrap text-xs font-semibold text-[#1E4A3E] underline-offset-4 hover:underline sm:text-sm"
+          >
+            Giới thiệu dự án
+          </button>
+        </div>
       </header>
 
-      {/* MAIN GAME TITLE STAGE — LEFT TITLE LOCKUP & 6-ITEM GAME MENU | RIGHT KEY ART */}
-      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col lg:justify-center lg:px-12">
+      {/* MAIN GAME TITLE STAGE — LEFT TITLE LOCKUP & GAME MENU | RIGHT KEY ART */}
+      <main className="relative z-10 flex w-full flex-1 flex-col lg:justify-center lg:px-12">
         <section className="flex shrink-0 flex-col items-start px-5 pt-5 pb-4 sm:px-8 lg:max-w-[46%] lg:px-0 lg:py-4">
           {/* Heritage Title Divider */}
           <div className="mb-2 flex items-center gap-2.5" aria-hidden="true">
@@ -291,11 +320,17 @@ export function WelcomeScene() {
               <button
                 type="button"
                 data-testid="welcome-continue-btn"
+                disabled={!hasSavedProgress}
                 onClick={handleContinueJourney}
-                className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-[#1B5746]/30 bg-[#184F40] px-4 py-3 text-sm font-bold text-[#FFF9EC] shadow-sm transition hover:bg-[#123D31]"
+                title={hasSavedProgress ? 'Tiếp tục hành trình đã lưu' : 'Đăng nhập để mở khóa Tiếp tục hành trình'}
+                className={`inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-2xl border px-4 py-3 text-sm font-bold shadow-sm transition ${
+                  hasSavedProgress
+                    ? 'cursor-pointer border-[#1B5746]/30 bg-[#184F40] text-[#FFF9EC] hover:bg-[#123D31]'
+                    : 'cursor-not-allowed border-[#cbd5d1] bg-[#e6ece9]/85 text-[#70857e] opacity-75'
+                }`}
               >
-                <Play className="h-4 w-4 shrink-0 text-[#F6CC72]" aria-hidden="true" />
-                <span>Tiếp tục khám phá</span>
+                <Play className={`h-4 w-4 shrink-0 ${hasSavedProgress ? 'text-[#F6CC72]' : 'text-[#8ea19a]'}`} aria-hidden="true" />
+                <span>Tiếp tục hành trình</span>
               </button>
             </div>
 

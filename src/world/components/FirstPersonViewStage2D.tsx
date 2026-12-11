@@ -245,28 +245,35 @@ export function FirstPersonViewStage2D({
       hair_indigo: '#1E3A5F',
     };
     const outfitId = charOutfitId || 'uniform_default';
-    const isAoDai = outfitId.includes('aodai');
+    const isAoDai = outfitId.includes('aodai') || outfitId.includes('ao_dai');
     const aoDaiColorMap: Record<string, string> = {
       aodai_hue_purple: '#7E22CE',
+      outfit_ao_dai_purple: '#7653A8',
+      outfit_ao_dai_hue: '#7653A8',
       aodai_white: '#F8FAFC',
+      outfit_ao_dai_white: '#FCFCF9',
       aodai_jade: '#0D9488',
+      outfit_ao_dai_mint: '#68B89A',
       aodai_crimson: '#B91C1C',
+      outfit_ao_dai_red: '#B91C1C',
       aodai_gold: '#D97706',
     };
     const hasConicalHat = (charAccessories ?? []).some(
       (id: string) => id.includes('non_la') || id.includes('hat'),
     );
     const skinToneId = charAppearance?.skinToneId ?? 'skin_natural';
-    const hairColorId = charAppearance?.hairColorId ?? 'hair_obsidian';
+    const hairColorId = charAppearance?.hairColorId ?? 'hair_dark_espresso';
+    const hairStyleId = charAppearance?.hairStyleId ?? (charGender === 'FEMALE' ? 'hair_long_straight' : 'hair_short_neat');
     return {
       displayName: charDisplayName || 'Học sinh',
       gender: charGender === 'MALE' ? 'MALE' : 'FEMALE',
       skinColor: skinMap[skinToneId] ?? '#F5CBA7',
       hairColor: hairMap[hairColorId] ?? '#2B1B17',
-      shirtColor: outfitId === 'casual_teal' ? '#0D9488' : '#F26F1D',
+      hairStyleId,
+      shirtColor: outfitId === 'casual_teal' ? '#0D9488' : outfitId === 'outfit_white_shirt' ? '#F8FAFC' : '#F26F1D',
       pantsColor: '#1E293B',
       hasAoDai: isAoDai,
-      aoDaiColor: aoDaiColorMap[outfitId] ?? '#7E22CE',
+      aoDaiColor: aoDaiColorMap[outfitId] ?? '#7653A8',
       hasConicalHat,
     };
   }, [charDisplayName, charGender, charAppearance, charOutfitId, charAccessories]);
@@ -309,8 +316,10 @@ export function FirstPersonViewStage2D({
   const onHotspotSelectRef = useRef(onHotspotSelect);
   onHotspotSelectRef.current = onHotspotSelect;
 
-  // Reset player & living NPCs when switching world sceneKey
+  // Reset player, release stale input locks & living NPCs when switching world sceneKey
   useEffect(() => {
+    keysRef.current.clear();
+    transitionMgrRef.current = new SceneTransitionManager();
     playerRef.current = {
       x: blueprint.spawn.x,
       z: blueprint.spawn.z,
@@ -393,19 +402,44 @@ export function FirstPersonViewStage2D({
     }
   }, []);
 
-  // Unified Keyboard Input (WASD / Arrow / E / Esc) with focus-loss key release hygiene
+  // Unified Keyboard Input (WASD / Arrow / E / Esc) using physical e.code so Vietnamese IME (VIE/Telex) never blocks movement!
   useEffect(() => {
+    const mapMoveKey = (e: KeyboardEvent): string | null => {
+      switch (e.code) {
+        case 'KeyW':
+        case 'ArrowUp':
+          return 'w';
+        case 'KeyS':
+        case 'ArrowDown':
+          return 's';
+        case 'KeyA':
+        case 'ArrowLeft':
+          return 'a';
+        case 'KeyD':
+        case 'ArrowRight':
+          return 'd';
+        default: {
+          const k = e.key.toLowerCase();
+          if (k === 'w' || k === 'arrowup') return 'w';
+          if (k === 's' || k === 'arrowdown') return 's';
+          if (k === 'a' || k === 'arrowleft') return 'a';
+          if (k === 'd' || k === 'arrowright') return 'd';
+          return null;
+        }
+      }
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (controlsDisabledRef.current) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-      const key = e.key.toLowerCase();
-      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
+      const moveKey = mapMoveKey(e);
+      if (moveKey) {
         e.preventDefault();
-        keysRef.current.add(key);
+        keysRef.current.add(moveKey);
         playerRef.current.walkTarget = null;
-      } else if (key === 'e' || (e.key === 'Enter' && tag !== 'BUTTON')) {
+      } else if (e.code === 'KeyE' || e.key.toLowerCase() === 'e' || (e.key === 'Enter' && tag !== 'BUTTON')) {
         const near = findNearestSpatialInteractable(
           { x: playerRef.current.x, z: playerRef.current.z },
           blueprintRef.current,
@@ -426,6 +460,8 @@ export function FirstPersonViewStage2D({
     };
 
     const onKeyUp = (e: KeyboardEvent) => {
+      const moveKey = mapMoveKey(e);
+      if (moveKey) keysRef.current.delete(moveKey);
       keysRef.current.delete(e.key.toLowerCase());
     };
 

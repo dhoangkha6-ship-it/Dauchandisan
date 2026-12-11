@@ -25,6 +25,7 @@ export interface PlayerAvatarAppearance2D {
   gender?: 'MALE' | 'FEMALE';
   skinColor: string;
   hairColor: string;
+  hairStyleId?: string;
   shirtColor: string;
   pantsColor: string;
   hasAoDai?: boolean;
@@ -824,33 +825,37 @@ function drawWorldObject3Q(
       ctx.stroke();
     }
 
-    const labelY = Math.max(88, Math.min(topLeft.y - extrudeH, footY - extrudeH) - 24);
-    if (isNear || isHighlighted) {
+    // V28.3 §11: Strictly decouple ObjectLabel/BookTooltip from player head anchor!
+    // Never float bookshelf/object labels above the player's head — show compact diegetic marker on the object
+    // and only draw a non-overlapping plaque when the player is near AND the object is not a bookshelf behind the player.
+    const labelY = Math.max(88, Math.min(topLeft.y - extrudeH, footY - extrudeH) - 18);
+    const isBookObject = obj.kind === 'BOOKSHELF' || obj.kind === 'DISPLAY_CASE';
+    if (isNear && !isBookObject) {
       const label = obj.badgeText ? `${obj.label} · ${obj.badgeText}` : obj.label;
       ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
       const tw = ctx.measureText(label).width + 16;
       const bx = cx - tw / 2;
-      ctx.fillStyle = isNear ? '#164E3F' : isCompleted ? '#ECFDF5' : 'rgba(255, 252, 244, 0.96)';
-      ctx.strokeStyle = isNear ? '#F5B82E' : isCompleted ? '#10B981' : '#D6C49E';
-      ctx.lineWidth = isNear ? 2 : 1.3;
+      ctx.fillStyle = '#164E3F';
+      ctx.strokeStyle = '#F5B82E';
+      ctx.lineWidth = 2;
       drawRoundedRect(ctx, bx, labelY, tw, 22, 8);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = isNear ? '#FFFDF5' : isCompleted ? '#065F46' : '#1E3B33';
+      ctx.fillStyle = '#FFFDF5';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(label, cx, labelY + 11.5);
     } else {
-      // Compact diegetic golden diamond marker so distant objects never clutter or overlap NPCs!
+      // Compact diegetic golden diamond marker anchored strictly to the object itself (zero overlap with player head!)
       const bobY = labelY + 8 + Math.sin(nowMs * 0.004 + obj.x) * 2.5;
-      ctx.fillStyle = isCompleted ? '#10B981' : '#F5B82E';
+      ctx.fillStyle = isNear ? '#FBBF24' : isCompleted ? '#10B981' : '#F5B82E';
       ctx.strokeStyle = '#14332A';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = isNear ? 2.2 : 1.6;
       ctx.beginPath();
-      ctx.moveTo(cx, bobY - 7);
-      ctx.lineTo(cx + 6, bobY);
-      ctx.lineTo(cx, bobY + 7);
-      ctx.lineTo(cx - 6, bobY);
+      ctx.moveTo(cx, bobY - (isNear ? 8 : 6.5));
+      ctx.lineTo(cx + (isNear ? 7 : 5.5), bobY);
+      ctx.lineTo(cx, bobY + (isNear ? 8 : 6.5));
+      ctx.lineTo(cx - (isNear ? 7 : 5.5), bobY);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -880,6 +885,8 @@ function drawCharacterSprite3Q(
     roleBadge?: string;
     skinColor: string;
     hairColor: string;
+    hairStyleId?: string;
+    gender?: 'MALE' | 'FEMALE';
     shirtColor: string;
     pantsColor: string;
     hasAoDai?: boolean;
@@ -901,6 +908,8 @@ function drawCharacterSprite3Q(
     roleBadge,
     skinColor,
     hairColor,
+    hairStyleId,
+    gender,
     shirtColor,
     pantsColor,
     hasAoDai,
@@ -1003,6 +1012,29 @@ function drawCharacterSprite3Q(
   ctx.arc(x, headY, 12.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+
+  // Hair silhouette matched to AvatarProfile hairStyleId & gender (V28.3 §03/§05)
+  const isLongHair =
+    hairStyleId === 'hair_long_straight' ||
+    hairStyleId === 'hair_wavy_medium' ||
+    hairStyleId === 'hair_twin_braids' ||
+    hairStyleId === 'hair_bob_classic' ||
+    hairStyleId === 'hair_ponytail_high' ||
+    hairStyleId === 'hair_low_ponytail' ||
+    (gender === 'FEMALE' && !hairStyleId);
+
+  if (isLongHair) {
+    ctx.fillStyle = hairColor;
+    ctx.beginPath();
+    if (hairStyleId === 'hair_ponytail_high') {
+      ctx.ellipse(x + (facingLeft ? 10 : -10), headY - 2, 5.5, 13, facingLeft ? -0.25 : 0.25, 0, Math.PI * 2);
+    } else if (hairStyleId === 'hair_bob_classic') {
+      ctx.roundRect(x - 13.5, headY - 2, 27, 17, 7);
+    } else {
+      ctx.roundRect(x - 13.5, headY - 2, 27, 25, 8);
+    }
+    ctx.fill();
+  }
 
   // Hair cap
   ctx.fillStyle = hairColor;
@@ -1218,6 +1250,8 @@ export function renderThreeQuarterWorldFrame(params: ThreeQuarterRenderParams): 
         name: playerAvatar.displayName || 'Em',
         skinColor: playerAvatar.skinColor,
         hairColor: playerAvatar.hairColor,
+        hairStyleId: playerAvatar.hairStyleId,
+        gender: playerAvatar.gender,
         shirtColor: playerAvatar.shirtColor,
         pantsColor: playerAvatar.pantsColor,
         hasAoDai: playerAvatar.hasAoDai,
