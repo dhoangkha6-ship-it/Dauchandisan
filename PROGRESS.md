@@ -18,3 +18,12 @@
   4. `ThreeQuarterWorldRenderer.ts` floated bookshelf/object plaques above the player's head zone. Strictly separated `CharacterNameplate` from `ObjectLabel`/`BOOKSHELF` markers.
   5. `GameLayout.tsx`, `SceneContainer.tsx`, `StudentLayout.tsx`, `CharacterCreationPage.tsx`, and `WelcomeScene.tsx` had `max-w-7xl` / `max-w-[1380px]` / `p-6` wrappers shrinking the game viewport. Upgraded to true `100vw × 100dvh` fullscreen viewport with real Fullscreen API toggle and disabled `"Tiếp tục hành trình"` when no saved session exists.
 - **Verification**: `tsc --noEmit` (0 errors), `vite build` (2,105 modules PASS).
+
+## V28.4 — Critical Gameplay Recovery: Passport Bundle API, Fullscreen 3/4 Camera & Authentic Gamma 1.01 Library (2026-12-11)
+- **Passport API Root Cause**: `PassportRepository.ts` expects full `PassportApiBundleResponse` (`status`, `alreadyIssued`, `passport`, `character`, `explorerDisplayName`, `regions`, `stampSlots`, `earnedStamps`, `summary`, `worldMapUnlocked`, `libraryIntroCompleted`), and `POST /api/library/progress` previously overwrote partial updates instead of merging.
+- **Fixes Applied**:
+  - `server/postgresDomainRoutes.ts`: Upgraded `GET /api/passport/me` & `POST /api/passport/issue` to return complete idempotent `PassportApiBundleResponse` persisted to Neon PostgreSQL (`passports`, `users`, `library_progress`).
+  - `server/postgresApi.ts`: Updated `POST /api/library/progress` & `POST /api/school/progress` to merge partial updates cleanly without wiping `passportReceived`/`worldMapUnlocked`.
+  - `src/game/rendering/ThreeQuarterWorldRenderer.ts`: Fixed `computeThreeQuarterCamera` (removed 68px/m cap that shrunk rooms into centered rectangles with blank side margins) to cover 100% viewport width & height edge-to-edge with smooth RPG camera follow while preserving 0.72 foreshortening.
+  - `src/game/world/WorldSceneBlueprints.ts`: Rebuilt `fpt_library` to match authentic Gamma 1.01 layout (left curved white/orange `INFORMATION` counter, left sunlit window reading tables, back-wall wooden house reading nooks, center-right white/orange double bookshelves, right glass partition with F-STAR view, single authentic sliding glass door back to Sảnh chính).
+  - Node.js runtime aligned to `"node": "22.x"` in `package.json`.

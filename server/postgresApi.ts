@@ -736,12 +736,16 @@ export function createPostgresApiApp(databaseUrl: string): Express {
       await ensureSchema();
       const ctx = await resolveSession(req);
       if (!ctx) { res.status(401).json({ ok: false }); return; }
-      const stateJson = JSON.stringify(req.body ?? {});
+      const existingRows = (await sql`SELECT state_json FROM school_progress WHERE user_id = ${ctx.user.id} LIMIT 1`) as Array<{ state_json: string }>;
+      let prev: Record<string, unknown> = {};
+      if (existingRows[0]) { try { prev = JSON.parse(existingRows[0].state_json) as Record<string, unknown>; } catch {} }
+      const merged = { ...prev, ...(req.body && typeof req.body === 'object' ? req.body : {}) };
+      const stateJson = JSON.stringify(merged);
       await sql`
         INSERT INTO school_progress (user_id, state_json) VALUES (${ctx.user.id}, ${stateJson})
         ON CONFLICT (user_id) DO UPDATE SET state_json = EXCLUDED.state_json, updated_at = NOW()
       `;
-      res.json({ ok: true, progress: req.body ?? {} });
+      res.json({ ok: true, progress: merged });
     } catch {
       res.status(500).json({ ok: false, message: 'Không thể lưu tiến trình trường học.' });
     }
@@ -765,12 +769,20 @@ export function createPostgresApiApp(databaseUrl: string): Express {
       await ensureSchema();
       const ctx = await resolveSession(req);
       if (!ctx) { res.status(401).json({ ok: false }); return; }
-      const stateJson = JSON.stringify(req.body ?? {});
+      const existingRows = (await sql`SELECT state_json FROM library_progress WHERE user_id = ${ctx.user.id} LIMIT 1`) as Array<{ state_json: string }>;
+      let prev: Record<string, unknown> = {};
+      if (existingRows[0]) { try { prev = JSON.parse(existingRows[0].state_json) as Record<string, unknown>; } catch {} }
+      const merged = {
+        ...prev,
+        ...(req.body && typeof req.body === 'object' ? req.body : {}),
+        ...(ctx.user.passport_received ? { passportReceived: true, worldMapUnlocked: true } : {}),
+      };
+      const stateJson = JSON.stringify(merged);
       await sql`
         INSERT INTO library_progress (user_id, state_json) VALUES (${ctx.user.id}, ${stateJson})
         ON CONFLICT (user_id) DO UPDATE SET state_json = EXCLUDED.state_json, updated_at = NOW()
       `;
-      res.json({ ok: true, progress: req.body ?? {} });
+      res.json({ ok: true, progress: merged });
     } catch {
       res.status(500).json({ ok: false, message: 'Không thể lưu tiến trình thư viện.' });
     }
