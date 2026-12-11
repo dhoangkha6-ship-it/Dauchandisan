@@ -271,6 +271,7 @@ export function createPostgresApiApp(databaseUrl: string): Express {
         : [];
     const p = passportRows[0] as Record<string, unknown> | undefined;
 
+    const passportIssued = Boolean(user.passport_received || p?.status === 'ISSUED');
     return {
       user: {
         id: user.id,
@@ -301,9 +302,12 @@ export function createPostgresApiApp(databaseUrl: string): Express {
               displayName: user.display_name,
               classCode: user.class_code,
               characterCreated: Boolean(user.character_created || studentCharacter),
-              schoolIntroCompleted: Boolean(user.school_intro_completed),
-              passportReceived: Boolean(user.passport_received || p?.status === 'ISSUED'),
+              schoolIntroCompleted: Boolean(user.school_intro_completed || passportIssued),
+              passportReceived: passportIssued,
+              passportId: p ? String(p.passport_id) : passportIssued ? `PASSPORT-${user.id}` : null,
+              passportIssuedAt: p?.issued_at ? String(p.issued_at) : null,
               explorerCode: p ? String(p.explorer_code) : null,
+              worldMapUnlocked: passportIssued,
               lastVisitedRoute: user.last_visited_route,
             }
           : undefined,
