@@ -3,8 +3,8 @@
  * Directly exposes real synced GitHub maps & photography from `src/dauchandisan/`
  * without double-encoding or placeholder paths.
  */
-import hueCitadelMapAuthentic from '../../dauchandisan/04 hoc lieu 45 nhiem vu/tram 3/Bản_đồ_Kinh_thành_Huế.jpg';
 import daiNoiDetailMapAuthentic from '../../dauchandisan/04 hoc lieu 45 nhiem vu/tram 3/ban-do-dai-noi-hue-05.jpg';
+const hueCitadelMapAuthentic = daiNoiDetailMapAuthentic;
 import ngoMonAuthenticPhoto from '../../dauchandisan/04 hoc lieu 45 nhiem vu/tram 3/NGO MON HUE 4.jpg';
 import dienThaiHoaAuthenticPhoto from '../../dauchandisan/04 hoc lieu 45 nhiem vu/tram 3/Net-dep-uy-nghi-va-quyen-luc-cua-Dien-Thai-Hoa.png';
 import lauNguPhungAuthenticPhoto from '../../dauchandisan/04 hoc lieu 45 nhiem vu/tram 3/lau-ngu-phung-hue-4.jpg';

@@ -21,12 +21,30 @@ export interface FirstPersonCameraState {
   viewportLocked: true;
 }
 
+export type FirstPersonHandItem =
+  | 'NONE'
+  | 'PASSPORT'
+  | 'WATER_BOTTLE'
+  | 'DRINKING_WATER'
+  | 'TICKET';
+
+/**
+ * Maps a camera yaw angle (radians) to a smooth normalized [0..1] horizontal panorama offset.
+ */
+export function computePanoramaOffset(yawRad: number): number {
+  const normalized = Math.atan2(Math.sin(yawRad + Math.PI / 2), Math.cos(yawRad + Math.PI / 2));
+  const clamped = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, normalized));
+  return 0.5 + (clamped / Math.PI);
+}
+
 export class FirstPersonCamera2D {
   private state: FirstPersonCameraState;
   private reducedMotion: boolean;
+  private bobEnabled: boolean;
 
-  constructor(init: { x: number; y: number; yawRad?: number; reducedMotion?: boolean }) {
+  constructor(init: { x: number; y: number; yawRad?: number; reducedMotion?: boolean; bobEnabled?: boolean }) {
     this.reducedMotion = Boolean(init.reducedMotion);
+    this.bobEnabled = init.bobEnabled ?? true;
     this.state = {
       eyeX: init.x,
       eyeY: init.y,
@@ -42,9 +60,30 @@ export class FirstPersonCamera2D {
     return { ...this.state };
   }
 
+  public setPose(x: number, y: number, yawRad: number): FirstPersonCameraState {
+    this.state.eyeX = x;
+    this.state.eyeY = y;
+    this.state.yawRad = yawRad;
+    this.state.footstepBobPx = 0;
+    return this.getState();
+  }
+
   public setReducedMotion(enabled: boolean): void {
     this.reducedMotion = enabled;
     if (enabled) this.state.footstepBobPx = 0;
+  }
+
+  public setBobEnabled(enabled: boolean): void {
+    this.bobEnabled = enabled;
+    if (!enabled) this.state.footstepBobPx = 0;
+  }
+
+  public decayBob(dtSec = 0.016): FirstPersonCameraState {
+    const factor = Math.max(0, 1 - dtSec * 10);
+    this.state.footstepBobPx = Math.abs(this.state.footstepBobPx) < 0.05
+      ? 0
+      : Number((this.state.footstepBobPx * factor).toFixed(2));
+    return this.getState();
   }
 
   public turn(deltaYawRad: number): FirstPersonCameraState {
@@ -53,6 +92,35 @@ export class FirstPersonCamera2D {
       Math.cos(this.state.yawRad + deltaYawRad),
     );
     return this.getState();
+  }
+
+  public moveLocal(
+    forwardPct: number,
+    strafePct: number,
+    spatial: SceneSpatialMetadata,
+    dtSec = 0.016,
+  ): { moved: boolean; state: FirstPersonCameraState } {
+    const start: Point2D = { x: this.state.eyeX, y: this.state.eyeY };
+    const cos = Math.cos(this.state.yawRad);
+    const sin = Math.sin(this.state.yawRad);
+    const dx = cos * forwardPct - sin * strafePct;
+    const dy = sin * forwardPct + cos * strafePct;
+    const candidate: Point2D = { x: start.x + dx, y: start.y + dy };
+
+    if (!isWalkablePoint(candidate, spatial) || !isSegmentWalkable(start, candidate, spatial)) {
+      this.decayBob(dtSec);
+      return { moved: false, state: this.getState() };
+    }
+
+    this.state.eyeX = candidate.x;
+    this.state.eyeY = candidate.y;
+    if (!this.reducedMotion && this.bobEnabled && Math.hypot(dx, dy) > 0.01) {
+      this.state.footstepPhase += Math.max(0.05, dtSec * 8.5);
+      this.state.footstepBobPx = Number((Math.sin(this.state.footstepPhase) * 2.2).toFixed(2));
+    } else {
+      this.decayBob(dtSec);
+    }
+    return { moved: true, state: this.getState() };
   }
 
   /**
@@ -64,25 +132,7 @@ export class FirstPersonCamera2D {
     spatial: SceneSpatialMetadata,
     dtSec = 0.016,
   ): { moved: boolean; state: FirstPersonCameraState } {
-    const start: Point2D = { x: this.state.eyeX, y: this.state.eyeY };
-    const candidate: Point2D = {
-      x: start.x + Math.cos(this.state.yawRad) * distancePct,
-      y: start.y + Math.sin(this.state.yawRad) * distancePct,
-    };
-
-    if (!isWalkablePoint(candidate, spatial) || !isSegmentWalkable(start, candidate, spatial)) {
-      return { moved: false, state: this.getState() };
-    }
-
-    this.state.eyeX = candidate.x;
-    this.state.eyeY = candidate.y;
-    if (!this.reducedMotion && Math.abs(distancePct) > 0.01) {
-      this.state.footstepPhase += Math.max(0.05, dtSec * 8.5);
-      this.state.footstepBobPx = Number((Math.sin(this.state.footstepPhase) * 2.2).toFixed(2));
-    } else {
-      this.state.footstepBobPx = 0;
-    }
-    return { moved: true, state: this.getState() };
+    return this.moveLocal(distancePct, 0, spatial, dtSec);
   }
 
   /**
@@ -92,7 +142,7 @@ export class FirstPersonCamera2D {
     target: Point2D,
     viewportW: number,
     viewportH: number,
-  ): { screenX: number; screenY: number; depthScale: number; inFront: boolean } {
+  ): { screenX: number; screenY: number; depthScale: number; inFront: boolean; forwardDist: number } {
     const dx = target.x - this.state.eyeX;
     const dy = target.y - this.state.eyeY;
     const cos = Math.cos(this.state.yawRad);
@@ -101,13 +151,13 @@ export class FirstPersonCamera2D {
     const rightDist = -dx * sin + dy * cos;
 
     if (forwardDist <= 1.2) {
-      return { screenX: viewportW * 0.5, screenY: viewportH * 0.5, depthScale: 0, inFront: false };
+      return { screenX: viewportW * 0.5, screenY: viewportH * 0.5, depthScale: 0, inFront: false, forwardDist };
     }
 
     const depthScale = Math.max(0.28, Math.min(1.85, 22 / forwardDist));
     const screenX = viewportW * 0.5 + (rightDist / forwardDist) * (viewportW * 0.62);
     const screenY = viewportH * 0.52 + (14 / forwardDist) * (viewportH * 0.14) + this.state.footstepBobPx;
-    return { screenX, screenY, depthScale, inFront: true };
+    return { screenX, screenY, depthScale, inFront: true, forwardDist };
   }
 }
 
