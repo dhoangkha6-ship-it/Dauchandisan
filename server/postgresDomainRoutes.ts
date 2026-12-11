@@ -415,6 +415,9 @@ export function registerPostgresDomainRoutes(app: Express, ctx: PgDomainContext)
   app.get('/api/maps/hue/progress', async (req: Request, res: Response) => {
     const user = await requireAuth(req, res);
     if (!user) return;
+    const pRows = (await sql`SELECT passport_id, explorer_code, status, issued_at FROM passports WHERE user_id = ${user.id} LIMIT 1`) as Array<Record<string, unknown>>;
+    const p = pRows[0];
+    const isIssued = Boolean(p || user.passport_received);
     const heritage = await readState<{ completedStations: string[]; stamps: string[]; completedMissions: string[] }>(
       user.id,
       'heritage_progress',
@@ -422,9 +425,15 @@ export function registerPostgresDomainRoutes(app: Express, ctx: PgDomainContext)
     );
     res.json({
       ok: true,
+      passportIssued: isIssued,
+      passportReceived: isIssued,
+      worldMapUnlocked: isIssued,
+      passportId: p ? String(p.passport_id) : isIssued ? `PASSPORT-${user.id}` : null,
+      explorerCode: p ? String(p.explorer_code) : null,
       unlockedStations: STATION_IDS,
       completedStations: heritage.completedStations,
       stamps: heritage.stamps,
+      earnedStamps: heritage.stamps,
       completedMissions: heritage.completedMissions,
     });
   });
@@ -543,14 +552,24 @@ export function registerPostgresDomainRoutes(app: Express, ctx: PgDomainContext)
     if (!user) return;
     const tour = await readState<Record<string, unknown>>(user.id, 'hue03_tour_state', {
       ticketClaimed: false,
+      hasTicket: false,
+      ticketCode: null,
       rentedAoDaiId: null,
       equippedHatId: null,
       drinksOwned: 0,
     });
     const action = String(req.params.action ?? '');
+    let alreadyClaimed = false;
     if (req.method === 'POST') {
       const body = (req.body ?? {}) as Record<string, unknown>;
-      if (action === 'claim-ticket') tour.ticketClaimed = true;
+      if (action === 'claim-ticket') {
+        alreadyClaimed = Boolean(tour.ticketClaimed && tour.ticketCode);
+        tour.ticketClaimed = true;
+        tour.hasTicket = true;
+        if (!tour.ticketCode) {
+          tour.ticketCode = `DN-HUE-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+        }
+      }
       if (action === 'rent-aodai') tour.rentedAoDaiId = body.outfitId ?? body.aoDaiId ?? 'outfit_ao_dai_purple';
       if (action === 'return-aodai') tour.rentedAoDaiId = null;
       if (action === 'equip-hat') tour.equippedHatId = body.hatId ?? 'acc_non_la';
@@ -558,7 +577,7 @@ export function registerPostgresDomainRoutes(app: Express, ctx: PgDomainContext)
       if (action === 'use-drink') tour.drinksOwned = Math.max(0, Number(tour.drinksOwned ?? 0) - 1);
       await writeState(user.id, 'hue03_tour_state', tour);
     }
-    res.json({ ok: true, tourState: tour });
+    res.json({ ok: true, alreadyClaimed, tourState: tour });
   });
 
   app.get('/api/economy/teacher/overview', async (req: Request, res: Response) => {
