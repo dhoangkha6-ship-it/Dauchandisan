@@ -71,6 +71,7 @@ import {
 import { heritageProgressService } from '../../core/progress/HeritageProgressService';
 import { HeritageGameplayHUD } from '../components/HeritageGameplayHUD';
 import { FullscreenMissionPlayer } from '../components/FullscreenMissionPlayer';
+import { CanvasMissionEngine2D } from '../../core/minigames/CanvasMissionEngine2D';
 import { getV21MissionAsset } from '../../../world/v21AssetPipeline';
 import { GradeLearningBadge, SourceCitationButton } from '../components/SourceCitationButton';
 import { SocialAndPresenceOverlay } from '../../../features/social/SocialAndPresenceOverlay';
@@ -1147,28 +1148,17 @@ export function ReusableIsometricStationScene({
           }}
         >
           <div className="space-y-4">
-            {/* V21.0 §19 — Verified Real Visual Learning Asset Rendered Directly in MissionStage */}
+            {/* V28.0 §18–§19 — Interactive Canvas 2D Gameplay Lab Wired for Stations 4–8 */}
             {(() => {
               const v21Asset = getV21MissionAsset(activeMission.missionId);
               if (!v21Asset) return null;
               return (
-                <div
-                  data-testid={`v21-mission-visual-${activeMission.missionId}`}
-                  className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#DFCCA3] bg-[#FFFDF7] p-3 shadow-xs"
-                >
-                  <img
-                    src={v21Asset.sourceAssetPath}
-                    alt={`Tư liệu hình ảnh ${activeMission.title}`}
-                    className="h-24 w-36 shrink-0 rounded-xl border border-[#D5C39E] object-cover shadow-xs sm:h-28 sm:w-44"
+                <div data-testid={`v21-mission-visual-${activeMission.missionId}`}>
+                  <CanvasMissionEngine2D
+                    missionId={activeMission.missionId}
+                    title={activeMission.title}
+                    compact
                   />
-                  <div className="min-w-0 flex-1">
-                    <span className="inline-block rounded-lg bg-[#EEF8F3] px-2.5 py-0.5 text-xs font-extrabold text-[#164E3F]">
-                      Tư liệu trực quan · {v21Asset.interactionType}
-                    </span>
-                    <p className="mt-1 text-sm font-bold text-[#243A36]">
-                      Mục tiêu hoàn thành: {v21Asset.completionCondition}
-                    </p>
-                  </div>
                 </div>
               );
             })()}
