@@ -257,6 +257,7 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
   );
   const [forecourtMode, setForecourtMode] = useState<boolean>(Boolean(initialArrivalSession));
   const [fpZone, setFpZone] = useState<Hue03ZoneId>('hue03_pre_gate');
+  const [hasCrossedCuaNgan, setHasCrossedCuaNgan] = useState<boolean>(false);
   const [handItem, setHandItem] = useState<FirstPersonHandItem>('NONE');
   const handTimerRef = useRef<number | null>(null);
   const prevTicketClaimedRef = useRef<boolean>(false);
@@ -662,7 +663,7 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
       });
       if (decision.allowed) {
         setForecourtMode(false);
-        setArea('NGO_MON_PLAZA');
+        setFpZone(tourState.ticketClaimed ? 'hue03_post_gate' : 'hue03_pre_gate');
         if (item.id === 'npc_dainoi_guide') {
           setJourney((j) => advanceGuidedJourney(j, { type: 'TALK_TO_GUIDE' }));
         }
@@ -1051,8 +1052,9 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
         return;
       }
       if (entity.id === 'archway_cua_ngan') {
+        setHasCrossedCuaNgan(true);
         setFpZone('hue03_post_gate');
-        showToast('Đã bước thẳng qua vòm Cửa Ngăn vào khu xếp hàng & Quầy vé Đại Nội Huế!');
+        showToast('Đã tới khu vực Đại Nội qua vòm Cửa Ngăn! Hãy tới Quầy vé (03E) nhận vé để vào Ngọ Môn.');
         playHeritageFeedbackTone('DISCOVER', audioEnabled);
         return;
       }
@@ -1065,6 +1067,15 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
         entity.id === 'portal_back_ngo_mon' ||
         entity.payload === 'hue03_ngo_mon'
       ) {
+        if (!hasCrossedCuaNgan && !tourState.ticketClaimed) {
+          showToast('Em cần tới khu vực Đại Nội, đi xuyên qua Cửa Ngăn rồi nhận vé trước khi vào Ngọ Môn nhé!');
+          return;
+        }
+        if (!tourState.ticketClaimed) {
+          showToast('Em hãy nhận Vé tham quan Đại Nội tại Quầy vé (03E) trước khi bước vào Ngọ Môn nhé!');
+          openTourHubAt('03E_TICKET');
+          return;
+        }
         setFpZone('hue03_ngo_mon');
         setArea('NGO_MON_PLAZA');
         return;
@@ -1087,28 +1098,44 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
         handleOpenCurrentMission(entity.payload as Hue03MissionId);
       }
     },
-    [audioEnabled, openTourHubAt, showToast],
+    [audioEnabled, hasCrossedCuaNgan, openTourHubAt, showToast, tourState.ticketClaimed],
   );
 
   const handleFpPortalCross = useCallback(
     (entity: FirstPersonWorldEntity) => {
       if (entity.id === 'archway_cua_ngan') {
+        setHasCrossedCuaNgan(true);
         setFpZone('hue03_post_gate');
-        showToast('Đã đi xuyên qua vòm Cửa Ngăn vào khu xếp hàng & Quầy vé Đại Nội Huế!');
+        showToast('Đã tới khu vực Đại Nội qua vòm Cửa Ngăn! Hãy tới Quầy vé (03E) nhận vé để vào Ngọ Môn.');
         playHeritageFeedbackTone('DISCOVER', audioEnabled);
       } else if (entity.payload === 'hue03_ngo_mon') {
+        if (!hasCrossedCuaNgan && !tourState.ticketClaimed) {
+          showToast('Em cần tới khu vực Đại Nội, đi xuyên qua Cửa Ngăn rồi nhận vé trước khi vào Ngọ Môn nhé!');
+          return;
+        }
+        if (!tourState.ticketClaimed) {
+          showToast('Em hãy nhận Vé tham quan Đại Nội tại Quầy vé (03E) trước khi bước vào Ngọ Môn nhé!');
+          openTourHubAt('03E_TICKET');
+          return;
+        }
         setFpZone('hue03_ngo_mon');
         setArea('NGO_MON_PLAZA');
       } else if (entity.payload === 'hue03_inner_courtyard') {
+        if (!tourState.ticketClaimed) {
+          showToast('Em hãy nhận Vé tham quan Đại Nội tại Quầy vé (03E) trước khi vào Hoàng Thành nhé!');
+          openTourHubAt('03E_TICKET');
+          return;
+        }
         setFpZone('hue03_inner_courtyard');
         setArea('INNER_COURTYARD');
       } else if (entity.payload === 'hue03_pre_gate') {
         setFpZone('hue03_pre_gate');
       } else if (entity.payload === 'hue03_post_gate') {
+        setHasCrossedCuaNgan(true);
         setFpZone('hue03_post_gate');
       }
     },
-    [audioEnabled, showToast],
+    [audioEnabled, hasCrossedCuaNgan, openTourHubAt, showToast, tourState.ticketClaimed],
   );
 
   return (
@@ -1143,7 +1170,7 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
               setArrivalTransport(null);
               progressManager.saveTransportSession(userId, null);
               navigate(location.pathname, { replace: true, state: null });
-              showToast('Đã xuống xe an toàn! Hãy đi qua cầu đá gặp Cô Minh Khuê hoặc bước vào Cổng Ngọ Môn.');
+              showToast('Đã tới khu vực Đại Nội! Hãy khám phá Phố dịch vụ, đi xuyên Cửa Ngăn và nhận vé tham quan để bước vào Ngọ Môn.');
             }}
           />
         </div>
