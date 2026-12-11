@@ -63,14 +63,14 @@ export function computeThreeQuarterCamera(
   scene: WorldSceneBlueprint,
   player: SpatialPlayerState,
 ): ThreeQuarterCameraMetrics {
-  // Responsive scale so rooms/courtyards fill the viewport comfortably while allowing smooth camera follow
-  const fitX = (w * 0.88) / Math.max(10, scene.widthM);
-  const fitZ = (h * 0.72) / Math.max(8, scene.depthM);
-  const pixelsPerMeterX = Math.max(46, Math.min(82, Math.max(fitX, fitZ * 1.12)));
+  // Frame the scene so the back architectural wall (top ~24%) AND full courtyard/room floor stay clearly visible
+  const fitX = (w * 0.9) / Math.max(12, scene.widthM);
+  const fitZ = (h * 0.62) / Math.max(10, scene.depthM);
+  const pixelsPerMeterX = Math.max(44, Math.min(68, Math.min(fitX, fitZ / 0.72)));
   const pixelsPerMeterZ = pixelsPerMeterX * 0.72; // Classic 3/4 RPG foreshortening
 
   const halfVisW = (w * 0.46) / pixelsPerMeterX;
-  const halfVisZ = (h * 0.38) / pixelsPerMeterZ;
+  const halfVisZ = (h * 0.34) / pixelsPerMeterZ;
 
   const cameraWorldX =
     scene.widthM <= halfVisW * 2
@@ -83,7 +83,7 @@ export function computeThreeQuarterCamera(
       : Math.max(halfVisZ, Math.min(scene.depthM - halfVisZ, player.z));
 
   const originX = w * 0.5 - cameraWorldX * pixelsPerMeterX;
-  const originY = h * 0.54 - cameraWorldZ * pixelsPerMeterZ;
+  const originY = Math.max(h * 0.24, h * 0.56 - cameraWorldZ * pixelsPerMeterZ);
 
   return {
     pixelsPerMeterX,
@@ -250,22 +250,35 @@ function drawWorldBackdropAndFloor(
   ctx.fillStyle = theme.floorBase;
   ctx.fillRect(tl.x, tl.y, floorW, floorH);
 
-  const tileM = 1.6;
-  const cols = Math.ceil(scene.widthM / tileM);
-  const rows = Math.ceil(scene.depthM / tileM);
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < cols; c += 1) {
-      const p0 = projectThreeQuarter(c * tileM, r * tileM, 0, cam);
-      const p1 = projectThreeQuarter((c + 1) * tileM, (r + 1) * tileM, 0, cam);
-      if ((r + c) % 2 === 1) {
-        ctx.fillStyle = theme.floorTileAlt;
-        ctx.fillRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
+    // Subtle sunlit courtyard / wood floor plank lines (soft hand-painted warmth, NOT harsh checkerboard!)
+    const tileM = 2.0;
+    const cols = Math.ceil(scene.widthM / tileM);
+    const rows = Math.ceil(scene.depthM / tileM);
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        const p0 = projectThreeQuarter(c * tileM, r * tileM, 0, cam);
+        const p1 = projectThreeQuarter((c + 1) * tileM, (r + 1) * tileM, 0, cam);
+        if ((r + c) % 2 === 1) {
+          ctx.fillStyle = 'rgba(120, 86, 48, 0.05)';
+          ctx.fillRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
+        }
+        ctx.strokeStyle = 'rgba(42, 32, 20, 0.055)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
       }
-      ctx.strokeStyle = 'rgba(25, 38, 32, 0.06)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
     }
-  }
+    // Hand-painted outdoor grass border & terracotta lantern glow along back wall
+    if (!theme.isIndoor) {
+      ctx.fillStyle = '#3F7D4C';
+      ctx.fillRect(tl.x, tl.y, floorW, 12);
+      for (let gx = tl.x + 28; gx < tl.x + floorW - 24; gx += 76) {
+        ctx.fillStyle = '#2E6B3E';
+        ctx.beginPath();
+        ctx.arc(gx, tl.y + 8, 12, Math.PI, 0);
+        ctx.arc(gx + 14, tl.y + 10, 9, Math.PI, 0);
+        ctx.fill();
+      }
+    }
 
   // Indoor diagonal sunlight floor shafts or outdoor soft stone central pathway
   if (theme.isIndoor) {
@@ -555,26 +568,110 @@ function drawWorldObject3Q(
       ctx.lineWidth = 1.6;
       ctx.strokeRect(topLeft.x, topY, footW, footD + 6);
     } else if (obj.kind === 'DISPLAY_CASE') {
-      // Illuminated glass vitrine with golden heritage artifact inside
-      ctx.fillStyle = 'rgba(186, 230, 253, 0.55)';
+      // Ornate carved wooden Hue museum vitrine with diagonal glass reflections & folk scroll/artifact
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.62)';
       ctx.fillRect(topLeft.x + 5, frontY + 4, footW - 10, extrudeH * 0.56);
-      ctx.fillStyle = '#F59E0B';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
       ctx.beginPath();
-      ctx.arc(cx, frontY + extrudeH * 0.34, Math.min(10, footW * 0.18), 0, Math.PI * 2);
+      ctx.moveTo(topLeft.x + 9, frontY + 4);
+      ctx.lineTo(topLeft.x + 19, frontY + 4);
+      ctx.lineTo(topLeft.x + 11, frontY + 4 + extrudeH * 0.56);
+      ctx.lineTo(topLeft.x + 5, frontY + 4 + extrudeH * 0.56);
+      ctx.closePath();
+      ctx.fill();
+      // Velvet stand & painted heritage scroll inside
+      ctx.fillStyle = '#991B1B';
+      ctx.fillRect(cx - 12, frontY + extrudeH * 0.42, 24, 6);
+      ctx.fillStyle = '#FEF3C7';
+      ctx.fillRect(cx - 9, frontY + extrudeH * 0.16, 18, extrudeH * 0.28);
+      ctx.fillStyle = '#D97706';
+      ctx.beginPath();
+      ctx.arc(cx, frontY + extrudeH * 0.29, 4.5, 0, Math.PI * 2);
       ctx.fill();
     } else if (obj.kind === 'COUNTER') {
-      // Accent strip (FPT orange arch or Hue gold trim)
+      // Curved FPT orange/white reception arch + warm wood countertop highlight
       ctx.fillStyle = obj.accentColor;
-      drawRoundedRect(ctx, topLeft.x + 8, frontY + extrudeH * 0.28, footW - 16, extrudeH * 0.48, 8);
+      drawRoundedRect(ctx, topLeft.x + 8, frontY + extrudeH * 0.24, footW - 16, extrudeH * 0.56, 10);
       ctx.fill();
-    } else if (obj.kind === 'DESK' || obj.kind === 'WORKBENCH') {
-      // Open notebook / scroll on tabletop
-      ctx.fillStyle = '#FFFDF5';
-      ctx.fillRect(cx - 10, topY + footD * 0.28, 20, Math.max(7, footD * 0.42));
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.fillRect(topLeft.x + 6, topY + 3, footW - 12, 4);
+      // Small decorative tabletop potted plant on right edge
+      ctx.fillStyle = '#B45309';
+      ctx.fillRect(topLeft.x + footW - 16, topY - 4, 8, 7);
+      ctx.fillStyle = '#15803D';
+      ctx.beginPath();
+      ctx.arc(topLeft.x + footW - 12, topY - 7, 6, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (obj.kind === 'ARCH_PILLAR') {
+      // Fluted architectural column shading + stone capital & plinth
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.fillRect(topLeft.x + footW * 0.18, frontY + 4, footW * 0.2, extrudeH - 8);
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.14)';
+      ctx.fillRect(topLeft.x + footW * 0.68, frontY + 4, footW * 0.22, extrudeH - 8);
+      ctx.fillStyle = obj.accentColor;
+      ctx.fillRect(topLeft.x - 2, frontY, footW + 4, 5);
+      ctx.fillRect(topLeft.x - 2, footY - 6, footW + 4, 6);
+    } else if (obj.kind === 'DESK' || obj.kind === 'WORKBENCH' || obj.kind === 'BENCH') {
+      const lower = obj.label.toLowerCase();
+      if (lower.includes('piano')) {
+        // Grand / upright piano ivory & ebony keyboard strip
+        ctx.fillStyle = '#FFFDF5';
+        ctx.fillRect(topLeft.x + 6, frontY + extrudeH * 0.36, footW - 12, 9);
+        ctx.fillStyle = '#111827';
+        for (let kx = topLeft.x + 10; kx < topLeft.x + footW - 12; kx += 7) {
+          ctx.fillRect(kx, frontY + extrudeH * 0.36, 3.5, 5.5);
+        }
+      } else if (lower.includes('giàn phơi') || lower.includes('giấy dó')) {
+        // Bamboo drying rack with 3 colorful hanging Làng Sình folk paintings fluttering gently!
+        const flutter = Math.sin(nowMs * 0.003) * 2;
+        ctx.fillStyle = '#A16207';
+        ctx.fillRect(topLeft.x + 4, topY + 4, footW - 8, 5);
+        const sheetColors = ['#FEF3C7', '#FEE2E2', '#E0F2FE'];
+        const accentColors = ['#B91C1C', '#1D4ED8', '#15803D'];
+        for (let s = 0; s < 3; s += 1) {
+          const sy = topY + 12 + s * (footD * 0.28);
+          ctx.fillStyle = sheetColors[s];
+          ctx.strokeStyle = '#92400E';
+          ctx.lineWidth = 1.2;
+          drawRoundedRect(ctx, topLeft.x + 8 + flutter * (s % 2 === 0 ? 1 : -1), sy, footW - 16, Math.max(16, footD * 0.22), 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = accentColors[s];
+          ctx.beginPath();
+          ctx.arc(cx, sy + Math.max(8, footD * 0.11), 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Artisan woodblock printing table: carved woodblock + dó paper sheet + pigment bowls (red/indigo/ochre)
+        ctx.fillStyle = '#FFFDF5';
+        ctx.strokeStyle = '#D6C49E';
+        ctx.lineWidth = 1;
+        ctx.fillRect(cx - 22, topY + footD * 0.2, 24, Math.max(12, footD * 0.56));
+        ctx.strokeRect(cx - 22, topY + footD * 0.2, 24, Math.max(12, footD * 0.56));
+        // Folk art red/jade woodblock motif on paper
+        ctx.fillStyle = '#B91C1C';
+        ctx.fillRect(cx - 17, topY + footD * 0.32, 14, 4);
+        ctx.fillStyle = '#15803D';
+        ctx.fillRect(cx - 15, topY + footD * 0.48, 10, 4);
+        // Natural mineral pigment bowls (Đỏ son, Chàm, Vàng nghệ)
+        const bowlColors = ['#DC2626', '#1D4ED8', '#D97706'];
+        bowlColors.forEach((bc, bi) => {
+          const bx = cx + 12 + bi * 11;
+          const by = topY + footD * 0.48;
+          ctx.fillStyle = '#44403C';
+          ctx.beginPath();
+          ctx.arc(bx, by, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = bc;
+          ctx.beginPath();
+          ctx.arc(bx, by - 0.5, 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
     }
   }
 
-  // Interactive hotspot halo & crisp label if interactable
+  // Interactive hotspot halo & anti-overlap smart label (full plaque only when near/highlighted; clean golden gem otherwise!)
   let hit: RenderableHitTarget | null = null;
   if (obj.hotspotId) {
     const pulse = 0.9 + Math.sin(nowMs * 0.006 + obj.x) * 0.1;
@@ -586,21 +683,37 @@ function drawWorldObject3Q(
       ctx.stroke();
     }
 
-    const label = obj.badgeText ? `${obj.label} · ${obj.badgeText}` : obj.label;
-    ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
-    const tw = ctx.measureText(label).width + 16;
-    const bx = cx - tw / 2;
-    const by = Math.min(topLeft.y - extrudeH, footY - extrudeH) - 26;
-    ctx.fillStyle = isNear ? '#164E3F' : isCompleted ? '#ECFDF5' : 'rgba(255, 252, 244, 0.94)';
-    ctx.strokeStyle = isNear ? '#F5B82E' : isCompleted ? '#10B981' : '#D6C49E';
-    ctx.lineWidth = isNear ? 2 : 1.2;
-    drawRoundedRect(ctx, bx, by, tw, 22, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = isNear ? '#FFFDF5' : isCompleted ? '#065F46' : '#1E3B33';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, cx, by + 11.5);
+    const labelY = Math.max(88, Math.min(topLeft.y - extrudeH, footY - extrudeH) - 24);
+    if (isNear || isHighlighted) {
+      const label = obj.badgeText ? `${obj.label} · ${obj.badgeText}` : obj.label;
+      ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
+      const tw = ctx.measureText(label).width + 16;
+      const bx = cx - tw / 2;
+      ctx.fillStyle = isNear ? '#164E3F' : isCompleted ? '#ECFDF5' : 'rgba(255, 252, 244, 0.96)';
+      ctx.strokeStyle = isNear ? '#F5B82E' : isCompleted ? '#10B981' : '#D6C49E';
+      ctx.lineWidth = isNear ? 2 : 1.3;
+      drawRoundedRect(ctx, bx, labelY, tw, 22, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = isNear ? '#FFFDF5' : isCompleted ? '#065F46' : '#1E3B33';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, cx, labelY + 11.5);
+    } else {
+      // Compact diegetic golden diamond marker so distant objects never clutter or overlap NPCs!
+      const bobY = labelY + 8 + Math.sin(nowMs * 0.004 + obj.x) * 2.5;
+      ctx.fillStyle = isCompleted ? '#10B981' : '#F5B82E';
+      ctx.strokeStyle = '#14332A';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx, bobY - 7);
+      ctx.lineTo(cx + 6, bobY);
+      ctx.lineTo(cx, bobY + 7);
+      ctx.lineTo(cx - 6, bobY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
 
     hit = {
       id: obj.id,

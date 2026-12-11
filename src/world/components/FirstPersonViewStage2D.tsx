@@ -834,8 +834,8 @@ export function FirstPersonViewStage2D({
           )}
         </div>
 
-        {/* Right Utility Controls: Nearby [E], Archival Photo Reference, Floorplan, D-Pad */}
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+        {/* Right Utility Controls: lifted above bottom-right Social button so zero overlap occurs */}
+        <div className="pointer-events-auto mb-12 flex flex-wrap items-center gap-2 sm:mb-14">
           {nearbyMatch && (
             <button
               type="button"
