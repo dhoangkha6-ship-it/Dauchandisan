@@ -338,8 +338,6 @@ function drawWorldBackdropAndFloor(
       for (let x = tl.x + offset; x < tl.x + floorW; x += brickW) {
         ctx.beginPath();
         ctx.moveTo(x, y - brickH);
-        ctx.moveTo(x, y - brickH);
-        ctx.moveTo(x, y - brickH);
         ctx.lineTo(x, y);
         ctx.stroke();
       }
