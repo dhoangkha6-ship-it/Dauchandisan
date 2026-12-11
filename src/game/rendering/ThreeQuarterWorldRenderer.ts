@@ -1,0 +1,1004 @@
+import type { SceneTransitionState } from '../core/SceneTransitionManager';
+import type {
+  NearbyInteractiveMatch,
+  RuntimeLivingNpc,
+  SpatialPlayerState,
+  Vec2M,
+  WorldObjectBlueprint,
+  WorldPortalBlueprint,
+  WorldSceneBlueprint,
+} from '../world/SpatialWorldEngine';
+import type { RenderableHitTarget } from './PerspectiveWorldRenderer';
+
+/**
+ * MASTER PROMPT V28.0 §03, §05, §06, §09, §10, §11 — Premium Hand-Painted 3/4 2D Adventure RPG Renderer.
+ *
+ * Uses the exact same WorldSceneBlueprint, SpatialPlayerState, swept collision, and LivingNPCStateMachine
+ * as PerspectiveWorldRenderer — zero duplicate engines — while giving students a rich 3/4 RPG view where:
+ * - Their customized 2D student avatar (FPT polo / Áo dài / Nón lá / hair / skin / walk cycle) is visible
+ * - All architecture, furniture, market stalls, trees, ponds, NPCs, and the player are strictly depth-sorted by foot Z
+ * - Click-to-walk unprojects directly onto the 3/4 ground plane
+ */
+
+export interface PlayerAvatarAppearance2D {
+  displayName?: string;
+  gender?: 'MALE' | 'FEMALE';
+  skinColor: string;
+  hairColor: string;
+  shirtColor: string;
+  pantsColor: string;
+  hasAoDai?: boolean;
+  aoDaiColor?: string;
+  hasConicalHat?: boolean;
+}
+
+export interface ThreeQuarterCameraMetrics {
+  pixelsPerMeterX: number;
+  pixelsPerMeterZ: number;
+  cameraWorldX: number;
+  cameraWorldZ: number;
+  originX: number;
+  originY: number;
+}
+
+export interface ThreeQuarterRenderParams {
+  ctx: CanvasRenderingContext2D;
+  w: number;
+  h: number;
+  scene: WorldSceneBlueprint;
+  player: SpatialPlayerState;
+  playerAvatar: PlayerAvatarAppearance2D;
+  npcs: readonly RuntimeLivingNpc[];
+  nearbyMatch: NearbyInteractiveMatch | null;
+  transition: SceneTransitionState;
+  nowMs: number;
+  walkRipple: { x: number; z: number; startedAt: number } | null;
+  highlightedHotspotIds?: readonly string[];
+  completedHotspotIds?: readonly string[];
+}
+
+export function computeThreeQuarterCamera(
+  w: number,
+  h: number,
+  scene: WorldSceneBlueprint,
+  player: SpatialPlayerState,
+): ThreeQuarterCameraMetrics {
+  // Responsive scale so rooms/courtyards fill the viewport comfortably while allowing smooth camera follow
+  const fitX = (w * 0.88) / Math.max(10, scene.widthM);
+  const fitZ = (h * 0.72) / Math.max(8, scene.depthM);
+  const pixelsPerMeterX = Math.max(46, Math.min(82, Math.max(fitX, fitZ * 1.12)));
+  const pixelsPerMeterZ = pixelsPerMeterX * 0.72; // Classic 3/4 RPG foreshortening
+
+  const halfVisW = (w * 0.46) / pixelsPerMeterX;
+  const halfVisZ = (h * 0.38) / pixelsPerMeterZ;
+
+  const cameraWorldX =
+    scene.widthM <= halfVisW * 2
+      ? scene.widthM * 0.5
+      : Math.max(halfVisW, Math.min(scene.widthM - halfVisW, player.x));
+
+  const cameraWorldZ =
+    scene.depthM <= halfVisZ * 2
+      ? scene.depthM * 0.5
+      : Math.max(halfVisZ, Math.min(scene.depthM - halfVisZ, player.z));
+
+  const originX = w * 0.5 - cameraWorldX * pixelsPerMeterX;
+  const originY = h * 0.54 - cameraWorldZ * pixelsPerMeterZ;
+
+  return {
+    pixelsPerMeterX,
+    pixelsPerMeterZ,
+    cameraWorldX,
+    cameraWorldZ,
+    originX,
+    originY,
+  };
+}
+
+export function projectThreeQuarter(
+  wx: number,
+  wz: number,
+  wy: number,
+  cam: ThreeQuarterCameraMetrics,
+): { x: number; y: number } {
+  return {
+    x: cam.originX + wx * cam.pixelsPerMeterX,
+    y: cam.originY + wz * cam.pixelsPerMeterZ - wy * cam.pixelsPerMeterX * 0.78,
+  };
+}
+
+export function unprojectThreeQuarterClickToWorld(
+  screenX: number,
+  screenY: number,
+  w: number,
+  h: number,
+  scene: WorldSceneBlueprint,
+  player: SpatialPlayerState,
+): Vec2M {
+  const cam = computeThreeQuarterCamera(w, h, scene, player);
+  const wx = (screenX - cam.originX) / cam.pixelsPerMeterX;
+  const wz = (screenY - cam.originY) / cam.pixelsPerMeterZ;
+  return {
+    x: Math.max(0.8, Math.min(scene.widthM - 0.8, wx)),
+    z: Math.max(0.8, Math.min(scene.depthM - 0.8, wz)),
+  };
+}
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.lineTo(x + w, y + h - rr);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  ctx.lineTo(x + rr, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+  ctx.lineTo(x, y + rr);
+  ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.closePath();
+}
+
+function shadeHex(hex: string, factor: number): string {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return hex;
+  const r = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(0, 2), 16) * factor)));
+  const g = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(2, 4), 16) * factor)));
+  const b = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(4, 6), 16) * factor)));
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+function drawWorldBackdropAndFloor(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  scene: WorldSceneBlueprint,
+  cam: ThreeQuarterCameraMetrics,
+  nowMs: number,
+): void {
+  const { theme } = scene;
+
+  // 1. Atmospheric sunlit backdrop surrounding the world bounds
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+  bgGrad.addColorStop(0, theme.skyTop);
+  bgGrad.addColorStop(0.5, theme.skyBottom);
+  bgGrad.addColorStop(1, shadeHex(theme.floorBase, 0.78));
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  const tl = projectThreeQuarter(0, 0, 0, cam);
+  const br = projectThreeQuarter(scene.widthM, scene.depthM, 0, cam);
+  const floorW = br.x - tl.x;
+  const floorH = br.y - tl.y;
+
+  // 2. Vertical Back Architectural Wall (standing cleanly perpendicular to floor!)
+  const wallH = cam.pixelsPerMeterX * (theme.isIndoor ? 2.65 : 1.75);
+  const wallGrad = ctx.createLinearGradient(0, tl.y - wallH, 0, tl.y);
+  wallGrad.addColorStop(0, shadeHex(theme.wallColor, 1.04));
+  wallGrad.addColorStop(1, shadeHex(theme.wallColor, 0.88));
+  ctx.fillStyle = wallGrad;
+  ctx.fillRect(tl.x, tl.y - wallH, floorW, wallH);
+
+  // Wall crown molding & baseboard trim
+  ctx.fillStyle = theme.wallTrim;
+  ctx.fillRect(tl.x, tl.y - wallH, floorW, 7);
+  ctx.fillRect(tl.x, tl.y - 10, floorW, 10);
+
+  if (theme.isIndoor) {
+    // Sunlit modern FPT School glass windows / vertical mullions along upper back wall
+    const winCount = Math.max(3, Math.floor(scene.widthM / 4.2));
+    const margin = floorW * 0.06;
+    const gap = 16;
+    const winW = (floorW - margin * 2 - gap * (winCount - 1)) / winCount;
+    const winH = wallH * 0.56;
+    const winY = tl.y - wallH * 0.8;
+
+    for (let i = 0; i < winCount; i += 1) {
+      const wx = tl.x + margin + i * (winW + gap);
+      const glassGrad = ctx.createLinearGradient(wx, winY, wx, winY + winH);
+      glassGrad.addColorStop(0, '#BAE6FD');
+      glassGrad.addColorStop(0.65, '#E0F2FE');
+      glassGrad.addColorStop(1, '#FEF9C3');
+      ctx.fillStyle = glassGrad;
+      ctx.fillRect(wx, winY, winW, winH);
+
+      // Diagonal glass reflection sheen
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.beginPath();
+      ctx.moveTo(wx + winW * 0.12, winY);
+      ctx.lineTo(wx + winW * 0.34, winY);
+      ctx.lineTo(wx + winW * 0.18, winY + winH);
+      ctx.lineTo(wx, winY + winH);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = theme.wallTrim;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(wx, winY, winW, winH);
+    }
+  } else {
+    // Outdoor Hue heritage horizon: distant misty Ngự Bình hills & terracotta temple roof silhouettes
+    ctx.fillStyle = 'rgba(84, 134, 118, 0.38)';
+    ctx.beginPath();
+    ctx.moveTo(tl.x, tl.y - 10);
+    ctx.quadraticCurveTo(tl.x + floorW * 0.22, tl.y - wallH * 0.92, tl.x + floorW * 0.48, tl.y - wallH * 0.34);
+    ctx.quadraticCurveTo(tl.x + floorW * 0.74, tl.y - wallH * 0.98, tl.x + floorW, tl.y - wallH * 0.25);
+    ctx.lineTo(tl.x + floorW, tl.y - 10);
+    ctx.closePath();
+    ctx.fill();
+
+    // Low weathered fortress / garden perimeter wall with stone coping
+    ctx.fillStyle = shadeHex(theme.wallColor, 0.92);
+    ctx.fillRect(tl.x, tl.y - 34, floorW, 34);
+    ctx.fillStyle = theme.wallTrim;
+    ctx.fillRect(tl.x, tl.y - 38, floorW, 6);
+  }
+
+  // 3. Textured Ground Floor (warm tiles / wooden planks / stone courtyard)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(tl.x, tl.y, floorW, floorH);
+  ctx.clip();
+
+  ctx.fillStyle = theme.floorBase;
+  ctx.fillRect(tl.x, tl.y, floorW, floorH);
+
+  const tileM = 1.6;
+  const cols = Math.ceil(scene.widthM / tileM);
+  const rows = Math.ceil(scene.depthM / tileM);
+  for (let r = 0; r < rows; r += 1) {
+    for (let c = 0; c < cols; c += 1) {
+      const p0 = projectThreeQuarter(c * tileM, r * tileM, 0, cam);
+      const p1 = projectThreeQuarter((c + 1) * tileM, (r + 1) * tileM, 0, cam);
+      if ((r + c) % 2 === 1) {
+        ctx.fillStyle = theme.floorTileAlt;
+        ctx.fillRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
+      }
+      ctx.strokeStyle = 'rgba(25, 38, 32, 0.06)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
+    }
+  }
+
+  // Indoor diagonal sunlight floor shafts or outdoor soft stone central pathway
+  if (theme.isIndoor) {
+    ctx.fillStyle = 'rgba(255, 248, 214, 0.14)';
+    for (let i = 0; i < 3; i += 1) {
+      const sx = tl.x + floorW * (0.14 + i * 0.3);
+      ctx.beginPath();
+      ctx.moveTo(sx, tl.y);
+      ctx.lineTo(sx + floorW * 0.15, tl.y);
+      ctx.lineTo(sx + floorW * 0.25, tl.y + floorH * 0.62);
+      ctx.lineTo(sx + floorW * 0.08, tl.y + floorH * 0.62);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else {
+    // Subtle sunlit walkway down center leading toward landmark
+    const pathLeft = projectThreeQuarter(scene.widthM * 0.38, 0, 0, cam).x;
+    const pathRight = projectThreeQuarter(scene.widthM * 0.62, 0, 0, cam).x;
+    ctx.fillStyle = 'rgba(255, 246, 224, 0.22)';
+    ctx.fillRect(pathLeft, tl.y, pathRight - pathLeft, floorH);
+  }
+
+  // Soft ambient occlusion strip along wall-floor junction
+  const aoGrad = ctx.createLinearGradient(0, tl.y, 0, tl.y + 24);
+  aoGrad.addColorStop(0, 'rgba(18, 28, 24, 0.22)');
+  aoGrad.addColorStop(1, 'rgba(18, 28, 24, 0)');
+  ctx.fillStyle = aoGrad;
+  ctx.fillRect(tl.x, tl.y, floorW, 24);
+  ctx.restore();
+
+  // Crisp outer world frame border
+  ctx.strokeStyle = theme.wallTrim;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(tl.x, tl.y, floorW, floorH);
+
+  // Subtle floating dust / sunlit petals
+  ctx.fillStyle = 'rgba(255, 250, 224, 0.35)';
+  for (let i = 0; i < 8; i += 1) {
+    const px = tl.x + ((i * 197 + nowMs * 0.012) % Math.max(80, floorW));
+    const py = tl.y + ((i * 89 + Math.sin(nowMs * 0.0014 + i) * 18) % Math.max(60, floorH));
+    ctx.beginPath();
+    ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawPortal3Q(
+  ctx: CanvasRenderingContext2D,
+  portal: WorldPortalBlueprint,
+  cam: ThreeQuarterCameraMetrics,
+  isNear: boolean,
+  nowMs: number,
+): RenderableHitTarget {
+  const base = projectThreeQuarter(portal.x, portal.z, 0, cam);
+  const pw = Math.max(54, portal.widthM * cam.pixelsPerMeterX);
+  const ph = Math.max(64, portal.heightM * cam.pixelsPerMeterX * 0.68);
+  const left = base.x - pw / 2;
+  const top = base.y - ph;
+
+  ctx.save();
+  // Ground welcome glow mat
+  const pulse = 0.88 + Math.sin(nowMs * 0.005) * 0.12;
+  ctx.fillStyle = isNear ? 'rgba(245, 184, 46, 0.34)' : 'rgba(245, 184, 46, 0.16)';
+  ctx.beginPath();
+  ctx.ellipse(base.x, base.y + 4, pw * 0.56 * pulse, 12 * pulse, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (portal.kind === 'ARCHWAY') {
+    // Authentic Vietnamese Hue brick archway with terracotta eaves
+    ctx.fillStyle = '#6B584A';
+    ctx.strokeStyle = '#3E3128';
+    ctx.lineWidth = 2.5;
+    drawRoundedRect(ctx, left - 12, top - 10, pw + 24, ph + 10, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner dark vaulted passage
+    ctx.fillStyle = '#231C18';
+    ctx.beginPath();
+    ctx.moveTo(left + 6, base.y);
+    ctx.lineTo(left + 6, top + ph * 0.42);
+    ctx.arc(base.x, top + ph * 0.42, pw * 0.5 - 6, Math.PI, 0, false);
+    ctx.lineTo(left + pw - 6, base.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Curved terracotta tiled roof above archway
+    ctx.fillStyle = '#A8382B';
+    ctx.beginPath();
+    ctx.moveTo(left - 24, top - 4);
+    ctx.quadraticCurveTo(base.x, top - 34, left + pw + 24, top - 4);
+    ctx.lineTo(left + pw + 14, top + 6);
+    ctx.lineTo(left - 14, top + 6);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    // Glass / wooden door portal frame
+    ctx.fillStyle = portal.accentColor;
+    ctx.strokeStyle = '#1E3A32';
+    ctx.lineWidth = 2.5;
+    drawRoundedRect(ctx, left, top, pw, ph, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(224, 242, 254, 0.72)';
+    drawRoundedRect(ctx, left + 7, top + 7, pw - 14, ph - 14, 4);
+    ctx.fill();
+
+    // Door handles
+    ctx.fillStyle = '#F5B82E';
+    ctx.fillRect(base.x - 5, top + ph * 0.46, 3, 14);
+    ctx.fillRect(base.x + 2, top + ph * 0.46, 3, 14);
+  }
+
+  // Crisp sign plaque
+  const label = portal.label;
+  ctx.font = '700 11.5px "Be Vietnam Pro", sans-serif';
+  const tw = ctx.measureText(label).width + 18;
+  const bx = base.x - tw / 2;
+  const by = top - 30;
+  ctx.fillStyle = isNear ? '#164E3F' : 'rgba(255, 252, 244, 0.96)';
+  ctx.strokeStyle = isNear ? '#F5B82E' : '#C8B084';
+  ctx.lineWidth = isNear ? 2 : 1.3;
+  drawRoundedRect(ctx, bx, by, tw, 24, 8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = isNear ? '#FFFDF5' : '#1E3B33';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, base.x, by + 12.5);
+  ctx.restore();
+
+  return {
+    id: portal.id,
+    hotspotId: portal.hotspotId,
+    label: portal.label,
+    screenX: base.x,
+    screenY: base.y - ph * 0.5,
+    radiusPx: Math.max(36, pw * 0.55),
+    kind: 'PORTAL',
+  };
+}
+
+function drawWorldObject3Q(
+  ctx: CanvasRenderingContext2D,
+  obj: WorldObjectBlueprint,
+  cam: ThreeQuarterCameraMetrics,
+  nowMs: number,
+  isNear: boolean,
+  isHighlighted: boolean,
+  isCompleted: boolean,
+): RenderableHitTarget | null {
+  const halfW = obj.widthM * 0.5;
+  const halfD = obj.depthM * 0.5;
+  const topLeft = projectThreeQuarter(obj.x - halfW, obj.z - halfD, 0, cam);
+  const botRight = projectThreeQuarter(obj.x + halfW, obj.z + halfD, 0, cam);
+  const footW = Math.max(18, botRight.x - topLeft.x);
+  const footD = Math.max(12, botRight.y - topLeft.y);
+  const cx = (topLeft.x + botRight.x) * 0.5;
+  const footY = botRight.y;
+  const extrudeH = Math.max(10, obj.heightM * cam.pixelsPerMeterX * 0.62);
+
+  ctx.save();
+
+  if (obj.kind === 'WATER') {
+    // Animated emerald Hue lotus pond / river with lily pads & pink lotus blossoms
+    const waterGrad = ctx.createLinearGradient(topLeft.x, topLeft.y, topLeft.x, botRight.y);
+    waterGrad.addColorStop(0, '#0F766E');
+    waterGrad.addColorStop(0.55, '#14B8A6');
+    waterGrad.addColorStop(1, '#0D9488');
+    ctx.fillStyle = waterGrad;
+    drawRoundedRect(ctx, topLeft.x, topLeft.y, footW, footD, 14);
+    ctx.fill();
+
+    ctx.strokeStyle = '#9CA3AF';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Animated water shimmer ripples
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 3; i += 1) {
+      const rx = topLeft.x + footW * (0.2 + i * 0.28) + Math.sin(nowMs * 0.002 + i) * 5;
+      const ry = topLeft.y + footD * (0.32 + (i % 2) * 0.36);
+      ctx.beginPath();
+      ctx.moveTo(rx - 10, ry);
+      ctx.lineTo(rx + 10, ry);
+      ctx.stroke();
+    }
+
+    // Lotus pads & blossoms
+    const padX = cx - footW * 0.16;
+    const padY = topLeft.y + footD * 0.52;
+    ctx.fillStyle = '#15803D';
+    ctx.beginPath();
+    ctx.ellipse(padX, padY, 10, 6, 0, 0.2, Math.PI * 1.9);
+    ctx.fill();
+    ctx.fillStyle = '#F472B6';
+    ctx.beginPath();
+    ctx.arc(padX + 2, padY - 2, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (obj.kind === 'TREE') {
+    // Layered hand-painted tropical Vietnamese tree (NEVER a plain circle!)
+    ctx.fillStyle = 'rgba(18, 32, 24, 0.24)';
+    ctx.beginPath();
+    ctx.ellipse(cx, footY - 2, footW * 0.62, footD * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tapered woody trunk with root flare
+    const trunkH = extrudeH * 0.62;
+    ctx.fillStyle = '#6B4226';
+    ctx.beginPath();
+    ctx.moveTo(cx - 8, footY - 2);
+    ctx.quadraticCurveTo(cx - 5, footY - trunkH * 0.5, cx - 4, footY - trunkH);
+    ctx.lineTo(cx + 4, footY - trunkH);
+    ctx.quadraticCurveTo(cx + 5, footY - trunkH * 0.5, cx + 8, footY - 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Multi-tier shaded foliage clusters with warm golden top-light
+    const sway = Math.sin(nowMs * 0.0018 + obj.x) * 2.2;
+    const cy = footY - trunkH - 12;
+    const rx = Math.max(24, footW * 0.58);
+    ctx.fillStyle = '#14532D';
+    ctx.beginPath();
+    ctx.ellipse(cx + sway * 0.5, cy + 6, rx * 0.96, rx * 0.64, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#15803D';
+    ctx.beginPath();
+    ctx.ellipse(cx - rx * 0.28 + sway, cy - 2, rx * 0.62, rx * 0.48, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + rx * 0.26 + sway, cy - 4, rx * 0.6, rx * 0.46, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#4ADE80';
+    ctx.beginPath();
+    ctx.ellipse(cx - rx * 0.1 + sway, cy - rx * 0.24, rx * 0.48, rx * 0.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Contact shadow under architectural structure / furniture
+    ctx.fillStyle = 'rgba(18, 28, 24, 0.22)';
+    drawRoundedRect(ctx, topLeft.x + 4, topLeft.y + 6, footW, footD, 6);
+    ctx.fill();
+
+    // Front vertical face (extruded cleanly upward from foot footprint)
+    const frontY = footY - extrudeH;
+    const frontGrad = ctx.createLinearGradient(0, frontY, 0, footY);
+    frontGrad.addColorStop(0, obj.primaryColor);
+    frontGrad.addColorStop(1, shadeHex(obj.primaryColor, 0.78));
+    ctx.fillStyle = frontGrad;
+    ctx.strokeStyle = shadeHex(obj.primaryColor, 0.55);
+    ctx.lineWidth = 1.6;
+    drawRoundedRect(ctx, topLeft.x, frontY, footW, extrudeH, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Top 3/4 face (gives unmistakable 2.5D depth!)
+    const topY = topLeft.y - extrudeH;
+    ctx.fillStyle = obj.roofColor ?? shadeHex(obj.primaryColor, 1.15);
+    drawRoundedRect(ctx, topLeft.x, topY, footW, footD, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Kind-specific handcrafted visual details
+    if (obj.kind === 'BOOKSHELF') {
+      // Rows of colorful library book spines on the front face
+      const colors = ['#DC2626', '#2563EB', '#D97706', '#059669', '#7C3AED', '#F59E0B'];
+      const rows = Math.max(2, Math.min(4, Math.floor(extrudeH / 16)));
+      for (let r = 0; r < rows; r += 1) {
+        const sy = frontY + 5 + r * ((extrudeH - 10) / rows);
+        ctx.fillStyle = '#4A2E1B';
+        ctx.fillRect(topLeft.x + 4, sy + 10, footW - 8, 2.5);
+        for (let bx = topLeft.x + 6; bx < topLeft.x + footW - 10; bx += 7) {
+          ctx.fillStyle = colors[Math.abs(Math.floor(bx + r * 3)) % colors.length];
+          ctx.fillRect(bx, sy, 5, 10);
+        }
+      }
+    } else if (obj.kind === 'SHOP_STALL') {
+      // Striped heritage awning canopy over market stall
+      const stripes = Math.max(4, Math.floor(footW / 14));
+      const sw = footW / stripes;
+      for (let s = 0; s < stripes; s += 1) {
+        ctx.fillStyle = s % 2 === 0 ? (obj.roofColor ?? '#B91C1C') : '#FEF3C7';
+        ctx.fillRect(topLeft.x + s * sw, topY, sw, footD + 6);
+      }
+      ctx.strokeStyle = '#7C2D12';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(topLeft.x, topY, footW, footD + 6);
+    } else if (obj.kind === 'DISPLAY_CASE') {
+      // Illuminated glass vitrine with golden heritage artifact inside
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.55)';
+      ctx.fillRect(topLeft.x + 5, frontY + 4, footW - 10, extrudeH * 0.56);
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.arc(cx, frontY + extrudeH * 0.34, Math.min(10, footW * 0.18), 0, Math.PI * 2);
+      ctx.fill();
+    } else if (obj.kind === 'COUNTER') {
+      // Accent strip (FPT orange arch or Hue gold trim)
+      ctx.fillStyle = obj.accentColor;
+      drawRoundedRect(ctx, topLeft.x + 8, frontY + extrudeH * 0.28, footW - 16, extrudeH * 0.48, 8);
+      ctx.fill();
+    } else if (obj.kind === 'DESK' || obj.kind === 'WORKBENCH') {
+      // Open notebook / scroll on tabletop
+      ctx.fillStyle = '#FFFDF5';
+      ctx.fillRect(cx - 10, topY + footD * 0.28, 20, Math.max(7, footD * 0.42));
+    }
+  }
+
+  // Interactive hotspot halo & crisp label if interactable
+  let hit: RenderableHitTarget | null = null;
+  if (obj.hotspotId) {
+    const pulse = 0.9 + Math.sin(nowMs * 0.006 + obj.x) * 0.1;
+    if (isNear || isHighlighted) {
+      ctx.strokeStyle = isCompleted ? '#10B981' : '#F5B82E';
+      ctx.lineWidth = isNear ? 3 : 2;
+      ctx.beginPath();
+      ctx.ellipse(cx, footY + 2, footW * 0.55 * pulse, footD * 0.5 * pulse, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const label = obj.badgeText ? `${obj.label} · ${obj.badgeText}` : obj.label;
+    ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
+    const tw = ctx.measureText(label).width + 16;
+    const bx = cx - tw / 2;
+    const by = Math.min(topLeft.y - extrudeH, footY - extrudeH) - 26;
+    ctx.fillStyle = isNear ? '#164E3F' : isCompleted ? '#ECFDF5' : 'rgba(255, 252, 244, 0.94)';
+    ctx.strokeStyle = isNear ? '#F5B82E' : isCompleted ? '#10B981' : '#D6C49E';
+    ctx.lineWidth = isNear ? 2 : 1.2;
+    drawRoundedRect(ctx, bx, by, tw, 22, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = isNear ? '#FFFDF5' : isCompleted ? '#065F46' : '#1E3B33';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, cx, by + 11.5);
+
+    hit = {
+      id: obj.id,
+      hotspotId: obj.hotspotId,
+      label: obj.label,
+      screenX: cx,
+      screenY: footY - extrudeH * 0.5,
+      radiusPx: Math.max(34, Math.max(footW, extrudeH) * 0.52),
+      kind: 'OBJECT',
+    };
+  }
+
+  ctx.restore();
+  return hit;
+}
+
+function drawCharacterSprite3Q(
+  ctx: CanvasRenderingContext2D,
+  params: {
+    x: number;
+    y: number;
+    name: string;
+    roleBadge?: string;
+    skinColor: string;
+    hairColor: string;
+    shirtColor: string;
+    pantsColor: string;
+    hasAoDai?: boolean;
+    aoDaiColor?: string;
+    hasConicalHat?: boolean;
+    facingLeft: boolean;
+    facingBack: boolean;
+    walkPhase: number;
+    isMoving: boolean;
+    isPlayer: boolean;
+    isNear: boolean;
+    speech?: string | null;
+  },
+): void {
+  const {
+    x,
+    y,
+    name,
+    roleBadge,
+    skinColor,
+    hairColor,
+    shirtColor,
+    pantsColor,
+    hasAoDai,
+    aoDaiColor,
+    hasConicalHat,
+    facingLeft,
+    facingBack,
+    walkPhase,
+    isMoving,
+    isPlayer,
+    isNear,
+    speech,
+  } = params;
+
+  const swing = isMoving ? Math.sin(walkPhase) * 6 : 0;
+  const bob = isMoving ? Math.abs(Math.sin(walkPhase)) * 3.2 : Math.sin(walkPhase * 0.35) * 0.8;
+
+  ctx.save();
+  // Grounded contact shadow + subtle player golden locator ring
+  if (isPlayer) {
+    ctx.strokeStyle = 'rgba(245, 184, 46, 0.85)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.ellipse(x, y + 1, 20, 8, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(15, 25, 22, 0.28)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + 1, 15, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const bodyY = y - bob;
+
+  // Animated legs & sneakers
+  ctx.strokeStyle = pantsColor;
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x - 5, bodyY - 18);
+  ctx.lineTo(x - 5 - swing * 0.55, bodyY - 3);
+  ctx.moveTo(x + 5, bodyY - 18);
+  ctx.lineTo(x + 5 + swing * 0.55, bodyY - 3);
+  ctx.stroke();
+
+  ctx.fillStyle = '#F8FAFC';
+  ctx.beginPath();
+  ctx.ellipse(x - 5 - swing * 0.55, bodyY - 2, 4.5, 2.6, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + 5 + swing * 0.55, bodyY - 2, 4.5, 2.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Torso (Flowing Áo dài or FPT polo uniform)
+  if (hasAoDai) {
+    const dress = aoDaiColor ?? shirtColor;
+    ctx.fillStyle = dress;
+    ctx.strokeStyle = shadeHex(dress, 0.72);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x - 10, bodyY - 39);
+    ctx.lineTo(x + 10, bodyY - 39);
+    ctx.quadraticCurveTo(x + 14 + swing * 0.25, bodyY - 20, x + 12 + swing * 0.35, bodyY - 7);
+    ctx.lineTo(x - 12 + swing * 0.35, bodyY - 7);
+    ctx.quadraticCurveTo(x - 14 + swing * 0.25, bodyY - 20, x - 10, bodyY - 39);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = shirtColor;
+    ctx.strokeStyle = shadeHex(shirtColor, 0.72);
+    ctx.lineWidth = 1.6;
+    drawRoundedRect(ctx, x - 11, bodyY - 39, 22, 23, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // Polo collar detail
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.moveTo(x - 5, bodyY - 39);
+    ctx.lineTo(x, bodyY - 33);
+    ctx.lineTo(x + 5, bodyY - 39);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Swinging arms
+  ctx.strokeStyle = skinColor;
+  ctx.lineWidth = 4.5;
+  ctx.beginPath();
+  ctx.moveTo(x - 11, bodyY - 35);
+  ctx.lineTo(x - 14, bodyY - 22 + swing * 0.45);
+  ctx.moveTo(x + 11, bodyY - 35);
+  ctx.lineTo(x + 14, bodyY - 22 - swing * 0.45);
+  ctx.stroke();
+
+  // Head & detailed hair silhouette
+  const headY = bodyY - 51;
+  ctx.fillStyle = skinColor;
+  ctx.strokeStyle = '#7C5338';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(x, headY, 12.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Hair cap
+  ctx.fillStyle = hairColor;
+  ctx.beginPath();
+  if (facingBack) {
+    ctx.arc(x, headY - 1, 13.2, 0, Math.PI * 2);
+  } else {
+    ctx.arc(x, headY - 2, 13, Math.PI * 0.92, Math.PI * 2.08);
+    ctx.quadraticCurveTo(x + 6, headY - 4, x, headY - 6);
+    ctx.quadraticCurveTo(x - 6, headY - 4, x - 13, headY - 2);
+  }
+  ctx.fill();
+
+  // Eyes & warm smile when not facing away
+  if (!facingBack) {
+    const eyeShift = facingLeft ? -2.2 : 2.2;
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath();
+    ctx.arc(x - 4 + eyeShift * 0.4, headY + 1, 1.8, 0, Math.PI * 2);
+    ctx.arc(x + 4 + eyeShift * 0.4, headY + 1, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#9A3412';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(x + eyeShift * 0.3, headY + 4.5, 3, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+  }
+
+  // Authentic Vietnamese Nón lá conical hat anchored cleanly to head
+  if (hasConicalHat) {
+    ctx.fillStyle = '#FDE68A';
+    ctx.strokeStyle = '#B45309';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x - 20, headY - 6);
+    ctx.lineTo(x, headY - 22);
+    ctx.lineTo(x + 20, headY - 6);
+    ctx.quadraticCurveTo(x, headY - 2, x - 20, headY - 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Nameplate above head
+  const tagText = roleBadge ? `${name}` : name;
+  ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
+  const tw = ctx.measureText(tagText).width + 14;
+  const tagY = headY - (hasConicalHat ? 44 : 34);
+  ctx.fillStyle = isPlayer
+    ? '#164E3F'
+    : isNear
+      ? '#9C2824'
+      : 'rgba(255, 252, 244, 0.92)';
+  ctx.strokeStyle = isPlayer || isNear ? '#F5B82E' : '#C8B084';
+  ctx.lineWidth = 1.4;
+  drawRoundedRect(ctx, x - tw / 2, tagY, tw, 20, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = isPlayer || isNear ? '#FFFDF5' : '#1E3B33';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(tagText, x, tagY + 10.5);
+
+  // Living NPC speech bubble
+  if (speech) {
+    ctx.font = '600 11px "Be Vietnam Pro", sans-serif';
+    const sw = Math.min(220, ctx.measureText(speech).width + 20);
+    const sy = tagY - 28;
+    ctx.fillStyle = 'rgba(255, 253, 245, 0.96)';
+    ctx.strokeStyle = '#D97706';
+    ctx.lineWidth = 1.4;
+    drawRoundedRect(ctx, x - sw / 2, sy, sw, 23, 9);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#1E3B33';
+    ctx.fillText(speech.length > 34 ? `${speech.slice(0, 32)}…` : speech, x, sy + 12);
+  }
+
+  ctx.restore();
+}
+
+/**
+ * Renders one crisp 60 FPS frame of the Premium Hand-Painted 3/4 2D Adventure RPG world.
+ * Returns clickable hit targets for mouse/touch interaction.
+ */
+export function renderThreeQuarterWorldFrame(params: ThreeQuarterRenderParams): RenderableHitTarget[] {
+  const {
+    ctx,
+    w,
+    h,
+    scene,
+    player,
+    playerAvatar,
+    npcs,
+    nearbyMatch,
+    transition,
+    nowMs,
+    walkRipple,
+    highlightedHotspotIds = [],
+    completedHotspotIds = [],
+  } = params;
+
+  const cam = computeThreeQuarterCamera(w, h, scene, player);
+  const hitTargets: RenderableHitTarget[] = [];
+
+  // 1. Background sky/walls & tiled floor
+  drawWorldBackdropAndFloor(ctx, w, h, scene, cam, nowMs);
+
+  // 2. Click-to-walk golden destination ripple on floor
+  if (walkRipple) {
+    const age = (nowMs - walkRipple.startedAt) / 650;
+    if (age >= 0 && age < 1) {
+      const rp = projectThreeQuarter(walkRipple.x, walkRipple.z, 0, cam);
+      ctx.save();
+      ctx.strokeStyle = `rgba(245, 184, 46, ${(1 - age).toFixed(2)})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(rp.x, rp.y, 10 + age * 28, 5 + age * 12, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // 3. Collect all depth-sorted world drawables (Objects, Portals, Living NPCs, Player Avatar)
+  type DrawItem = { sortZ: number; draw: () => void };
+  const drawables: DrawItem[] = [];
+
+  for (const portal of scene.portals) {
+    drawables.push({
+      sortZ: portal.z,
+      draw: () => {
+        const hit = drawPortal3Q(
+          ctx,
+          portal,
+          cam,
+          nearbyMatch?.hotspotId === portal.hotspotId,
+          nowMs,
+        );
+        hitTargets.push(hit);
+      },
+    });
+  }
+
+  for (const obj of scene.objects) {
+    // Water stays on floor layer so bridges/boats/characters render cleanly above it
+    const sortZ = obj.kind === 'WATER' ? -100 : obj.z + obj.depthM * 0.5;
+    drawables.push({
+      sortZ,
+      draw: () => {
+        const hit = drawWorldObject3Q(
+          ctx,
+          obj,
+          cam,
+          nowMs,
+          Boolean(obj.hotspotId && nearbyMatch?.hotspotId === obj.hotspotId),
+          Boolean(obj.hotspotId && highlightedHotspotIds.includes(obj.hotspotId)),
+          Boolean(obj.hotspotId && completedHotspotIds.includes(obj.hotspotId)),
+        );
+        if (hit) hitTargets.push(hit);
+      },
+    });
+  }
+
+  for (const npc of npcs) {
+    drawables.push({
+      sortZ: npc.z,
+      draw: () => {
+        const p = projectThreeQuarter(npc.x, npc.z, 0, cam);
+        const isNear = Boolean(npc.hotspotId && nearbyMatch?.hotspotId === npc.hotspotId);
+        drawCharacterSprite3Q(ctx, {
+          x: p.x,
+          y: p.y,
+          name: npc.name,
+          roleBadge: npc.roleLabel,
+          skinColor: npc.skinColor,
+          hairColor: npc.hairColor,
+          shirtColor: npc.shirtColor,
+          pantsColor: npc.pantsColor,
+          hasAoDai: npc.hasAoDai,
+          hasConicalHat: npc.hasConicalHat,
+          facingLeft: Math.cos(npc.yawRad) < 0,
+          facingBack: Math.sin(npc.yawRad) < -0.5,
+          walkPhase: npc.walkPhase,
+          isMoving: npc.state === 'PATROL' || npc.state === 'WALK_TO' || npc.state === 'RETURN',
+          isPlayer: false,
+          isNear,
+          speech: npc.activeSpeech,
+        });
+        if (npc.hotspotId) {
+          hitTargets.push({
+            id: npc.id,
+            hotspotId: npc.hotspotId,
+            label: npc.name,
+            screenX: p.x,
+            screenY: p.y - 34,
+            radiusPx: 34,
+            kind: 'NPC',
+          });
+        }
+      },
+    });
+  }
+
+  // Player's own customized 2D RPG avatar!
+  drawables.push({
+    sortZ: player.z,
+    draw: () => {
+      const p = projectThreeQuarter(player.x, player.z, 0, cam);
+      drawCharacterSprite3Q(ctx, {
+        x: p.x,
+        y: p.y,
+        name: playerAvatar.displayName || 'Em',
+        skinColor: playerAvatar.skinColor,
+        hairColor: playerAvatar.hairColor,
+        shirtColor: playerAvatar.shirtColor,
+        pantsColor: playerAvatar.pantsColor,
+        hasAoDai: playerAvatar.hasAoDai,
+        aoDaiColor: playerAvatar.aoDaiColor,
+        hasConicalHat: playerAvatar.hasConicalHat,
+        facingLeft: Math.cos(player.yawRad) < 0,
+        facingBack: Math.sin(player.yawRad) < -0.5,
+        walkPhase: player.walkDistanceM * 4.5,
+        isMoving: player.isMoving,
+        isPlayer: true,
+        isNear: false,
+      });
+    },
+  });
+
+  // Strict back-to-front Painter's Algorithm sort!
+  drawables.sort((a, b) => a.sortZ - b.sortZ);
+  for (const item of drawables) {
+    item.draw();
+  }
+
+  // 4. Contextual scene transition overlay (door walk / archway pass)
+  if (transition.phase !== 'IDLE' && transition.curtainAlpha > 0.01) {
+    ctx.save();
+    ctx.fillStyle = `rgba(16, 36, 30, ${Math.min(0.88, transition.curtainAlpha).toFixed(3)})`;
+    ctx.fillRect(0, 0, w, h);
+    if (transition.label && transition.curtainAlpha > 0.3) {
+      ctx.fillStyle = '#FFFDF5';
+      ctx.font = '800 18px "Be Vietnam Pro", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(transition.label, w * 0.5, h * 0.5);
+    }
+    ctx.restore();
+  }
+
+  return hitTargets;
+}
