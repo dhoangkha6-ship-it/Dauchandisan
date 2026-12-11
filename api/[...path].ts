@@ -2,38 +2,41 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Express } from 'express';
 import { createApiApp } from '../server/app.ts';
 import { bootstrapSuperAdminFromEnv, createDatabase } from '../server/db.ts';
+import { createPostgresApiApp } from '../server/postgresApi.ts';
 
 /**
  * V28.2 — Vercel Serverless Function Entrypoint for `/api/*`.
- * Reuses the existing Express API (`server/app.ts`) without duplicating routes.
- *
- * Persistence Guard (V28.2 §3):
- * - Local SQLite (`./data/dau-chan-di-san.sqlite`) cannot persist writes on Vercel's read-only
- *   serverless filesystem, and `/tmp` is ephemeral (forbidden for real student accounts/progress).
- * - If deployed directly on Vercel without a writable persistent DATABASE_PATH or external
- *   persistent backend (`VITE_API_BASE_URL` / PostgreSQL `DATABASE_URL`), this handler returns
- *   explicit, safe JSON diagnostics on `/api/health` and `503 SERVICE_UNAVAILABLE` on mutating
- *   auth requests instead of silently losing student accounts or returning HTML.
+ * - If `DATABASE_URL` (Neon / Supabase PostgreSQL) is configured: runs `createPostgresApiApp`
+ *   with persistent PostgreSQL storage (100% Vercel Serverless compatible).
+ * - Locally (outside Vercel): runs the full Express + SQLite `createApiApp`.
+ * - On Vercel without `DATABASE_URL`: returns structured `503 PERSISTENT_DB_REQUIRED` JSON
+ *   (NEVER writes student accounts to ephemeral `/tmp`, NEVER returns HTML).
  */
 
 let cachedApp: Express | null = null;
 let initErrorCode: string | null = null;
 
-function isVercelReadOnlyWithoutPersistentDb(): boolean {
-  const onVercel = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
-  if (!onVercel) return false;
-  const hasExternalPostgres = Boolean((process.env.DATABASE_URL ?? '').trim());
-  const customDbPath = (process.env.DATABASE_PATH ?? '').trim();
-  const isEphemeralTmp = customDbPath.startsWith('/tmp');
-  return !hasExternalPostgres && (!customDbPath || isEphemeralTmp);
-}
-
 function getExpressApp(): Express | null {
   if (cachedApp) return cachedApp;
-  if (isVercelReadOnlyWithoutPersistentDb()) {
+
+  const pgUrl = (process.env.DATABASE_URL ?? '').trim();
+  if (pgUrl) {
+    try {
+      cachedApp = createPostgresApiApp(pgUrl);
+      return cachedApp;
+    } catch {
+      initErrorCode = 'POSTGRES_INIT_FAILED';
+      return null;
+    }
+  }
+
+  const onVercel = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
+  const customDbPath = (process.env.DATABASE_PATH ?? '').trim();
+  if (onVercel && (!customDbPath || customDbPath.startsWith('/tmp'))) {
     initErrorCode = 'PERSISTENT_DB_REQUIRED';
     return null;
   }
+
   try {
     const db = createDatabase(process.env.DATABASE_PATH);
     bootstrapSuperAdminFromEnv(db);
@@ -72,7 +75,7 @@ export default function handler(req: IncomingMessage, res: ServerResponse): void
               status: 'SERVICE_UNAVAILABLE',
               code: initErrorCode ?? 'PERSISTENT_DB_REQUIRED',
               message:
-                'Máy chủ chưa kết nối cơ sở dữ liệu bền vững trên Vercel. Vui lòng cấu hình biến môi trường kết nối Backend/Database (VITE_API_BASE_URL hoặc DATABASE_URL).',
+                'Máy chủ chưa kết nối cơ sở dữ liệu PostgreSQL (DATABASE_URL) trên Vercel. Vui lòng thêm Neon Postgres trong tab Storage của dự án Vercel.',
             },
       ),
     );
