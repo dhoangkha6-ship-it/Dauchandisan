@@ -743,7 +743,68 @@ export function createPostgresApiApp(databaseUrl: string): Express {
     }
   });
 
-  // 8. Strict Admin RBAC check
+  // 8. One-time Super Admin bootstrap (locked permanently once a SUPER_ADMIN exists)
+  app.post('/api/admin/bootstrap', async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const existing = await sql`SELECT COUNT(*)::int AS cnt FROM users WHERE role = 'SUPER_ADMIN'`;
+      if (Number((existing[0] as { cnt?: number } | undefined)?.cnt ?? 0) > 0) {
+        res.status(409).json({
+          ok: false,
+          status: 'CONFLICT',
+          message: 'Tài khoản Quản trị viên tối cao đã được khởi tạo trước đó.',
+        });
+        return;
+      }
+
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const displayName = String(body.displayName ?? 'Quản trị viên Hệ thống').trim();
+      const rawIdentifier = String(body.loginIdentifier ?? body.identifier ?? body.email ?? '').trim();
+      const password = String(body.password ?? '');
+      const normalized = normalizeIdentifier(rawIdentifier);
+
+      if (!normalized || normalized.length < 3 || password.length < 8) {
+        res.status(400).json({
+          ok: false,
+          status: 'VALIDATION_ERROR',
+          message: 'Vui lòng nhập tài khoản quản trị (tối thiểu 3 ký tự) và mật khẩu (tối thiểu 8 ký tự).',
+        });
+        return;
+      }
+
+      const id = generateId('adm');
+      const passwordHash = hashPassword(password);
+      const email = normalized.includes('@') ? normalized : null;
+      const inserted = await sql`
+        INSERT INTO users (
+          id, login_identifier, email, display_name,
+          password_hash, role, account_status, organization
+        )
+        VALUES (
+          ${id}, ${normalized}, ${email}, ${displayName},
+          ${passwordHash}, 'SUPER_ADMIN', 'ACTIVE', 'FPT School Huế'
+        )
+        RETURNING *
+      `;
+      const user = inserted[0] as PgUserRow;
+      const session = await issueSession(req, res, user);
+      const payload = await buildAuthPayload(user, session);
+      res.status(201).json({
+        ok: true,
+        status: 'SUCCESS',
+        message: 'Khởi tạo Quản trị viên tối cao thành công.',
+        ...payload,
+      });
+    } catch {
+      res.status(500).json({
+        ok: false,
+        status: 'INTERNAL_ERROR',
+        message: 'Không thể khởi tạo tài khoản quản trị. Vui lòng thử lại.',
+      });
+    }
+  });
+
+  // 9. Strict Admin RBAC check
   app.use('/api/admin', async (req: Request, res: Response) => {
     try {
       await ensureSchema();
