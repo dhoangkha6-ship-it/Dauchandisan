@@ -14,6 +14,7 @@ export interface CharacterRendererProps {
     CharacterConfigModel,
     'gender' | 'skinToneId' | 'hairColorId' | 'faceId' | 'accessoryIds' | 'displayName'
   > & {
+    hairStyleId?: string;
     outfitId?: string;
   };
   /** Optional role override for Teacher or Librarian archetypes */

@@ -99,10 +99,13 @@ export function CustomizationPanel({
   const selectGender = (gender: CharacterGender) => {
     const baseCharacterId =
       gender === CharacterGender.FEMALE ? 'student_girl_default' : 'student_boy_default';
+    const nextDefaultHair =
+      gender === CharacterGender.FEMALE ? 'hair_long_straight' : 'hair_short_neat';
     onChangeDraft((prev) => ({
       ...prev,
       gender,
       baseCharacterId,
+      hairStyleId: nextDefaultHair,
     }));
   };
 

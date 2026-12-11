@@ -17,12 +17,13 @@ import {
   verifyPassword,
 } from './security.ts';
 import { validateCharacterPayload } from './characterSchema.ts';
+import { registerPostgresDomainRoutes } from './postgresDomainRoutes.ts';
 
 /**
  * V28.2 — Persistent PostgreSQL (Neon / Supabase) Serverless API for Vercel Production.
  * Uses `@neondatabase/serverless` over HTTPS, preserves exact scrypt password hashes,
  * RBAC (STUDENT / TEACHER pending approval / SUPER_ADMIN), 3-char FPT class codes (`6A1..8A2`),
- * characters, school/library progress, passports, wallets, access codes, and admin management.
+ * characters, school/library progress, passports, and wallets.
  */
 
 type PgUserRow = {
@@ -408,20 +409,14 @@ export function createPostgresApiApp(databaseUrl: string): Express {
     }
   });
 
-  app.get('/api/auth/access-policy', async (_req: Request, res: Response) => {
-    try {
-      await ensureSchema();
-      const policy = await readAccessPolicy();
-      res.json({ ok: true, ...policy });
-    } catch {
-      res.json({
-        ok: true,
-        registrationPolicy: 'OPEN',
-        loginMode: 'ONE_TIME_ACTIVATION',
-        teacherCodeRequired: false,
-        teacherApprovalRequired: true,
-      });
-    }
+  app.get('/api/auth/access-policy', (_req: Request, res: Response) => {
+    res.json({
+      ok: true,
+      registrationPolicy: 'OPEN',
+      loginMode: 'ONE_TIME_ACTIVATION',
+      teacherCodeRequired: false,
+      teacherApprovalRequired: true,
+    });
   });
 
   // 3. Register (Student ACTIVE + Teacher PENDING_VERIFICATION)
@@ -1191,35 +1186,19 @@ export function createPostgresApiApp(databaseUrl: string): Express {
         ok: true,
         summary: {
           totalStudents,
-          createdCount: studentsWithCharacter,
-          pendingCount: Math.max(0, totalStudents - studentsWithCharacter),
+          studentsWithCharacter,
+          studentsWithoutCharacter: Math.max(0, totalStudents - studentsWithCharacter),
           completionRate: totalStudents > 0 ? Math.round((studentsWithCharacter / totalStudents) * 100) : 0,
-          maleCount: chars.filter((c) => String(c.gender) === 'MALE').length,
-          femaleCount: chars.filter((c) => String(c.gender) === 'FEMALE').length,
         },
         items: chars.map((c) => ({
-          studentId: String(c.user_id),
-          studentName: String(c.display_name),
+          id: String(c.id),
+          userId: String(c.user_id),
+          displayName: String(c.display_name),
           loginIdentifier: String(c.login_identifier),
           classCode: c.class_code ? String(c.class_code) : null,
-          accountStatus: 'ACTIVE',
-          schoolIntroCompleted: false,
-          studentCreatedAt: String(c.created_at),
-          characterCreated: true,
-          character: {
-            id: String(c.id),
-            userId: String(c.user_id),
-            displayName: String(c.display_name),
-            baseCharacterId: String(c.base_character_id),
-            gender: String(c.gender),
-            skinToneId: String(c.skin_tone_id),
-            hairStyleId: String(c.hair_style_id),
-            hairColorId: String(c.hair_color_id),
-            faceId: String(c.face_id),
-            outfitId: String(c.outfit_id),
-            accessoryIds: [],
-            animationProfileId: String(c.animation_profile_id ?? 'student_idle_v1'),
-          },
+          gender: String(c.gender),
+          outfitId: String(c.outfit_id),
+          updatedAt: String(c.updated_at),
         })),
       });
     } catch {
@@ -1685,6 +1664,13 @@ export function createPostgresApiApp(databaseUrl: string): Express {
     } catch {
       res.status(500).json({ ok: false, message: 'Không thể tải dữ liệu lớp học và mã truy cập.' });
     }
+  });
+
+  // 10. Mount full Neon PostgreSQL domain routes (Passport, Heritage, Economy, Teacher KPI, Social, Arena, Platform)
+  registerPostgresDomainRoutes(app, {
+    sql,
+    ensureSchema,
+    resolveSession,
   });
 
   app.use('/api', (_req: Request, res: Response) => {
