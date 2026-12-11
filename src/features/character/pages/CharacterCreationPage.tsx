@@ -224,8 +224,8 @@ export function CharacterCreationPage() {
         <p className="text-[11px] text-[#5e5038]">Mỗi hành trình đều bắt đầu từ một dấu chân riêng.</p>
       </div>
 
-      {/* Main 3-Column Game Studio Workspace */}
-      <main className="mx-auto flex w-full max-w-[1380px] flex-1 items-stretch px-4 py-4 sm:px-6 sm:py-5">
+      {/* Main 3-Column Full-Viewport Game Studio Workspace (V28.3.1) */}
+      <main className="flex w-full max-w-none flex-1 items-stretch px-3 py-3 sm:px-5 sm:py-4">
         {hydrating ? (
           <div className="flex flex-1 items-center justify-center rounded-[26px] border border-[#d6c29a] bg-[#fffcf4] p-8 text-sm font-bold text-[#4e4028]">
             Đang chuẩn bị phòng thiết lập nhân vật...

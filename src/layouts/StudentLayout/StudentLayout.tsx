@@ -42,7 +42,7 @@ export function StudentLayout() {
       <DevModeBar />
 
       <header className="sticky top-0 z-[50] border-b border-[#d4c5a3] bg-gradient-to-r from-[#1c392f] via-[#264e40] to-[#1d3b30] text-[#FFF8E8] shadow-[0_6px_22px_rgba(18,36,29,0.18)]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-3">
+        <div className="flex w-full flex-wrap items-center justify-between gap-4 px-4 sm:px-6 py-2.5">
           <Link to={ROUTES.STUDENT_SCHOOL} className="transition-opacity hover:opacity-95">
             <BrandIdentity
               variant="header"
@@ -80,7 +80,7 @@ export function StudentLayout() {
           aria-label="Điều hướng học sinh"
           className="border-t border-[#f5d589]/20 bg-[#152d24]/85"
         >
-          <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 sm:px-6 py-2 lg:flex-wrap lg:overflow-visible">
+          <div className="flex w-full items-center gap-1 overflow-x-auto px-4 sm:px-6 py-1.5 lg:flex-wrap lg:overflow-visible">
             {STUDENT_LINKS.map((item) => {
               const Icon = item.icon;
               return (
@@ -105,7 +105,7 @@ export function StudentLayout() {
         </nav>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 py-8">
+      <main className="flex-1 w-full max-w-none px-2 sm:px-4 py-3">
         <Outlet />
       </main>
 
