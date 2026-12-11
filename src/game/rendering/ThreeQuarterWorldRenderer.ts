@@ -64,14 +64,17 @@ export function computeThreeQuarterCamera(
   scene: WorldSceneBlueprint,
   player: SpatialPlayerState,
 ): ThreeQuarterCameraMetrics {
-  // Frame the scene so the back architectural wall (top ~24%) AND full courtyard/room floor stay clearly visible
-  const fitX = (w * 0.9) / Math.max(12, scene.widthM);
-  const fitZ = (h * 0.62) / Math.max(10, scene.depthM);
-  const pixelsPerMeterX = Math.max(44, Math.min(68, Math.min(fitX, fitZ / 0.72)));
-  const pixelsPerMeterZ = pixelsPerMeterX * 0.72; // Classic 3/4 RPG foreshortening
+  // V28.4 §8-9 — True Fullscreen RPG Camera:
+  // Ensure the world fills 100% of viewport width & height edge-to-edge (ZERO empty side margins!)
+  // while maintaining authentic 3/4 RPG aspect ratio (0.72 foreshortening) and smooth player follow.
+  const minCoverX = w / Math.max(8, scene.widthM);
+  const minCoverZ = (h * 0.78) / Math.max(8, scene.depthM * 0.72);
+  const targetComfortScale = Math.max(76, Math.min(128, Math.max(minCoverX, minCoverZ)));
+  const pixelsPerMeterX = targetComfortScale;
+  const pixelsPerMeterZ = pixelsPerMeterX * 0.72; // Classic 3/4 RPG foreshortening (never stretched!)
 
-  const halfVisW = (w * 0.46) / pixelsPerMeterX;
-  const halfVisZ = (h * 0.34) / pixelsPerMeterZ;
+  const halfVisW = (w * 0.5) / pixelsPerMeterX;
+  const halfVisZ = (h * 0.39) / pixelsPerMeterZ;
 
   const cameraWorldX =
     scene.widthM <= halfVisW * 2
@@ -84,7 +87,7 @@ export function computeThreeQuarterCamera(
       : Math.max(halfVisZ, Math.min(scene.depthM - halfVisZ, player.z));
 
   const originX = w * 0.5 - cameraWorldX * pixelsPerMeterX;
-  const originY = Math.max(h * 0.24, h * 0.56 - cameraWorldZ * pixelsPerMeterZ);
+  const originY = Math.min(h * 0.22, h * 0.60 - cameraWorldZ * pixelsPerMeterZ);
 
   return {
     pixelsPerMeterX,
@@ -334,6 +337,8 @@ function drawWorldBackdropAndFloor(
       const offset = (rowIdx % 2) * (brickW * 0.5);
       for (let x = tl.x + offset; x < tl.x + floorW; x += brickW) {
         ctx.beginPath();
+        ctx.moveTo(x, y - brickH);
+        ctx.moveTo(x, y - brickH);
         ctx.moveTo(x, y - brickH);
         ctx.lineTo(x, y);
         ctx.stroke();
