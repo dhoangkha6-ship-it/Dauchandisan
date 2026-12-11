@@ -174,6 +174,11 @@ export function FirstPersonViewStage2D({
     }
 
     const extraObjects = remainingForKiosks
+      .filter((h) => {
+        if (h.kind === 'npc') return false;
+        const lower = h.label.trim().toLowerCase();
+        return !base.npcs.some((npc) => npc.name.trim().toLowerCase() === lower);
+      })
       .slice(0, 4)
       .map((h, idx) => {
         const side = idx % 2 === 0 ? -1 : 1;

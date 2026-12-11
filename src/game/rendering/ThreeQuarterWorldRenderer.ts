@@ -224,8 +224,8 @@ function drawWorldBackdropAndFloor(
       ctx.strokeRect(wx, winY, winW, winH);
     }
   } else {
-    // Outdoor Hue heritage horizon: distant misty Ngự Bình hills & terracotta temple roof silhouettes
-    ctx.fillStyle = 'rgba(84, 134, 118, 0.38)';
+    // Outdoor Hue heritage horizon: distant misty Ngự Bình hills + layered garden trees peeking over wall
+    ctx.fillStyle = 'rgba(84, 134, 118, 0.36)';
     ctx.beginPath();
     ctx.moveTo(tl.x, tl.y - 10);
     ctx.quadraticCurveTo(tl.x + floorW * 0.22, tl.y - wallH * 0.92, tl.x + floorW * 0.48, tl.y - wallH * 0.34);
@@ -234,51 +234,132 @@ function drawWorldBackdropAndFloor(
     ctx.closePath();
     ctx.fill();
 
-    // Low weathered fortress / garden perimeter wall with stone coping
-    ctx.fillStyle = shadeHex(theme.wallColor, 0.92);
-    ctx.fillRect(tl.x, tl.y - 34, floorW, 34);
-    ctx.fillStyle = theme.wallTrim;
-    ctx.fillRect(tl.x, tl.y - 38, floorW, 6);
+    // Lush hand-painted garden trees & bamboo peeking above the courtyard wall
+    for (let tx = tl.x + 48; tx < tl.x + floorW - 36; tx += 140) {
+      const sway = Math.sin(nowMs * 0.0016 + tx * 0.02) * 2;
+      ctx.fillStyle = '#166534';
+      ctx.beginPath();
+      ctx.ellipse(tx + sway, tl.y - 46, 36, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#22C55E';
+      ctx.beginPath();
+      ctx.ellipse(tx - 8 + sway, tl.y - 54, 20, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Weathered Hue terracotta courtyard wall with curved Vietnamese roof eaves (ngói âm dương)
+    ctx.fillStyle = shadeHex(theme.wallColor, 0.94);
+    ctx.fillRect(tl.x, tl.y - 38, floorW, 38);
+    ctx.fillStyle = '#9A3412';
+    ctx.fillRect(tl.x - 6, tl.y - 48, floorW + 12, 12);
+    // Scalloped terracotta roof tile ridges
+    ctx.fillStyle = '#C2410C';
+    for (let rx = tl.x; rx < tl.x + floorW - 8; rx += 16) {
+      ctx.beginPath();
+      ctx.arc(rx + 8, tl.y - 36, 7, 0, Math.PI);
+      ctx.fill();
+    }
+    // Warm hanging Hue silk lanterns along the eaves
+    for (let lx = tl.x + floorW * 0.2; lx <= tl.x + floorW * 0.82; lx += floorW * 0.3) {
+      const lSway = Math.sin(nowMs * 0.0024 + lx) * 1.8;
+      ctx.strokeStyle = '#7C2D12';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(lx, tl.y - 36);
+      ctx.lineTo(lx + lSway, tl.y - 24);
+      ctx.stroke();
+      ctx.fillStyle = '#DC2626';
+      ctx.beginPath();
+      ctx.ellipse(lx + lSway, tl.y - 17, 7, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FDE047';
+      ctx.fillRect(lx + lSway - 3, tl.y - 26, 6, 3);
+      ctx.fillRect(lx + lSway - 3, tl.y - 9, 6, 3);
+    }
   }
 
-  // 3. Textured Ground Floor (warm tiles / wooden planks / stone courtyard)
+  // 3. Hand-Painted Ground Floor (warm honey wood planks indoors / staggered terracotta brick courtyard outdoors — ZERO checkerboard!)
   ctx.save();
   ctx.beginPath();
   ctx.rect(tl.x, tl.y, floorW, floorH);
   ctx.clip();
 
-  ctx.fillStyle = theme.floorBase;
+  const floorGrad = ctx.createRadialGradient(
+    tl.x + floorW * 0.5,
+    tl.y + floorH * 0.42,
+    floorW * 0.08,
+    tl.x + floorW * 0.5,
+    tl.y + floorH * 0.5,
+    floorW * 0.72,
+  );
+  floorGrad.addColorStop(0, shadeHex(theme.floorBase, 1.07));
+  floorGrad.addColorStop(0.65, theme.floorBase);
+  floorGrad.addColorStop(1, shadeHex(theme.floorBase, 0.88));
+  ctx.fillStyle = floorGrad;
   ctx.fillRect(tl.x, tl.y, floorW, floorH);
 
-    // Subtle sunlit courtyard / wood floor plank lines (soft hand-painted warmth, NOT harsh checkerboard!)
-    const tileM = 2.0;
-    const cols = Math.ceil(scene.widthM / tileM);
-    const rows = Math.ceil(scene.depthM / tileM);
-    for (let r = 0; r < rows; r += 1) {
-      for (let c = 0; c < cols; c += 1) {
-        const p0 = projectThreeQuarter(c * tileM, r * tileM, 0, cam);
-        const p1 = projectThreeQuarter((c + 1) * tileM, (r + 1) * tileM, 0, cam);
-        if ((r + c) % 2 === 1) {
-          ctx.fillStyle = 'rgba(120, 86, 48, 0.05)';
-          ctx.fillRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
-        }
-        ctx.strokeStyle = 'rgba(42, 32, 20, 0.055)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
-      }
+  if (theme.isIndoor) {
+    // Soft horizontal honey-wood / sunlit architectural floor seams (NO checkerboard!)
+    const rowStep = Math.max(22, cam.pixelsPerMeterZ * 0.9);
+    ctx.strokeStyle = 'rgba(72, 52, 30, 0.07)';
+    ctx.lineWidth = 1;
+    for (let y = tl.y + rowStep; y < tl.y + floorH; y += rowStep) {
+      ctx.beginPath();
+      ctx.moveTo(tl.x, y);
+      ctx.lineTo(tl.x + floorW, y);
+      ctx.stroke();
     }
-    // Hand-painted outdoor grass border & terracotta lantern glow along back wall
-    if (!theme.isIndoor) {
-      ctx.fillStyle = '#3F7D4C';
-      ctx.fillRect(tl.x, tl.y, floorW, 12);
-      for (let gx = tl.x + 28; gx < tl.x + floorW - 24; gx += 76) {
-        ctx.fillStyle = '#2E6B3E';
+    // Subtle heritage welcome runner mat down the center
+    const rugW = floorW * 0.24;
+    const rugX = tl.x + (floorW - rugW) * 0.5;
+    ctx.fillStyle = 'rgba(22, 78, 63, 0.1)';
+    drawRoundedRect(ctx, rugX, tl.y + 22, rugW, floorH - 44, 12);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(217, 119, 6, 0.22)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  } else {
+    // Staggered warm Hue courtyard brick-bond lines (organic hand-painted feel, ZERO checkerboard!)
+    const brickH = Math.max(24, cam.pixelsPerMeterZ * 0.85);
+    const brickW = brickH * 2.1;
+    ctx.strokeStyle = 'rgba(92, 58, 32, 0.1)';
+    ctx.lineWidth = 1;
+    let rowIdx = 0;
+    for (let y = tl.y + brickH; y < tl.y + floorH; y += brickH) {
+      ctx.beginPath();
+      ctx.moveTo(tl.x, y);
+      ctx.lineTo(tl.x + floorW, y);
+      ctx.stroke();
+      const offset = (rowIdx % 2) * (brickW * 0.5);
+      for (let x = tl.x + offset; x < tl.x + floorW; x += brickW) {
         ctx.beginPath();
-        ctx.arc(gx, tl.y + 8, 12, Math.PI, 0);
-        ctx.arc(gx + 14, tl.y + 10, 9, Math.PI, 0);
-        ctx.fill();
+        ctx.moveTo(x, y - brickH);
+        ctx.lineTo(x, y);
+        ctx.stroke();
       }
+      rowIdx += 1;
     }
+    // Hand-painted stone stepping slabs down the central courtyard walkway
+    const cxPath = tl.x + floorW * 0.5;
+    for (let sy = tl.y + 42; sy < tl.y + floorH - 36; sy += 56) {
+      ctx.fillStyle = 'rgba(255, 248, 232, 0.26)';
+      ctx.strokeStyle = 'rgba(120, 86, 48, 0.16)';
+      ctx.lineWidth = 1.2;
+      drawRoundedRect(ctx, cxPath - 44, sy, 88, 34, 9);
+      ctx.fill();
+      ctx.stroke();
+    }
+    // Hand-painted lush garden grass border along back wall
+    ctx.fillStyle = '#3F7D4C';
+    ctx.fillRect(tl.x, tl.y, floorW, 14);
+    for (let gx = tl.x + 24; gx < tl.x + floorW - 20; gx += 68) {
+      ctx.fillStyle = '#2E6B3E';
+      ctx.beginPath();
+      ctx.arc(gx, tl.y + 10, 13, Math.PI, 0);
+      ctx.arc(gx + 15, tl.y + 12, 9, Math.PI, 0);
+      ctx.fill();
+    }
+  }
 
   // Indoor diagonal sunlight floor shafts or outdoor soft stone central pathway
   if (theme.isIndoor) {
@@ -443,7 +524,67 @@ function drawWorldObject3Q(
 
   ctx.save();
 
-  if (obj.kind === 'WATER') {
+  const lowerLabel = obj.label.toLowerCase();
+  const isDryingRack = lowerLabel.includes('giàn phơi') || lowerLabel.includes('giấy dó');
+
+  if (isDryingRack) {
+    // Hand-painted Vietnamese bamboo drying rack with 3 fluttering Làng Sình folk paintings on dó paper!
+    const rackTop = topLeft.y - extrudeH * 0.72;
+    const rackH = footD + extrudeH * 0.72;
+    const flutter = Math.sin(nowMs * 0.003) * 2.2;
+
+    // Ground contact shadow
+    ctx.fillStyle = 'rgba(20, 30, 22, 0.22)';
+    drawRoundedRect(ctx, topLeft.x + 6, topLeft.y + 6, footW, footD, 8);
+    ctx.fill();
+
+    // Vertical bamboo A-frame posts
+    ctx.strokeStyle = '#78350F';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(topLeft.x + 8, topLeft.y);
+    ctx.lineTo(topLeft.x + 8, rackTop);
+    ctx.moveTo(botRight.x - 8, botRight.y);
+    ctx.lineTo(botRight.x - 8, rackTop + footD);
+    ctx.moveTo(topLeft.x + 8, rackTop + 6);
+    ctx.lineTo(botRight.x - 8, rackTop + footD + 6);
+    ctx.stroke();
+
+    // Bamboo top pole
+    ctx.strokeStyle = '#B45309';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(cx, rackTop);
+    ctx.lineTo(cx, footY - 10);
+    ctx.stroke();
+
+    // 3 hanging colorful Làng Sình folk paintings fluttering gently
+    const sheetFills = ['#FEF3C7', '#FEE2E2', '#E0F2FE'];
+    const motifColors = ['#B91C1C', '#1D4ED8', '#15803D'];
+    const sheetH = Math.max(30, (rackH - 36) / 3.4);
+    for (let s = 0; s < 3; s += 1) {
+      const sy = rackTop + 14 + s * (sheetH + 12);
+      const sx = topLeft.x + 6 + flutter * (s % 2 === 0 ? 1 : -1);
+      const sw = Math.max(38, footW - 12);
+      ctx.fillStyle = sheetFills[s];
+      ctx.strokeStyle = '#92400E';
+      ctx.lineWidth = 1.5;
+      drawRoundedRect(ctx, sx, sy, sw, sheetH, 3);
+      ctx.fill();
+      ctx.stroke();
+      // Decorative folk art emblem & border inside each sheet
+      ctx.strokeStyle = motifColors[s];
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(sx + 4, sy + 4, sw - 8, sheetH - 8);
+      ctx.fillStyle = motifColors[s];
+      ctx.beginPath();
+      ctx.arc(sx + sw * 0.5, sy + sheetH * 0.48, Math.min(7, sw * 0.16), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#D97706';
+      ctx.fillRect(sx + sw * 0.25, sy + sheetH * 0.72, sw * 0.5, 3);
+    }
+  } else if (obj.kind === 'WATER') {
     // Animated emerald Hue lotus pond / river with lily pads & pink lotus blossoms
     const waterGrad = ctx.createLinearGradient(topLeft.x, topLeft.y, topLeft.x, botRight.y);
     waterGrad.addColorStop(0, '#0F766E');
