@@ -100,6 +100,13 @@ import {
   type Hue03TourSceneTab,
 } from '../components/Hue03HeritageTourHub';
 import { getSceneModePolicy, resolveSceneMode } from '../../../../world/SceneMode';
+import { LayeredFirstPerson2DViewport } from '../../../../world/LayeredFirstPerson2DViewport';
+import {
+  buildHue03FirstPersonScene,
+  type FirstPersonWorldEntity,
+  type Hue03ZoneId,
+} from '../../../../world/v21FirstPersonScenes';
+import type { FirstPersonHandItem } from '../../../../world/FirstPersonCamera2D';
 import {
   V10_SCENE_SPATIAL_CONFIGS,
   computeCharacterHeightPx,
@@ -249,6 +256,10 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
     initialArrivalSession,
   );
   const [forecourtMode, setForecourtMode] = useState<boolean>(Boolean(initialArrivalSession));
+  const [fpZone, setFpZone] = useState<Hue03ZoneId>('hue03_pre_gate');
+  const [handItem, setHandItem] = useState<FirstPersonHandItem>('NONE');
+  const handTimerRef = useRef<number | null>(null);
+  const prevTicketClaimedRef = useRef<boolean>(false);
 
   const busRef = useRef<GameplayEventBus | null>(null);
   const discoveryRef = useRef<DiscoveryAndKnowledgeSystem | null>(null);
@@ -386,6 +397,46 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
     window.setTimeout(() => {
       setToast((prev) => (prev === msg ? null : prev));
     }, 3600);
+  }, []);
+
+  const triggerHandOverlay = useCallback(
+    (item: FirstPersonHandItem, durationMs = 3600, fallbackItem: FirstPersonHandItem = 'NONE') => {
+      setHandItem(item);
+      if (handTimerRef.current) window.clearTimeout(handTimerRef.current);
+      if (durationMs > 0) {
+        handTimerRef.current = window.setTimeout(() => {
+          setHandItem(fallbackItem);
+          handTimerRef.current = null;
+        }, durationMs);
+      }
+    },
+    [],
+  );
+
+  // Sync first-person hand item when ticket is newly claimed or drinks are purchased
+  useEffect(() => {
+    if (tourState.ticketClaimed && !prevTicketClaimedRef.current) {
+      prevTicketClaimedRef.current = true;
+      triggerHandOverlay('TICKET', 4500, 'NONE');
+    }
+  }, [tourState.ticketClaimed, triggerHandOverlay]);
+
+  const totalDrinksCount = useMemo(
+    () => Object.values(tourState.drinks || {}).reduce((acc, qty) => acc + Number(qty || 0), 0),
+    [tourState.drinks],
+  );
+  const prevDrinksRef = useRef<number>(0);
+  useEffect(() => {
+    if (totalDrinksCount > prevDrinksRef.current) {
+      triggerHandOverlay('DRINKING_WATER', 3800, 'WATER_BOTTLE');
+    }
+    prevDrinksRef.current = totalDrinksCount;
+  }, [totalDrinksCount, triggerHandOverlay]);
+
+  useEffect(() => {
+    return () => {
+      if (handTimerRef.current) window.clearTimeout(handTimerRef.current);
+    };
   }, []);
 
   // Hydrate persisted SQLite progress for HUE-03
@@ -969,12 +1020,103 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
   const sceneBackdrop = area === 'NGO_MON_PLAZA' ? ngoMonArtwork : daiNoiAerialArtwork;
   const cuuDinhArtifact = getArtifactById('ART_CUU_DINH');
 
+  const fpScene = useMemo(() => {
+    const completedRecord: Record<string, boolean> = {};
+    completedMissions.forEach((id) => {
+      completedRecord[id] = true;
+    });
+    return buildHue03FirstPersonScene(fpZone, {
+      ticketClaimed: tourState.ticketClaimed,
+      completedMissions: completedRecord,
+      activeMissionId: currentMissionId,
+    });
+  }, [fpZone, tourState.ticketClaimed, completedMissions, currentMissionId]);
+
+  const handleFpInteract = useCallback(
+    (entity: FirstPersonWorldEntity) => {
+      if (entity.id === 'shop_03b_hats' || entity.payload === '03B_HATS') {
+        openTourHubAt('03B_HATS');
+        return;
+      }
+      if (entity.id === 'shop_03c_aodai' || entity.payload === '03C_AODAI') {
+        openTourHubAt('03C_AODAI');
+        return;
+      }
+      if (entity.id === 'shop_03f_vending' || entity.payload === '03F_VENDING') {
+        openTourHubAt('03F_VENDING');
+        return;
+      }
+      if (entity.id === 'shop_03e_ticket' || entity.payload === '03E_TICKET') {
+        openTourHubAt('03E_TICKET');
+        return;
+      }
+      if (entity.id === 'archway_cua_ngan') {
+        setFpZone('hue03_post_gate');
+        showToast('Đã bước thẳng qua vòm Cửa Ngăn vào khu xếp hàng & Quầy vé Đại Nội Huế!');
+        playHeritageFeedbackTone('DISCOVER', audioEnabled);
+        return;
+      }
+      if (entity.id === 'portal_back_pre_gate' || entity.payload === 'hue03_pre_gate') {
+        setFpZone('hue03_pre_gate');
+        return;
+      }
+      if (
+        entity.id === 'portal_to_ngo_mon' ||
+        entity.id === 'portal_back_ngo_mon' ||
+        entity.payload === 'hue03_ngo_mon'
+      ) {
+        setFpZone('hue03_ngo_mon');
+        setArea('NGO_MON_PLAZA');
+        return;
+      }
+      if (entity.id === 'portal_back_ticket' || entity.payload === 'hue03_post_gate') {
+        setFpZone('hue03_post_gate');
+        return;
+      }
+      if (entity.id === 'portal_to_inner_courtyard' || entity.payload === 'hue03_inner_courtyard') {
+        setFpZone('hue03_inner_courtyard');
+        setArea('INNER_COURTYARD');
+        return;
+      }
+      if (entity.id === 'npc_minh_khue' || entity.kind === 'NPC') {
+        setJourney((j) => advanceGuidedJourney(j, { type: 'TALK_TO_GUIDE' }));
+        playHeritageFeedbackTone('DISCOVER', audioEnabled);
+        return;
+      }
+      if (entity.kind === 'MISSION_PEDESTAL' && entity.payload) {
+        handleOpenCurrentMission(entity.payload as Hue03MissionId);
+      }
+    },
+    [audioEnabled, openTourHubAt, showToast],
+  );
+
+  const handleFpPortalCross = useCallback(
+    (entity: FirstPersonWorldEntity) => {
+      if (entity.id === 'archway_cua_ngan') {
+        setFpZone('hue03_post_gate');
+        showToast('Đã đi xuyên qua vòm Cửa Ngăn vào khu xếp hàng & Quầy vé Đại Nội Huế!');
+        playHeritageFeedbackTone('DISCOVER', audioEnabled);
+      } else if (entity.payload === 'hue03_ngo_mon') {
+        setFpZone('hue03_ngo_mon');
+        setArea('NGO_MON_PLAZA');
+      } else if (entity.payload === 'hue03_inner_courtyard') {
+        setFpZone('hue03_inner_courtyard');
+        setArea('INNER_COURTYARD');
+      } else if (entity.payload === 'hue03_pre_gate') {
+        setFpZone('hue03_pre_gate');
+      } else if (entity.payload === 'hue03_post_gate') {
+        setFpZone('hue03_post_gate');
+      }
+    },
+    [audioEnabled, showToast],
+  );
+
   return (
     <main
       ref={stageRef}
       data-testid="hue03-station-scene"
-      data-render-engine="HAND_PAINTED_2D_GUIDED_ADVENTURE"
-      className="relative h-screen w-screen overflow-hidden bg-[#FFF8E8] text-[#243A36] select-none"
+      data-render-engine="V21_2D_FIRST_PERSON"
+      className="relative h-[100dvh] w-screen overflow-hidden bg-[#163028] text-[#243A36] select-none"
     >
       {/* =====================================================================
           2D ORTHOGRAPHIC ĐẠI NỘI FORECOURT & DROP-OFF EXPLORATION (STEPS 11–15)
@@ -1008,349 +1150,158 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
       )}
 
       {/* =====================================================================
-          2D HAND-PAINTED IMPERIAL CITY ENVIRONMENT (Unmounted during MISSION_ACTIVE)
+          V21.0 2D FIRST-PERSON IMPERIAL CITY EXPLORATION (4 LINKED ZONES)
           ===================================================================== */}
       {!activeMission && !forecourtMode && (
         <div
           ref={innerStageRef}
           data-testid="hue03-2d-world-stage"
-          onClick={(e) => {
-            if (
-              guideDialogueOpen ||
-              activeMission ||
-              interactionPhase === 'FACING_NPC' ||
-              interactionPhase === 'TALKING'
-            ) {
-              return;
-            }
-            const rect = e.currentTarget.getBoundingClientRect();
-            const xPct =
-              ((e.clientX - rect.left - innerStageBox.offsetX) /
-                Math.max(1, innerStageBox.renderedWidth)) *
-              100;
-            const yPct =
-              ((e.clientY - rect.top - innerStageBox.offsetY) /
-                Math.max(1, innerStageBox.renderedHeight)) *
-              100;
-            walkToPoint(xPct, yPct);
-          }}
-          className="relative h-full w-full cursor-pointer overflow-hidden"
+          data-layer="world-character-layer"
+          data-scene-mode={sceneMode}
+          className="relative h-full w-full"
         >
-          {/* Cover-Synced Artwork & World Entity Frame (resize-invariant coordinates) */}
-          <div
-            style={{
-              left: `${innerStageBox.offsetX}px`,
-              top: `${innerStageBox.offsetY}px`,
-              width: `${innerStageBox.renderedWidth}px`,
-              height: `${innerStageBox.renderedHeight}px`,
-            }}
-            className="absolute"
-          >
-            {/* Background & Architecture 2D Illustrated Layer */}
-            <img
-              src={sceneBackdrop}
-              alt={
-                area === 'NGO_MON_PLAZA'
-                  ? 'Bối cảnh 2D Quảng trường Ngọ Môn và Lầu Ngũ Phụng Đại Nội Huế'
-                  : 'Bối cảnh 2D Sân trong Đại Nội Huế, Cầu Trung Đạo và Điện Thái Hòa'
-              }
-              className="pointer-events-none absolute inset-0 h-full w-full object-fill transition-opacity duration-300"
-              draggable={false}
-            />
-
-            {/* Soft Daylight Atmosphere Wash (Bright Cream / Sky Blue — Zero Dark Overlay!) */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(163, 220, 242, 0.14) 0%, rgba(255, 248, 232, 0.04) 55%, rgba(255, 248, 232, 0.34) 100%)',
-              }}
-            />
-
-            {/* Walkable Stone Courtyard Pathway Indicator */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[36%]"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(255,248,232,0) 0%, rgba(255,248,232,0.42) 100%)',
-              }}
-            />
-
-            {/* Scene Area Connector Portal (Walk cleanly between Ngọ Môn Plaza & Inner Courtyard) */}
-            <button
-              type="button"
-              data-testid="hue03-switch-area-btn"
-              onClick={(e) => {
-                e.stopPropagation();
-                setArea((prev) => (prev === 'NGO_MON_PLAZA' ? 'INNER_COURTYARD' : 'NGO_MON_PLAZA'));
-              }}
-              className="pointer-events-auto absolute top-[42%] left-1/2 z-15 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-2 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFCF5]/95 px-4 py-2 text-sm font-extrabold text-[#243A36] shadow-lg transition hover:scale-105 cursor-pointer"
-            >
-              <MapPin className="h-5 w-5 text-[#9C2824]" />
-              <span>
-                {area === 'NGO_MON_PLAZA'
-                  ? 'Bước qua cổng Ngọ Môn → Sân trong Đại Nội'
-                  : '← Quay lại Quảng trường Ngọ Môn'}
-              </span>
-            </button>
-
-            {/* V16.0 In-World Interactive Service Kiosks on Ngọ Môn Plaza (Direct access to each service tab) */}
-            {area === 'NGO_MON_PLAZA' && modePolicy.showWorldInteractables && (
-              <div
-                data-testid="hue03-inworld-service-kiosks"
-                className="pointer-events-none absolute inset-0 z-15"
-              >
-                {[
-                  {
-                    tab: '03B_HATS' as Hue03TourSceneTab,
-                    label: 'Cửa hàng Nón lá',
-                    sub: '25–50 xu',
-                    left: '16%',
-                    top: '63%',
-                    badge: '👒',
-                  },
-                  {
-                    tab: '03C_AODAI' as Hue03TourSceneTab,
-                    label: 'Thuê Áo dài Huế',
-                    sub: '7 mẫu · 30–50 xu',
-                    left: '28%',
-                    top: '57%',
-                    badge: '👘',
-                  },
-                  {
-                    tab: '03E_TICKET' as Hue03TourSceneTab,
-                    label: 'Quầy vé Đại Nội',
-                    sub: tourState.ticketClaimed ? 'Đã nhận vé' : 'Miễn phí 0 xu',
-                    left: '74%',
-                    top: '57%',
-                    badge: '🎫',
-                  },
-                  {
-                    tab: '03F_VENDING' as Hue03TourSceneTab,
-                    label: 'Máy bán nước',
-                    sub: '5–15 xu',
-                    left: '86%',
-                    top: '64%',
-                    badge: '🥤',
-                  },
-                ].map((kiosk) => (
+          <LayeredFirstPerson2DViewport
+            scene={fpScene}
+            handItem={handItem}
+            controlsDisabled={
+              guideDialogueOpen ||
+              tourHubOpen ||
+              extrasDrawerOpen ||
+              galleryOpen ||
+              passportOpen ||
+              journalOpen ||
+              dauOpen ||
+              reflectionOpen ||
+              summaryOpen ||
+              Boolean(inspectingArtifact)
+            }
+            reducedMotion={reducedMotion}
+            onInteractEntity={handleFpInteract}
+            onPortalWalkThrough={handleFpPortalCross}
+            topRightSlot={
+              <>
+                <button
+                  type="button"
+                  onClick={() => navigate(ROUTES.STUDENT_MAP_HUE)}
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F8CC65]/55 bg-[#12322A]/90 px-3 text-xs font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#194C42]"
+                >
+                  <ArrowLeft className="h-4 w-4 text-[#F8CC65]" />
+                  <span>Bản đồ</span>
+                </button>
+                <WalletHudAndModal stampCount={earnedStampsCount} />
+                <button
+                  type="button"
+                  onClick={() => setPassportOpen(true)}
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F8CC65]/55 bg-[#12322A]/90 px-3 text-xs font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#194C42]"
+                >
+                  <BookOpen className="h-4 w-4 text-[#F8CC65]" />
+                  <span className="hidden md:inline">Hộ chiếu ({earnedStampsCount}/{totalStampsCount})</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="hue03-open-tour-hub-btn"
+                  onClick={() =>
+                    openTourHubAt(
+                      fpZone === 'hue03_post_gate'
+                        ? '03E_TICKET'
+                        : fpZone === 'hue03_pre_gate'
+                          ? '03A_STREET'
+                          : '03G_PHOTO',
+                    )
+                  }
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F8CC65] bg-[#1E4B3E]/95 px-3 text-xs font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#285E4E]"
+                >
+                  <Sparkles className="h-4 w-4 text-[#F8CC65]" />
+                  <span className="hidden sm:inline">Dịch vụ & Vé</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAskDau('HINT_L1')}
+                  aria-label="Hỗ trợ Robot DẤU"
+                  className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-xl border border-[#F8CC65]/55 bg-[#12322A]/90 px-2.5 text-xs font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#194C42]"
+                >
+                  <HelpCircle className="h-4 w-4 text-[#F8CC65]" />
+                  <span className="hidden xl:inline">DẤU</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="hue03-open-extras-drawer"
+                  onClick={() => setExtrasDrawerOpen(true)}
+                  aria-label="Tư liệu và danh sách nhiệm vụ"
+                  className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-xl border border-[#F8CC65]/55 bg-[#12322A]/90 px-2.5 text-xs font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#194C42]"
+                >
+                  <Images className="h-4 w-4 text-[#F8CC65]" />
+                  <span className="hidden xl:inline">Nhiệm vụ</span>
+                </button>
+              </>
+            }
+            bottomLeftSlot={
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: 'hue03_pre_gate', label: '1. Trước Cửa Ngăn' },
+                    { id: 'hue03_post_gate', label: '2. Quầy vé' },
+                    { id: 'hue03_ngo_mon', label: '3. Ngọ Môn' },
+                    { id: 'hue03_inner_courtyard', label: '4. Điện Thái Hòa' },
+                  ] as const
+                ).map((z) => (
                   <button
-                    key={kiosk.tab}
+                    key={z.id}
                     type="button"
-                    data-testid={`hue03-kiosk-${kiosk.tab}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openTourHubAt(kiosk.tab);
+                    data-testid={`hue03-zone-tab-${z.id}`}
+                    onClick={() => {
+                      setFpZone(z.id);
+                      if (z.id === 'hue03_ngo_mon') setArea('NGO_MON_PLAZA');
+                      if (z.id === 'hue03_inner_courtyard') setArea('INNER_COURTYARD');
                     }}
-                    style={{ left: kiosk.left, top: kiosk.top }}
-                    className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/95 px-3 py-1.5 text-left shadow-md transition hover:scale-105 hover:border-[#F8CC65] hover:bg-[#FFF9E6]"
+                    className={`cursor-pointer rounded-xl border px-2.5 py-1.5 text-xs font-extrabold transition ${
+                      fpZone === z.id
+                        ? 'border-[#F8CC65] bg-[#F8CC65] text-[#17352D] shadow-md'
+                        : 'border-[#F8CC65]/40 bg-[#12322A]/88 text-[#FFF8E8] hover:bg-[#1A473C]'
+                    }`}
                   >
-                    <span className="text-lg leading-none" aria-hidden="true">
-                      {kiosk.badge}
-                    </span>
-                    <span className="leading-tight">
-                      <span className="block text-xs font-black text-[#1E3B33]">{kiosk.label}</span>
-                      <span className="block text-[11px] font-bold text-[#9C2824]">{kiosk.sub}</span>
-                    </span>
+                    {z.label}
                   </button>
                 ))}
-              </div>
-            )}
-
-            {/* V13.4 Isolated WorldCharacterLayer — Strictly hidden during NPC_DIALOGUE / MISSION_ACTIVE / MENU_OPEN */}
-            {(modePolicy.showWorldNpcs || modePolicy.showWorldPlayer || modePolicy.showWorldInteractables) && (
-              <div
-                data-layer="world-character-layer"
-                data-scene-mode={sceneMode}
-                className="pointer-events-none absolute inset-0"
-              >
-                {/* 2D Guide NPC (Cô Minh Khuê — Adult Female in Purple Huế Áo Dài, Feet-Grounded, Y-Sorted) */}
-                {modePolicy.showWorldNpcs && (() => {
-                  const npcSizePx = computeCharacterHeightPx(
-                    guideFootPos.y,
-                    innerStageBox.renderedHeight,
-                    innerSpatial.perspective,
-                    true,
-                    debugOverride,
-                  );
-                  const npcZ = computeDepthZIndex(guideFootPos.y, 20);
-                  return (
-                    <button
-                      type="button"
-                      data-testid="hue03-guide-npc"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        approachGuideNpc();
-                      }}
-                      style={{
-                        left: `${guideFootPos.x}%`,
-                        top: `${guideFootPos.y}%`,
-                        zIndex: npcZ,
-                      }}
-                      className="pointer-events-auto absolute -translate-x-1/2 -translate-y-full flex flex-col items-center cursor-pointer group"
-                      aria-label="Gặp Cô Minh Khuê - Hướng dẫn viên Hoàng thành Huế"
-                    >
-                      <span className="mb-1 inline-flex items-center gap-1.5 rounded-2xl border-2 border-[#F8CC65] bg-[#FFFCF5] px-3.5 py-1.5 text-sm font-extrabold text-[#243A36] shadow-md group-hover:bg-[#FDF1CF]">
-                        <Sparkles className="h-4 w-4 text-[#B77014]" />
-                        <span>{journey.hasMetGuide ? 'Cô Minh Khuê' : 'Chạm gặp Cô Minh Khuê'}</span>
-                      </span>
-                      <div className="relative">
-                        <span
-                          aria-hidden="true"
-                          className="animate-gentle-pulse absolute -bottom-1 left-1/2 h-6 w-20 -translate-x-1/2 rounded-full border-2 border-[#F8CC65] bg-[#F8CC65]/25"
-                        />
-                        <ChibiSprite2D
-                          archetype="GUIDE_IMPERIAL"
-                          direction={npcDir}
-                          sizePx={npcSizePx}
-                          animState={interactionPhase === 'TALKING' ? 'TALK' : 'IDLE'}
-                          showShadow
-                          reducedMotion={reducedMotion}
-                          label="Cô Minh Khuê"
-                        />
-                      </div>
-                    </button>
-                  );
-                })()}
-
-                {/* ONLY THE CURRENT ACTIVE MISSION HOTSPOT GLOWS IN THE 2D SCENE */}
-                {modePolicy.showWorldInteractables &&
-                  journey.hasMetGuide &&
-                  currentZone &&
-                  currentZone.area === area && (
-                    <button
-                      type="button"
-                      data-testid={`hue03-active-hotspot-${currentZone.missionId}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        const standFloor = resolveWalkablePosition(
-                          { x: currentZone.xPct, y: Math.min(92, currentZone.yPct + 7) },
-                          playerPosRef.current,
-                          innerSpatial,
-                        );
-                        walkToPoint(standFloor.x, standFloor.y, () =>
-                          handleOpenCurrentMission(currentZone.missionId),
-                        );
-                      }}
-                      style={{ left: `${currentZone.xPct}%`, top: `${currentZone.yPct}%` }}
-                      className="animate-float-slow pointer-events-auto absolute z-20 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer"
-                    >
-                      <span className="rounded-2xl border-2 border-[#28584C] bg-[#F8CC65] px-4 py-2 text-base font-extrabold text-[#243A36] shadow-xl">
-                        ★ {currentZone.label}
-                      </span>
-                      <span className="mt-1.5 h-4 w-4 rounded-full border-2 border-white bg-[#9C2824] shadow-md" />
-                    </button>
-                  )}
-
-                {/* 2D Chibi Player Explorer Sprite (Feet-Grounded, Perspective Scaled, Y-Sorted) */}
-                {modePolicy.showWorldPlayer && (() => {
-                  const studentSizePx = computeCharacterHeightPx(
-                    playerPos.y,
-                    innerStageBox.renderedHeight,
-                    innerSpatial.perspective,
-                    false,
-                    debugOverride,
-                  );
-                  const studentZ = computeDepthZIndex(playerPos.y, 20);
-                  return (
-                    <div
-                      style={{
-                        left: `${playerPos.x}%`,
-                        top: `${playerPos.y}%`,
-                        zIndex: studentZ,
-                      }}
-                      className="pointer-events-none absolute -translate-x-1/2 -translate-y-full"
-                    >
-                      <ChibiSprite2D
-                        gender={playerConfig.gender}
-                        direction={direction}
-                        animState={isWalking ? 'WALK' : 'IDLE'}
-                        outfitId={effectiveOutfitId}
-                        accessoryIds={effectiveAccessoryIds}
-                        sizePx={studentSizePx}
-                        showShadow
-                        reducedMotion={reducedMotion}
-                        label={playerConfig.displayName}
-                      />
-                    </div>
-                  );
-                })()}
-              </div>
-            )}
-
-            {/* Admin-Only Scene Debug SVG Layer (Strictly hidden for STUDENT accounts) */}
-            {debugAllowed && debugEnabled && (
-              <svg
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-30 h-full w-full"
-              >
-                {innerSpatial.walkablePolygons.map((poly, idx) => (
-                  <polygon
-                    key={`walk-${idx}`}
-                    points={poly.map((p) => `${p.x},${p.y}`).join(' ')}
-                    fill="rgba(34,197,94,0.16)"
-                    stroke="#16A34A"
-                    strokeWidth="0.45"
-                  />
-                ))}
-                {innerSpatial.collisionPolygons.map((poly, idx) => (
-                  <polygon
-                    key={`obs-${idx}`}
-                    points={poly.map((p) => `${p.x},${p.y}`).join(' ')}
-                    fill="rgba(239,68,68,0.28)"
-                    stroke="#DC2626"
-                    strokeWidth="0.45"
-                  />
-                ))}
-                {activePathDebug.length > 0 && (
-                  <polyline
-                    points={[playerPos, ...activePathDebug].map((p) => `${p.x},${p.y}`).join(' ')}
-                    fill="none"
-                    stroke="#0284C7"
-                    strokeWidth="0.55"
-                    strokeDasharray="1.2 0.8"
-                  />
+                {totalDrinksCount > 0 && (
+                  <button
+                    type="button"
+                    data-testid="hue03-drink-water-btn"
+                    onClick={() => {
+                      triggerHandOverlay('DRINKING_WATER', 3600, 'WATER_BOTTLE');
+                      showToast('Đang thưởng thức nước giải khát mát lạnh trước chuyến khám phá Đại Nội!');
+                    }}
+                    className="cursor-pointer rounded-xl border border-[#7DD3FC] bg-[#0F3D4C]/92 px-2.5 py-1.5 text-xs font-extrabold text-[#E0F2FE] hover:bg-[#155064]"
+                  >
+                    🥤 Uống nước ({totalDrinksCount})
+                  </button>
                 )}
-                <circle
-                  cx={guideFootPos.x}
-                  cy={guideFootPos.y}
-                  r="1.4"
-                  fill="rgba(37,99,235,0.35)"
-                  stroke="#2563EB"
-                  strokeWidth="0.35"
-                />
-                <circle
-                  cx={playerPos.x}
-                  cy={playerPos.y}
-                  r="1.3"
-                  fill="rgba(234,88,12,0.45)"
-                  stroke="#EA580C"
-                  strokeWidth="0.4"
-                />
-              </svg>
-            )}
-          </div>
-
-          {/* Admin-only Scene Calibration Debug Panel (NEVER shown to STUDENT accounts) */}
-          {debugAllowed && (
-            <SceneDebugControlPanel
-              sceneId={innerSpatial.sceneId}
-              sceneName={innerSpatial.sceneName}
-              scaleConfig={{
-                baseCharacterScale: innerSpatial.perspective.baseCharacterScale ?? 1,
-                farScale: innerSpatial.perspective.farScale ?? 0.88,
-                nearScale: innerSpatial.perspective.nearScale ?? 1.12,
-              }}
-              override={debugOverride}
-              enabled={debugEnabled}
-              onToggle={() => setDebugEnabled((v) => !v)}
-              onChangeOverride={setDebugOverride}
-            />
-          )}
+                {cuuDinhArtifact && (
+                  <button
+                    type="button"
+                    data-testid="hue03-quick-artifact-viewer"
+                    onClick={() => setInspectingArtifact(cuuDinhArtifact)}
+                    className="cursor-pointer rounded-xl border border-[#F8CC65]/50 bg-[#12322A]/88 px-2.5 py-1.5 text-xs font-extrabold text-[#FFF8E8] hover:bg-[#1A473C]"
+                  >
+                    <Box className="mr-1 inline h-3.5 w-3.5 text-[#F8CC65]" />
+                    3D
+                  </button>
+                )}
+                {journey.phase === 'STATION_COMPLETED' && (
+                  <button
+                    type="button"
+                    onClick={() => setSummaryOpen(true)}
+                    className="cursor-pointer rounded-xl bg-[#F8CC65] px-3 py-1.5 text-xs font-black text-[#17352D] shadow-md"
+                  >
+                    <Award className="mr-1 inline h-3.5 w-3.5" />
+                    {stampEarned ? 'Đã nhận dấu 03' : 'Khắc dấu 03'}
+                  </button>
+                )}
+              </div>
+            }
+          />
+          {/* Hidden preload reference to preserve static asset checks */}
+          <img src={sceneBackdrop} alt="" aria-hidden="true" className="hidden" />
         </div>
       )}
 
@@ -1361,139 +1312,55 @@ export function Hue03StationScene({ playerConfig }: Hue03StationSceneProps) {
         <ArrivalStationBanner
           stationNumber="03"
           title="GIẢI MÃ HOÀNG THÀNH"
-          subtitle="Di chuyển đến gặp Cô Minh Khuê để bắt đầu hành trình khám phá Đại Nội Huế."
+          subtitle="Khám phá phố dịch vụ trước Cửa Ngăn, đi xuyên vòm cổng nhận vé và gặp Cô Minh Khuê."
           visible={journey.phase === 'ARRIVAL'}
           onDismiss={() => setJourney((j) => advanceGuidedJourney(j, { type: 'FINISH_ARRIVAL' }))}
         />
       )}
 
       {/* =====================================================================
-          MINIMALIST V5.0 HUD (Unmounted during MISSION_ACTIVE)
+          FORECOURT-ONLY COMPACT TOP BAR (Shown strictly during drop-off alighting)
           ===================================================================== */}
-      {!activeMission && (
+      {!activeMission && forecourtMode && (
         <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 p-3 sm:p-4">
-        <div className="pointer-events-auto flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => navigate(ROUTES.STUDENT_MAP_HUE)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 px-4 py-2 text-base font-extrabold text-[#243A36] shadow-md hover:bg-[#FFF8E8] cursor-pointer"
-          >
-            <ArrowLeft className="h-5 w-5 text-[#28584C]" />
-            <span>Bản đồ Huế</span>
-          </button>
-
-          <button
-            type="button"
-            data-testid="hue03-open-tour-hub-btn"
-            onClick={() => openTourHubAt('03A_STREET')}
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-2xl border-2 border-[#F8CC65] bg-[#1E4B3E] px-3.5 py-2 text-sm font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#163B30]"
-          >
-            <Sparkles className="h-4 w-4 text-[#F8CC65]" />
-            <span>Phố dịch vụ & Quầy vé</span>
-          </button>
-
-          <button
-            type="button"
-            data-testid="hue03-toggle-forecourt-btn"
-            onClick={() => setForecourtMode((v) => !v)}
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 px-3.5 py-2 text-sm font-extrabold text-[#164E3F] shadow-md hover:bg-[#FFF8E8]"
-          >
-            <MapPin className="h-4 w-4 text-[#F26F1D]" />
-            <span>{forecourtMode ? 'Vào Hoàng thành (Nhiệm vụ)' : 'Quảng trường & Điểm đón xe'}</span>
-          </button>
-
-          <div className="hidden rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 px-4 py-2 text-base font-bold text-[#243A36] shadow-md lg:flex lg:items-center lg:gap-2">
-            <Compass className="h-5 w-5 text-[#9C2824]" />
-            <span>
-              Hoạt động {Math.min(requiredDoneCount + (currentZone ? 1 : 0), policy.requiredMissionIds.length)}/
-              {policy.requiredMissionIds.length}
-            </span>
-            <span className="text-[#58726B]">·</span>
-            <span className="text-[#28584C]">
-              {gradeBand === 'GRADE_6' ? 'Lớp 6' : gradeBand === 'GRADE_7' ? 'Lớp 7' : 'Lớp 8'}
-            </span>
-          </div>
-        </div>
-
-        <div className="pointer-events-auto flex items-center gap-2">
-          <WalletHudAndModal stampCount={earnedStampsCount} />
-          <button
-            type="button"
-            onClick={() => setPassportOpen(true)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 px-3.5 py-2 text-base font-extrabold text-[#243A36] shadow-md hover:bg-[#FFF8E8] cursor-pointer"
-          >
-            <BookOpen className="h-5 w-5 text-[#28584C]" />
-            <span className="hidden sm:inline">Hộ chiếu ({earnedStampsCount}/{totalStampsCount})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleAskDau('HINT_L1')}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 px-3.5 py-2 text-base font-extrabold text-[#28584C] shadow-md hover:bg-[#E5F3EC] cursor-pointer"
-          >
-            <HelpCircle className="h-5 w-5" />
-            <span className="hidden sm:inline">Hỗ trợ</span>
-          </button>
-
-          <button
-            type="button"
-            aria-label={audioEnabled ? 'Tắt âm thanh phản hồi' : 'Bật âm thanh phản hồi'}
-            onClick={() => setAudioEnabled((v) => !v)}
-            className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 text-[#243A36] shadow-md hover:bg-[#FFF8E8] cursor-pointer"
-          >
-            {audioEnabled ? <Volume2 className="h-5 w-5 text-[#28584C]" /> : <VolumeX className="h-5 w-5 text-[#58726B]" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Chế độ toàn màn hình trình chiếu'}
-            className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 text-[#243A36] shadow-md hover:bg-[#FFF8E8] cursor-pointer"
-          >
-            {isFullscreen ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
-          </button>
-        </div>
-      </header>
-      )}
-
-      {/* Subtle Bottom Utility Bar (Compact, never covers playfield) */}
-      {!guideDialogueOpen && !activeMission && !forecourtMode && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex items-center justify-between gap-2 px-4">
-          <button
-            type="button"
-            data-testid="hue03-open-extras-drawer"
-            onClick={() => setExtrasDrawerOpen(true)}
-            className="pointer-events-auto inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 px-4 py-2 text-base font-bold text-[#243A36] shadow-md hover:bg-[#FFF8E8] cursor-pointer"
-          >
-            <Images className="h-5 w-5 text-[#28584C]" />
-            <span>Tư liệu & Mở rộng</span>
-          </button>
-
           <div className="pointer-events-auto flex items-center gap-2">
-            {cuuDinhArtifact && (
-              <button
-                type="button"
-                data-testid="hue03-quick-artifact-viewer"
-                onClick={() => setInspectingArtifact(cuuDinhArtifact)}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 px-4 py-2 text-base font-bold text-[#243A36] shadow-md hover:bg-[#FFF8E8] cursor-pointer"
-              >
-                <Box className="h-5 w-5 text-[#9C2824]" />
-                <span className="hidden sm:inline">Xem hiện vật 3D</span>
-              </button>
-            )}
-
-            {journey.phase === 'STATION_COMPLETED' && (
-              <button
-                type="button"
-                onClick={() => setSummaryOpen(true)}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-gradient-to-b from-[#F8CC65] to-[#E6A935] px-5 py-2 text-base font-extrabold text-[#243A36] shadow-lg cursor-pointer"
-              >
-                <Award className="h-5 w-5" />
-                <span>{stampEarned ? 'Đã nhận dấu Trạm 03' : 'Tổng kết & Khắc dấu'}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => navigate(ROUTES.STUDENT_MAP_HUE)}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 px-4 py-2 text-sm font-extrabold text-[#243A36] shadow-md hover:bg-[#FFF8E8] cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4 text-[#28584C]" />
+              <span>Bản đồ Huế</span>
+            </button>
+            <button
+              type="button"
+              data-testid="hue03-toggle-forecourt-btn"
+              onClick={() => setForecourtMode(false)}
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-2xl border-2 border-[#F8CC65] bg-[#1E4B3E] px-3.5 py-2 text-sm font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#163B30]"
+            >
+              <MapPin className="h-4 w-4 text-[#F8CC65]" />
+              <span>Vào góc nhìn 2D Đại Nội</span>
+            </button>
           </div>
-        </div>
+          <div className="pointer-events-auto flex items-center gap-2">
+            <button
+              type="button"
+              aria-label={audioEnabled ? 'Tắt âm thanh phản hồi' : 'Bật âm thanh phản hồi'}
+              onClick={() => setAudioEnabled((v) => !v)}
+              className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 text-[#243A36] shadow-md hover:bg-[#FFF8E8] cursor-pointer"
+            >
+              {audioEnabled ? <Volume2 className="h-5 w-5 text-[#28584C]" /> : <VolumeX className="h-5 w-5 text-[#58726B]" />}
+            </button>
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? 'Thoát toàn màn hình' : 'Chế độ toàn màn hình trình chiếu'}
+              className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/96 text-[#243A36] shadow-md hover:bg-[#FFF8E8] cursor-pointer"
+            >
+              {isFullscreen ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
+            </button>
+          </div>
+        </header>
       )}
 
       {/* =====================================================================

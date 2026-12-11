@@ -1,0 +1,1791 @@
+# MASTER PROMPT V19.0
+# DẤU CHÂN DI SẢN
+## COMPLETE GAME TRANSFORMATION — IMMERSIVE EDUCATIONAL LIFE & HERITAGE SIMULATOR
+
+PROJECT: DAU CHAN DI SAN
+
+VERSION: V19.0
+
+EXECUTION MODE: TRANSFORM + REBUILD EXPERIENCE + IMPLEMENT + RUN + TEST + FIX
+
+PLATFORM: Browser-based immersive educational simulation game.
+
+Act as a senior game director, game engine architect, first-person simulation developer, technical artist, environment designer, level designer, educational game designer, UX/UI designer, full-stack engineer and QA engineer.
+
+---
+
+# 01. PRODUCT REDEFINITION — THAY ĐỔI BẢN CHẤT SẢN PHẨM
+
+Tôi xác định lại toàn bộ định hướng của dự án.
+
+DẤU CHÂN DI SẢN không còn được phát triển như một website giáo dục có bổ sung trò chơi.
+
+Sản phẩm phải trở thành một trò chơi nhập vai mô phỏng trải nghiệm học tập chạy trên nền web.
+
+GENRE:
+
+- Educational Role-Playing Game.
+- First-Person Exploration Simulator.
+- Heritage Adventure Game.
+- Life Simulation.
+- Place-Based Learning Game.
+
+Học sinh đóng vai một học sinh trong hệ thống FPT Schools, bắt đầu hành trình từ trường học, khám phá Việt Nam thông qua các địa danh, trải nghiệm văn hóa, thực hành nhiệm vụ và tích lũy thành tựu.
+
+Người chơi phải có cảm giác đang sống và học tập trong một thế giới mô phỏng.
+
+Không còn thiết kế theo tư duy:
+
+- Trang web chứa các nút dẫn đến bài học.
+- Hình ảnh được dán lên nền.
+- Nhân vật di chuyển trên một bức ảnh.
+- Các hoạt động chủ yếu là đọc chữ.
+- Các không gian giống slide PowerPoint.
+- Các chức năng chỉ xuất hiện dưới dạng popup.
+
+Thay vào đó, xây dựng kiến trúc game thực sự với:
+
+- Game world.
+- Scene system.
+- First-person camera.
+- Navigation.
+- Collision.
+- NPC.
+- Quest system.
+- Interactive objects.
+- Inventory.
+- Economy.
+- Achievement.
+- Multiplayer.
+- Educational minigames.
+
+Cho phép tái cấu trúc toàn diện frontend, game renderer, scene engine và MissionStage nếu kiến trúc hiện tại không đáp ứng.
+
+Bảo toàn backend, tài khoản, dữ liệu học sinh, nội dung giáo dục, tiến độ, tài nguyên đã cung cấp và các API đang hoạt động.
+
+Không tạo một dự án rời hoàn toàn mất các chức năng đã xây dựng.
+
+---
+
+# 02. SOURCE OF TRUTH — TÀI NGUYÊN GITHUB
+
+Sử dụng bộ tài nguyên tôi đã cung cấp trên GitHub.
+
+GitHub account: dhoangkha6-ship-it.
+
+Reference commit: 8414594.
+
+Commit message: V16.4 - Add complete visual assets for Dau Chan Di San.
+
+Tên thư mục chính xác:
+
+```text
+00 ban do/
+01 truong fpt/
+03 boi canh 8 tram/
+04 hoc lieu 45 nhiem vu/
+05 dich vu tham quan/
+07 phuong tien/
+08 trang phuc phu kien/
+```
+
+Quét toàn bộ repository để xác định vị trí thực tế của các thư mục.
+
+Không giả định thư mục cha.
+
+Không tự đổi tên.
+
+Không thay khoảng trắng bằng dấu gạch dưới.
+
+Không tạo thư mục trùng lặp.
+
+Tìm thêm các tài nguyên lộ trình, video, NPC, âm thanh và học liệu đã tồn tại từ phiên bản trước.
+
+Kiểm tra toàn bộ quy trình:
+
+Source asset → Asset registry → Scene/Mission reference → Renderer → Actual visible result.
+
+Nếu chỉ có ảnh trong GitHub nhưng chưa xuất hiện trên màn hình, chưa được coi là tích hợp thành công.
+
+Phân loại:
+
+- Ảnh thực tế tham chiếu.
+- Ảnh môi trường game.
+- Ảnh học liệu.
+- Bản đồ.
+- Dữ liệu GIS.
+- Texture.
+- Sprite.
+- Model.
+- Trang phục.
+- Âm thanh.
+- Video.
+
+Không sử dụng ảnh tư liệu như ảnh trang trí tùy tiện.
+
+Không tự tạo lại hiện vật, địa danh, bản đồ hoặc kiến trúc lịch sử khi ảnh thật đã được cung cấp.
+
+Nếu tài nguyên không đủ để tái hiện chính xác một chi tiết, ghi nhận thiếu dữ liệu thay vì bịa đặt.
+
+---
+
+# 03. GAME ENGINE ARCHITECTURE
+
+Kiểm tra kiến trúc render hiện tại.
+
+Nếu kiến trúc cũ chỉ hỗ trợ ảnh nền phẳng, sprite và các lớp tuyệt đối, không cố gắng biến nó thành game nhập vai bằng cách tăng zoom hoặc thêm hiệu ứng CSS.
+
+Xây dựng một lớp game engine phù hợp với browser.
+
+Có thể sử dụng Three.js, React Three Fiber, WebGL hoặc engine 3D/2.5D hiện có nếu phù hợp với cấu trúc dự án.
+
+Ưu tiên một renderer thống nhất.
+
+Không duy trì nhiều engine trùng chức năng.
+
+Phân tách:
+
+- Application UI.
+- World renderer.
+- Scene manager.
+- Camera controller.
+- Input controller.
+- Physics and collision.
+- Navigation.
+- NPC controller.
+- Interaction system.
+- Quest engine.
+- Mission engine.
+- Vehicle engine.
+- Asset loader.
+- Audio manager.
+- Game state.
+- Persistence.
+- Multiplayer services.
+
+Sử dụng kiến trúc dữ liệu để có thể mở rộng các tỉnh thành mà không viết lại engine.
+
+Các scene phải có:
+
+- Scene ID.
+- Environment assets.
+- Geometry.
+- Materials.
+- Collision meshes.
+- Spawn points.
+- Navigation data.
+- NPC placement.
+- Interactive objects.
+- Lighting.
+- Audio zones.
+- Entry portals.
+- Exit portals.
+
+Bảo toàn dữ liệu hiện có khi thay đổi frontend.
+
+---
+
+# 04. VISUAL ART DIRECTION — THIẾT KẾ MỸ THUẬT TOÀN DIỆN
+
+Phong cách mới:
+
+Premium stylized-realistic educational adventure game.
+
+Đồ họa có chiều sâu như game mô phỏng 3D, nhưng sử dụng chất liệu minh họa, texture và mô hình tối ưu để phù hợp trình duyệt.
+
+Không sử dụng 3D khối hộp thô sơ.
+
+Không sử dụng nhân vật hoặc đồ vật dạng hình học đơn giản thiếu chi tiết.
+
+Không sử dụng môi trường có chất lượng giống sơ đồ minh họa.
+
+Yêu cầu:
+
+- Natural perspective.
+- Soft ambient lighting.
+- Realistic architectural proportions.
+- Hand-painted or stylized textures.
+- Consistent materials.
+- Natural shadows.
+- Depth and atmosphere.
+- Subtle environmental animation.
+- Smooth camera movement.
+- Readable game interface.
+- Vietnamese cultural identity.
+
+Không gian trường học cần hiện đại, sáng sủa, sinh động.
+
+Không gian di sản cần trang trọng, giàu chiều sâu lịch sử.
+
+Không gian thiên nhiên cần trong trẻo, chân thực.
+
+Không gian làng nghề cần ấm áp, có chất liệu gỗ, giấy, dụng cụ và hoạt động đặc trưng.
+
+Màu sắc nhận diện:
+
+- Xanh ngọc và xanh rêu.
+- Kem giấy.
+- Vàng đồng.
+- Nâu gỗ.
+- Màu tím Huế sử dụng có tiết chế.
+- Cam FPT tại những không gian trường học phù hợp.
+
+Typography:
+
+- Hỗ trợ tiếng Việt đầy đủ.
+- Tiêu đề có cá tính mềm mại.
+- Chữ nội dung dễ đọc.
+- Không lỗi dấu.
+- Không sử dụng font quá cứng nhắc.
+- Không lạm dụng các khung bo tròn và card như website quản trị trong game world.
+
+Tạo một design system thống nhất từ trang chủ đến toàn bộ game.
+
+---
+
+# 05. COMPLETE HOMEPAGE REDESIGN
+
+Thiết kế lại hoàn toàn trang chủ.
+
+Trang chủ phải giống màn hình mở đầu của một game phiêu lưu giáo dục.
+
+Không giống landing page giới thiệu phần mềm.
+
+Không sử dụng hàng loạt card tính năng, đoạn quảng cáo, biểu tượng hoặc bảng thông tin.
+
+Bố cục:
+
+- Khung hình 16:9 hoặc full viewport.
+- Background đẹp, có chiều sâu, gợi mở hành trình khám phá Việt Nam.
+- Tên game DẤU CHÂN DI SẢN rõ ràng.
+- Nút BẮT ĐẦU HÀNH TRÌNH.
+- Nút TIẾP TỤC nếu đã có phiên đăng nhập.
+- Nút HƯỚNG DẪN.
+- CÀI ĐẶT.
+- Khu vực dành cho giáo viên.
+- Liên kết quản trị ở vị trí phù hợp.
+
+Ưu tiên ảnh nền tĩnh chất lượng cao theo định hướng đã cung cấp.
+
+Không bắt buộc tạo hiệu ứng nhân vật chuyển động ở trang chủ.
+
+Không tự vẽ lại các biểu tượng địa danh sai kiến trúc.
+
+Tiêu đề, nút bấm, logo và text phải là HTML/UI thật, không nằm trong ảnh nền.
+
+Khi chọn bắt đầu, sử dụng hiệu ứng chuyển cảnh mượt để mở bước lựa chọn vai trò.
+
+---
+
+# 06. LOGIN, ROLE SELECTION & ONBOARDING
+
+Thiết kế lại trải nghiệm đăng nhập phù hợp ngôn ngữ game.
+
+Luồng:
+
+Trang chủ → Chọn vai trò → Đăng nhập hoặc đăng ký → Tạo nhân vật → Bắt đầu hành trình.
+
+Vai trò:
+
+- Học sinh.
+- Giáo viên.
+- Quản trị viên.
+
+Giữ hệ thống mã truy cập và phê duyệt giáo viên nếu đã triển khai.
+
+Không cho học sinh được tự cấp quyền quản trị.
+
+Tài khoản giáo viên mới phải theo quy trình phê duyệt hiện có.
+
+Bảo toàn:
+
+- Authentication.
+- Password hashing.
+- Session.
+- Password recovery.
+- Access permissions.
+- Existing user data.
+
+Hướng dẫn người chơi mới thông qua trải nghiệm ngắn, không sử dụng liên tục popup văn bản dài.
+
+Robot DẤU xuất hiện để giới thiệu hành trình và điều khiển cơ bản.
+
+---
+
+# 07. CHARACTER CREATION & AVATAR SYSTEM
+
+Thiết kế màn hình tạo nhân vật chuyên nghiệp như game nhập vai.
+
+Sử dụng tài nguyên:
+
+"08 trang phuc phu kien".
+
+Có preview nhân vật rõ ràng.
+
+Học sinh có thể lựa chọn:
+
+- Kiểu nhân vật.
+- Dáng người.
+- Kiểu gương mặt.
+- Kiểu mắt.
+- Lông mày.
+- Kiểu miệng.
+- Kiểu tóc.
+- Màu tóc.
+- Màu da.
+- Trang phục.
+- Giày dép.
+- Balo.
+- Phụ kiện.
+
+Không tạo nhiều lựa chọn có hình ảnh giống hệt nhau.
+
+Mỗi tùy chọn phải có tác dụng thực tế.
+
+Biểu cảm:
+
+- Bình thường.
+- Vui vẻ.
+- Tập trung.
+- Tự hào.
+- Ngạc nhiên.
+- Suy nghĩ.
+- Bối rối.
+
+Hồ sơ nhân vật được lưu xuyên suốt.
+
+Vì game sử dụng góc nhìn thứ nhất, toàn thân avatar không phải xuất hiện thường xuyên trong quá trình di chuyển.
+
+Avatar được hiển thị tại:
+
+- Màn hình tạo nhân vật.
+- Hồ sơ.
+- Túi đồ.
+- Gương trong cửa hàng.
+- Bạn bè.
+- Đấu trường.
+- Chụp ảnh lưu niệm.
+
+Các tay và vật phẩm xuất hiện trong góc nhìn thứ nhất phải phù hợp màu da, trang phục và phụ kiện đã chọn.
+
+---
+
+# 08. FIRST-PERSON CAMERA & PLAYER CONTROLLER
+
+Toàn bộ hoạt động khám phá game world sử dụng FIRST-PERSON PERSPECTIVE.
+
+Không sử dụng camera top-down.
+
+Không điều khiển nhân vật chạy trên ảnh nền 2D.
+
+Không sử dụng camera nhìn toàn thân nhân vật từ phía sau làm chế độ mặc định.
+
+Camera nằm ngang tầm mắt học sinh.
+
+Người chơi có thể:
+
+- Nhìn trước.
+- Quay trái.
+- Quay phải.
+- Nhìn lên.
+- Nhìn xuống.
+- Đi tới.
+- Đi lùi.
+- Di chuyển ngang.
+- Tương tác.
+
+Điều khiển:
+
+- WASD.
+- Chuột.
+- Phím mũi tên.
+- Phím E tương tác.
+- Shift chạy nhanh khi phù hợp.
+- Escape mở menu hoặc thoát khóa con trỏ.
+- Touch controls.
+
+FOV hợp lí, khoảng 70–85 độ, có thể điều chỉnh.
+
+Không gây biến dạng quá mức.
+
+Không rung camera liên tục.
+
+Không thay đổi kích thước viewport khi di chuyển.
+
+Có tùy chọn giảm chuyển động.
+
+Có thể chuyển sang chế độ điều khiển bằng bàn phím hoặc thao tác chạm nếu người chơi không dùng khóa chuột.
+
+Bản đồ, MissionStage, hộ chiếu và túi đồ vẫn được phép sử dụng giao diện 2D thích hợp.
+
+---
+
+# 09. WORLD SIMULATION & ENVIRONMENT INTERACTION
+
+Các không gian phải hoạt động như game world thực sự.
+
+Không dùng ảnh ghép để giả lập toàn bộ căn phòng.
+
+Mỗi địa điểm phải có:
+
+- Mặt sàn.
+- Tường.
+- Cửa.
+- Lối đi.
+- Chiều sâu.
+- Vật thể.
+- Camera.
+- Colliders.
+- Ánh sáng.
+- NPC.
+- Điểm tương tác.
+
+Kiểm tra khoảng cách tương tác.
+
+Chỉ cho phép mở cửa, mua hàng hoặc trò chuyện khi người chơi đến vị trí phù hợp.
+
+Tạo raycast hoặc phương pháp nhận diện vật thể trước mặt.
+
+Khi người chơi nhìn vào vật thể tương tác, hiển thị chỉ dẫn ngắn.
+
+Ví dụ:
+
+[E] Mở cửa.
+
+[E] Trò chuyện.
+
+[E] Quan sát hiện vật.
+
+[E] Sử dụng máy bán nước.
+
+Không hiển thị tất cả chỉ dẫn cùng lúc.
+
+Không cho phép:
+
+- Đi xuyên tường.
+- Đi xuyên cửa đóng.
+- Đi xuyên bàn.
+- Đi xuyên NPC.
+- Đi trên mặt nước.
+- Đi xuyên công trình.
+
+Sử dụng collision mesh ổn định và kiểm tra liên tục.
+
+Các vùng không thể khám phá phải có giới hạn tự nhiên, không để người chơi rơi ra khỏi game world.
+
+---
+
+# 10. FPT SCHOOL — STARTING WORLD
+
+Sử dụng "01 truong fpt".
+
+Trường FPT School Huế là điểm khởi đầu của thế giới game.
+
+Không đặt người chơi ở cổng trường khi bắt đầu lần đầu.
+
+Spawn lần đầu tại sảnh chính.
+
+Tái hiện theo ảnh và video đã cung cấp:
+
+- Sảnh chính.
+- Cửa kính.
+- Thư viện Gamma 1.01.
+- Bảng vinh danh.
+- Quầy thủ thư.
+- Không gian đọc sách.
+- Kệ sách.
+- F-Star Corner.
+- Piano.
+- Bàn cờ.
+- Tiểu cảnh 20/11.
+- Cầu thang và hành lang nếu có dữ liệu.
+- Sân trường.
+- Cổng trường.
+- Nhà bảo vệ.
+- Điểm đón xe.
+
+Không tự thay đổi vị trí các khu vực.
+
+Người chơi có thể đi từ sảnh đến thư viện thông qua cửa thực sự.
+
+Gặp cô thủ thư.
+
+Nhận hộ chiếu di sản.
+
+Có animation bàn tay nhận hộ chiếu hoặc tương tác phù hợp.
+
+Sau đó khám phá trường, đi ra sân trường và tới điểm đón xe.
+
+Tỉ lệ kiến trúc, chiều cao cửa, chiều cao bàn ghế và camera phải nhất quán.
+
+Không để trường học trông như một mô hình thu nhỏ.
+
+Hệ thống NPC trong trường:
+
+- Giáo viên.
+- Thủ thư.
+- Bảo vệ.
+- Học sinh mô phỏng.
+- Robot DẤU.
+
+NPC có chuyển động nhẹ và không đứng sai vị trí.
+
+NPC mô phỏng không được giả mạo tài khoản học sinh thật.
+
+---
+
+# 11. QUEST SYSTEM & LEARNING PROGRESSION
+
+Tạo hệ thống nhiệm vụ theo tư duy game RPG.
+
+Không mở học liệu ngay khi người chơi hiện diện tại một địa danh.
+
+Luồng:
+
+Đến địa điểm → Khám phá môi trường → Gặp NPC → Nhận nhiệm vụ → Quan sát → Thực hành → Hoàn thành → Nhận phần thưởng.
+
+Mỗi nhiệm vụ có:
+
+- Quest ID.
+- Station ID.
+- Mission ID.
+- Difficulty.
+- Learning objectives.
+- Required interaction objects.
+- Required learning assets.
+- Current progress.
+- Completion conditions.
+- Reward configuration.
+- Curriculum reference.
+
+Trạng thái:
+
+AVAILABLE → ACCEPTED → IN_PROGRESS → COMPLETED → REWARD_CLAIMED.
+
+Người chơi có thể tạm dừng và tiếp tục.
+
+Không mất dữ liệu khi chuyển cảnh.
+
+Robot DẤU gợi ý trong giới hạn cần thiết.
+
+Không tự giải toàn bộ nhiệm vụ cho học sinh.
+
+Áp dụng mô hình học tập 5K theo nội dung đã xây dựng trong dự án.
+
+Nếu các định nghĩa 5K đã có, giữ nguyên và tích hợp vào cơ chế đánh giá.
+
+---
+
+# 12. VIETNAM HERITAGE WORLD MAP
+
+Sử dụng "00 ban do".
+
+Trang bản đồ trở thành màn hình lựa chọn hành trình trong game.
+
+Bản đồ Việt Nam phải đúng hình ảnh và dữ liệu đã cung cấp.
+
+Không vẽ lại Việt Nam bằng SVG ước lượng.
+
+Không làm sai hình dạng lãnh thổ, vị trí đảo, quần đảo hoặc địa phương.
+
+Thể hiện Hoàng Sa và Trường Sa theo bản đồ chuẩn đã cung cấp.
+
+Tôn trọng phiên bản và thời điểm địa giới hành chính.
+
+Khi chọn tỉnh hoặc thành phố:
+
+Hiển thị trường FPT thuộc hệ thống đã được xác minh.
+
+Mỗi trường là điểm xuất phát hành trình địa phương.
+
+Định hướng:
+
+Việt Nam → Địa phương → FPT School → Khám phá di sản.
+
+Huế là địa phương hoàn thiện đầu tiên.
+
+Không tạo giả trường học và địa danh tại những tỉnh chưa cung cấp dữ liệu.
+
+Các địa phương còn lại có trạng thái đang phát triển.
+
+Bản đồ có thể zoom, pan, chọn marker và xem thông tin.
+
+Không ép bản đồ thành góc nhìn thứ nhất.
+
+---
+
+# 13. HUE WORLD MAP
+
+Sử dụng bản đồ Huế chuẩn và tài nguyên đã có.
+
+Điểm xuất phát: FPT School Huế.
+
+Tám trạm:
+
+HUE-01 — Tháp Phú Diên.
+
+HUE-02 — Trung tâm Văn hóa Huyền Trân.
+
+HUE-03 — Đại Nội Huế.
+
+HUE-04 — Bảo tàng Hồ Chí Minh.
+
+HUE-05 — Làng tranh dân gian Sình.
+
+HUE-06 — Bến Tòa Khâm.
+
+HUE-07 — Rú Chá, Phá Tam Giang.
+
+HUE-08 — Không gian Thương Bạc.
+
+Không tự thay đổi địa danh.
+
+Marker trên bản đồ chung hiển thị số 01–08.
+
+Khi chọn marker, mở thông tin hành trình:
+
+- Địa điểm.
+- Mục tiêu học tập.
+- Khoảng cách nếu có dữ liệu.
+- Tuyến đường.
+- Phương tiện.
+- Chi phí xu.
+- Tiến trình.
+
+Tọa độ phải dựa trên dữ liệu đã xác minh.
+
+Nếu bản đồ chỉ mang tính minh họa, ghi rõ thay vì khẳng định là GIS chuẩn.
+
+---
+
+# 14. TRANSPORTATION SIMULATOR
+
+Thay thế toàn bộ cơ chế phương tiện chạy ngang trên bức ảnh.
+
+Phương tiện phải tạo trải nghiệm di chuyển từ góc nhìn thứ nhất.
+
+Sử dụng "07 phuong tien".
+
+Quy trình:
+
+Chọn địa danh → Chọn phương tiện → Đi tới điểm đón → Phương tiện đến → Lên phương tiện → Quan sát hành trình → Đến nơi → Xuống phương tiện.
+
+Các phương tiện:
+
+- Xe đưa đón FPT.
+- Xe buýt.
+- Taxi.
+- Xe đạp.
+- Xích lô.
+- Xe điện.
+- Thuyền rồng nếu phù hợp.
+
+Xe đưa đón FPT phải đúng mẫu xe thực tế do tôi cung cấp.
+
+Khi sử dụng xe đưa đón, xe buýt hoặc taxi:
+
+Camera ở vị trí hành khách.
+
+Quan sát được nội thất, cửa kính, đường phố và cảnh quan.
+
+Không đặt học sinh vào vị trí người lái.
+
+Khi sử dụng xe đạp:
+
+Camera ở vị trí người đạp.
+
+Có tay, ghi đông và chuyển động phù hợp.
+
+Khi sử dụng xích lô:
+
+Camera ở vị trí hành khách.
+
+Khi sử dụng thuyền:
+
+Quan sát mặt nước và cảnh quan ven sông, di chuyển theo tuyến đường thủy hợp lệ.
+
+Không cần cho phương tiện xuất hiện toàn thân trong suốt hành trình.
+
+Có thể sử dụng model 3D hoặc môi trường phối cảnh giả lập phù hợp, nhưng không giả lập bằng một sprite ngang và ảnh nền trượt.
+
+---
+
+# 15. ROUTE GEOMETRY & FIRST-PERSON ROAD EXPERIENCE
+
+Ba tuyến đã cung cấp:
+
+FPT → HUE-02:
+
+https://maps.app.goo.gl/5tEBT6H22445B6Wp7
+
+FPT → HUE-05:
+
+https://maps.app.goo.gl/4vZqJDRxwL9ScgH3A
+
+FPT → HUE-03:
+
+Sử dụng video hành trình và route data đã cung cấp.
+
+Giữ chính xác thứ tự đường, nút giao, hướng rẽ và điểm đến.
+
+Tuyến Đại Nội tham chiếu các đoạn đã xác nhận:
+
+Hoàng Quốc Việt, Võ Chí Công, Tố Hữu, Tôn Đức Thắng, Lê Quý Đôn, Ngã Sáu Hùng Vương, Hà Nội, cầu Phú Xuân, Lê Duẩn, Cửa Ngăn, 23 Tháng 8 và khu vực Ngọ Môn.
+
+Kiểm tra dữ liệu gốc để phân biệt các đoạn đi bằng xe và đi bộ.
+
+Không tạo đường thẳng nối địa danh.
+
+Không tự suy diễn tuyến chưa có dữ liệu.
+
+Camera path phải nằm trên đường giao thông hợp lệ.
+
+Hướng camera xác định theo tiếp tuyến của cung đường.
+
+Khi rẽ, hướng nhìn chuyển động tự nhiên theo đường cong.
+
+Tại vòng xuyến, đi đúng lối vào và lối ra.
+
+Qua cầu Phú Xuân, camera nhìn dọc theo mặt cầu.
+
+Không cho xe đi trên sông.
+
+Không cho xe chạy vào tường, cây hoặc nhà.
+
+Hiển thị tên đường trước khi bắt đầu đoạn đường hoặc chuyển hướng.
+
+Rút ngắn thời lượng hành trình nhưng không đảo thứ tự địa lí.
+
+Nếu thiếu dữ liệu cảnh hoặc tuyến đường:
+
+- Dùng các đoạn đã xác minh.
+- Chuyển tiếp có chú thích.
+- Không dựng lộ trình giả rồi khẳng định là thật.
+
+Sử dụng state machine để hành trình không lặp hai lần.
+
+---
+
+# 16. HERITAGE STATION WORLD DESIGN
+
+Sử dụng "03 boi canh 8 tram".
+
+Mỗi trạm là một level hoặc cụm level riêng biệt.
+
+Không sử dụng cùng một phòng chung cho toàn bộ địa danh.
+
+H01 — Khảo cổ:
+
+Tháp Phú Diên, khu quan sát dấu tích và không gian thực hành khảo cổ mô phỏng.
+
+H02 — Lịch sử:
+
+Trung tâm Văn hóa Huyền Trân, điện thờ, sân và khu khám phá sử liệu.
+
+H03 — Hoàng thành:
+
+Cửa Ngăn, không gian tiếp cận, khu dịch vụ, Ngọ Môn, Hoàng thành và các điểm học tập.
+
+H04 — Bảo tàng:
+
+Phòng trưng bày lịch sử, tủ hiện vật, ảnh và hồ sơ tư liệu.
+
+H05 — Làng nghề:
+
+Xưởng tranh, mộc bản, nguyên liệu, bàn in, khu tô màu và phơi tranh.
+
+H06 — Văn hóa:
+
+Bến Tòa Khâm, thuyền rồng, biểu diễn Ca Huế, không gian tìm hiểu âm nhạc và văn học.
+
+H07 — Thiên nhiên:
+
+Lối đi Rú Chá, đầm phá và các khu trải nghiệm địa lí mô phỏng.
+
+H08 — Huế tương lai:
+
+Không gian Thương Bạc, ven sông Hương và khu mô phỏng phát triển cộng đồng.
+
+Tất cả môi trường theo góc nhìn thứ nhất.
+
+Mỗi level có geometry, collision, NPC, vật thể và nhiệm vụ.
+
+Kiến trúc thực tế chỉ được xây dựng từ tài nguyên có căn cứ.
+
+Các phòng học và tiểu cảnh mô phỏng phải được phân biệt với địa danh có thật.
+
+---
+
+# 17. HUE-03 IMPERIAL CITY — FLAGSHIP EXPERIENCE
+
+Đại Nội là level trọng điểm để thể hiện chất lượng sản phẩm.
+
+Tái hiện từ ảnh và sơ đồ người dùng cung cấp.
+
+Không dùng ảnh kiến trúc dán lên nền.
+
+Không biến Ngọ Môn thành một công trình tưởng tượng.
+
+Đảm bảo đặc điểm kiến trúc nhận diện:
+
+- Cửa Ngăn.
+- Ngọ Môn.
+- Lầu Ngũ Phụng.
+- Kỳ Đài.
+- Hào nước.
+- Sân gạch.
+- Điện Thái Hòa.
+- Các khu vực Hoàng thành có tài nguyên phù hợp.
+
+Người chơi đi đến Cửa Ngăn theo đúng trục.
+
+Camera tiến xuyên qua vòm cổng.
+
+Sử dụng collision và portal hợp lệ.
+
+Không di chuyển ngang rồi chuyển cảnh giả.
+
+Người chơi không được đi vào hồ nước hoặc leo lên tường thành.
+
+Có thể tiếp cận hướng dẫn viên, bảng thông tin và học liệu kiến trúc.
+
+Tính chính xác lịch sử quan trọng hơn việc tự bổ sung những chi tiết đẹp mắt nhưng sai thực tế.
+
+---
+
+# 18. LIFE SIMULATION — SHOPPING & TOURISM SERVICES
+
+Sử dụng "05 dich vu tham quan".
+
+Xây dựng các dịch vụ độc lập trên map.
+
+## Cửa hàng nón lá
+
+Có mặt tiền, biển hiệu, khu trưng bày và nhân viên.
+
+Người chơi đi vào, quan sát nón, thử nón và mua bằng xu.
+
+## Cửa hàng áo dài
+
+Có nội thất, giá treo áo, gương và khu thử đồ.
+
+Người chơi lựa chọn trang phục.
+
+Xem avatar trong gương hoặc preview.
+
+Thanh toán và thuê áo dài.
+
+Trang phục được áp dụng thực sự.
+
+## Quầy vé
+
+Người chơi đến quầy.
+
+Tương tác với nhân viên.
+
+Thanh toán xu.
+
+Nhận vé.
+
+Lưu vé vào túi đồ.
+
+## Máy bán nước
+
+Người chơi đi đến máy.
+
+Chọn sản phẩm.
+
+Thanh toán.
+
+Lấy chai nước.
+
+Cầm chai trong góc nhìn thứ nhất.
+
+Có animation uống nước.
+
+Không chỉ mở thông báo giao dịch.
+
+Các dịch vụ phải có vị trí độc lập và người chơi tự di chuyển đến.
+
+Không thay thế chúng bằng các tab trong một popup chung.
+
+Có thể sử dụng các dịch vụ ở những địa điểm khác nếu phù hợp.
+
+Phân biệt giá và vị trí mô phỏng với thông tin ngoài đời thực.
+
+Không bắt buộc mua vật phẩm để được tiếp tục học.
+
+---
+
+# 19. EDUCATIONAL GAME CORE — 45 VISUAL MISSIONS
+
+Sử dụng "04 hoc lieu 45 nhiem vu".
+
+Đây là phần cốt lõi của toàn bộ sản phẩm.
+
+Không được chỉ thay đổi không gian mà giữ các hoạt động học tập cũ hoàn toàn bằng chữ.
+
+Rà soát đủ 45 mission ID.
+
+Giữ chuẩn nội dung GDĐP lớp 6, 7 và 8.
+
+Mỗi nhiệm vụ cần có:
+
+- Tình huống nhập vai.
+- Học liệu trực quan.
+- Vật thể hoặc công cụ.
+- Hành động cụ thể.
+- Phản hồi.
+- Điều kiện hoàn thành.
+- Tổng kết kiến thức.
+- Phần thưởng.
+
+Không để đa số nhiệm vụ chỉ đọc thông tin, ghép chữ và chọn đáp án.
+
+Tạo nhiều engine minigame tái sử dụng:
+
+- Artifact inspection.
+- Archaeology excavation.
+- Image puzzle.
+- Visual classification.
+- Historical map.
+- Timeline investigation.
+- Hidden object.
+- Architecture assembly.
+- Woodblock printing.
+- Painting.
+- Instrument recognition.
+- Audio exploration.
+- Geography laboratory.
+- Water simulation.
+- Ecosystem discovery.
+- Urban planning.
+- Scenario decision game.
+
+Không bắt buộc nhiệm vụ nào cũng là 3D.
+
+Minigame 2D chất lượng cao phù hợp hơn đối với bản đồ, tranh ghép, quy trình sản xuất và những hoạt động cần quan sát toàn cảnh.
+
+---
+
+# 20. MINIGAME DESIGN BY STATION
+
+## H01 — ARCHAEOLOGY SIMULATOR
+
+Học sinh đóng vai nhà khảo cổ nhí.
+
+Dùng dụng cụ quét đất.
+
+Phát hiện hiện vật.
+
+Lấy hiện vật khỏi hố mô phỏng.
+
+Quan sát hiện vật thật từ ảnh.
+
+Phân loại.
+
+Ghép mảnh.
+
+Phục dựng.
+
+Khám phá kiến trúc Chăm.
+
+Sử dụng đúng mộ chum Cồn Ràng, Tháp Phú Diên và các tư liệu đã cung cấp.
+
+## H02 — HISTORICAL INVESTIGATOR
+
+Học sinh đóng vai nhà nghiên cứu lịch sử.
+
+Mở hồ sơ.
+
+Tìm chứng cứ.
+
+Quan sát bản đồ lịch sử.
+
+Xác định địa danh.
+
+Kết nối nhân vật và sự kiện.
+
+Khôi phục trục thời gian.
+
+Không tạo chân dung giả.
+
+## H03 — IMPERIAL ARCHITECT & ARTIFACT EXPLORER
+
+Học sinh đóng vai kiến trúc sư kinh đô và nhà nghiên cứu di sản.
+
+Hoạt động ba vòng thành bắt buộc sử dụng bản đồ chính xác do tôi cung cấp.
+
+Hiển thị bản đồ lớn.
+
+Cho phép zoom.
+
+Tạo các vùng tương tác theo ranh giới có căn cứ.
+
+Học sinh kéo nhãn:
+
+- Kinh thành.
+- Hoàng thành.
+- Tử Cấm thành.
+
+Đặt đúng nhãn vào khu vực.
+
+Tiếp tục ghép chức năng từng vòng thành.
+
+Khi ghép đúng, vùng tương ứng sáng lên và mở ảnh thực tế.
+
+Không thay bằng câu hỏi chữ đơn thuần.
+
+Các hoạt động khác:
+
+- Khám phá Ngọ Môn.
+- Tìm chi tiết kiến trúc.
+- Truy tìm hoa văn.
+- Quan sát Cửu Đỉnh.
+- Giám định hiện vật.
+- Khám phá Nhã nhạc.
+- Bảo vệ di sản.
+
+## H04 — HISTORICAL MUSEUM INVESTIGATION
+
+Học sinh đóng vai phóng viên lịch sử.
+
+Khám phá phòng trưng bày.
+
+Quan sát ảnh thật.
+
+Xác định nhân vật.
+
+Tìm tư liệu.
+
+Kiểm chứng chứng cứ.
+
+Kết nối sự kiện với địa danh.
+
+Hoàn thiện hồ sơ hoặc bản tin lịch sử.
+
+Không trùng nội dung H06.
+
+## H05 — TRADITIONAL CRAFT SIMULATOR
+
+Học sinh đóng vai nghệ nhân Làng Sình.
+
+Trực tiếp chọn mộc bản.
+
+Chuẩn bị giấy.
+
+Quét mực.
+
+In nét.
+
+Nhấc bản in.
+
+Tô màu.
+
+Phơi tranh.
+
+Nhận thành phẩm.
+
+Sử dụng ảnh và tài nguyên mộc bản chính xác.
+
+Nếu có đủ ba giai đoạn của cùng mẫu tranh, sử dụng xuyên suốt.
+
+Không chỉ ghép các thẻ chữ mô tả công đoạn.
+
+## H06 — CULTURAL & MUSIC EXPLORER
+
+Học sinh khám phá Ca Huế, Nhã nhạc, nhạc cụ, phương ngữ và văn học.
+
+Sử dụng hình ảnh thực tế.
+
+Nhấn vào nhạc cụ để quan sát.
+
+Nghe âm thanh thật nếu có.
+
+Nhận diện bằng hình ảnh và âm thanh.
+
+Tương tác hội thoại.
+
+Khám phá địa danh gắn với tác phẩm.
+
+Không tự sinh bản thu sai âm sắc hoặc giả giọng nghệ nhân thật.
+
+## H07 — NATURE & GEOGRAPHY SIMULATOR
+
+Học sinh đóng vai nhà địa lí và nhà nghiên cứu thiên nhiên.
+
+Quan sát bản đồ.
+
+Xây dựng địa hình.
+
+Mô phỏng dòng nước.
+
+Nhận diện khoáng sản.
+
+Khám phá hệ sinh thái.
+
+Quan sát dữ liệu khí hậu.
+
+Xử lí tình huống thiên tai.
+
+Sử dụng hình ảnh sinh vật và khoáng sản chính xác.
+
+## H08 — FUTURE CITY BUILDER
+
+Học sinh đóng vai nhà quy hoạch trẻ.
+
+Quan sát đô thị Huế.
+
+Giải quyết vấn đề cộng đồng.
+
+Phân bổ tài nguyên.
+
+Bố trí công trình.
+
+Bảo vệ di sản.
+
+Phát triển không gian xanh.
+
+Phát triển nghề nghiệp.
+
+Quan sát hệ quả của lựa chọn trên mô hình mô phỏng.
+
+Không biến hoạt động tổng kết thành bài trắc nghiệm dài.
+
+---
+
+# 21. ARTIFACT VIEWER
+
+Hiện vật lịch sử cần có độ chính xác cao.
+
+Sử dụng model 3D chính xác nếu đã có.
+
+Nếu có đủ ảnh nhiều góc, có thể sử dụng model được kiểm chứng hoặc bộ ảnh đa góc.
+
+Nếu chỉ có một ảnh, sử dụng:
+
+- Tách nền.
+- Phóng to.
+- Kính lúp.
+- Hotspot.
+- Quan sát chi tiết.
+- Mảnh ghép từ ảnh gốc.
+
+Không tạo mặt sau không có căn cứ.
+
+Không dán ảnh vào hình khối rồi gọi đó là model 3D.
+
+Không làm sai hoa văn, chữ khắc hoặc hình dáng.
+
+Mỗi hiện vật có hồ sơ:
+
+- Tên.
+- Loại.
+- Nguồn.
+- Niên đại nếu xác định được.
+- Địa điểm.
+- Mô tả.
+- Mission liên quan.
+
+Không trình bày thông tin chưa xác minh như sự thật.
+
+---
+
+# 22. MISSIONSTAGE & IMMERSIVE USER INTERFACE
+
+Thiết kế lại MissionStage theo hướng giao diện minigame.
+
+Màn hình tương tác chiếm phần lớn diện tích.
+
+Không thu nhỏ nhiệm vụ ở trung tâm.
+
+Không làm mờ văn bản.
+
+Không để NPC hoặc sprite xuất hiện đè lên giao diện.
+
+Không sử dụng các card văn bản lớn làm thành phần chính.
+
+Ưu tiên:
+
+- Hình ảnh.
+- Vật thể.
+- Công cụ.
+- Bản đồ.
+- Animation.
+- Phản hồi thao tác.
+- Progress indicator.
+
+Nút hành động ở vị trí ổn định.
+
+Không phải cuộn liên tục để hoàn thành.
+
+Các nhiệm vụ dài chia thành chặng.
+
+Khi thoát minigame, trở lại đúng vị trí và hướng nhìn trong thế giới game.
+
+Có cơ chế tạm dừng.
+
+Có hướng dẫn dễ sử dụng.
+
+Có trợ giúp hoặc gợi ý.
+
+---
+
+# 23. NPC & DIALOGUE SYSTEM
+
+NPC phục vụ trải nghiệm nhập vai.
+
+Không chỉ là nút mở nhiệm vụ.
+
+NPC có:
+
+- Hình ảnh hoặc model phù hợp.
+- Tỉ lệ.
+- Vị trí đứng.
+- Vai trò.
+- Animation nhẹ.
+- Hội thoại.
+- Nhiệm vụ.
+- Trạng thái.
+
+Khi người chơi tiếp cận và tương tác, NPC hướng về người chơi.
+
+Hội thoại sử dụng khung nhỏ gọn phía dưới hoặc vùng phù hợp.
+
+Không che toàn bộ môi trường bằng văn bản dài.
+
+Đối thoại có thể có lựa chọn phản hồi.
+
+Không giả mạo người thật hoặc nhân vật lịch sử.
+
+Ưu tiên sử dụng lời thoại đã viết trước và tài nguyên giọng đọc có sẵn để tiết kiệm chi phí.
+
+---
+
+# 24. GAME ECONOMY & REWARDS
+
+Xây dựng hệ thống tiến triển trong game:
+
+- Xu di sản.
+- Kinh nghiệm XP.
+- Cấp độ khám phá.
+- Thành tựu.
+- Con dấu.
+- Hộ chiếu di sản.
+
+Bảo toàn quy ước thưởng hiện có.
+
+Nếu chưa có, sử dụng:
+
+Dễ: 10 xu.
+
+Trung bình: 20 xu.
+
+Khó: 30 xu.
+
+Nâng cao: 40 xu.
+
+Hoàn thành trạm: thêm 50 xu.
+
+XP có thể tính theo nhiệm vụ và độ khó, tách biệt với số dư xu.
+
+Xu dùng mua đồ, thuê trang phục, mua vé, sử dụng phương tiện và vật phẩm lưu niệm.
+
+Đi bộ và xe đưa đón FPT miễn phí.
+
+Xe đạp 10 xu.
+
+Không nhận thưởng trùng khi refresh hoặc chơi lại.
+
+Không trừ xu khi trả lời sai.
+
+Không bắt buộc sử dụng tiền thật.
+
+Không đặt cược xu giữa học sinh.
+
+Không cho học sinh mua thành tích hoặc tiến độ học tập.
+
+Giao dịch phải được xác thực phía server.
+
+Không cho số dư âm.
+
+Bảo toàn dữ liệu xu hiện có.
+
+Luôn có phương án miễn phí để tiếp cận nội dung học tập bắt buộc.
+
+---
+
+# 25. INVENTORY, PASSPORT & PERSONAL PROFILE
+
+Thiết kế túi đồ như giao diện game.
+
+Các nhóm:
+
+- Vật phẩm.
+- Vé tham quan.
+- Trang phục.
+- Phụ kiện.
+- Đồ lưu niệm.
+- Học liệu đã khám phá.
+
+Hộ chiếu di sản là hệ thống ghi nhận hành trình.
+
+Hiển thị:
+
+- Con dấu từng trạm.
+- Tiến độ.
+- Nhiệm vụ đã hoàn thành.
+- Thành tựu.
+- Ngày hoàn thành nếu có.
+
+Không cấp con dấu trước khi đáp ứng điều kiện hoàn thành trạm.
+
+Các vật phẩm đã mua hoặc thuê có trạng thái rõ ràng.
+
+Hồ sơ hiển thị avatar và thành tích phù hợp.
+
+---
+
+# 26. FRIENDS & MULTIPLAYER EXPERIENCE
+
+Giữ và hoàn thiện backend hiện tại.
+
+Không sử dụng dữ liệu giả.
+
+Học sinh có thể:
+
+- Tìm bạn trong phạm vi được phép.
+- Gửi lời mời.
+- Chấp nhận lời mời.
+- Từ chối.
+- Xem danh sách bạn bè.
+- Gửi lời mời thách đấu.
+- Chặn hoặc báo cáo.
+
+Thiết kế khu vực ĐẤU TRƯỜNG DI SẢN riêng trong game.
+
+Các chế độ:
+
+1. Thách đấu 1v1.
+2. Thi đấu theo nhóm nếu hệ thống hỗ trợ.
+3. Giải đấu theo lớp.
+4. Giải đấu theo khối.
+5. Thử thách vượt lớp.
+6. Bảng xếp hạng.
+
+Kết quả phải phản ánh dữ liệu thực.
+
+Điểm ưu tiên độ chính xác, có thể dùng thời gian làm tiêu chí phụ.
+
+Không sử dụng xu đặt cược.
+
+Bảo vệ dữ liệu học sinh.
+
+Nếu có chat, bổ sung kiểm soát nội dung, chặn, báo cáo và quyền quản lí phù hợp.
+
+Ưu tiên tái sử dụng WebSocket hoặc polling đang hoạt động.
+
+Không tuyên bố realtime nếu chỉ có giao diện giả.
+
+---
+
+# 27. TEACHER EXPERIENCE & ADMINISTRATION
+
+Không gian giáo viên và quản trị được phép sử dụng dashboard chuyên nghiệp, thay vì ép vào góc nhìn thứ nhất.
+
+Giáo viên cần:
+
+- Quản lí lớp.
+- Xem tiến độ.
+- Xem kết quả 45 nhiệm vụ.
+- Xem số trạm hoàn thành.
+- Giao nhiệm vụ.
+- Tạo giải đấu.
+- Xem kết quả thi đấu.
+- Phê duyệt vượt lớp.
+- Theo dõi học liệu học sinh đã khám phá.
+- Xuất báo cáo nếu hệ thống hỗ trợ.
+
+Quản trị viên cần:
+
+- Quản lí tài khoản.
+- Phê duyệt giáo viên.
+- Quản lí mã truy cập.
+- Quản lí quyền.
+- Quản lí dữ liệu địa phương.
+- Quản lí nội dung và tài nguyên.
+
+Không làm mất dashboard đang hoạt động.
+
+Không cho phép người dùng truy cập những dữ liệu ngoài phạm vi quyền hạn.
+
+---
+
+# 28. AUDIO DESIGN & ENVIRONMENTAL IMMERSION
+
+Tích hợp âm thanh thực tế đã cung cấp.
+
+Nhóm âm thanh:
+
+- Nhạc nền.
+- Âm thanh trường học.
+- Thư viện.
+- Bước chân.
+- Cửa.
+- Xe cộ.
+- Gió.
+- Nước.
+- Di tích.
+- Làng nghề.
+- Nhạc cụ.
+- Ca Huế.
+- Nhã nhạc.
+- NPC.
+- Phần thưởng.
+
+Âm thanh môi trường có thể thay đổi theo scene và vị trí.
+
+Không phát chồng nhiều bản nhạc.
+
+Tự giảm nhạc nền khi NPC hoặc học liệu âm thanh phát.
+
+Cho phép điều chỉnh âm lượng.
+
+Không sinh lại âm thanh bằng AI mỗi lượt chơi.
+
+Chỉ sử dụng bản thu có quyền sử dụng phù hợp.
+
+---
+
+# 29. IMMERSIVE SCENE TRANSITIONS
+
+Không chuyển cảnh như trình chiếu PowerPoint.
+
+Ưu tiên:
+
+- Camera continuity.
+- Doorway transition.
+- Smooth fade.
+- Portal transition.
+- Vehicle boarding.
+- Vehicle arrival.
+- Map zoom có kiểm soát.
+
+Khi mở cửa và bước qua, vị trí không gian tiếp theo phải hợp lí.
+
+Khi lên xe, camera chuyển sang ghế hành khách.
+
+Khi xe đến nơi, camera chuyển sang điểm xuống xe.
+
+Khi vào nhiệm vụ, giao diện minigame mở mượt.
+
+Không trigger chuyển cảnh hai lần.
+
+Preload tài nguyên cảnh tiếp theo.
+
+Không tải toàn bộ trò chơi ngay từ trang chủ.
+
+---
+
+# 30. PERFORMANCE & PRODUCTION ENGINEERING
+
+Tối ưu cho laptop học sinh và thiết bị phổ thông.
+
+Không yêu cầu máy gaming cao cấp.
+
+Sử dụng:
+
+- Lazy loading.
+- Asset caching.
+- Level of detail.
+- Texture optimization.
+- Mesh optimization.
+- Frustum culling.
+- Instanced objects khi phù hợp.
+- Scene-based resource loading.
+- Adaptive render quality.
+- Audio compression.
+- Memory cleanup.
+
+Mục tiêu vận hành mượt, ưu tiên tối thiểu khoảng 30 FPS ổn định trên cấu hình kiểm thử phổ thông và cao hơn nếu thiết bị cho phép.
+
+Có các mức đồ họa thấp, trung bình và cao nếu cần.
+
+Không nén ảnh học liệu quá mức.
+
+Không sử dụng API sinh ảnh hoặc AI runtime để thực hiện thao tác cơ bản.
+
+Kiểm tra authentication, authorization, transaction, database và bảo mật API.
+
+Không đưa thông tin bí mật hoặc dữ liệu cá nhân lên GitHub.
+
+Không reset database sản xuất.
+
+---
+
+# 31. MANDATORY DEVELOPMENT STRATEGY
+
+Đây là đợt chuyển đổi lớn.
+
+Không chỉnh sửa đồng loạt hàng trăm component mà không kiểm chứng kiến trúc.
+
+Thực hiện theo từng giai đoạn có checkpoint.
+
+## STAGE A — FOUNDATION
+
+Quét tài nguyên.
+
+Kiểm tra phiên bản hiện tại.
+
+Xác định root causes.
+
+Bảo toàn dữ liệu.
+
+Chọn renderer phù hợp.
+
+Tạo game architecture và design system.
+
+## STAGE B — VISUAL VERTICAL SLICE
+
+Hoàn thiện một hành trình xuyên suốt:
+
+Trang chủ → đăng nhập → tạo nhân vật → sảnh FPT → thư viện → nhận hộ chiếu → điểm đón xe → xe đưa đón → Đại Nội → thực hiện một nhiệm vụ bản đồ và một nhiệm vụ hiện vật.
+
+Đây là lát cắt kiểm chứng bắt buộc.
+
+Phải kiểm tra chất lượng đồ họa, camera, di chuyển, hướng nhìn, tương tác và học liệu thực tế.
+
+Nếu còn lỗi nền tảng tại lát cắt này, sửa trước khi nhân rộng.
+
+Không tuyên bố hoàn thành toàn bộ game chỉ vì lát cắt đã hoạt động.
+
+## STAGE C — WORLD EXPANSION
+
+Áp dụng engine đã kiểm chứng cho 8 trạm.
+
+Hoàn thiện bản đồ, phương tiện, NPC, môi trường và dịch vụ.
+
+## STAGE D — LEARNING CONTENT
+
+Tích hợp toàn bộ học liệu.
+
+Rà soát và nâng cấp từng nhiệm vụ trong 45 nhiệm vụ.
+
+## STAGE E — GAME SYSTEMS
+
+Hoàn thiện xu, hộ chiếu, túi đồ, kết bạn, thi đấu, vượt lớp, giáo viên.
+
+## STAGE F — RELEASE TESTING
+
+Kiểm tra hiệu năng.
+
+Kiểm tra trực quan.
+
+Kiểm tra hồi quy.
+
+Kiểm tra nhiều tài khoản.
+
+Kiểm tra bảo mật.
+
+Kiểm tra nội dung học liệu.
+
+Tiếp tục thực hiện các stage không bị chặn.
+
+Không dừng lại để chỉ trình bày kế hoạch.
+
+---
+
+# 32. STRICT VISUAL ACCEPTANCE CRITERIA
+
+Không được tuyên bố thành công chỉ vì đã sửa mã nguồn hoặc build thành công.
+
+Phải kiểm tra trải nghiệm thực tế.
+
+Các tiêu chí:
+
+01. Trang chủ thực sự mang phong cách game.
+
+02. Trang đăng nhập thống nhất ngôn ngữ thiết kế.
+
+03. Giao diện tạo nhân vật hoàn chỉnh.
+
+04. Góc nhìn khám phá là first-person.
+
+05. Camera không biến dạng.
+
+06. Không còn sprite người chơi chạy trên ảnh nền.
+
+07. Môi trường có chiều sâu.
+
+08. Không còn ảnh kiến trúc dán chữ nhật lộ rõ.
+
+09. Không đi xuyên vật thể.
+
+10. Điểm xuất phát đúng tại sảnh FPT.
+
+11. Thư viện đúng bố cục tham chiếu.
+
+12. Người và kiến trúc đúng tỉ lệ.
+
+13. Xe di chuyển đúng route.
+
+14. Camera trên xe đúng vị trí người chơi.
+
+15. Xe không đi trên sông hoặc xuyên nhà.
+
+16. Tên đường hiển thị đúng thời điểm.
+
+17. Đi qua Cửa Ngăn đúng hướng.
+
+18. Đại Nội đúng tài nguyên tham chiếu.
+
+19. Các cửa hàng tồn tại độc lập trong thế giới game.
+
+20. Nhân vật mua, nhận và uống nước được.
+
+21. Trang phục được áp dụng thực sự.
+
+22. Tất cả nhiệm vụ được rà soát riêng.
+
+23. Hình ảnh đã có được render đúng trong nhiệm vụ.
+
+24. Bản đồ ba vòng thành là thành phần trò chơi.
+
+25. Hiện vật đúng đối tượng gốc.
+
+26. Các minigame có thao tác thực sự.
+
+27. Không còn nhiệm vụ chỉ có chữ khi đã có tài nguyên trực quan phù hợp.
+
+28. MissionStage rõ ràng.
+
+29. Nhiệm vụ lưu tiến độ.
+
+30. Xu được thưởng đúng.
+
+31. Giao dịch trừ xu đúng.
+
+32. Hộ chiếu và túi đồ hoạt động.
+
+33. Hai tài khoản thật kết bạn được.
+
+34. Hai tài khoản thật thi đấu được.
+
+35. Giáo viên tạo giải đấu được.
+
+36. Giáo viên duyệt vượt lớp được.
+
+37. Bản đồ Việt Nam và Huế đúng nguồn.
+
+38. Không mất tài khoản và dữ liệu.
+
+39. Không có lỗi runtime nghiêm trọng.
+
+40. Kết quả build và regression tests hợp lệ.
+
+Phải kiểm tra screenshot hoặc browser thực tế nếu môi trường hỗ trợ.
+
+Không đánh dấu PASS cho những phần chỉ được suy luận từ code.
+
+Nếu chưa kiểm tra, ghi NOT_TESTED.
+
+---
+
+# 33. FINAL DELIVERABLES
+
+Tạo các tài liệu gọn, không nhân bản báo cáo.
+
+## V19_GAME_ARCHITECTURE.md
+
+Game engine, scene architecture, camera, render pipeline và game systems.
+
+## V19_MISSION_ASSET_MAPPING.json
+
+Danh sách đủ 45 mission ID và tài nguyên thực tế được sử dụng.
+
+## V19_FINAL_STATUS.md
+
+- Tính năng đã triển khai.
+- Tính năng đã thay đổi.
+- Kết quả build.
+- Kết quả test.
+- Kết quả visual QA.
+- Những lỗi đã xử lí.
+- Những lỗi còn tồn tại.
+- Tài nguyên thiếu.
+- Lộ trình thiếu.
+- Những giới hạn thực tế của engine hoặc môi trường.
+
+Trạng thái kiểm thử:
+
+PASS / FAIL / PARTIAL / BLOCKED / NOT_TESTED.
+
+Không che giấu thiếu sót.
+
+Không yêu cầu tôi cung cấp lại tài nguyên đã tồn tại.
+
+Không tuyên bố Production Ready nếu còn lỗi nghiêm trọng.
+
+---
+
+# 34. CREDIT OPTIMIZATION
+
+Không thực hiện lại những phần đã hoạt động tốt.
+
+Không sinh lại toàn bộ hình ảnh.
+
+Không viết lại backend nếu không cần thiết.
+
+Không tạo nhiều engine cùng chức năng.
+
+Tái sử dụng asset registry.
+
+Tái sử dụng dữ liệu nhiệm vụ.
+
+Tái sử dụng xác thực và database.
+
+Tạo shared game components.
+
+Tạo reusable minigame engines.
+
+Chỉ tái cấu trúc sâu những phần frontend và game renderer không thể đáp ứng định hướng mới.
+
+Lưu checkpoint theo stage.
+
+Nếu giới hạn phiên làm việc, tiếp tục từ checkpoint thay vì chạy lại master prompt.
+
+---
+
+# FINAL DIRECTIVE
+
+STOP DESIGNING A WEBSITE WITH GAME DECORATIONS.
+
+BUILD AN IMMERSIVE EDUCATIONAL ROLE-PLAYING SIMULATION GAME.
+
+TRANSFORM THE ENTIRE EXPERIENCE FROM THE HOME SCREEN TO EVERY WORLD, SCENE, MISSION AND INTERACTION.
+
+USE THE REAL ASSETS PROVIDED BY THE USER.
+
+PRESERVE THE EDUCATIONAL ACCURACY AND EXISTING USER DATA.
+
+CREATE A BEAUTIFUL FIRST-PERSON SIMULATION EXPERIENCE, NOT A COLLECTION OF STATIC WEB PAGES.
+
+RUN THE APPLICATION.
+
+IMPLEMENT THE TRANSFORMATION.
+
+FIX ALL NON-BLOCKED ERRORS.
+
+VERIFY THE ACTUAL USER EXPERIENCE.
+
+Không chỉ cung cấp ý tưởng.
+
+Không chỉ đổi màu giao diện.
+
+Không chỉ thêm hình ảnh vào manifest.
+
+Không chỉ viết báo cáo.
+
+Bắt đầu thực hiện trực tiếp trên dự án hiện tại.
+
+Mục tiêu cuối cùng là DẤU CHÂN DI SẢN trở thành một trò chơi nhập vai mô phỏng học tập có chất lượng đồ họa tốt, trải nghiệm sinh động, nội dung chính xác, hệ thống vận hành ổn định và thực sự thu hút học sinh THCS.

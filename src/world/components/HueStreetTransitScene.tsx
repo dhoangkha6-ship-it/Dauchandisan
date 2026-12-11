@@ -113,7 +113,9 @@ export function HueStreetTransitScene({
 
   const { role } = useAuth();
   const canToggleDebug = canUseSceneDebug(role);
-  const [viewMode, setViewMode] = useState<VehicleViewMode>(session.viewMode);
+  const [viewMode, setViewMode] = useState<VehicleViewMode>(
+    session.viewMode === 'EXTERIOR_FOLLOW' ? 'INTERIOR_WINDOW' : session.viewMode,
+  );
   const [speedMultiplier, setSpeedMultiplier] = useState<TravelSpeedMultiplier>(1);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [isMuted, setIsMuted] = useState<boolean>(true);

@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  ArrowLeft,
   Award,
-  CheckCircle2,
+  BookOpen,
   Compass,
+  HelpCircle,
   ListChecks,
-  MapPin,
-  Maximize2,
-  Minimize2,
-  Sparkles,
   X,
 } from 'lucide-react';
+import { LayeredFirstPerson2DViewport } from '../../../world/LayeredFirstPerson2DViewport';
+import {
+  buildStationFirstPersonScene,
+  type FirstPersonWorldEntity,
+} from '../../../world/v21FirstPersonScenes';
 import hue04Backdrop from '../../../assets/images/hue04_archive_gallery_v2_1796725439381.jpg';
 import hue05Backdrop from '../../../assets/images/hue05_lang_sinh_workshop_v2_1796725440623.jpg';
 import hue06Backdrop from '../../../assets/images/hue06_nha_ruong_cultural_v2_1796725441123.jpg';
@@ -775,11 +778,54 @@ export function ReusableIsometricStationScene({
     setDauResponse(resp);
   };
 
+  const fpStationScene = useMemo(
+    () =>
+      buildStationFirstPersonScene({
+        stationId: spec.stationId,
+        stationTitle: spec.stationTitle,
+        stationSubtitle: `Trạm ${spec.stationNumber} · ${GRADE_LABELS[studentGrade]} (${requiredCompletedCount}/${requiredForGrade.length})`,
+        npcName: spec.npc.name,
+        npcRole: spec.npc.role,
+        missions: spec.missions.map((m) => ({
+          missionId: m.missionId,
+          label: m.zoneLabel || m.title,
+          completed: Boolean(completedMissions[m.missionId]),
+          active: nextGuidedMission?.missionId === m.missionId,
+        })),
+      }),
+    [
+      spec.stationId,
+      spec.stationTitle,
+      spec.stationNumber,
+      spec.npc.name,
+      spec.npc.role,
+      spec.missions,
+      studentGrade,
+      requiredCompletedCount,
+      requiredForGrade.length,
+      completedMissions,
+      nextGuidedMission?.missionId,
+    ],
+  );
+
+  const handleFpStationInteract = (entity: FirstPersonWorldEntity) => {
+    if (entity.kind === 'NPC') {
+      setHasMetGuide(true);
+      setGuideDialogueStep('GREETING');
+      setNpcDialogOpen(true);
+      return;
+    }
+    if (entity.kind === 'MISSION_PEDESTAL' && entity.payload) {
+      const m = spec.missions.find((item) => item.missionId === entity.payload);
+      if (m) setActiveMission(m);
+    }
+  };
+
   return (
     <main
       data-testid={`station-scene-${spec.stationId}`}
-      data-render-engine="HAND_PAINTED_2D_GUIDED_STATION"
-      className={`min-h-screen bg-gradient-to-b ${palette.sky} px-3 pb-24 pt-20 text-[#243A36]`}
+      data-render-engine="V21_2D_FIRST_PERSON_STATION"
+      className="relative h-[100dvh] w-screen overflow-hidden bg-[#163028] text-[#243A36] select-none"
     >
       {/* Brief Auto-Collapsing Arrival Banner (Hidden during MISSION_ACTIVE) */}
       {!activeMission && (
@@ -792,448 +838,125 @@ export function ReusableIsometricStationScene({
         />
       )}
 
-      {/* Exploration World & Top Strip — Completely unmounted during MISSION_ACTIVE (V11.2.1 §6) */}
+      {/* Full-Viewport V21 2D First-Person Station World — Unmounted during MISSION_ACTIVE */}
       {!activeMission && (
-      <div className="mx-auto max-w-6xl space-y-3">
-        {/* Clean Minimal Top Station Strip (No permanent mission list!) */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border-2 border-[#EBD9B5] bg-[#FFFCF5]/95 px-4 py-3 shadow-sm">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1 font-mono text-sm font-black text-[#FFF8E8]"
-              style={{ backgroundColor: palette.accent }}
-            >
-              <MapPin className="h-4 w-4 text-[#F8CC65]" />
-              <span>TRẠM {spec.stationNumber}</span>
-            </span>
-            <h1 className="font-display text-xl font-black text-[#243A36] sm:text-2xl">
-              {spec.stationTitle}
-            </h1>
-            <GradeLearningBadge stationId={spec.stationId} studentGrade={studentGrade} />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-xl border border-[#BCE0CF] bg-[#EEF8F3] px-3 py-1.5 font-mono text-sm font-extrabold text-[#28584C]">
-              {GRADE_LABELS[studentGrade]}: {requiredCompletedCount}/{requiredForGrade.length}
-            </span>
-
-            <button
-              type="button"
-              data-testid={`open-journey-drawer-${spec.stationId}`}
-              onClick={() => setDrawerOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D7C39A] bg-[#FFF8E8] px-3.5 py-1.5 text-sm font-extrabold text-[#243A36] hover:bg-[#F3E5C8] cursor-pointer"
-            >
-              <ListChecks className="h-4 w-4 text-[#28584C]" />
-              <span>Lộ trình & Mở rộng</span>
-            </button>
-
-            <button
-              type="button"
-              data-testid={`claim-stamp-open-${spec.stationId}`}
-              onClick={() => setReflectionOpen(true)}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-extrabold cursor-pointer ${
-                progress?.stampGranted
-                  ? 'border border-emerald-400 bg-emerald-100 text-emerald-900'
-                  : allRequiredDone
-                    ? 'bg-[#9C2824] text-[#FFF8E8] shadow-sm'
-                    : 'border border-[#D7C39A] bg-white text-[#4B625A]'
-              }`}
-            >
-              <Award className="h-4 w-4" />
-              <span>{progress?.stampGranted ? `✓ ${spec.stampName}` : `Khắc dấu`}</span>
-            </button>
-          </div>
-        </div>
-
-        {stampBanner && (
-          <div className="rounded-2xl border-2 border-[#F8CC65] bg-[#FFF8DC] px-4 py-3 text-base font-extrabold text-[#7C4D0B] shadow-sm">
-            {stampBanner}
-          </div>
-        )}
-        {statusNotice && (
-          <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#79B98A] bg-[#EEF9F3] px-4 py-3 text-base font-bold text-[#1E5346]">
-            <span>{statusNotice}</span>
-            <button
-              type="button"
-              onClick={() => setStatusNotice(null)}
-              aria-label="Đóng thông báo"
-              className="rounded-lg p-1 hover:bg-[#DCEFE4] cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        )}
-
-        {/* Unobstructed Hand-Painted 2D Exploration Stage */}
-        <section
-          ref={worldStageRef}
-          aria-label={`Không gian khám phá 2D ${spec.stationTitle}`}
-          onClick={(e) => {
-            if (
-              npcDialogOpen ||
-              interactionPhase === 'FACING_NPC' ||
-              interactionPhase === 'TALKING'
-            ) {
-              return;
-            }
-            const rect = e.currentTarget.getBoundingClientRect();
-            const nx =
-              ((e.clientX - rect.left - stageBox.offsetX) / Math.max(1, stageBox.renderedWidth)) *
-              100;
-            const ny =
-              ((e.clientY - rect.top - stageBox.offsetY) / Math.max(1, stageBox.renderedHeight)) *
-              100;
-            walkTo(nx, ny);
+        <div
+          ref={(el) => {
+            worldStageRef.current = el;
           }}
-          className={`relative aspect-[16/9] min-h-[430px] w-full overflow-hidden rounded-3xl border-2 border-[#EBD9B5] shadow-xl select-none cursor-crosshair ${
-            worldFullscreen ? 'fixed inset-3 z-40 aspect-auto h-[calc(100vh-24px)] w-[calc(100vw-24px)]' : ''
-          }`}
-          style={{ backgroundColor: palette.ground }}
+          data-layer="world-character-layer"
+          data-scene-mode={sceneMode}
+          className="relative h-full w-full"
         >
-          {/* Fullscreen Classroom Projection Toggle */}
-          <button
-            type="button"
-            aria-label={worldFullscreen ? 'Thu gọn khung cảnh' : 'Mở rộng toàn màn hình'}
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleWorldFullscreen();
-            }}
-            className="absolute right-3 top-3 z-30 inline-flex items-center gap-1.5 rounded-xl border border-[#EBD9B5] bg-[#FFFCF5]/95 px-3 py-2 text-sm font-extrabold text-[#28584C] shadow-md transition hover:bg-[#FFF8E8] cursor-pointer"
-          >
-            {worldFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-            <span className="hidden sm:inline">{worldFullscreen ? 'Thu gọn' : 'Toàn màn hình'}</span>
-          </button>
-
-          {/* Cover-Synced Artwork & World Entity Layer (resize-invariant 0..100% coordinate space) */}
-          <div
-            style={{
-              left: `${stageBox.offsetX}px`,
-              top: `${stageBox.offsetY}px`,
-              width: `${stageBox.renderedWidth}px`,
-              height: `${stageBox.renderedHeight}px`,
-            }}
-            className="absolute"
-          >
-            {/* Bright Hand-Painted Station Environment or Illustrated Hue Future City Panorama */}
-            {palette.backdrop ? (
+          <LayeredFirstPerson2DViewport
+            scene={fpStationScene}
+            controlsDisabled={
+              npcDialogOpen ||
+              drawerOpen ||
+              reflectionOpen ||
+              passportOpen ||
+              journalOpen ||
+              dauOpen ||
+              completionModalOpen
+            }
+            reducedMotion={reducedMotion}
+            onInteractEntity={handleFpStationInteract}
+            topRightSlot={
               <>
-                <img
-                  src={palette.backdrop}
-                  alt={palette.landmark}
-                  className="pointer-events-none absolute inset-0 h-full w-full object-fill"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#243A36]/18 via-transparent to-[#FFF8E8]/10"
-                />
+                <button
+                  type="button"
+                  onClick={() => navigate(ROUTES.STUDENT_MAP_HUE)}
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F8CC65]/55 bg-[#12322A]/90 px-3 text-xs font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#194C42]"
+                >
+                  <ArrowLeft className="h-4 w-4 text-[#F8CC65]" />
+                  <span>Bản đồ</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid={`open-journey-drawer-${spec.stationId}`}
+                  onClick={() => setDrawerOpen((v) => !v)}
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F8CC65]/55 bg-[#12322A]/90 px-3 text-xs font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#194C42]"
+                >
+                  <ListChecks className="h-4 w-4 text-[#F8CC65]" />
+                  <span>Lộ trình ({requiredCompletedCount}/{requiredForGrade.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPassportOpen(true)}
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F8CC65]/55 bg-[#12322A]/90 px-3 text-xs font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#194C42]"
+                >
+                  <BookOpen className="h-4 w-4 text-[#F8CC65]" />
+                  <span className="hidden md:inline">Hộ chiếu ({earnedStampsCount}/{totalStampsCount})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRequestHint('HINT_L1')}
+                  aria-label="Hỗ trợ Robot DẤU"
+                  className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-xl border border-[#F8CC65]/55 bg-[#12322A]/90 px-2.5 text-xs font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#194C42]"
+                >
+                  <HelpCircle className="h-4 w-4 text-[#F8CC65]" />
+                  <span className="hidden xl:inline">DẤU</span>
+                </button>
               </>
-            ) : (
-              <svg viewBox="0 0 1200 675" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
-                <defs>
-                  <linearGradient id={`sky-${spec.stationId}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#A3DCF2" />
-                    <stop offset="50%" stopColor="#DFF3FF" />
-                    <stop offset="100%" stopColor="#FFF8E8" />
-                  </linearGradient>
-                  <linearGradient id={`river-${spec.stationId}`} x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#65BDE2" />
-                    <stop offset="50%" stopColor="#A3DCF2" />
-                    <stop offset="100%" stopColor="#5BB3D9" />
-                  </linearGradient>
-                </defs>
-                <rect width="1200" height="675" fill={`url(#sky-${spec.stationId})`} />
-                <circle cx="980" cy="110" r="46" fill="#F8CC65" opacity="0.92" />
-                <g fill="#FFFFFF" opacity="0.9">
-                  <ellipse cx="210" cy="110" rx="68" ry="22" />
-                  <ellipse cx="640" cy="95" rx="74" ry="20" />
-                </g>
-                <path d="M0,255 Q210,165 440,235 Q710,155 960,225 Q1090,195 1200,235 L1200,320 L0,320 Z" fill="#99CEA5" opacity="0.7" />
-                <path d="M0,295 Q280,225 560,275 Q850,215 1200,270 L1200,360 L0,360 Z" fill="#79B98A" opacity="0.78" />
-                <g transform="translate(150,225)">
-                  <polygon points="70,0 148,38 -8,38" fill="#A8422D" />
-                  <rect x="14" y="38" width="112" height="50" rx="4" fill="#FFF8E8" stroke="#C8933A" strokeWidth="2.5" />
-                  <rect x="52" y="54" width="36" height="34" fill="#28584C" />
-                </g>
-                <g transform="translate(815,215)">
-                  <rect x="0" y="18" width="54" height="72" rx="6" fill="#FFFCF5" stroke="#79B98A" strokeWidth="2.5" />
-                  <rect x="64" y="0" width="66" height="90" rx="6" fill="#E8F8EE" stroke="#28584C" strokeWidth="2.5" />
-                  <rect x="140" y="28" width="56" height="62" rx="6" fill="#FFF8E8" stroke="#F09B78" strokeWidth="2.5" />
-                </g>
-                <path d="M0,340 Q320,312 640,345 T1200,330 L1200,432 Q840,454 540,420 T0,435 Z" fill={`url(#river-${spec.stationId})`} />
-                <path d="M320,365 Q410,315 500,365 Q590,315 680,365 Q770,315 860,365" fill="none" stroke="#FFFCF5" strokeWidth="5" opacity="0.92" />
-                <line x1="295" y1="368" x2="885" y2="368" stroke="#FFF8E8" strokeWidth="7" strokeLinecap="round" />
-                <path d="M0,430 Q420,400 760,432 T1200,420 L1200,675 L0,675 Z" fill="#A8D8A8" />
-                <path d="M90,545 Q420,470 670,535 T1120,495" fill="none" stroke="#FFF8E8" strokeWidth="36" strokeLinecap="round" opacity="0.92" />
-              </svg>
-            )}
-
-            {/* V13.4 Isolated WorldCharacterLayer — Strictly hidden during NPC_DIALOGUE / MISSION_ACTIVE / MENU_OPEN */}
-            {(modePolicy.showWorldNpcs || modePolicy.showWorldPlayer || modePolicy.showWorldInteractables) && (
-              <div
-                data-layer="world-character-layer"
-                data-scene-mode={sceneMode}
-                className="pointer-events-none absolute inset-0"
-              >
-                {/* 2D Hand-Painted Guide NPC (Feet-Grounded, Realistic Adult Scale beside table, auto-turns to student) */}
-                {modePolicy.showWorldNpcs && (() => {
-                  const npcSizePx = computeCharacterHeightPx(
-                    npcFootPos.y,
-                    stageHeightPx,
-                    stationSpatial.perspective,
-                    true,
-                    debugOverride,
-                  );
-                  const npcZ = computeDepthZIndex(npcFootPos.y, 20);
-                  return (
-                    <button
-                      type="button"
-                      data-testid={`npc-guide-${spec.stationId}`}
-                      aria-label={`Trò chuyện với ${spec.npc.name}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        approachGuideNpc('GREETING');
-                      }}
-                      style={{ left: `${npcFootPos.x}%`, top: `${npcFootPos.y}%`, zIndex: npcZ }}
-                      className="pointer-events-auto group absolute -translate-x-1/2 -translate-y-full flex flex-col items-center cursor-pointer"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="mb-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#F8CC65] bg-[#28584C] text-[#FFF8E8] shadow-md transition group-hover:scale-110"
-                      >
-                        <Sparkles className="h-3.5 w-3.5 text-[#F8CC65]" />
-                      </span>
-                      <ChibiSprite2D
-                        archetype={palette.guideArchetype}
-                        direction={npcDir}
-                        animState={interactionPhase === 'TALKING' ? 'TALK' : 'IDLE'}
-                        sizePx={npcSizePx}
-                        showShadow
-                        reducedMotion={reducedMotion}
-                        label={spec.npc.name}
-                      />
-                    </button>
-                  );
-                })()}
-
-                {/* Guided Active Hotspot(s): Clean Icon Marker Only */}
-                {modePolicy.showWorldInteractables &&
-                  spec.missions.map((m) => {
-                    const done = Boolean(completedMissions[m.missionId]);
-                    const isActiveNext = nextGuidedMission?.missionId === m.missionId;
-                    if (!isActiveNext && !done) return null;
-                    const cue = getMissionVisualCue(m.missionId, spec.stationId);
-                    return (
-                      <button
-                        key={m.missionId}
-                        type="button"
-                        data-testid={`zone-pin-${m.missionId}`}
-                        aria-label={done ? `Đã hoàn thành: ${m.zoneLabel}` : `Khám phá: ${m.zoneLabel}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          const standFloor = resolveWalkablePosition(
-                            { x: m.zonePos.x, y: Math.min(93, m.zonePos.y + 12) },
-                            playerPosRef.current,
-                            stationSpatial,
-                          );
-                          walkTo(standFloor.x, standFloor.y, () => setActiveMission(m));
-                        }}
-                        style={{ left: `${m.zonePos.x}%`, top: `${m.zonePos.y}%` }}
-                        className={`pointer-events-auto absolute z-18 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-2xl border-2 p-2 shadow-lg transition hover:scale-110 cursor-pointer ${
-                          done
-                            ? 'border-[#79B98A] bg-[#EEFAF2]/95 text-[#1E4738]'
-                            : 'border-[#F8CC65] bg-[#FFFCF5]/98 text-[#243A36] ring-4 ring-[#F8CC65]/45'
-                        }`}
-                      >
-                        <div className="relative shrink-0 rounded-xl bg-white p-1 shadow-xs">
-                          <HeritageMotifIcon motif={cue.motif} className="h-8 w-8" />
-                          <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow">
-                            {done ? (
-                              <CheckCircle2 className="h-3.5 w-3.5 text-[#559B72]" />
-                            ) : (
-                              <Sparkles className="h-3.5 w-3.5 text-[#D69A2B]" />
-                            )}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-
-                {/* Student's Unified THCS 2D Avatar (Feet-Grounded, Perspective Scaled, Y-Sorted) */}
-                {modePolicy.showWorldPlayer && (() => {
-                  const studentSizePx = computeCharacterHeightPx(
-                    playerPos.y,
-                    stageHeightPx,
-                    stationSpatial.perspective,
-                    false,
-                    debugOverride,
-                  );
-                  const studentZ = computeDepthZIndex(playerPos.y, 20);
-                  return (
-                    <div
-                      style={{
-                        left: `${playerPos.x}%`,
-                        top: `${playerPos.y}%`,
-                        zIndex: studentZ,
-                      }}
-                      className="pointer-events-none absolute -translate-x-1/2 -translate-y-full flex flex-col items-center"
-                    >
-                      <ChibiSprite2D
-                        gender={playerConfig.gender}
-                        direction={playerDir}
-                        animState={isWalking ? 'WALK' : 'IDLE'}
-                        outfitId={playerConfig.outfitId}
-                        accessoryIds={playerConfig.accessoryIds}
-                        skinToneId={playerConfig.skinToneId}
-                        hairColorId={playerConfig.hairColorId}
-                        faceId={playerConfig.faceId}
-                        sizePx={studentSizePx}
-                        showShadow
-                        reducedMotion={reducedMotion}
-                        label={playerConfig.displayName}
-                      />
-                    </div>
-                  );
-                })()}
-
-                {/* True Foreground Occlusion Cutouts when student walks behind tables/vitrines */}
-                {modePolicy.showWorldPlayer &&
-                  stationSpatial.occlusionZones?.map((oz) => {
-                    if (playerPos.y >= oz.splitY) return null;
-                    const zIndex = computeDepthZIndex(oz.splitY + 2, 20);
-                    if (palette.backdrop) {
-                      const topPct = oz.bounds.y;
-                      const rightPct = Math.max(0, 100 - (oz.bounds.x + oz.bounds.width));
-                      const bottomPct = Math.max(0, 100 - (oz.bounds.y + oz.bounds.height));
-                      const leftPct = oz.bounds.x;
-                      return (
-                        <img
-                          key={oz.id}
-                          src={palette.backdrop}
-                          alt=""
-                          aria-hidden="true"
-                          style={{
-                            zIndex,
-                            clipPath: `inset(${topPct}% ${rightPct}% ${bottomPct}% ${leftPct}%)`,
-                          }}
-                          className="pointer-events-none absolute inset-0 h-full w-full object-fill"
-                        />
-                      );
-                    }
-                    return (
-                      <div
-                        key={oz.id}
-                        aria-hidden="true"
-                        style={{
-                          left: `${oz.bounds.x}%`,
-                          top: `${oz.bounds.y}%`,
-                          width: `${oz.bounds.width}%`,
-                          height: `${oz.bounds.height}%`,
-                          zIndex,
-                        }}
-                        className="pointer-events-none absolute rounded-xl bg-gradient-to-b from-transparent via-[#28584C]/12 to-[#28584C]/22"
-                      />
-                    );
-                  })}
-              </div>
-            )}
-
-            {/* Admin-Only Scene Debug SVG Layer (Strictly hidden for STUDENT accounts) */}
-            {debugAllowed && debugEnabled && (
-              <svg
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-30 h-full w-full"
-              >
-                {stationSpatial.walkablePolygons.map((poly, idx) => (
-                  <polygon
-                    key={`walk-${idx}`}
-                    points={poly.map((p) => `${p.x},${p.y}`).join(' ')}
-                    fill="rgba(34,197,94,0.16)"
-                    stroke="#16A34A"
-                    strokeWidth="0.45"
-                  />
-                ))}
-                {stationSpatial.collisionPolygons.map((poly, idx) => (
-                  <polygon
-                    key={`obs-${idx}`}
-                    points={poly.map((p) => `${p.x},${p.y}`).join(' ')}
-                    fill="rgba(239,68,68,0.28)"
-                    stroke="#DC2626"
-                    strokeWidth="0.45"
-                  />
-                ))}
-                {activePathDebug.length > 0 && (
-                  <polyline
-                    points={[playerPos, ...activePathDebug].map((p) => `${p.x},${p.y}`).join(' ')}
-                    fill="none"
-                    stroke="#0284C7"
-                    strokeWidth="0.55"
-                    strokeDasharray="1.2 0.8"
-                  />
+            }
+            bottomLeftSlot={
+              <div className="flex flex-wrap items-center gap-2">
+                {nextGuidedMission && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHasMetGuide(true);
+                      setGuideDialogueStep('INTRO_MISSION');
+                      setNpcDialogOpen(true);
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#F8CC65] bg-[#194C42]/92 px-3 py-1.5 text-xs font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#225D51]"
+                  >
+                    <Compass className="h-4 w-4 text-[#F8CC65]" />
+                    <span>Tiếp theo: {nextGuidedMission.zoneLabel}</span>
+                  </button>
                 )}
-                <circle
-                  cx={npcFootPos.x}
-                  cy={npcFootPos.y}
-                  r="1.4"
-                  fill="rgba(37,99,235,0.35)"
-                  stroke="#2563EB"
-                  strokeWidth="0.35"
-                />
-                <circle
-                  cx={playerPos.x}
-                  cy={playerPos.y}
-                  r="1.3"
-                  fill="rgba(234,88,12,0.45)"
-                  stroke="#EA580C"
-                  strokeWidth="0.4"
-                />
-              </svg>
-            )}
-          </div>
+                <button
+                  type="button"
+                  data-testid={`claim-stamp-open-${spec.stationId}`}
+                  onClick={() => setReflectionOpen(true)}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold shadow-md ${
+                    progress?.stampGranted
+                      ? 'border border-emerald-400 bg-emerald-900/90 text-emerald-100'
+                      : allRequiredDone
+                        ? 'bg-[#F8CC65] text-[#17352D]'
+                        : 'border border-[#F8CC65]/40 bg-[#12322A]/88 text-[#FFF8E8]'
+                  }`}
+                >
+                  <Award className="h-4 w-4" />
+                  <span>{progress?.stampGranted ? `✓ ${spec.stampName}` : 'Khắc dấu'}</span>
+                </button>
+              </div>
+            }
+          />
 
-          {/* Real Multiplayer Peers, Friend Interaction, Moderated Chat & Temporary Bubbles (Unmounted during MISSION_ACTIVE / DIALOGUE / MENU) */}
-          {!activeMission && modePolicy.showWorldInteractables && (
+          {/* Real Multiplayer Peers Overlay */}
+          {modePolicy.showWorldInteractables && (
             <SocialAndPresenceOverlay roomId={`station_${spec.stationId}`} playerPos={playerPos} />
           )}
 
-          {/* Minimal Bottom Helper Prompt */}
-          <div className="pointer-events-none absolute bottom-3 left-3 right-3 z-25 flex flex-wrap items-center justify-between gap-2">
-            <span className="rounded-xl border border-[#EBD9B5] bg-[#FFFCF5]/95 px-3.5 py-1.5 text-sm font-bold text-[#243A36] shadow-xs">
-              Chạm để di chuyển hoặc gặp <strong>{spec.npc.name}</strong> để bắt đầu
-            </span>
-            {nextGuidedMission && (
+          {/* Transient Toast Notices */}
+          {(stampBanner || statusNotice) && (
+            <div className="pointer-events-auto fixed left-1/2 top-20 z-35 flex max-w-lg -translate-x-1/2 items-center gap-2 rounded-2xl border-2 border-[#F8CC65] bg-[#143931]/95 px-4 py-2.5 text-sm font-bold text-[#FFF9ED] shadow-2xl">
+              <span>{stampBanner || statusNotice}</span>
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  approachGuideNpc('INTRO_MISSION');
+                onClick={() => {
+                  setStampBanner(null);
+                  setStatusNotice(null);
                 }}
-                className="pointer-events-auto inline-flex items-center gap-1.5 rounded-xl bg-[#28584C] px-4 py-2 text-sm font-extrabold text-[#FFF8E8] shadow-md hover:bg-[#1E473D] cursor-pointer"
+                aria-label="Đóng thông báo"
+                className="cursor-pointer rounded-lg p-1 hover:bg-white/10"
               >
-                <Compass className="h-4 w-4 text-[#F8CC65]" />
-                <span>Tiếp tục: {nextGuidedMission.zoneLabel}</span>
+                <X className="h-4 w-4" />
               </button>
-            )}
-          </div>
-
-          {/* Admin-only Scene Calibration Debug Panel (NEVER shown to STUDENT accounts) */}
-          {debugAllowed && !activeMission && (
-            <SceneDebugControlPanel
-              sceneId={stationSpatial.sceneId}
-              sceneName={stationSpatial.sceneName}
-              scaleConfig={{
-                baseCharacterScale: stationSpatial.perspective.baseCharacterScale ?? 1,
-                farScale: stationSpatial.perspective.farScale ?? 0.92,
-                nearScale: stationSpatial.perspective.nearScale ?? 1.08,
-              }}
-              override={debugOverride}
-              enabled={debugEnabled}
-              onToggle={() => setDebugEnabled((v) => !v)}
-              onChangeOverride={setDebugOverride}
-            />
+            </div>
           )}
-        </section>
-      </div>
+        </div>
       )}
 
       {/* Collapsible Lộ trình & Mở rộng Drawer (Hidden by default on arrival!) */}
@@ -1574,30 +1297,7 @@ export function ReusableIsometricStationScene({
         </div>
       )}
 
-      {/* Unified Minimalist Gameplay HUD — Unmounted during MISSION_ACTIVE (V11.3) */}
-      {!activeMission && (
-        <HeritageGameplayHUD
-          stationLabel={`Trạm ${spec.stationNumber} · ${spec.stationTitle}`}
-          sceneLabel={`Tuyến ${GRADE_LABELS[studentGrade]} (${requiredCompletedCount}/${requiredForGrade.length})`}
-          studentDisplayName={playerConfig.displayName}
-          earnedStampsCount={earnedStampsCount}
-          totalStampsCount={totalStampsCount}
-          activeQuestCount={Math.max(0, requiredForGrade.length - requiredCompletedCount)}
-          discoveriesCount={progress?.discoveries.length ?? 0}
-          audioSettings={audioSettings}
-          reducedMotion={reducedMotion}
-          onBackToMap={() => navigate(ROUTES.STUDENT_MAP_HUE)}
-          onOpenPassport={() => setPassportOpen(true)}
-          onOpenInventory={() =>
-            setStatusNotice(`Hành trang hiện giữ Hộ chiếu Di sản và Sổ tay khám phá (${progress?.discoveries.length ?? 0} ghi nhận).`)
-          }
-          onOpenJournal={() => setJournalOpen(true)}
-          onToggleQuests={() => setDrawerOpen((v) => !v)}
-          onToggleDau={() => setDauOpen((v) => !v)}
-          onUpdateAudio={(patch) => setAudioSettings(audioRef.current!.updateSettings(patch))}
-          onToggleReducedMotion={() => setReducedMotion((v) => !v)}
-        />
-      )}
+      {/* Legacy HeritageGameplayHUD removed in V21.0 — all HUD controls live cleanly inside LayeredFirstPerson2DViewport perimeter slots */}
 
       {dauOpen && (
         <DauCompanionDrawer

@@ -796,9 +796,15 @@ export function renderTravelSceneFrame({
     ctx.restore();
   }
 
-  // V13.3 Illustrated Vehicle Cabin Interior View (replaces flat dark fillRect boxes)
-  if (viewMode === 'INTERIOR_WINDOW') {
-    drawUnifiedCabinBackView2D(ctx, avatarProfile, w, h);
+  // V21.0 §13 Illustrated 2D First-Person Vehicle Cabin / Handlebar / Dragon Boat Prow View
+  if (viewMode === 'INTERIOR_WINDOW' && !scene.worldGeometry) {
+    renderFirstPersonVehicleCabin2D(ctx, {
+      mode: snapshot.mode,
+      w,
+      h,
+      nowMs,
+      speedFactor: snapshot.effectiveSpeedFactor,
+    });
   }
 
   ctx.restore();
