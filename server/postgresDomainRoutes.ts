@@ -207,66 +207,162 @@ export function registerPostgresDomainRoutes(app: Express, ctx: PgDomainContext)
     res.json({ ok: true, classCode: matched.classCode, className: matched.className, gradeLevel: matched.gradeLevel });
   });
 
-  app.get('/api/passport/me', async (req: Request, res: Response) => {
-    const user = await requireAuth(req, res);
-    if (!user) return;
+  async function buildPassportBundle(user: PgDomainUser, alreadyIssued: boolean) {
     const rows = (await sql`SELECT * FROM passports WHERE user_id = ${user.id} LIMIT 1`) as Array<Record<string, unknown>>;
+    const charRows = (await sql`SELECT * FROM characters WHERE user_id = ${user.id} LIMIT 1`) as Array<Record<string, unknown>>;
     const heritage = await readState<{ completedStations: string[]; stamps: string[]; completedMissions: string[] }>(
       user.id,
       'heritage_progress',
       { completedStations: [], stamps: [], completedMissions: [] },
     );
     const p = rows[0];
-    res.json({
+    const c = charRows[0];
+    const isIssued = Boolean(p || user.passport_received);
+    const earnedSet = new Set(heritage.stamps);
+
+    const regions = [
+      {
+        regionId: 'HUE',
+        regionName: 'Cố đô Huế',
+        unlocked: isIssued,
+        stampCount: heritage.stamps.length,
+        totalStamps: STATION_IDS.length,
+      },
+    ];
+
+    const stationTitles: Record<string, string> = {
+      'HUE-01': 'Tháp Phú Diên',
+      'HUE-02': 'Đền Huyền Trân',
+      'HUE-03': 'Đại Nội Huế',
+      'HUE-04': 'Bảo tàng Hồ Chí Minh',
+      'HUE-05': 'Làng tranh Sình',
+      'HUE-06': 'Bến Tòa Khâm · Ca Huế',
+      'HUE-07': 'Rú Chá · Tam Giang',
+      'HUE-08': 'Bến Thương Bạc',
+    };
+
+    const stampSlots = STATION_IDS.map((sid, idx) => ({
+      slotId: `slot-${sid}`,
+      stampId: `stamp-${sid}`,
+      stationId: sid,
+      regionId: 'HUE',
+      orderIndex: idx + 1,
+      title: stationTitles[sid] ?? sid,
+      unlocked: isIssued,
+      earned: earnedSet.has(sid),
+    }));
+
+    const earnedStamps = heritage.stamps.map((sid) => ({
+      stampId: `stamp-${sid}`,
+      stationId: sid,
+      regionId: 'HUE',
+      title: stationTitles[sid] ?? sid,
+      earnedAt: new Date().toISOString(),
+    }));
+
+    return {
       ok: true,
+      alreadyIssued,
+      status: (isIssued ? 'ISSUED' : 'NOT_ISSUED') as 'NOT_ISSUED' | 'ISSUING' | 'ISSUED',
       passport: p
         ? {
             passportId: String(p.passport_id),
+            userId: user.id,
             explorerCode: String(p.explorer_code),
-            status: String(p.status),
+            status: 'ISSUED' as const,
             issuedAt: String(p.issued_at),
-            stamps: heritage.stamps,
-            completedStations: heritage.completedStations,
+            updatedAt: String(p.updated_at ?? p.issued_at),
+            version: Number(p.version ?? 1),
           }
         : null,
-      passportReceived: Boolean(p || user.passport_received),
-    });
+      character: c
+        ? {
+            id: String(c.id),
+            userId: String(c.user_id),
+            displayName: String(c.display_name),
+            baseCharacterId: String(c.base_character_id),
+            gender: String(c.gender),
+            skinToneId: String(c.skin_tone_id),
+            hairStyleId: String(c.hair_style_id),
+            hairColorId: String(c.hair_color_id),
+            faceId: String(c.face_id),
+            outfitId: String(c.outfit_id),
+            accessoryIds: [],
+            animationProfileId: String(c.animation_profile_id ?? 'student_idle_v1'),
+            version: Number(c.version ?? 1),
+            createdAt: String(c.created_at),
+            updatedAt: String(c.updated_at),
+          }
+        : null,
+      explorerDisplayName: user.display_name,
+      regions,
+      stampSlots,
+      earnedStamps,
+      summary: {
+        totalRegions: 1,
+        unlockedRegions: isIssued ? 1 : 0,
+        totalStampSlots: STATION_IDS.length,
+        earnedStampCount: earnedStamps.length,
+        completionPercent: Math.round((earnedStamps.length / STATION_IDS.length) * 100),
+      },
+      worldMapUnlocked: isIssued,
+      libraryIntroCompleted: isIssued,
+      passportReceived: isIssued,
+    };
+  }
+
+  app.get('/api/passport/me', async (req: Request, res: Response) => {
+    const user = await requireAuth(req, res);
+    if (!user) return;
+    const bundle = await buildPassportBundle(user, Boolean(user.passport_received));
+    res.json(bundle);
   });
 
   app.post('/api/passport/issue', async (req: Request, res: Response) => {
     const user = await requireAuth(req, res);
     if (!user) return;
-    const existing = (await sql`SELECT * FROM passports WHERE user_id = ${user.id} LIMIT 1`) as Array<Record<string, unknown>>;
+    const existing = (await sql`SELECT passport_id FROM passports WHERE user_id = ${user.id} LIMIT 1`) as Array<{ passport_id: string }>;
     if (existing[0]) {
-      res.json({
-        ok: true,
-        passport: {
-          passportId: String(existing[0].passport_id),
-          explorerCode: String(existing[0].explorer_code),
-          status: String(existing[0].status),
-          issuedAt: String(existing[0].issued_at),
-        },
-      });
+      await sql`UPDATE users SET passport_received = 1, school_intro_completed = 1, updated_at = NOW() WHERE id = ${user.id}`;
+      const bundle = await buildPassportBundle({ ...user, passport_received: 1, school_intro_completed: 1 }, true);
+      res.json({ ...bundle, message: 'Học sinh đã sở hữu Hộ chiếu Di sản.' });
       return;
     }
+
     const passportId = generateId('psp');
     const explorerCode = `FPT-HUE-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
-    const inserted = (await sql`
+    await sql`
       INSERT INTO passports (passport_id, user_id, explorer_code, status)
       VALUES (${passportId}, ${user.id}, ${explorerCode}, 'ISSUED')
-      RETURNING *
-    `) as Array<Record<string, unknown>>;
+      ON CONFLICT (user_id) DO NOTHING
+    `;
     await sql`UPDATE users SET passport_received = 1, school_intro_completed = 1, updated_at = NOW() WHERE id = ${user.id}`;
-    const p = inserted[0];
+    // Also merge library_progress so reloading immediately unlocks map & exit
+    const prevLibRows = (await sql`SELECT state_json FROM library_progress WHERE user_id = ${user.id} LIMIT 1`) as Array<{ state_json: string }>;
+    let prevLib: Record<string, unknown> = {};
+    if (prevLibRows[0]) {
+      try { prevLib = JSON.parse(prevLibRows[0].state_json) as Record<string, unknown>; } catch {}
+    }
+    const mergedLib = JSON.stringify({
+      ...prevLib,
+      libraryIntroStarted: true,
+      librarianMet: true,
+      dialogueCompleted: true,
+      rulesReviewed: true,
+      passportReceived: true,
+      libraryIntroCompleted: true,
+      worldMapUnlocked: true,
+      missionStatus: 'PASSPORT_ISSUED',
+    });
+    await sql`
+      INSERT INTO library_progress (user_id, state_json) VALUES (${user.id}, ${mergedLib})
+      ON CONFLICT (user_id) DO UPDATE SET state_json = EXCLUDED.state_json, updated_at = NOW()
+    `;
+
+    const bundle = await buildPassportBundle({ ...user, passport_received: 1, school_intro_completed: 1 }, false);
     res.status(201).json({
-      ok: true,
-      message: 'Đã cấp Hộ chiếu Di sản thành công.',
-      passport: {
-        passportId: String(p.passport_id),
-        explorerCode: String(p.explorer_code),
-        status: String(p.status),
-        issuedAt: String(p.issued_at),
-      },
+      ...bundle,
+      message: 'Đã cấp Hộ chiếu Di sản thành công!',
     });
   });
 
