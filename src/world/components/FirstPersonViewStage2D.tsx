@@ -17,6 +17,12 @@ import {
   type RenderableHitTarget,
 } from '../../game/rendering/PerspectiveWorldRenderer';
 import {
+  renderThreeQuarterWorldFrame,
+  unprojectThreeQuarterClickToWorld,
+  type PlayerAvatarAppearance2D,
+} from '../../game/rendering/ThreeQuarterWorldRenderer';
+import { useCharacterStore } from '../../stores/characterStore';
+import {
   findNearestSpatialInteractable,
   LivingNPCStateMachine,
   resolveSpatialMovement,
@@ -168,6 +174,11 @@ export function FirstPersonViewStage2D({
     }
 
     const extraObjects = remainingForKiosks
+      .filter((h) => {
+        if (h.kind === 'npc') return false;
+        const lower = h.label.trim().toLowerCase();
+        return !base.npcs.some((npc) => npc.name.trim().toLowerCase() === lower);
+      })
       .slice(0, 4)
       .map((h, idx) => {
         const side = idx % 2 === 0 ? -1 : 1;
@@ -203,6 +214,62 @@ export function FirstPersonViewStage2D({
   const [activeViewpointId, setActiveViewpointId] = useState<string>(
     () => initialViewpointId ?? viewpoints[0]?.id ?? 'default',
   );
+  const [cameraPerspective, setCameraPerspective] = useState<'THREE_QUARTER_RPG' | 'FIRST_PERSON'>('THREE_QUARTER_RPG');
+  const cameraPerspectiveRef = useRef(cameraPerspective);
+  cameraPerspectiveRef.current = cameraPerspective;
+  const charDisplayName = useCharacterStore((s) => s.displayName);
+  const charGender = useCharacterStore((s) => s.gender);
+  const charAppearance = useCharacterStore((s) => s.appearance);
+  const charOutfitId = useCharacterStore((s) => s.outfitId);
+  const charAccessories = useCharacterStore((s) => s.accessories);
+  const playerAvatarRef = useRef<PlayerAvatarAppearance2D>({
+    displayName: 'Học sinh',
+    gender: 'FEMALE',
+    skinColor: '#F5CBA7',
+    hairColor: '#2B1B17',
+    shirtColor: '#F26F1D',
+    pantsColor: '#1E293B',
+  });
+  playerAvatarRef.current = useMemo<PlayerAvatarAppearance2D>(() => {
+    const skinMap: Record<string, string> = {
+      skin_porcelain: '#FDE3CE',
+      skin_natural: '#F5CBA7',
+      skin_warm: '#E8B288',
+      skin_tan: '#D29468',
+    };
+    const hairMap: Record<string, string> = {
+      hair_obsidian: '#1C1917',
+      hair_dark_espresso: '#3B2314',
+      hair_chestnut: '#6B3E26',
+      hair_auburn: '#8C3B2B',
+      hair_indigo: '#1E3A5F',
+    };
+    const outfitId = charOutfitId || 'uniform_default';
+    const isAoDai = outfitId.includes('aodai');
+    const aoDaiColorMap: Record<string, string> = {
+      aodai_hue_purple: '#7E22CE',
+      aodai_white: '#F8FAFC',
+      aodai_jade: '#0D9488',
+      aodai_crimson: '#B91C1C',
+      aodai_gold: '#D97706',
+    };
+    const hasConicalHat = (charAccessories ?? []).some(
+      (id: string) => id.includes('non_la') || id.includes('hat'),
+    );
+    const skinToneId = charAppearance?.skinToneId ?? 'skin_natural';
+    const hairColorId = charAppearance?.hairColorId ?? 'hair_obsidian';
+    return {
+      displayName: charDisplayName || 'Học sinh',
+      gender: charGender === 'MALE' ? 'MALE' : 'FEMALE',
+      skinColor: skinMap[skinToneId] ?? '#F5CBA7',
+      hairColor: hairMap[hairColorId] ?? '#2B1B17',
+      shirtColor: outfitId === 'casual_teal' ? '#0D9488' : '#F26F1D',
+      pantsColor: '#1E293B',
+      hasAoDai: isAoDai,
+      aoDaiColor: aoDaiColorMap[outfitId] ?? '#7E22CE',
+      hasConicalHat,
+    };
+  }, [charDisplayName, charGender, charAppearance, charOutfitId, charAccessories]);
   const [floorplanOpen, setFloorplanOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [headingDeg, setHeadingDeg] = useState(0);
@@ -431,39 +498,68 @@ export function FirstPersonViewStage2D({
       // 1. Update player movement & collision (only when input unlocked)
       if (!controlsDisabledRef.current && !transitionState.inputLocked) {
         const keys = keysRef.current;
-        const turnSpeed = 1.95;
-        if (keys.has('a') || keys.has('arrowleft')) player.yawRad -= turnSpeed * dt;
-        if (keys.has('d') || keys.has('arrowright')) player.yawRad += turnSpeed * dt;
-
-        let forwardInput = 0;
-        if (keys.has('w') || keys.has('arrowup')) forwardInput += 1;
-        if (keys.has('s') || keys.has('arrowdown')) forwardInput -= 1;
-
         let desiredX = player.x;
         let desiredZ = player.z;
         let movedThisFrame = false;
 
-        if (forwardInput !== 0) {
-          desiredX += Math.cos(player.yawRad) * forwardInput * player.speedMps * dt;
-          desiredZ += Math.sin(player.yawRad) * forwardInput * player.speedMps * dt;
-          movedThisFrame = true;
-        } else if (player.walkTarget) {
-          const dx = player.walkTarget.x - player.x;
-          const dz = player.walkTarget.z - player.z;
-          const dist = Math.hypot(dx, dz);
-          if (dist < 0.28) {
-            player.walkTarget = null;
-          } else {
-            const step = Math.min(dist, player.speedMps * dt);
-            desiredX = player.x + (dx / dist) * step;
-            desiredZ = player.z + (dz / dist) * step;
-            // Smoothly steer camera yaw toward walk target
-            const targetYaw = Math.atan2(dz, dx);
-            let diff = targetYaw - player.yawRad;
-            while (diff > Math.PI) diff -= Math.PI * 2;
-            while (diff < -Math.PI) diff += Math.PI * 2;
-            player.yawRad += diff * Math.min(1, dt * 6);
+        if (cameraPerspectiveRef.current === 'THREE_QUARTER_RPG') {
+          let moveX = 0;
+          let moveZ = 0;
+          if (keys.has('w') || keys.has('arrowup')) moveZ -= 1;
+          if (keys.has('s') || keys.has('arrowdown')) moveZ += 1;
+          if (keys.has('a') || keys.has('arrowleft')) moveX -= 1;
+          if (keys.has('d') || keys.has('arrowright')) moveX += 1;
+
+          if (moveX !== 0 || moveZ !== 0) {
+            const len = Math.hypot(moveX, moveZ);
+            desiredX += (moveX / len) * player.speedMps * dt;
+            desiredZ += (moveZ / len) * player.speedMps * dt;
+            player.yawRad = Math.atan2(moveZ, moveX);
             movedThisFrame = true;
+          } else if (player.walkTarget) {
+            const dx = player.walkTarget.x - player.x;
+            const dz = player.walkTarget.z - player.z;
+            const dist = Math.hypot(dx, dz);
+            if (dist < 0.28) {
+              player.walkTarget = null;
+            } else {
+              const step = Math.min(dist, player.speedMps * dt);
+              desiredX = player.x + (dx / dist) * step;
+              desiredZ = player.z + (dz / dist) * step;
+              player.yawRad = Math.atan2(dz, dx);
+              movedThisFrame = true;
+            }
+          }
+        } else {
+          const turnSpeed = 1.95;
+          if (keys.has('a') || keys.has('arrowleft')) player.yawRad -= turnSpeed * dt;
+          if (keys.has('d') || keys.has('arrowright')) player.yawRad += turnSpeed * dt;
+
+          let forwardInput = 0;
+          if (keys.has('w') || keys.has('arrowup')) forwardInput += 1;
+          if (keys.has('s') || keys.has('arrowdown')) forwardInput -= 1;
+
+          if (forwardInput !== 0) {
+            desiredX += Math.cos(player.yawRad) * forwardInput * player.speedMps * dt;
+            desiredZ += Math.sin(player.yawRad) * forwardInput * player.speedMps * dt;
+            movedThisFrame = true;
+          } else if (player.walkTarget) {
+            const dx = player.walkTarget.x - player.x;
+            const dz = player.walkTarget.z - player.z;
+            const dist = Math.hypot(dx, dz);
+            if (dist < 0.28) {
+              player.walkTarget = null;
+            } else {
+              const step = Math.min(dist, player.speedMps * dt);
+              desiredX = player.x + (dx / dist) * step;
+              desiredZ = player.z + (dz / dist) * step;
+              const targetYaw = Math.atan2(dz, dx);
+              let diff = targetYaw - player.yawRad;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              player.yawRad += diff * Math.min(1, dt * 6);
+              movedThisFrame = true;
+            }
           }
         }
 
@@ -526,21 +622,38 @@ export function FirstPersonViewStage2D({
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = 'medium';
 
-          hitTargetsRef.current = renderSpatialWorldFrame({
-            ctx,
-            w: cssW,
-            h: cssH,
-            scene,
-            player,
-            npcs: npcMachineRef.current.npcs,
-            vistaImage: vistaImgRef.current,
-            nearbyMatch: near,
-            transition: transitionState,
-            nowMs: now,
-            walkRipple: walkRippleRef.current,
-            highlightedHotspotIds: hotspotsRef.current.filter((h) => h.highlighted).map((h) => h.id),
-            completedHotspotIds: hotspotsRef.current.filter((h) => h.completed).map((h) => h.id),
-          });
+          hitTargetsRef.current =
+            cameraPerspectiveRef.current === 'THREE_QUARTER_RPG'
+              ? renderThreeQuarterWorldFrame({
+                  ctx,
+                  w: cssW,
+                  h: cssH,
+                  scene,
+                  player,
+                  playerAvatar: playerAvatarRef.current,
+                  npcs: npcMachineRef.current.npcs,
+                  nearbyMatch: near,
+                  transition: transitionState,
+                  nowMs: now,
+                  walkRipple: walkRippleRef.current,
+                  highlightedHotspotIds: hotspotsRef.current.filter((h) => h.highlighted).map((h) => h.id),
+                  completedHotspotIds: hotspotsRef.current.filter((h) => h.completed).map((h) => h.id),
+                })
+              : renderSpatialWorldFrame({
+                  ctx,
+                  w: cssW,
+                  h: cssH,
+                  scene,
+                  player,
+                  npcs: npcMachineRef.current.npcs,
+                  vistaImage: vistaImgRef.current,
+                  nearbyMatch: near,
+                  transition: transitionState,
+                  nowMs: now,
+                  walkRipple: walkRippleRef.current,
+                  highlightedHotspotIds: hotspotsRef.current.filter((h) => h.highlighted).map((h) => h.id),
+                  completedHotspotIds: hotspotsRef.current.filter((h) => h.completed).map((h) => h.id),
+                });
         }
       }
 
@@ -597,7 +710,10 @@ export function FirstPersonViewStage2D({
     }
 
     // 2. Otherwise unproject floor click into world meters & walk smoothly there!
-    const target = unprojectFloorClickToWorld(cx, cy, playerRef.current, rect.width, rect.height);
+    const target =
+      cameraPerspectiveRef.current === 'THREE_QUARTER_RPG'
+        ? unprojectThreeQuarterClickToWorld(cx, cy, rect.width, rect.height, blueprintRef.current, playerRef.current)
+        : unprojectFloorClickToWorld(cx, cy, playerRef.current, rect.width, rect.height);
     if (target) {
       playerRef.current.walkTarget = target;
       walkRippleRef.current = { x: target.x, z: target.z, startedAt: performance.now() };
@@ -663,10 +779,19 @@ export function FirstPersonViewStage2D({
       <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-end justify-between gap-2">
         <div className="pointer-events-auto flex max-w-2xl flex-col gap-1.5 rounded-2xl border border-[#DFC793]/75 bg-[#102E25]/92 px-3.5 py-2.5 text-[#FFFDF5] shadow-xl">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 font-extrabold text-[#F5C451]">
+            <button
+              type="button"
+              data-testid="v28-camera-mode-toggle"
+              onClick={() =>
+                setCameraPerspective((prev) =>
+                  prev === 'THREE_QUARTER_RPG' ? 'FIRST_PERSON' : 'THREE_QUARTER_RPG',
+                )
+              }
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#F5C451]/60 bg-[#184437] px-2 py-0.5 font-extrabold text-[#F5C451] transition hover:bg-[#1F5646]"
+            >
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Không gian Canvas 2D</span>
-            </span>
+              <span>{cameraPerspective === 'THREE_QUARTER_RPG' ? '2D RPG 3/4' : 'Góc nhìn 1'}</span>
+            </button>
             <span aria-hidden="true" className="opacity-50">·</span>
             <span className="inline-flex items-center gap-1 font-bold text-[#DCEBE5]">
               <Compass className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden="true" />
@@ -714,8 +839,8 @@ export function FirstPersonViewStage2D({
           )}
         </div>
 
-        {/* Right Utility Controls: Nearby [E], Archival Photo Reference, Floorplan, D-Pad */}
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+        {/* Right Utility Controls: lifted above bottom-right Social button so zero overlap occurs */}
+        <div className="pointer-events-auto mb-12 flex flex-wrap items-center gap-2 sm:mb-14">
           {nearbyMatch && (
             <button
               type="button"
