@@ -810,3 +810,50 @@ export function renderTravelSceneFrame({
   ctx.restore();
   return lastPose;
 }
+
+export interface PerspectiveRoadProjectionResult {
+  vanishX: number;
+  horizonY: number;
+  roadHalfWidthBottom: number;
+  roadHalfWidthHorizon: number;
+  curveBias: number;
+}
+
+/**
+ * Computes bounded vanishing-point road projection for first-person Hue transit scenes
+ * across straight avenues, bridges (Cầu Phú Xuân), gates (Cửa Ngăn), and roundabouts (Ngã Sáu).
+ */
+export function computePerspectiveRoadProjection(params: {
+  w: number;
+  h: number;
+  scene: { title?: string; roadName?: string; isBridgeCrossing?: boolean };
+  sceneProgress: number;
+}): PerspectiveRoadProjectionResult {
+  const { w, h, scene, sceneProgress } = params;
+  const t = Math.max(0, Math.min(1, sceneProgress));
+  const label = `${scene.title ?? ''} ${scene.roadName ?? ''}`.toLowerCase();
+  const isRoundabout =
+    label.includes('vòng xuyến') || label.includes('ngã sáu') || label.includes('bùng binh');
+
+  let curveBias = 0;
+  if (scene.isBridgeCrossing) {
+    curveBias = Math.sin(t * Math.PI) * 0.06;
+  } else if (isRoundabout) {
+    curveBias = Math.sin(t * Math.PI) * 0.65;
+  } else {
+    curveBias = Math.sin(t * Math.PI) * 0.08;
+  }
+
+  const vanishX = w * 0.5 + curveBias * (w * 0.14);
+  const horizonY = h * 0.44;
+  const roadHalfWidthHorizon = Math.max(14, w * 0.022);
+  const roadHalfWidthBottom = Math.max(roadHalfWidthHorizon * 10, w * 0.36);
+
+  return {
+    vanishX,
+    horizonY,
+    roadHalfWidthBottom,
+    roadHalfWidthHorizon,
+    curveBias,
+  };
+}

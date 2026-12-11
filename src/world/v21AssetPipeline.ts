@@ -139,6 +139,79 @@ export const V21_MISSION_ASSET_PIPELINE: readonly V21MissionAssetMapping[] = [
   { missionId: 'H08_M06', stationId: 'HUE-08', sourceAssetPath: '/dauchandisan/03 boi canh 8 tram/cong vien thuong bac/anh-chup-man-hinh-2022-11-11-luc-21-35-18-213921-111122-91.png', assetId: 'v21_h08_m06', visibleRenderer: 'FullscreenMissionPlayer', interactionType: 'CITY_BUILDER', completionCondition: 'Hoàn thiện dự án Huế hôm nay – Huế ngày mai', rewardCoins: 40 },
 ] as const;
 
+export interface V21FirstPersonViewpoint {
+  id: string;
+  label: string;
+  shortLabel?: string;
+  imageUrl: string;
+  description?: string;
+}
+
+export const V21_SCHOOL_FLOORPLAN_URL =
+  '/dauchandisan/00 ban do/so do fpt hue/so do tang 1.jpg';
+
+export const V21_FPT_SCHOOL_VIEWPOINTS: Record<
+  'fpt_lobby' | 'fpt_library' | 'fpt_campus',
+  readonly V21FirstPersonViewpoint[]
+> = {
+  fpt_lobby: [
+    {
+      id: 'lobby_entrance',
+      label: 'Sảnh chính FPT School Huế',
+      imageUrl: '/dauchandisan/01 truong fpt/images.jpg',
+      description: 'Không gian sảnh đón học sinh tầng 1 với góc trưng bày và bàn cờ vua.',
+    },
+  ],
+  fpt_library: [
+    {
+      id: 'library_main',
+      label: 'Thư viện FPT School Huế (Gamma 1.01)',
+      imageUrl: '/dauchandisan/01 truong fpt/images.jpg',
+      description: 'Thư viện hiện đại với quầy Cô Thủ thư, kệ sách di sản và vách kính sáng.',
+    },
+  ],
+  fpt_campus: [
+    {
+      id: 'campus_gate',
+      label: 'Cổng & Khuôn viên FPT School Huế',
+      imageUrl: '/dauchandisan/01 truong fpt/truong-fpt-school-hue.webp',
+      description: 'Toàn cảnh mặt tiền FPT School Huế tại Khu đô thị An Vân Dương.',
+    },
+    {
+      id: 'campus_shuttle_bay',
+      label: 'Điểm đón Xe đưa đón FPT School',
+      imageUrl: '/dauchandisan/07 phuong tien/dich-vu-xe-tuyen-6.webp',
+      description: 'Khu vực tập kết phương tiện khởi hành đi khám phá 8 trạm di sản Huế.',
+    },
+  ],
+};
+
+export const V21_DAI_NOI_SERVICE_PHOTOS = {
+  hatShop: '/dauchandisan/05 dich vu tham quan/may ban nuoc/BAN-GIAO-MAY-HUE-03-1024x683.jpg',
+  aoDaiShop: '/dauchandisan/05 dich vu tham quan/may ban nuoc/BAN-GIAO-MAY-HUE-04-02-1024x683.jpg',
+  vendingMachine: '/dauchandisan/05 dich vu tham quan/may ban nuoc/BAN-GIAO-MAY-HUE-03-1024x683.jpg',
+  ticketBooth: '/dauchandisan/03 boi canh 8 tram/dai noi hue/47ae3a0750d87acb7592d2ff9aaa0da8.jpg',
+} as const;
+
+export const V21_STATION_VIEWPOINTS: Record<string, readonly V21FirstPersonViewpoint[]> =
+  Object.fromEntries(
+    V21_STATION_ENVIRONMENTS.map((env) => [
+      env.stationId,
+      [
+        {
+          id: `${env.stationId.toLowerCase()}_main`,
+          label: env.landmarkName,
+          imageUrl: env.primaryBackdropUrl,
+          description: `Bối cảnh thực tế tại ${env.landmarkName}`,
+        },
+      ],
+    ]),
+  );
+
+export function getStationViewpoints(stationId: string): readonly V21FirstPersonViewpoint[] {
+  return V21_STATION_VIEWPOINTS[stationId] ?? [];
+}
+
 export function getV21MissionAsset(missionId: string): V21MissionAssetMapping | undefined {
   return V21_MISSION_ASSET_PIPELINE.find((m) => m.missionId === missionId);
 }

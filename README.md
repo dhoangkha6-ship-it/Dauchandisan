@@ -1,37 +1,56 @@
-# DẤU CHÂN DI SẢN (HERITAGE FOOTPRINTS)
+# DẤU CHÂN DI SẢN — FPT School Huế (AI Educamp 2027)
 
-> **Mỗi dấu chân – Một câu chuyện – Một di sản.**
+Nền tảng game giáo dục địa phương kết hợp hệ thống quản lý học tập (LMS) dành cho học sinh THCS (Lớp 6, 7, 8) và giáo viên tại Huế.
 
-Nền tảng giáo dục di sản số dạng **Educational Adventure Web Game (2D)** kết hợp **Learning Management System (LMS)** thu gọn, phát triển cho học sinh THCS và giáo viên (đơn vị triển khai ban đầu: **FPT School Huế**).
+## Kiến trúc hiện tại
+- **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router 7, Zustand, Canvas 2D / Three.js.
+- **Backend**: Express 4 (`server.ts`, `server/app.ts`) tích hợp Vite middleware ở môi trường development và phục vụ bản build tĩnh `dist/` ở môi trường production.
+- **Database**: SQLite tích hợp sẵn trong Node.js (`node:sqlite`, tự động khởi tạo schema và 13 lớp chính thức FPT School Huế `6A1..6A6`, `7A1..7A5`, `8A1..8A2` khi khởi chạy lần đầu).
+- **Tài nguyên hình ảnh**: Lưu tại `src/dauchandisan/` (7 thư mục chính thức `00 ban do/` .. `08 trang phuc phu kien/`), được `server.ts` phục vụ trực tiếp tại `/dauchandisan` và `vite.config.ts` sao chép sang `dist/dauchandisan` khi build.
 
-## Trạng thái hiện tại: `PHASE 01 — SYSTEM FOUNDATION`
+## Yêu cầu môi trường
+- **Project root**: `.` (thư mục gốc repository)
+- **Node.js**: `>= 22.13.0` (bắt buộc để sử dụng module `node:sqlite` tích hợp sẵn)
+- **Package manager**: `npm` (sử dụng `package-lock.json`)
+- **Build output**: `dist/`
 
-Dự án hiện hoàn thành nền tảng kiến trúc kỹ thuật 6 lớp, hệ thống điều hướng 32 tuyến nghiệp vụ (dạng placeholder), 4 layout tách biệt, Design System tokens, 21 component nền tảng, 6 Zustand stores, mô hình dữ liệu 5K/Mission/17 bảng DB, các contract dịch vụ và tài liệu kỹ thuật.
+## Cài đặt & Khởi chạy
 
-> **Lưu ý phạm vi:** Trong PHASE 01 chưa triển khai đồ họa hoàn chỉnh các phân cảnh (`SC-01..SC-15`), chưa tích hợp nội dung lịch sử, chưa kết nối cơ sở dữ liệu ngoài và chưa gọi API AI.
-
-## Lệnh phát triển & kiểm thử
-
+### 1. Tạo tệp biến môi trường
+Sao chép mẫu cấu hình an toàn:
 ```bash
-npm run dev      # Khởi chạy ứng dụng trên cổng 3000
-npm run lint     # Kiểm tra kiểu TypeScript (tsc --noEmit)
-npm run build    # Đóng gói bản build production với Vite
-npx --yes tsx --test src/tests/*.test.ts  # Chạy bộ unit test kiến trúc & domain policies
+cp .env.example .env
+```
+Các biến quan trọng (xem chi tiết trong `.env.example`):
+- `PORT=3000`
+- `HOST=0.0.0.0`
+- `DATABASE_PATH=./data/dau-chan-di-san.sqlite`
+- `APP_BASE_URL=http://localhost:3000`
+
+### 2. Cài đặt dependency
+```bash
+npm install
 ```
 
-## Tài liệu kỹ thuật (`/docs` — 14 tài liệu + `README.md`)
+### 3. Chạy môi trường phát triển (Frontend + Backend + SQLite)
+```bash
+npm run dev
+```
+Truy cập `http://localhost:3000`.
 
-- `docs/PROJECT_OVERVIEW.md` — Tổng quan dự án & triết lý giáo dục
-- `docs/ARCHITECTURE.md` — Kiến trúc 6 lớp & nguyên tắc kỹ thuật
-- `docs/SITEMAP.md` — Sơ đồ 32 tuyến nghiệp vụ & trang lỗi
-- `docs/USER_FLOW.md` — Luồng Học sinh (lần đầu / quay lại) & Giáo viên
-- `docs/DESIGN_SYSTEM.md` — Tokens, bảng màu tham chiếu & component nền tảng
-- `docs/DATA_SCHEMA.md` — Mô hình đề xuất 17 bảng dữ liệu
-- `docs/GAME_RULES.md` — Mô hình 5K, Mission Engine & quy tắc vận hành
-- `docs/ASSET_MANIFEST.md` — Kiểm kê & quản trị tài nguyên 2D, quy tắc bản đồ/nhân vật
-- `docs/ROADMAP.md` — Lộ trình chính thức 18 phase
-- `docs/SECURITY.md` — Phân quyền RBAC, bảo mật & Development Mode
-- `docs/PROJECT_STATUS.md` — Nhật ký trạng thái dự án
-- `docs/AUDIT_REPORT.md` — Báo cáo kiểm định hệ thống PHASE 01.1
-- `docs/ACCEPTANCE_TESTS.md` — Minh chứng kiểm thử & bảng nghiệm thu 12 tiêu chí
-- `docs/CHANGELOG.md` — Lịch sử thay đổi phiên bản
+### 4. Kiểm tra TypeScript & Build Production
+```bash
+npm run lint
+npm run build
+```
+
+### 5. Khởi chạy Production (Express + `dist/` + SQLite)
+```bash
+NODE_ENV=production npm run start
+```
+
+## Lưu ý khi import sang nền tảng khác
+- **Google Antigravity / VS Code / Windows / Linux (Node.js >= 22.13.0)**: Hỗ trợ đầy đủ cả frontend, Express API và SQLite cục bộ.
+- **Hosting tĩnh thuần túy (GitHub Pages, Cloudflare Pages, Netlify/Vercel static-only)**: **Không hỗ trợ trực tiếp** backend Express + SQLite; cần triển khai backend trên môi trường Node.js có ổ đĩa bền vững (Render, Railway, Fly.io, VPS/Docker).
+- **Dung lượng repository**: Kho chứa hiện có ~385 MB tài nguyên gốc (bao gồm ảnh tư liệu di sản tại `src/dauchandisan/` và video tham chiếu tại `public/assets/aistudio/`). Một số nền tảng import có giới hạn dung lượng (100–250 MB) cần tăng giới hạn hoặc tách tệp video lớn sang CDN/Object Storage sau khi người dùng phê duyệt.
+- **Cơ sở dữ liệu**: Không commit thư mục `data/` hoặc tệp `.sqlite` lên Git (đã cấu hình trong `.gitignore`). Khi triển khai mới, SQLite tự động tạo file mới theo `DATABASE_PATH`.
