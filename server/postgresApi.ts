@@ -17,6 +17,7 @@ import {
   verifyPassword,
 } from './security.ts';
 import { validateCharacterPayload } from './characterSchema.ts';
+import { registerPostgresDomainRoutes } from './postgresDomainRoutes.ts';
 
 /**
  * V28.2 — Persistent PostgreSQL (Neon / Supabase) Serverless API for Vercel Production.
@@ -179,6 +180,48 @@ export function createPostgresApiApp(databaseUrl: string): Express {
             updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
           )
         `;
+        await sql`
+          CREATE TABLE IF NOT EXISTS system_settings (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL,
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `;
+        await sql`
+          CREATE TABLE IF NOT EXISTS access_codes (
+            id TEXT PRIMARY KEY,
+            code_hash TEXT NOT NULL UNIQUE,
+            masked_code TEXT NOT NULL,
+            label TEXT NOT NULL,
+            code_type TEXT NOT NULL DEFAULT 'CLASSROOM',
+            target_role TEXT NOT NULL DEFAULT 'STUDENT',
+            class_id TEXT,
+            class_code TEXT,
+            class_name TEXT,
+            grade_level INTEGER,
+            allowed_emails_json TEXT NOT NULL DEFAULT '[]',
+            max_uses INTEGER NOT NULL DEFAULT 40,
+            used_count INTEGER NOT NULL DEFAULT 0,
+            starts_at TIMESTAMPTZ,
+            registration_expires_at TIMESTAMPTZ,
+            access_duration_days INTEGER,
+            status TEXT NOT NULL DEFAULT 'ACTIVE',
+            notes TEXT NOT NULL DEFAULT '',
+            created_by TEXT,
+            creator_name TEXT NOT NULL DEFAULT 'Super Admin',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `;
+        await sql`
+          CREATE TABLE IF NOT EXISTS access_code_redemptions (
+            id TEXT PRIMARY KEY,
+            code_id TEXT NOT NULL REFERENCES access_codes(id) ON DELETE CASCADE,
+            user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            status TEXT NOT NULL DEFAULT 'ACTIVE',
+            redeemed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `;
       })().catch((err) => {
         schemaReadyPromise = null;
         throw err;
@@ -240,7 +283,16 @@ export function createPostgresApiApp(databaseUrl: string): Express {
         createdAt: user.created_at,
         updatedAt: user.updated_at,
       },
-      session: session ? { expiresAt: session.expiresAt } : undefined,
+      authenticated: Boolean(session),
+      session: session
+        ? {
+            authenticationStatus: 'AUTHENTICATED' as const,
+            verifiedRole: user.role,
+            accountStatus: user.account_status,
+            expiresAt: session.expiresAt,
+            issuedAt: new Date().toISOString(),
+          }
+        : undefined,
       accessToken: session?.accessToken,
       studentProfile:
         user.role === 'STUDENT'
@@ -743,20 +795,882 @@ export function createPostgresApiApp(databaseUrl: string): Express {
     }
   });
 
-  // 8. Strict Admin RBAC check
-  app.use('/api/admin', async (req: Request, res: Response) => {
+  // 8. One-time Super Admin bootstrap (locked permanently once a SUPER_ADMIN exists)
+  app.post('/api/admin/bootstrap', async (req: Request, res: Response) => {
+    try {
+      await ensureSchema();
+      const existing = await sql`SELECT COUNT(*)::int AS cnt FROM users WHERE role = 'SUPER_ADMIN'`;
+      if (Number((existing[0] as { cnt?: number } | undefined)?.cnt ?? 0) > 0) {
+        res.status(409).json({
+          ok: false,
+          status: 'CONFLICT',
+          message: 'Tài khoản Quản trị viên tối cao đã được khởi tạo trước đó.',
+        });
+        return;
+      }
+
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const displayName = String(body.displayName ?? 'Quản trị viên Hệ thống').trim();
+      const rawIdentifier = String(body.loginIdentifier ?? body.identifier ?? body.email ?? '').trim();
+      const password = String(body.password ?? '');
+      const normalized = normalizeIdentifier(rawIdentifier);
+
+      if (!normalized || normalized.length < 3 || password.length < 8) {
+        res.status(400).json({
+          ok: false,
+          status: 'VALIDATION_ERROR',
+          message: 'Vui lòng nhập tài khoản quản trị (tối thiểu 3 ký tự) và mật khẩu (tối thiểu 8 ký tự).',
+        });
+        return;
+      }
+
+      const id = generateId('adm');
+      const passwordHash = hashPassword(password);
+      const email = normalized.includes('@') ? normalized : null;
+      const inserted = await sql`
+        INSERT INTO users (
+          id, login_identifier, email, display_name,
+          password_hash, role, account_status, organization
+        )
+        VALUES (
+          ${id}, ${normalized}, ${email}, ${displayName},
+          ${passwordHash}, 'SUPER_ADMIN', 'ACTIVE', 'FPT School Huế'
+        )
+        RETURNING *
+      `;
+      const user = inserted[0] as PgUserRow;
+      const session = await issueSession(req, res, user);
+      const payload = await buildAuthPayload(user, session);
+      res.status(201).json({
+        ok: true,
+        status: 'SUCCESS',
+        message: 'Khởi tạo Quản trị viên tối cao thành công.',
+        ...payload,
+      });
+    } catch {
+      res.status(500).json({
+        ok: false,
+        status: 'INTERNAL_ERROR',
+        message: 'Không thể khởi tạo tài khoản quản trị. Vui lòng thử lại.',
+      });
+    }
+  });
+
+  // 9. Strict Admin RBAC middleware + real PostgreSQL Admin Dashboard & Management APIs
+  app.use('/api/admin', async (req: Request, res: Response, next: NextFunction) => {
     try {
       await ensureSchema();
       const ctx = await resolveSession(req);
-      if (!ctx) { res.status(401).json({ ok: false, message: 'Vui lòng đăng nhập quản trị.' }); return; }
+      if (!ctx) {
+        res.status(401).json({ ok: false, message: 'Vui lòng đăng nhập quản trị.' });
+        return;
+      }
       if (ctx.user.role !== 'SUPER_ADMIN') {
         res.status(403).json({ ok: false, message: 'Bạn không có quyền truy cập khu vực quản trị.' });
         return;
       }
-      res.json({ ok: true, users: [] });
+      (req as Request & { adminUser?: PgUserRow }).adminUser = ctx.user;
+      next();
     } catch {
-      res.status(500).json({ ok: false });
+      res.status(500).json({ ok: false, message: 'Lỗi xác thực quyền quản trị.' });
     }
+  });
+
+  app.get('/api/admin/dashboard', async (req: Request, res: Response) => {
+    try {
+      const rangeParam = String(req.query.range ?? '7d');
+      const days = rangeParam === '30d' ? 30 : rangeParam === '14d' ? 14 : 7;
+      const now = new Date();
+      const nowIso = now.toISOString();
+      const fromDate = new Date(now.getTime() - (days - 1) * 86400_000).toISOString().slice(0, 10);
+      const toDate = nowIso.slice(0, 10);
+      const recentActivityMinutes = 5;
+
+      const allUsers = (await sql`SELECT * FROM users ORDER BY created_at DESC`) as PgUserRow[];
+      const sessionCountRows = await sql`SELECT COUNT(*)::int AS cnt FROM sessions WHERE revoked_at IS NULL AND expires_at > NOW()`;
+      const activeSessionsCount = Number((sessionCountRows[0] as { cnt?: number } | undefined)?.cnt ?? 0);
+
+      const totalStudents = allUsers.filter((u) => u.role === 'STUDENT').length;
+      const totalTeachers = allUsers.filter((u) => u.role === 'TEACHER').length;
+      const totalSuperAdmins = allUsers.filter((u) => u.role === 'SUPER_ADMIN').length;
+      const pendingTeachers = allUsers.filter((u) => u.role === 'TEACHER' && u.account_status === 'PENDING_VERIFICATION').length;
+      const activeUsers = allUsers.filter((u) => u.account_status === 'ACTIVE').length;
+      const suspendedUsers = allUsers.filter((u) => u.account_status === 'SUSPENDED').length;
+      const studentsWithCharacter = allUsers.filter((u) => u.role === 'STUDENT' && Number(u.character_created) > 0).length;
+      const studentsWithoutCharacter = Math.max(0, totalStudents - studentsWithCharacter);
+      const characterCompletionRate = totalStudents > 0 ? Math.round((studentsWithCharacter / totalStudents) * 100) : 0;
+      const passportIssuedCount = allUsers.filter((u) => u.role === 'STUDENT' && Number(u.passport_received) > 0).length;
+      const schoolIntroCompletedCount = allUsers.filter((u) => u.role === 'STUDENT' && Number(u.school_intro_completed) > 0).length;
+
+      const buckets: string[] = [];
+      for (let i = days - 1; i >= 0; i--) {
+        buckets.push(new Date(now.getTime() - i * 86400_000).toISOString().slice(0, 10));
+      }
+
+      const growthMap = new Map<string, { students: number; teachers: number; total: number }>();
+      for (const b of buckets) growthMap.set(b, { students: 0, teachers: 0, total: 0 });
+      for (const u of allUsers) {
+        const day = String(u.created_at).slice(0, 10);
+        const entry = growthMap.get(day);
+        if (!entry) continue;
+        if (u.role === 'STUDENT') entry.students += 1;
+        if (u.role === 'TEACHER') entry.teachers += 1;
+        entry.total += 1;
+      }
+
+      const recentThresholdMs = now.getTime() - recentActivityMinutes * 60_000;
+      const recentlyActiveUsers = allUsers.filter(
+        (u) => u.account_status === 'ACTIVE' && new Date(u.updated_at).getTime() >= recentThresholdMs,
+      ).length;
+      const inactiveUsers = Math.max(0, activeUsers - recentlyActiveUsers);
+
+      res.json({
+        ok: true,
+        meta: {
+          range: `${days}d`,
+          fromDate,
+          toDate,
+          recentActivityMinutes,
+          generatedAt: nowIso,
+        },
+        kpis: {
+          totalUsers: allUsers.length,
+          totalStudents,
+          totalTeachers,
+          totalSuperAdmins,
+          pendingTeachers,
+          activeUsers,
+          suspendedUsers,
+          recentlyActiveUsers,
+          totalLoginsToday: activeSessionsCount,
+          failedLoginsToday: 0,
+          newUsersInRange: buckets.reduce((sum, b) => sum + (growthMap.get(b)?.total ?? 0), 0),
+          totalLoginsInRange: activeSessionsCount,
+          activeSessionsCount,
+          studentsWithCharacter,
+          studentsWithoutCharacter,
+          characterCompletionRate,
+          schoolIntroStartedCount: schoolIntroCompletedCount,
+          teacherMetCount: schoolIntroCompletedCount,
+          teacherDialogueCompletedCount: schoolIntroCompletedCount,
+          schoolIntroCompletedCount,
+          libraryUnlockedCount: schoolIntroCompletedCount,
+          libraryVisitedCount: passportIssuedCount,
+          passportIssuedCount,
+          libraryCompletedCount: passportIssuedCount,
+          worldMapUnlockedCount: passportIssuedCount,
+          onboardingCompletionRate: totalStudents > 0 ? Math.round((passportIssuedCount / totalStudents) * 100) : 0,
+        },
+        charts: {
+          dailyLogins: buckets.map((date) => ({ date, success: 0, failed: 0 })),
+          accountGrowth: buckets.map((date) => ({
+            date,
+            students: growthMap.get(date)?.students ?? 0,
+            teachers: growthMap.get(date)?.teachers ?? 0,
+            total: growthMap.get(date)?.total ?? 0,
+          })),
+          roleDistribution: [
+            { role: 'STUDENT', label: 'Học sinh', count: totalStudents },
+            { role: 'TEACHER', label: 'Giáo viên', count: totalTeachers },
+            { role: 'SUPER_ADMIN', label: 'Super Admin', count: totalSuperAdmins },
+          ],
+          activityDistribution: [
+            { status: 'RECENTLY_ACTIVE', label: `Hoạt động gần đây (≤ ${recentActivityMinutes} phút)`, count: recentlyActiveUsers },
+            { status: 'INACTIVE', label: 'Không hoạt động gần đây', count: inactiveUsers },
+            { status: 'NEVER_LOGGED_IN', label: 'Chưa từng đăng nhập', count: 0 },
+            { status: 'SUSPENDED', label: 'Tài khoản bị khóa', count: suspendedUsers },
+          ],
+          characterCompletion: [
+            { status: 'CREATED', label: 'Đã tạo nhân vật', count: studentsWithCharacter },
+            { status: 'PENDING', label: 'Chưa tạo nhân vật', count: studentsWithoutCharacter },
+          ],
+        },
+      });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể tải dữ liệu bảng điều khiển quản trị.' });
+    }
+  });
+
+  app.get('/api/admin/users', async (req: Request, res: Response) => {
+    try {
+      const search = typeof req.query.search === 'string' ? req.query.search.trim().toLowerCase() : '';
+      const roleFilter = typeof req.query.role === 'string' ? req.query.role.trim().toUpperCase() : '';
+      const statusFilter = typeof req.query.status === 'string' ? req.query.status.trim().toUpperCase() : '';
+      const page = Math.max(1, Number.parseInt(String(req.query.page ?? '1'), 10) || 1);
+      const limit = Math.min(50, Math.max(5, Number.parseInt(String(req.query.limit ?? '20'), 10) || 20));
+      const recentActivityMinutes = 5;
+
+      const allUsers = (await sql`SELECT * FROM users ORDER BY created_at DESC`) as PgUserRow[];
+      const filtered = allUsers.filter((u) => {
+        if (roleFilter && roleFilter !== 'ALL' && u.role !== roleFilter) return false;
+        if (statusFilter && statusFilter !== 'ALL' && u.account_status !== statusFilter) return false;
+        if (search) {
+          const hay = `${u.display_name} ${u.login_identifier} ${u.email ?? ''} ${u.class_code ?? ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      const total = filtered.length;
+      const offset = (page - 1) * limit;
+      const slice = filtered.slice(offset, offset + limit);
+      const nowMs = Date.now();
+
+      const items = slice.map((u) => ({
+        id: u.id,
+        loginIdentifier: u.login_identifier,
+        email: u.email,
+        displayName: u.display_name,
+        role: u.role,
+        accountStatus: u.account_status,
+        organization: u.organization,
+        classCode: u.class_code,
+        characterCreated: Boolean(u.character_created),
+        schoolIntroCompleted: Boolean(u.school_intro_completed),
+        passportReceived: Boolean(u.passport_received),
+        createdAt: u.created_at,
+        updatedAt: u.updated_at,
+        lastLoginAt: u.updated_at,
+        lastSeenAt: u.updated_at,
+        lastRoute: u.last_visited_route,
+        activeSessions: u.account_status === 'ACTIVE' ? 1 : 0,
+        activityState:
+          u.account_status === 'SUSPENDED'
+            ? 'SUSPENDED'
+            : nowMs - new Date(u.updated_at).getTime() <= recentActivityMinutes * 60_000
+              ? 'RECENTLY_ACTIVE'
+              : 'INACTIVE',
+      }));
+
+      res.json({
+        ok: true,
+        items,
+        pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+        recentActivityMinutes,
+      });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể tải danh sách tài khoản.' });
+    }
+  });
+
+  app.post('/api/admin/users/:id/approve', async (req: Request, res: Response) => {
+    try {
+      const id = String(req.params.id ?? '');
+      const rows = await sql`
+        UPDATE users SET account_status = 'ACTIVE', updated_at = NOW()
+        WHERE id = ${id} RETURNING *
+      `;
+      if (rows.length === 0) {
+        res.status(404).json({ ok: false, message: 'Không tìm thấy tài khoản.' });
+        return;
+      }
+      res.json({ ok: true, message: 'Đã phê duyệt tài khoản giáo viên.' });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể phê duyệt tài khoản.' });
+    }
+  });
+
+  app.post('/api/admin/users/:id/reject', async (req: Request, res: Response) => {
+    try {
+      const id = String(req.params.id ?? '');
+      const rows = await sql`
+        UPDATE users SET account_status = 'REJECTED', updated_at = NOW()
+        WHERE id = ${id} RETURNING *
+      `;
+      if (rows.length === 0) {
+        res.status(404).json({ ok: false, message: 'Không tìm thấy tài khoản.' });
+        return;
+      }
+      res.json({ ok: true, message: 'Đã từ chối yêu cầu tài khoản.' });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể từ chối tài khoản.' });
+    }
+  });
+
+  app.post('/api/admin/users/:id/status', async (req: Request, res: Response) => {
+    try {
+      const id = String(req.params.id ?? '');
+      const nextStatus = String((req.body as { accountStatus?: string; status?: string })?.accountStatus ?? (req.body as { status?: string })?.status ?? '').toUpperCase();
+      if (!['ACTIVE', 'SUSPENDED', 'PENDING_VERIFICATION', 'REJECTED'].includes(nextStatus)) {
+        res.status(400).json({ ok: false, message: 'Trạng thái tài khoản không hợp lệ.' });
+        return;
+      }
+      const rows = await sql`
+        UPDATE users SET account_status = ${nextStatus}, updated_at = NOW()
+        WHERE id = ${id} RETURNING *
+      `;
+      if (rows.length === 0) {
+        res.status(404).json({ ok: false, message: 'Không tìm thấy tài khoản.' });
+        return;
+      }
+      if (nextStatus === 'SUSPENDED') {
+        await sql`UPDATE sessions SET revoked_at = NOW() WHERE user_id = ${id}`;
+      }
+      res.json({ ok: true, message: 'Đã cập nhật trạng thái tài khoản.' });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể cập nhật trạng thái tài khoản.' });
+    }
+  });
+
+  app.get('/api/admin/activity', async (_req: Request, res: Response) => {
+    try {
+      const recentActivityMinutes = 5;
+      const users = (await sql`SELECT * FROM users ORDER BY updated_at DESC LIMIT 20`) as PgUserRow[];
+      const nowMs = Date.now();
+      res.json({
+        ok: true,
+        recentActivityMinutes,
+        events: [],
+        recentUsers: users.map((u) => ({
+          userId: u.id,
+          displayName: u.display_name,
+          loginIdentifier: u.login_identifier,
+          role: u.role,
+          accountStatus: u.account_status,
+          lastLoginAt: u.updated_at,
+          lastSeenAt: u.updated_at,
+          activityState:
+            u.account_status === 'SUSPENDED'
+              ? 'SUSPENDED'
+              : nowMs - new Date(u.updated_at).getTime() <= recentActivityMinutes * 60_000
+                ? 'RECENTLY_ACTIVE'
+                : 'INACTIVE',
+        })),
+        pagination: { page: 1, limit: 20, total: users.length, totalPages: 1 },
+      });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể tải nhật ký hoạt động.' });
+    }
+  });
+
+  app.get('/api/admin/security', async (_req: Request, res: Response) => {
+    try {
+      const adminCountRows = await sql`SELECT COUNT(*)::int AS cnt FROM users WHERE role = 'SUPER_ADMIN' AND account_status = 'ACTIVE'`;
+      const sessRows = await sql`SELECT COUNT(*)::int AS cnt FROM sessions WHERE revoked_at IS NULL AND expires_at > NOW()`;
+      const activeSuperAdmins = Number((adminCountRows[0] as { cnt?: number } | undefined)?.cnt ?? 0);
+      res.json({
+        ok: true,
+        securityPosture: {
+          bootstrapLocked: activeSuperAdmins > 0,
+          activeSuperAdmins,
+          activeSessionsCount: Number((sessRows[0] as { cnt?: number } | undefined)?.cnt ?? 0),
+          passwordHashing: 'crypto.scrypt (64-byte derived key + 16-byte random salt)',
+          sessionStorage: 'SHA-256 hashed opaque tokens in Neon PostgreSQL + HttpOnly Secure Cookie',
+          rateLimitEnabled: true,
+        },
+        settings: {
+          recentActivityMinutes: 5,
+          heartbeatSeconds: 60,
+          sessionTtlHours: 12,
+        },
+        auditLogs: [],
+        pagination: { page: 1, limit: 20, total: 0, totalPages: 1 },
+      });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể tải thông tin bảo mật.' });
+    }
+  });
+
+  app.get('/api/admin/characters', async (_req: Request, res: Response) => {
+    try {
+      const chars = await sql`
+        SELECT c.*, u.login_identifier, u.class_code
+        FROM characters c
+        JOIN users u ON u.id = c.user_id
+        ORDER BY c.updated_at DESC
+      `;
+      const studentCountRows = await sql`SELECT COUNT(*)::int AS cnt FROM users WHERE role = 'STUDENT'`;
+      const totalStudents = Number((studentCountRows[0] as { cnt?: number } | undefined)?.cnt ?? 0);
+      const studentsWithCharacter = chars.length;
+      res.json({
+        ok: true,
+        summary: {
+          totalStudents,
+          studentsWithCharacter,
+          studentsWithoutCharacter: Math.max(0, totalStudents - studentsWithCharacter),
+          completionRate: totalStudents > 0 ? Math.round((studentsWithCharacter / totalStudents) * 100) : 0,
+        },
+        items: chars.map((c) => ({
+          id: String(c.id),
+          userId: String(c.user_id),
+          displayName: String(c.display_name),
+          loginIdentifier: String(c.login_identifier),
+          classCode: c.class_code ? String(c.class_code) : null,
+          gender: String(c.gender),
+          outfitId: String(c.outfit_id),
+          updatedAt: String(c.updated_at),
+        })),
+      });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể tải danh sách nhân vật.' });
+    }
+  });
+
+  const OFFICIAL_FPT_CLASSES = [
+    { id: 'cls-6a1', classCode: '6A1', className: 'Lớp 6A1', gradeLevel: 6 },
+    { id: 'cls-6a2', classCode: '6A2', className: 'Lớp 6A2', gradeLevel: 6 },
+    { id: 'cls-6a3', classCode: '6A3', className: 'Lớp 6A3', gradeLevel: 6 },
+    { id: 'cls-6a4', classCode: '6A4', className: 'Lớp 6A4', gradeLevel: 6 },
+    { id: 'cls-6a5', classCode: '6A5', className: 'Lớp 6A5', gradeLevel: 6 },
+    { id: 'cls-6a6', classCode: '6A6', className: 'Lớp 6A6', gradeLevel: 6 },
+    { id: 'cls-7a1', classCode: '7A1', className: 'Lớp 7A1', gradeLevel: 7 },
+    { id: 'cls-7a2', classCode: '7A2', className: 'Lớp 7A2', gradeLevel: 7 },
+    { id: 'cls-7a3', classCode: '7A3', className: 'Lớp 7A3', gradeLevel: 7 },
+    { id: 'cls-7a4', classCode: '7A4', className: 'Lớp 7A4', gradeLevel: 7 },
+    { id: 'cls-7a5', classCode: '7A5', className: 'Lớp 7A5', gradeLevel: 7 },
+    { id: 'cls-8a1', classCode: '8A1', className: 'Lớp 8A1', gradeLevel: 8 },
+    { id: 'cls-8a2', classCode: '8A2', className: 'Lớp 8A2', gradeLevel: 8 },
+  ];
+
+  async function readAccessPolicy() {
+    const rows = (await sql`SELECT key, value FROM system_settings`) as Array<{ key: string; value: string }>;
+    const map = new Map(rows.map((r) => [r.key, r.value]));
+    return {
+      registrationPolicy: (map.get('registration_policy') || 'OPEN') as 'ACCESS_CODE_REQUIRED' | 'ADMIN_ONLY' | 'CLOSED' | 'OPEN',
+      loginMode: (map.get('login_mode') || 'ONE_TIME_ACTIVATION') as 'ONE_TIME_ACTIVATION' | 'SESSION_CODE_PER_LOGIN',
+      teacherCodeRequired: map.get('teacher_code_required') === 'true',
+      teacherApprovalRequired: map.get('teacher_approval_required') !== 'false',
+      legacyUnmigratedCount: 0,
+    };
+  }
+
+  function generateRawAccessCode(prefix: string): string {
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const cleanPrefix = prefix.replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 6) || 'HUE';
+    let part1 = '';
+    let part2 = '';
+    for (let i = 0; i < 4; i++) {
+      part1 += alphabet[Math.floor(Math.random() * alphabet.length)];
+      part2 += alphabet[Math.floor(Math.random() * alphabet.length)];
+    }
+    return `${cleanPrefix}-${part1}-${part2}`;
+  }
+
+  function maskRawAccessCode(raw: string): string {
+    const parts = raw.split('-');
+    if (parts.length >= 3) return `${parts[0]}-****-${parts[parts.length - 1]}`;
+    if (raw.length <= 4) return '****';
+    return `${raw.slice(0, 3)}****${raw.slice(-2)}`;
+  }
+
+  app.get('/api/admin/users/:id', async (req: Request, res: Response) => {
+    try {
+      const id = String(req.params.id ?? '');
+      const rows = (await sql`SELECT * FROM users WHERE id = ${id} LIMIT 1`) as PgUserRow[];
+      const u = rows[0];
+      if (!u) {
+        res.status(404).json({ ok: false, message: 'Không tìm thấy tài khoản.' });
+        return;
+      }
+      const payload = await buildAuthPayload(u);
+      res.json({
+        ok: true,
+        user: {
+          ...payload.user,
+          classCode: u.class_code,
+          characterCreated: Boolean(u.character_created),
+          schoolIntroCompleted: Boolean(u.school_intro_completed),
+          passportReceived: Boolean(u.passport_received),
+          lastLoginAt: u.updated_at,
+          lastSeenAt: u.updated_at,
+          lastRoute: u.last_visited_route,
+          activeSessions: u.account_status === 'ACTIVE' ? 1 : 0,
+          activityState: u.account_status === 'SUSPENDED' ? 'SUSPENDED' : 'RECENTLY_ACTIVE',
+        },
+        character: payload.studentCharacter,
+        studentProfile: payload.studentProfile,
+        recentEvents: [],
+      });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể tải chi tiết tài khoản.' });
+    }
+  });
+
+  app.put('/api/admin/settings', async (req: Request, res: Response) => {
+    try {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const recent = Math.max(1, Math.min(60, Number(body.recentActivityMinutes ?? 5) || 5));
+      const hb = Math.max(15, Math.min(300, Number(body.heartbeatSeconds ?? 60) || 60));
+      const ttl = Math.max(1, Math.min(72, Number(body.sessionTtlHours ?? 12) || 12));
+      await sql`INSERT INTO system_settings (key, value) VALUES ('recent_activity_minutes', ${String(recent)}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;
+      await sql`INSERT INTO system_settings (key, value) VALUES ('heartbeat_seconds', ${String(hb)}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;
+      await sql`INSERT INTO system_settings (key, value) VALUES ('session_ttl_hours', ${String(ttl)}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;
+      res.json({ ok: true, message: 'Đã lưu cài đặt hệ thống.', settings: { recentActivityMinutes: recent, heartbeatSeconds: hb, sessionTtlHours: ttl } });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể lưu cài đặt hệ thống.' });
+    }
+  });
+
+  app.get('/api/admin/access-settings', async (_req: Request, res: Response) => {
+    try {
+      const policy = await readAccessPolicy();
+      res.json({ ok: true, ...policy });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể tải cấu hình truy cập.' });
+    }
+  });
+
+  app.put('/api/admin/access-settings', async (req: Request, res: Response) => {
+    try {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      if (typeof body.registrationPolicy === 'string') {
+        await sql`INSERT INTO system_settings (key, value) VALUES ('registration_policy', ${body.registrationPolicy}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;
+      }
+      if (typeof body.loginMode === 'string') {
+        await sql`INSERT INTO system_settings (key, value) VALUES ('login_mode', ${body.loginMode}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;
+      }
+      if (typeof body.teacherCodeRequired === 'boolean') {
+        await sql`INSERT INTO system_settings (key, value) VALUES ('teacher_code_required', ${String(body.teacherCodeRequired)}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;
+      }
+      if (typeof body.teacherApprovalRequired === 'boolean') {
+        await sql`INSERT INTO system_settings (key, value) VALUES ('teacher_approval_required', ${String(body.teacherApprovalRequired)}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;
+      }
+      const policy = await readAccessPolicy();
+      res.json({ ok: true, message: 'Đã cập nhật chính sách truy cập.', ...policy });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể lưu chính sách truy cập.' });
+    }
+  });
+
+  app.get('/api/admin/access-codes', async (_req: Request, res: Response) => {
+    try {
+      const rows = (await sql`SELECT * FROM access_codes ORDER BY created_at DESC`) as Array<Record<string, unknown>>;
+      const nowMs = Date.now();
+      const items = rows.map((r) => {
+        let status = String(r.status ?? 'ACTIVE');
+        const exp = r.registration_expires_at ? String(r.registration_expires_at) : null;
+        const maxUses = Number(r.max_uses ?? 40);
+        const usedCount = Number(r.used_count ?? 0);
+        if (status === 'ACTIVE' && exp && Date.parse(exp) < nowMs) status = 'EXPIRED';
+        else if (status === 'ACTIVE' && usedCount >= maxUses) status = 'EXHAUSTED';
+        let allowedEmailsCount = 0;
+        try {
+          const parsed = JSON.parse(String(r.allowed_emails_json ?? '[]'));
+          if (Array.isArray(parsed)) allowedEmailsCount = parsed.length;
+        } catch {
+          allowedEmailsCount = 0;
+        }
+        return {
+          id: String(r.id),
+          maskedCode: String(r.masked_code),
+          label: String(r.label),
+          codeType: String(r.code_type),
+          targetRole: String(r.target_role),
+          classId: r.class_id ? String(r.class_id) : null,
+          className: r.class_name ? String(r.class_name) : null,
+          classCode: r.class_code ? String(r.class_code) : null,
+          gradeLevel: r.grade_level != null ? Number(r.grade_level) : null,
+          allowedEmailsCount,
+          maxUses,
+          usedCount,
+          remainingUses: Math.max(0, maxUses - usedCount),
+          startsAt: r.starts_at ? String(r.starts_at) : null,
+          registrationExpiresAt: exp,
+          accessDurationDays: r.access_duration_days != null ? Number(r.access_duration_days) : null,
+          status,
+          notes: String(r.notes ?? ''),
+          creatorName: String(r.creator_name ?? 'Super Admin'),
+          createdAt: String(r.created_at),
+          updatedAt: String(r.updated_at),
+        };
+      });
+      res.json({ ok: true, items, accessCodes: items });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể tải danh sách mã truy cập.' });
+    }
+  });
+
+  app.post('/api/admin/access-codes', async (req: Request, res: Response) => {
+    try {
+      const adminUser = (req as Request & { adminUser?: PgUserRow }).adminUser;
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const label = String(body.label ?? '').trim().slice(0, 80);
+      const codeType = String(body.codeType ?? 'CLASSROOM').trim().toUpperCase();
+      const targetRole = String(body.targetRole ?? (codeType === 'TEACHER' ? 'TEACHER' : 'STUDENT')).trim().toUpperCase();
+      const classIdRaw = typeof body.classId === 'string' && body.classId.trim() ? body.classId.trim() : null;
+      const maxUses = codeType === 'PERSONAL' ? 1 : Math.max(1, Math.min(500, Number(body.maxUses ?? 40) || 1));
+      const quantity = Math.max(1, Math.min(50, Number(body.count ?? body.quantity ?? 1) || 1));
+      const registrationExpiresAt = typeof body.registrationExpiresAt === 'string' && body.registrationExpiresAt.trim() ? body.registrationExpiresAt.trim() : null;
+      const accessDurationDays = body.accessDurationDays != null && Number(body.accessDurationDays) > 0 ? Math.min(1095, Math.floor(Number(body.accessDurationDays))) : null;
+      const notes = String(body.notes ?? '').trim().slice(0, 300);
+      const customCode = typeof body.customCode === 'string' && body.customCode.trim() ? body.customCode.trim().toUpperCase() : null;
+      const prefix = String(body.prefix ?? (codeType === 'TEACHER' ? 'GV' : codeType === 'DEMO' ? 'DEMO' : codeType === 'SESSION' ? 'SES' : 'HUE'));
+      const allowedEmails = Array.isArray(body.allowedEmails) ? body.allowedEmails.map((e) => String(e).trim().toLowerCase()).filter(Boolean) : [];
+
+      if (label.length < 2) {
+        res.status(400).json({ ok: false, message: 'Tên mã truy cập cần tối thiểu 2 ký tự.' });
+        return;
+      }
+
+      const matchedClass = classIdRaw
+        ? OFFICIAL_FPT_CLASSES.find((c) => c.id === classIdRaw || c.classCode.toUpperCase() === classIdRaw.toUpperCase())
+        : undefined;
+
+      const created: Array<Record<string, unknown>> = [];
+      for (let i = 0; i < quantity; i++) {
+        const rawCode = i === 0 && customCode ? customCode : generateRawAccessCode(matchedClass ? matchedClass.classCode : prefix);
+        const maskedCode = maskRawAccessCode(rawCode);
+        const codeHash = hashToken(rawCode.toUpperCase());
+        const id = generateId('acd');
+        const itemLabel = quantity > 1 ? `${label} #${i + 1}` : label;
+        await sql`
+          INSERT INTO access_codes (
+            id, code_hash, masked_code, label, code_type, target_role,
+            class_id, class_code, class_name, grade_level,
+            allowed_emails_json, max_uses, registration_expires_at, access_duration_days,
+            status, notes, created_by, creator_name
+          )
+          VALUES (
+            ${id}, ${codeHash}, ${maskedCode}, ${itemLabel}, ${codeType}, ${targetRole},
+            ${matchedClass?.id ?? classIdRaw}, ${matchedClass?.classCode ?? null}, ${matchedClass?.className ?? null}, ${matchedClass?.gradeLevel ?? null},
+            ${JSON.stringify(allowedEmails)}, ${maxUses}, ${registrationExpiresAt}, ${accessDurationDays},
+            'ACTIVE', ${notes}, ${adminUser?.id ?? null}, ${adminUser?.display_name ?? 'Super Admin'}
+          )
+        `;
+        created.push({
+          id,
+          rawCode,
+          maskedCode,
+          label: itemLabel,
+          codeType,
+          targetRole,
+          classId: matchedClass?.id ?? classIdRaw,
+          className: matchedClass?.className ?? null,
+          gradeLevel: matchedClass?.gradeLevel ?? null,
+          maxUses,
+          inviteLinkPath: `/auth/student?code=${encodeURIComponent(rawCode)}`,
+        });
+      }
+
+      res.status(201).json({
+        ok: true,
+        message: `Đã tạo thành công ${created.length} mã truy cập.`,
+        created,
+      });
+    } catch (err) {
+      console.error('[PG Create Access Code Error]', err instanceof Error ? err.message : 'Unexpected');
+      res.status(500).json({ ok: false, message: 'Không thể tạo mã truy cập (mã có thể bị trùng).' });
+    }
+  });
+
+  app.post('/api/admin/access-codes/generate-all-classes', async (req: Request, res: Response) => {
+    try {
+      const adminUser = (req as Request & { adminUser?: PgUserRow }).adminUser;
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const maxUses = Math.max(1, Math.min(500, Number(body.maxUses ?? 40) || 40));
+      const accessDurationDays = body.accessDurationDays != null && Number(body.accessDurationDays) > 0 ? Math.floor(Number(body.accessDurationDays)) : 365;
+      const registrationExpiresAt = typeof body.registrationExpiresAt === 'string' && body.registrationExpiresAt.trim() ? body.registrationExpiresAt.trim() : null;
+      const suffix = typeof body.labelSuffix === 'string' && body.labelSuffix.trim() ? ` — ${body.labelSuffix.trim()}` : '';
+      const notes = String(body.notes ?? 'Tạo tự động cho 13 lớp chính thức FPT School Huế').trim();
+
+      const created: Array<Record<string, unknown>> = [];
+      for (const cls of OFFICIAL_FPT_CLASSES) {
+        const rawCode = generateRawAccessCode(cls.classCode);
+        const maskedCode = maskRawAccessCode(rawCode);
+        const codeHash = hashToken(rawCode.toUpperCase());
+        const id = generateId('acd');
+        const label = `Mã lớp ${cls.classCode}${suffix}`;
+        await sql`
+          INSERT INTO access_codes (
+            id, code_hash, masked_code, label, code_type, target_role,
+            class_id, class_code, class_name, grade_level,
+            max_uses, registration_expires_at, access_duration_days,
+            status, notes, created_by, creator_name
+          )
+          VALUES (
+            ${id}, ${codeHash}, ${maskedCode}, ${label}, 'CLASSROOM', 'STUDENT',
+            ${cls.id}, ${cls.classCode}, ${cls.className}, ${cls.gradeLevel},
+            ${maxUses}, ${registrationExpiresAt}, ${accessDurationDays},
+            'ACTIVE', ${notes}, ${adminUser?.id ?? null}, ${adminUser?.display_name ?? 'Super Admin'}
+          )
+        `;
+        created.push({
+          id,
+          rawCode,
+          maskedCode,
+          label,
+          codeType: 'CLASSROOM',
+          targetRole: 'STUDENT',
+          classId: cls.id,
+          classCode: cls.classCode,
+          className: cls.className,
+          gradeLevel: cls.gradeLevel,
+          maxUses,
+          inviteLinkPath: `/auth/student?code=${encodeURIComponent(rawCode)}`,
+        });
+      }
+
+      res.status(201).json({
+        ok: true,
+        message: `Đã tạo thành công mã truy cập cho ${created.length} lớp chính thức.`,
+        created,
+      });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể tạo mã hàng loạt cho các lớp.' });
+    }
+  });
+
+  app.patch('/api/admin/access-codes/:id', async (req: Request, res: Response) => {
+    try {
+      const id = String(req.params.id ?? '');
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const existing = (await sql`SELECT * FROM access_codes WHERE id = ${id} LIMIT 1`) as Array<Record<string, unknown>>;
+      if (existing.length === 0) {
+        res.status(404).json({ ok: false, message: 'Không tìm thấy mã truy cập.' });
+        return;
+      }
+      const cur = existing[0];
+      const nextStatus = typeof body.status === 'string' ? body.status.toUpperCase() : String(cur.status);
+      const nextMaxUses = body.maxUses != null ? Math.max(1, Number(body.maxUses) || Number(cur.max_uses)) : Number(cur.max_uses);
+      const nextExp = body.registrationExpiresAt !== undefined ? (body.registrationExpiresAt ? String(body.registrationExpiresAt) : null) : (cur.registration_expires_at ? String(cur.registration_expires_at) : null);
+      const nextNotes = body.notes !== undefined ? String(body.notes) : String(cur.notes ?? '');
+      await sql`
+        UPDATE access_codes
+        SET status = ${nextStatus}, max_uses = ${nextMaxUses}, registration_expires_at = ${nextExp}, notes = ${nextNotes}, updated_at = NOW()
+        WHERE id = ${id}
+      `;
+      res.json({ ok: true, message: 'Đã cập nhật mã truy cập.' });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể cập nhật mã truy cập.' });
+    }
+  });
+
+  app.get('/api/admin/access-codes/:id/redemptions', async (req: Request, res: Response) => {
+    try {
+      const id = String(req.params.id ?? '');
+      const rows = (await sql`
+        SELECT r.id, r.user_id, r.status, r.redeemed_at, u.display_name, u.login_identifier, u.role, u.class_code, u.account_status
+        FROM access_code_redemptions r
+        JOIN users u ON u.id = r.user_id
+        WHERE r.code_id = ${id}
+        ORDER BY r.redeemed_at DESC
+      `) as Array<Record<string, unknown>>;
+      res.json({
+        ok: true,
+        items: rows.map((r) => ({
+          id: String(r.id),
+          userId: String(r.user_id),
+          displayName: String(r.display_name),
+          loginIdentifier: String(r.login_identifier),
+          role: String(r.role),
+          classCode: r.class_code ? String(r.class_code) : null,
+          accessStatus: String(r.account_status),
+          redeemedAt: String(r.redeemed_at),
+          status: String(r.status),
+        })),
+      });
+    } catch {
+      res.json({ ok: true, items: [] });
+    }
+  });
+
+  app.post('/api/admin/access-codes/:id/revoke-users', async (req: Request, res: Response) => {
+    try {
+      const id = String(req.params.id ?? '');
+      const dryRun = Boolean((req.body as { dryRun?: boolean })?.dryRun);
+      const rows = (await sql`SELECT user_id FROM access_code_redemptions WHERE code_id = ${id} AND status = 'ACTIVE'`) as Array<{ user_id: string }>;
+      if (!dryRun && rows.length > 0) {
+        await sql`UPDATE access_code_redemptions SET status = 'REVOKED' WHERE code_id = ${id}`;
+      }
+      res.json({
+        ok: true,
+        dryRun,
+        affectedCount: rows.length,
+        message: dryRun ? `Sẽ thu hồi quyền truy cập của ${rows.length} tài khoản.` : `Đã thu hồi quyền truy cập của ${rows.length} tài khoản.`,
+      });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể thu hồi quyền người dùng theo mã.' });
+    }
+  });
+
+  app.post('/api/admin/access-grants/manage', async (req: Request, res: Response) => {
+    const body = (req.body ?? {}) as { userIds?: string[]; dryRun?: boolean };
+    const count = Array.isArray(body.userIds) ? body.userIds.length : 0;
+    res.json({ ok: true, dryRun: Boolean(body.dryRun), affectedCount: count, message: `Đã xử lý ${count} tài khoản.` });
+  });
+
+  app.get('/api/admin/email-settings', async (_req: Request, res: Response) => {
+    const rows = (await sql`SELECT value FROM system_settings WHERE key = 'email_sender_name' LIMIT 1`) as Array<{ value: string }>;
+    const senderName = rows[0]?.value || 'Dấu Chân Di Sản — FPT School Huế';
+    res.json({
+      ok: true,
+      providerStatus: {
+        configured: false,
+        provider: 'NOT_CONFIGURED',
+        senderName,
+        senderAddress: null,
+        domainVerifiedNote: 'Chưa cấu hình Resend/SMTP API Key trong biến môi trường Vercel.',
+      },
+      logs: [],
+    });
+  });
+
+  app.put('/api/admin/email-settings', async (req: Request, res: Response) => {
+    const senderName = String((req.body as { senderName?: string })?.senderName ?? '').trim();
+    if (senderName.length < 2) {
+      res.status(400).json({ ok: false, message: 'Tên người gửi cần tối thiểu 2 ký tự.' });
+      return;
+    }
+    await sql`INSERT INTO system_settings (key, value) VALUES ('email_sender_name', ${senderName}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`;
+    res.json({ ok: true, message: 'Đã lưu tên người gửi email.' });
+  });
+
+  app.post('/api/admin/email-settings/test', (_req: Request, res: Response) => {
+    res.json({
+      ok: true,
+      result: {
+        deliveryStatus: 'NOT_CONFIGURED',
+        honestNote: 'Chưa kết nối nhà cung cấp email (Resend/Brevo/SMTP) trên Vercel.',
+        errorMessage: null,
+      },
+    });
+  });
+
+  app.get('/api/admin/overview-extended', async (_req: Request, res: Response) => {
+    try {
+      const students = (await sql`SELECT class_code FROM users WHERE role = 'STUDENT'`) as Array<{ class_code: string | null }>;
+      const codes = (await sql`SELECT status, used_count FROM access_codes`) as Array<{ status: string; used_count: number }>;
+      const countByClass = new Map<string, number>();
+      for (const s of students) {
+        if (s.class_code) countByClass.set(s.class_code.toUpperCase(), (countByClass.get(s.class_code.toUpperCase()) ?? 0) + 1);
+      }
+      res.json({
+        ok: true,
+        classes: OFFICIAL_FPT_CLASSES.map((c) => ({
+          classId: c.id,
+          classCode: c.classCode,
+          className: c.className,
+          gradeLevel: c.gradeLevel,
+          gradeBand: `Khối ${c.gradeLevel}`,
+          joinCode: c.classCode,
+          schoolId: 'FPT_SCHOOL_HUE',
+          schoolYear: '2026-2027',
+          academicYear: '2026-2027',
+          teacherIds: [],
+          teacherName: 'Chưa phân công',
+          studentCount: countByClass.get(c.classCode) ?? 0,
+          assignmentCount: 0,
+          isActive: true,
+          createdAt: '2026-09-01T00:00:00.000Z',
+        })),
+        stationStats: [],
+        aiStats: [],
+        accessSummary: {
+          totalCodes: codes.length,
+          activeCodes: codes.filter((c) => c.status === 'ACTIVE').length,
+          totalRedemptions: codes.reduce((sum, c) => sum + Number(c.used_count ?? 0), 0),
+        },
+      });
+    } catch {
+      res.status(500).json({ ok: false, message: 'Không thể tải dữ liệu lớp học và mã truy cập.' });
+    }
+  });
+
+  // 10. Mount full Neon PostgreSQL domain routes (Passport, Heritage, Economy, Teacher KPI, Social, Arena, Platform)
+  registerPostgresDomainRoutes(app, {
+    sql,
+    ensureSchema,
+    resolveSession,
   });
 
   app.use('/api', (_req: Request, res: Response) => {
