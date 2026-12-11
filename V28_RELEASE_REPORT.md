@@ -28,6 +28,13 @@
 4. `src/tests/v28_true_2d_game.test.ts` (mới)
 5. `AGENTS.md`, `PROGRESS.md`, `V28_RELEASE_REPORT.md` (mới)
 
-## 4. Điểm hoàn thiện nhỏ ghi nhận từ Visual QA (không chặn gameplay)
-- Tại `/student/school` (`1366×768`), khung canvas 3/4 còn khoảng trống nhẹ ~86px bên phải và một số nhãn vật thể gần cột trụ hơi sát nhau; tại `/student/heritage/HUE-05`, nút `Bạn bè & Trò chuyện (0)` hơi chạm mép phải thanh gợi ý phím dưới cùng.
-- Thư mục `04 hoc lieu 45 nhiem vu/tram 8/` vẫn chưa có trên GitHub nên `H08_M01..M06` tiếp tục dùng ảnh thực tế `03 boi canh 8 tram/cong vien thuong bac/`.
+## 4. Kết quả V28 — VISUAL QUALITY GATE (Đánh giá trung thực bằng ảnh chụp thực tế)
+- **Trạng thái nghiệm thu thị giác hiện tại**: **PARTIAL** (đã loại bỏ hoàn toàn nền ảnh dán ở Trạm 04–08 và lỗi chồng HUD góc phải dưới; **chưa** tự đánh dấu PASS toàn phần theo tiêu chuẩn *Premium Hand-painted 2D Adventure RPG*).
+- **Đã đạt (PASS)**:
+  - Trạm 04–08 (`ReusableIsometricStationScene.tsx`) đã chuyển từ nền ảnh dán sang thế giới 3/4 2D RPG có thể di chuyển (`FirstPersonViewStage2D` + `ThreeQuarterWorldRenderer`).
+  - Tại `/student/heritage/HUE-05` (`1366×768`): tường hậu cảnh, dải cây xanh, bàn mộc bản có giấy dó + 3 chén màu tự nhiên, tủ trưng bày có phản chiếu kính, nhân vật `Học sinh QA V21` & 2 NPC sống động đều hiển thị rõ, đi bộ mượt theo click sàn (`0° → 290°`), `0` lỗi mạng `>= 400`, `0` lỗi React, `0` chồng lấn HUD ở cả góc trên phải lẫn góc dưới phải.
+- **Chưa đạt tiêu chuẩn mỹ thuật cuối cùng (FAIL / cần nâng cấp tiếp)**:
+  - `Giàn phơi tranh giấy dó` trong `HUE-05` chưa kích hoạt nhánh vẽ khung tre treo tranh (do `kind` trong blueprint khác `WORKBENCH/DESK`) nên vẫn là khối chữ nhật nâu.
+  - Hình khối đồ vật và nền sân trong `ThreeQuarterWorldRenderer.ts` tuy sạch và chơi được nhưng vẫn mang cảm giác đồ họa procedural vector đơn giản, chưa đạt độ giàu chi tiết của tranh minh họa 2D vẽ tay (hand-painted sprites/tilesets).
+  - Tại `/student/school`: còn trùng nhãn `Cô giáo hướng dẫn` và khung canvas `1280×736` để lại khoảng viền dưới ở viewport `1280×800`.
+  - Thư mục `04 hoc lieu 45 nhiem vu/tram 8/` chưa có trên GitHub nên `H08_M01..M06` tạm dùng ảnh `03 boi canh 8 tram/cong vien thuong bac/`.

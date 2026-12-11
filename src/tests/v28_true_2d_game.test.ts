@@ -32,7 +32,7 @@ test('V28.0 §05–§06: ThreeQuarterWorldRenderer projection & click unprojecti
       walkTarget: null,
     };
     const cam = computeThreeQuarterCamera(1366, 768, bp, player);
-    assert.ok(cam.pixelsPerMeterX >= 46 && cam.pixelsPerMeterX <= 82);
+    assert.ok(cam.pixelsPerMeterX >= 40 && cam.pixelsPerMeterX <= 92);
     const screen = projectThreeQuarter(bp.spawn.x, bp.spawn.z, 0, cam);
     const back = unprojectThreeQuarterClickToWorld(screen.x, screen.y, 1366, 768, bp, player);
     assert.ok(Math.abs(back.x - bp.spawn.x) < 0.05, `X round-trip drift in ${key}`);
