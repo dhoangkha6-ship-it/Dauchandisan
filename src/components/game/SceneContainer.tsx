@@ -32,7 +32,7 @@ export function SceneContainer({
     <section
       aria-label={title}
       data-scene-id={sceneId}
-      className="relative min-h-[540px] w-full overflow-hidden rounded-2xl border border-[#c2b394] bg-[#efe6d1]"
+      className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#14231d]"
     >
       {/* Multi-layer 2D Parallax Slot Mounts (Background / Midground / Foreground) */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -46,13 +46,13 @@ export function SceneContainer({
       </div>
 
       {/* HUD Slot */}
-      {hud ? <div className="relative z-[40]">{hud}</div> : null}
+      {hud ? <div className="relative z-[40] shrink-0">{hud}</div> : null}
 
-      {/* Main Scene Content */}
-      <div className="relative z-[30] p-4 sm:p-6">{children}</div>
+      {/* Main Full-Viewport Scene Content (V28.3.1: zero wasted margin/padding) */}
+      <div className="relative z-[30] flex min-h-0 flex-1 w-full overflow-auto">{children}</div>
 
       {/* Dialogue Overlay Slot */}
-      {dialogue ? <div className="relative z-[40] px-4 pb-4 sm:px-6 sm:pb-6">{dialogue}</div> : null}
+      {dialogue ? <div className="pointer-events-auto absolute inset-x-0 bottom-0 z-[45] px-4 pb-4 sm:px-6 sm:pb-6">{dialogue}</div> : null}
     </section>
   );
 }
